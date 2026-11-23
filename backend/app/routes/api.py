@@ -52,7 +52,8 @@ def _validation_error(e: ValidationError):
 
 @api.get("/health")
 def health():
-    return jsonify(status="ok")
+    # "app" permet à l'application de reconnaître un serveur PvpMaths lors de la recherche automatique
+    return jsonify(status="ok", app="pvpmaths", name=socket.gethostname())
 
 
 @api.get("/server-info")

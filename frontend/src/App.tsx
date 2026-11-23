@@ -1,4 +1,4 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from './viewmodels/AppViewModel';
 import { DuelScreen } from './views/screens/DuelScreen';
 import { HomeScreen } from './views/screens/HomeScreen';
@@ -7,11 +7,35 @@ import { ProfilesScreen } from './views/screens/ProfilesScreen';
 import { ProgressScreen } from './views/screens/ProgressScreen';
 import { SettingsScreen } from './views/screens/SettingsScreen';
 
+/** Bandeau discret pendant la reconnexion automatique (Android). */
+function ConnectionBanner() {
+  const { connection, rediscover } = useApp();
+  if (connection === 'searching') {
+    return (
+      <p className="bg-marker px-4 py-2 text-center font-bold" role="status">
+        L’adresse du serveur a changé, je le recherche sur le réseau…
+      </p>
+    );
+  }
+  if (connection === 'lost') {
+    return (
+      <p className="flex flex-wrap items-center justify-center gap-3 bg-redpen-light px-4 py-2 text-center font-bold text-redpen" role="alert">
+        Serveur introuvable.
+        <button type="button" className="underline" onClick={() => void rediscover()}>Réessayer</button>
+        <Link to="/settings" className="underline">Réglages</Link>
+      </p>
+    );
+  }
+  return null;
+}
+
 function Router() {
   const { ready, needsServer, profileId } = useApp();
   if (!ready) return null;
   if (needsServer) return <SettingsScreen />;
   return (
+    <>
+    <ConnectionBanner />
     <Routes>
       <Route path="/settings" element={<SettingsScreen />} />
       {profileId === null ? (
@@ -26,6 +50,7 @@ function Router() {
         </>
       )}
     </Routes>
+    </>
   );
 }
 

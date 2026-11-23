@@ -119,6 +119,7 @@ Le terminal affiche l'adresse à utiliser sur les autres appareils, par exemple 
 Si besoin, autorise Python dans le pare-feu, sur le réseau privé.
 
 Variables d'environnement facultatives : `PVPMATHS_PORT`, `PVPMATHS_DB` (chemin de la base),
+`PVPMATHS_DISCOVERY` / `PVPMATHS_DISCOVERY_PORT` (balise de découverte),
 `PVPMATHS_SECRET`, `PVPMATHS_CORS`.
 
 ### 2. Interface web (servie par le serveur)
@@ -153,14 +154,27 @@ npm run cap:sync       # build + copie dans android/
 npx cap open android   # ouvre Android Studio → Run, ou Build > Build APK(s)
 ```
 
-Au premier lancement, l'app demande l'adresse du serveur (`192.168.1.20:5000`) et la teste avant de l'enregistrer.
+**Recherche automatique du serveur** : au premier lancement, l'app trouve seule le PC qui fait tourner
+`python run.py` et s'y connecte s'il n'y en a qu'un. Si l'adresse change ensuite (partage de connexion,
+box redémarrée), l'app s'en rend compte au démarrage et retrouve le serveur toute seule. La saisie
+manuelle reste possible dans Réglages.
+
+Fonctionnement, en deux voies lancées en parallèle :
+1. le serveur diffuse toutes les 2 s une annonce UDP broadcast sur le port 5001
+   (`{"app":"pvpmaths","port":5000,"name":"<nom du PC>"}`), que le plugin Android natif
+   `LanDiscoveryPlugin.java` écoute avec un `MulticastLock` ;
+2. en secours, si le réseau filtre le broadcast, l'app balaie le /24 de chaque interface du téléphone
+   (Wi-Fi ou point d'accès) sur le port 5000.
+
+Chaque candidat est confirmé par `GET /api/health`, qui renvoie `"app": "pvpmaths"`.
+La balise se désactive avec `PVPMATHS_DISCOVERY=0`.
 Le projet Android est déjà configuré pour joindre un serveur HTTP local : schéma `http`, `usesCleartextTraffic`
 et `network_security_config.xml`.
 
 ## Tests
 
 ```bash
-cd backend && python -m pytest -q      # 50 tests
+cd backend && python -m pytest -q      # 53 tests
 cd frontend && npm run typecheck
 ```
 
@@ -176,6 +190,5 @@ Les tests backend couvrent :
 ## Pistes pour la suite
 
 - **iOS** : `npx cap add ios`, rien à changer dans le code.
-- **Découverte automatique du serveur** (mDNS/zeroconf), pour ne plus saisir l'IP sur Android.
 - **Handicap parent/enfant en duel**, par exemple plus de temps ou des questions plus difficiles pour l'adulte.
 - **Espace parent** : export de la progression, réglage des notions travaillées en classe cette semaine.

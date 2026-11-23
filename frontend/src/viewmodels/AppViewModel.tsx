@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Profile } from '../models/types';
+import { findFirstServer, probe } from '../services/lanDiscovery';
 import { profileService } from '../services/profileService';
 import { isNative, normalizeServerUrl, setServerUrl } from '../services/serverConfig';
 import { storage } from '../services/storage';
@@ -8,8 +9,13 @@ import { storage } from '../services/storage';
  * Vue-modèle racine : profil actif sur cet appareil + adresse du serveur.
  * Les écrans y accèdent via useApp() et ne parlent jamais directement au stockage.
  */
+/** État du lien avec le serveur (Android uniquement : sur le web, le serveur sert la page). */
+export type Connection = 'unknown' | 'ok' | 'searching' | 'lost';
+
 interface AppVM {
   ready: boolean;
+  connection: Connection;
+  rediscover: () => Promise<void>;
   serverUrl: string;
   needsServer: boolean;
   profileId: number | null;
@@ -28,6 +34,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [profileId, setProfileId] = useState<number | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [connection, setConnection] = useState<Connection>('unknown');
 
   useEffect(() => {
     (async () => {
@@ -74,14 +81,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await storage.set('serverUrl', url || null);
     setServerUrl(url);
     setUrl(url);
+    if (url) setConnection('ok');
   }, []);
+
+  /**
+   * L'adresse enregistrée ne répond plus (IP changée en partage de connexion, box redémarrée…) :
+   * on cherche le serveur sur le réseau et on bascule tout seul s'il est trouvé.
+   */
+  const rediscover = useCallback(async () => {
+    setConnection('searching');
+    const found = await findFirstServer();
+    if (found) {
+      await saveServerUrl(found.url);
+      setConnection('ok');
+    } else {
+      setConnection('lost');
+    }
+  }, [saveServerUrl]);
+
+  useEffect(() => {
+    if (!ready || !isNative || !serverUrl || connection !== 'unknown') return;
+    (async () => {
+      if (await probe(serverUrl, 2500)) setConnection('ok');
+      else await rediscover();
+    })();
+  }, [ready, serverUrl, connection, rediscover]);
 
   const value = useMemo<AppVM>(
     () => ({
-      ready, serverUrl, needsServer: isNative && !serverUrl, profileId, profile, profileError,
+      ready, connection, rediscover, serverUrl, needsServer: isNative && !serverUrl, profileId, profile, profileError,
       selectProfile, refreshProfile, saveServerUrl,
     }),
-    [ready, serverUrl, profileId, profile, profileError, selectProfile, refreshProfile, saveServerUrl],
+    [ready, connection, rediscover, serverUrl, profileId, profile, profileError, selectProfile, refreshProfile, saveServerUrl],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
