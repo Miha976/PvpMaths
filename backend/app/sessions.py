@@ -1,0 +1,210 @@
+"""Sessions de jeu solo (entraînement adaptatif, défi chrono, cahier d'erreurs).
+
+Le serveur reste l'arbitre : la réponse attendue n'est jamais envoyée avant la correction
+et le temps de réponse est mesuré côté serveur.
+"""
+from __future__ import annotations
+
+import random
+import threading
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+from .pedagogy.adaptive import apply_answer, xp_for
+from .pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer, fmt, generate
+from .repositories import Repository
+
+TRAINING_LENGTH = 10
+CHRONO_DURATION_MS = 60_000
+SESSION_TTL_S = 2 * 3600
+MODES = ("training", "chrono", "review")
+
+
+class SessionError(Exception):
+    def __init__(self, message: str, status: int = 400):
+        super().__init__(message)
+        self.status = status
+
+
+@dataclass
+class Session:
+    id: str
+    profile_id: int
+    mode: str
+    skill: str
+    created: float = field(default_factory=time.monotonic)
+    deadline: float | None = None
+    question: Question | None = None
+    question_started: float = 0.0
+    mistake_id: int | None = None
+    answered: int = 0
+    correct: int = 0
+    streak: int = 0
+    best_streak: int = 0
+    xp: int = 0
+    finished: bool = False
+    summary: dict[str, Any] | None = None
+
+
+class SessionService:
+    def __init__(self, repo: Repository, rng: random.Random | None = None):
+        self.repo = repo
+        self.rng = rng or random.Random()
+        self._sessions: dict[str, Session] = {}
+        self._lock = threading.Lock()
+
+    # ------------------------------------------------------------------ utils
+    def _get(self, sid: str) -> Session:
+        with self._lock:
+            s = self._sessions.get(sid)
+        if not s:
+            raise SessionError("Session introuvable ou expirée.", 404)
+        return s
+
+    def _purge(self) -> None:
+        now = time.monotonic()
+        with self._lock:
+            for sid in [k for k, s in self._sessions.items() if now - s.created > SESSION_TTL_S]:
+                del self._sessions[sid]
+
+    def _pick_auto_skill(self, pid: int) -> str:
+        """Choisit en priorité les compétences les moins maîtrisées."""
+        weights = []
+        for key in SKILLS:
+            st = self.repo.get_skill_state(pid, key)
+            weights.append(max(1, 7 - st.level - st.mastered // 2))
+        return self.rng.choices(list(SKILLS), weights=weights)[0]
+
+    def _remaining_ms(self, s: Session) -> int | None:
+        if s.deadline is None:
+            return None
+        return max(0, int((s.deadline - time.monotonic()) * 1000))
+
+    # --------------------------------------------------------------- lifecycle
+    def start(self, profile_id: int, mode: str, skill: str | None) -> dict[str, Any]:
+        self._purge()
+        if mode not in MODES:
+            raise SessionError("Mode inconnu.")
+        if not self.repo.profile_exists(profile_id):
+            raise SessionError("Profil introuvable.", 404)
+        if mode == "training":
+            skill = skill or "auto"
+            if skill != "auto" and skill not in SKILLS:
+                raise SessionError("Compétence inconnue.")
+        else:
+            skill = "mental" if mode == "chrono" else "review"
+        if mode == "review" and not self.repo.open_mistakes(profile_id, 1):
+            raise SessionError("Ton cahier d'erreurs est vide, bravo !", 409)
+
+        s = Session(uuid.uuid4().hex, profile_id, mode, skill)
+        with self._lock:
+            self._sessions[s.id] = s
+        return {
+            "sessionId": s.id, "mode": mode, "skill": skill,
+            "total": TRAINING_LENGTH if mode == "training" else None,
+            "durationMs": CHRONO_DURATION_MS if mode == "chrono" else None,
+        }
+
+    def next_question(self, sid: str) -> dict[str, Any]:
+        s = self._get(sid)
+        if s.finished:
+            return {"done": True, "summary": s.summary}
+
+        if s.mode == "chrono":
+            if s.deadline is None:  # le chrono démarre à la 1re question
+                s.deadline = time.monotonic() + CHRONO_DURATION_MS / 1000
+            if self._remaining_ms(s) == 0:
+                return {"done": True, "summary": self.finish(sid)}
+            skill = self.rng.choice(MENTAL_SKILLS)
+            level = self.repo.get_skill_state(s.profile_id, skill).level
+            s.question = generate(skill, level, self.rng)
+        elif s.mode == "training":
+            if s.answered >= TRAINING_LENGTH:
+                return {"done": True, "summary": self.finish(sid)}
+            skill = self._pick_auto_skill(s.profile_id) if s.skill == "auto" else s.skill
+            level = self.repo.get_skill_state(s.profile_id, skill).level
+            s.question = generate(skill, level, self.rng)
+        else:  # review
+            pending = self.repo.open_mistakes(s.profile_id, 50)
+            # on ne repose pas tout de suite une question ratée dans cette session
+            pending = [p for p in pending if p[0] != s.mistake_id] or pending
+            if not pending or s.answered >= 15:
+                return {"done": True, "summary": self.finish(sid)}
+            s.mistake_id, s.question = pending[0]
+
+        s.question_started = time.monotonic()
+        return {
+            "done": False,
+            "question": s.question.public(with_hints=s.mode != "chrono"),
+            "index": s.answered + 1,
+            "remainingMs": self._remaining_ms(s),
+            "stats": self._stats(s),
+        }
+
+    def answer(self, sid: str, question_id: str, raw_answer: Any, hints_used: int = 0) -> dict[str, Any]:
+        s = self._get(sid)
+        q = s.question
+        if s.finished or q is None or q.id != question_id:
+            raise SessionError("Cette question n'est plus active.", 409)
+        elapsed_ms = int((time.monotonic() - s.question_started) * 1000)
+        late = s.mode == "chrono" and self._remaining_ms(s) == 0
+        correct = check_answer(q, raw_answer) and not late
+        hints_used = max(0, min(int(hints_used or 0), len(q.hints)))
+
+        s.question = None
+        s.answered += 1
+        result: dict[str, Any] = {"correct": correct, "late": late}
+
+        if correct:
+            s.correct += 1
+            s.streak += 1
+            s.best_streak = max(s.best_streak, s.streak)
+        else:
+            s.streak = 0
+
+        if s.mode == "training":
+            state = self.repo.get_skill_state(s.profile_id, q.skill)
+            t = apply_answer(state, correct)
+            self.repo.save_skill_state(s.profile_id, q.skill, state)
+            result.update(leveledUp=t.leveled_up, leveledDown=t.leveled_down, starGained=t.star_gained,
+                          level=state.level, mastered=state.mastered)
+            if not correct:
+                self.repo.add_mistake(s.profile_id, q, raw_answer)
+        elif s.mode == "chrono":
+            if not correct and not late:
+                self.repo.add_mistake(s.profile_id, q, raw_answer)
+        else:  # review
+            if correct and s.mistake_id is not None:
+                self.repo.resolve_mistake(s.mistake_id)
+
+        gained = xp_for(correct, elapsed_ms, q.level, hints_used)
+        if s.mode == "chrono":
+            gained = 3 if correct else 0
+        s.xp += gained
+        self.repo.add_xp(s.profile_id, gained)
+
+        result.update(
+            expected=fmt(q.answer), unit=q.unit, explanation=q.explanation,
+            xpGained=gained, elapsedMs=elapsed_ms, remainingMs=self._remaining_ms(s), stats=self._stats(s),
+        )
+        return result
+
+    def finish(self, sid: str) -> dict[str, Any]:
+        s = self._get(sid)
+        if s.finished and s.summary:
+            return s.summary
+        s.finished = True
+        new_record = False
+        if s.mode == "chrono":
+            new_record = self.repo.update_chrono_best(s.profile_id, s.correct)
+        self.repo.update_best_streak(s.profile_id, s.best_streak)
+        self.repo.add_activity(s.profile_id, s.mode, s.skill, s.answered, s.correct, s.correct)
+        s.summary = {**self._stats(s), "mode": s.mode, "newRecord": new_record}
+        return s.summary
+
+    @staticmethod
+    def _stats(s: Session) -> dict[str, Any]:
+        return {"answered": s.answered, "correct": s.correct, "streak": s.streak,
+                "bestStreak": s.best_streak, "xp": s.xp}

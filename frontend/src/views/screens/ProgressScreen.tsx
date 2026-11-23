@@ -1,0 +1,106 @@
+import { Link } from 'react-router-dom';
+import { LEVEL_NAMES, SKILL_LABELS } from '../../models/catalog';
+import { useProgressVM } from '../../viewmodels/useProgressVM';
+import { Screen } from '../components/Screen';
+import { Stars } from '../components/Stars';
+import { TopBar } from '../components/TopBar';
+
+export function ProgressScreen() {
+  const vm = useProgressVM();
+  const p = vm.profile;
+  if (!p) return <Screen><TopBar title="Ma progression" /><p className="text-ink-soft">Chargement…</p></Screen>;
+
+  const facts: [string, string | number][] = [
+    ['Questions', p.total_answered],
+    ['Réussite', vm.accuracy === null ? '–' : `${vm.accuracy} %`],
+    ['Record chrono', p.chrono_best],
+    ['Duels gagnés', `${p.duels_won} / ${p.duels_played}`],
+  ];
+
+  return (
+    <Screen wide>
+      <TopBar title={`Progression de ${p.pseudo}`} />
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y-2 border-ink py-4 sm:grid-cols-4">
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-sm text-ink-soft">{label}</dt>
+            <dd className="font-display text-3xl font-bold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+        <section>
+          <h2 className="mb-3 text-xl">Notions</h2>
+          <ul className="flex flex-col gap-3">
+            {p.skills.map((s) => (
+              <li key={s.key} className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <span aria-hidden>{s.icon}</span>
+                  <span className="flex-1 font-bold">{s.label}</span>
+                  <Stars count={s.mastered} size="text-sm" />
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-ink bg-white">
+                    <span className="block h-full bg-pen" style={{ width: `${(s.level / 5) * 100}%` }} />
+                  </div>
+                  <span className="w-44 text-right text-sm text-ink-soft">
+                    {LEVEL_NAMES[s.level]}{s.accuracy !== null ? `, ${s.accuracy} %` : ''}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <h2 className="mb-3 mt-8 text-xl">Ces 14 derniers jours</h2>
+          <div className="flex h-36 items-end gap-1.5 border-b-2 border-ink" role="img" aria-label="Nombre de questions par jour">
+            {vm.days.map((d) => (
+              <div key={d.key} className="flex h-full flex-1 flex-col justify-end" title={`${d.full} : ${d.correct} justes sur ${d.answered}`}>
+                <div className="relative w-full rounded-t-md bg-paper-line" style={{ height: `${(d.answered / vm.maxDay) * 100}%` }}>
+                  <div className="absolute inset-x-0 bottom-0 rounded-t-md bg-ok" style={{ height: d.answered ? `${(d.correct / d.answered) * 100}%` : 0 }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-1 flex gap-1.5 text-center text-sm text-ink-soft" aria-hidden>
+            {vm.days.map((d) => <span key={d.key} className="flex-1">{d.label}</span>)}
+          </div>
+          <p className="mt-2 text-sm text-ink-soft">En vert : les bonnes réponses. En bleu clair : le reste.</p>
+        </section>
+
+        <section className="flex flex-col gap-8">
+          <div>
+            <h2 className="mb-3 text-xl">Badges</h2>
+            <ul className="grid grid-cols-3 gap-3">
+              {p.badges.map((b) => (
+                <li key={b.key} className={`flex flex-col items-center gap-1 rounded-xl p-2 text-center ${b.earned ? 'bg-marker-soft' : 'opacity-40 grayscale'}`} title={b.description}>
+                  <span className="text-3xl" aria-hidden>{b.icon}</span>
+                  <span className="text-sm font-bold leading-tight">{b.label}</span>
+                  <span className="sr-only">{b.earned ? 'obtenu' : 'à débloquer'} : {b.description}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="mb-3 text-xl">Cahier d’erreurs ({vm.mistakes.length})</h2>
+            {vm.mistakes.length === 0 ? (
+              <p className="text-ink-soft">Aucune erreur à revoir. Les questions ratées apparaîtront ici.</p>
+            ) : (
+              <>
+                <ul className="mb-4 flex max-h-64 flex-col gap-1 overflow-auto rounded-xl border-2 border-ink/15 bg-white p-3">
+                  {vm.mistakes.slice(0, 30).map((m) => (
+                    <li key={m.id} className="flex gap-2 text-base">
+                      <span aria-hidden>{SKILL_LABELS[m.skill]?.icon}</span>
+                      <span className="marker marker-red">{m.prompt}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link to="/practice/review" className="btn btn-primary">Réviser mes erreurs</Link>
+              </>
+            )}
+          </div>
+        </section>
+      </div>
+    </Screen>
+  );
+}

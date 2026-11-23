@@ -1,0 +1,10 @@
+// Point d'entrée des styles : compilé par Sass, puis par Tailwind (PostCSS).
+// Les partiels déclarent leurs règles dans @layer base / components :
+// Tailwind les replace au bon endroit de la cascade.
+@use 'tokens';
+@use 'base';
+@use 'components';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/data/
+.pytest_cache/
+
+# Node / build
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# Android (fichiers générés)
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/local.properties
+frontend/android/app/src/main/assets/public/

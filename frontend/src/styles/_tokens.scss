@@ -1,0 +1,21 @@
+// Jetons de design — un « cahier d'écolier » : papier quadrillé, encre marine,
+// stylo bleu pour agir, stylo rouge pour corriger, surligneur jaune pour ce qui compte.
+$ink: #1D2B53;
+$ink-soft: #4A5A86;
+$paper: #F5F8FD;
+$paper-line: #D9E4F5;
+$pen: #2F6BFF;
+$pen-dark: #1F4FCC;
+$redpen: #E5484D;
+$ok: #14A06A;
+$marker: #FFD23F;
+
+$grid: 26px;          // taille d'un carreau
+$cell: 2.75rem;       // case d'une opération posée
+$cell-sm: 2.15rem;
+
+:root {
+  --grid: #{$grid};
+  --ink: #{$ink};
+  --marker: #{$marker};
+}

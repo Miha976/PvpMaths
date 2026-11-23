@@ -1,0 +1,154 @@
+import { Link, useParams } from 'react-router-dom';
+import { SKILL_LABELS } from '../../models/catalog';
+import type { PracticeMode, SkillKey } from '../../models/types';
+import { usePracticeVM, type PracticeVM } from '../../viewmodels/usePracticeVM';
+import { AnswerDisplay } from '../components/AnswerDisplay';
+import { Correction } from '../components/Correction';
+import { Keypad } from '../components/Keypad';
+import { QuestionView } from '../components/QuestionView';
+import { ErrorNote, Screen } from '../components/Screen';
+import { TimeBar } from '../components/TimeBar';
+import { TopBar } from '../components/TopBar';
+
+const TITLES: Record<PracticeMode, string> = {
+  training: 'Entraînement',
+  chrono: 'Défi chrono',
+  review: 'Cahier d’erreurs',
+};
+
+export function PracticeScreen() {
+  const { mode = 'training', skill } = useParams<{ mode: PracticeMode; skill?: string }>();
+  const vm = usePracticeVM(mode as PracticeMode, skill);
+  const skillLabel = skill && skill !== 'auto' ? SKILL_LABELS[skill as SkillKey]?.label : null;
+
+  return (
+    <Screen wide>
+      <TopBar
+        title={skillLabel ?? TITLES[vm.mode]}
+        onBack={() => void vm.quit()}
+        right={<ProgressInfo vm={vm} />}
+      />
+      {vm.mode === 'chrono' && vm.durationMs && vm.phase !== 'done' && (
+        <TimeBar remaining={vm.remainingMs || (vm.phase === 'loading' ? vm.durationMs : 0)} total={vm.durationMs} />
+      )}
+
+      {vm.phase === 'error' && (
+        <div className="mt-6">
+          <ErrorNote
+            message={vm.error ?? 'Erreur'}
+            action={<Link to="/" className="btn btn-paper self-start">Retour à l’accueil</Link>}
+          />
+        </div>
+      )}
+      {vm.phase === 'loading' && <p className="mt-10 text-center text-ink-soft">Je prépare ta question…</p>}
+      {vm.phase === 'done' && <Summary vm={vm} />}
+      {(vm.phase === 'question' || vm.phase === 'feedback') && vm.question && <Board vm={vm} />}
+    </Screen>
+  );
+}
+
+function ProgressInfo({ vm }: { vm: PracticeVM }) {
+  if (vm.mode === 'chrono') {
+    return (
+      <span className="font-display text-2xl font-bold tabular-nums" aria-label="Score">
+        {vm.stats.correct} pt{vm.stats.correct > 1 ? 's' : ''}
+      </span>
+    );
+  }
+  return (
+    <span className="flex items-center gap-3 font-bold">
+      {vm.stats.streak >= 3 && <span className="tag bg-marker-soft text-ink">🔥 {vm.stats.streak}</span>}
+      {vm.total ? <span className="tabular-nums">{Math.min(vm.index, vm.total)} / {vm.total}</span> : null}
+    </span>
+  );
+}
+
+function Board({ vm }: { vm: PracticeVM }) {
+  const q = vm.question!;
+  const r = vm.result;
+  const answering = vm.phase === 'question';
+  const state = r ? (r.correct ? 'correct' : 'wrong') : 'idle';
+
+  return (
+    <div className="mt-4 grid gap-5 lg:mt-8 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-10">
+      <section className="sheet flex flex-col gap-6 p-5 sm:p-8" aria-live="polite">
+        <QuestionView question={q} />
+        <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />
+
+        {answering && vm.hintsShown > 0 && (
+          <ul className="flex flex-col gap-2">
+            {q.hints.slice(0, vm.hintsShown).map((h, i) => (
+              <li key={i} className="rounded-xl bg-marker-soft px-4 py-2">💡 {h}</li>
+            ))}
+          </ul>
+        )}
+
+        {r && (
+          <>
+            {(r.leveledUp || r.leveledDown || r.starGained) && (
+              <p className={`pop-in rounded-xl px-4 py-2 font-bold ${r.leveledDown ? 'bg-pen-light text-pen-dark' : 'bg-marker'}`}>
+                {r.starGained && '⭐ Nouvelle étoile ! '}
+                {r.leveledUp && 'Tu passes au niveau supérieur.'}
+                {r.leveledDown && 'On revient un peu en arrière pour bien consolider.'}
+              </p>
+            )}
+            <Correction
+              correct={r.correct}
+              expected={r.expected}
+              unit={r.unit}
+              explanation={r.explanation}
+              title={r.late ? 'Temps écoulé !' : undefined}
+              showSteps={vm.mode !== 'chrono' || !r.correct}
+            />
+          </>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        {answering ? (
+          <>
+            <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />
+            {vm.canShowHint && (
+              <button type="button" className="btn btn-ghost self-center text-base" onClick={vm.showHint}>
+                💡 Un indice ? <span className="font-normal">(moins d’XP)</span>
+              </button>
+            )}
+          </>
+        ) : vm.mode !== 'chrono' ? (
+          <button type="button" className="btn btn-primary w-full text-xl" onClick={() => void vm.next()} autoFocus>
+            Question suivante
+          </button>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+function Summary({ vm }: { vm: PracticeVM }) {
+  const s = vm.summary ?? { ...vm.stats, mode: vm.mode, newRecord: false };
+  const ratio = s.answered ? s.correct / s.answered : 0;
+  const message =
+    vm.mode === 'chrono'
+      ? s.newRecord ? 'Nouveau record !' : 'Temps écoulé !'
+      : ratio >= 0.8 ? 'Excellent travail !' : ratio >= 0.5 ? 'Bien joué, continue comme ça !' : 'Chaque erreur t’aide à progresser.';
+  return (
+    <section className="sheet pop-in mx-auto mt-8 flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
+      <h2 className="text-3xl">{message}</h2>
+      <p className="font-display text-5xl font-extrabold tabular-nums">
+        <span className="marker">{s.correct}</span>
+        {vm.mode !== 'chrono' && <span className="text-ink-faint"> / {s.answered}</span>}
+      </p>
+      <p className="text-lg text-ink-soft">
+        {vm.mode === 'chrono' ? 'bonnes réponses en 1 minute' : 'bonnes réponses'}
+        {s.bestStreak >= 3 ? `, meilleure série : ${s.bestStreak}` : ''}
+      </p>
+      <p className="tag text-base">+{s.xp} XP</p>
+      <div className="flex w-full flex-col gap-3 sm:flex-row">
+        <button type="button" className="btn btn-primary flex-1" onClick={() => void vm.restart()}>
+          {vm.mode === 'review' ? 'Continuer à réviser' : 'Rejouer'}
+        </button>
+        <Link to="/" className="btn btn-paper flex-1">Accueil</Link>
+      </div>
+    </section>
+  );
+}

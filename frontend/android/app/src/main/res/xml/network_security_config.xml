@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le serveur PvpMaths tourne sur le réseau local en HTTP simple (http://192.168.x.x:5000) :
+     on autorise le trafic non chiffré, l'application ne contacte rien d'autre. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -1,0 +1,31 @@
+import { Capacitor } from '@capacitor/core';
+
+/**
+ * Adresse du serveur Flask.
+ * - Web : l'interface est servie par Flask lui-même → même origine (chaîne vide).
+ * - Android : l'app embarque l'interface ; il faut l'IP du PC qui fait tourner le serveur.
+ */
+let baseUrl = '';
+
+export const isNative = Capacitor.isNativePlatform();
+
+export function normalizeServerUrl(input: string): string {
+  let url = input.trim().replace(/\/+$/, '');
+  if (!url) return '';
+  if (!/^https?:\/\//i.test(url)) url = `http://${url}`;
+  if (!/:\d+$/.test(url.replace(/^https?:\/\//, ''))) url = `${url}:5000`;
+  return url;
+}
+
+export function setServerUrl(url: string) {
+  baseUrl = url;
+}
+
+export function getServerUrl(): string {
+  return baseUrl;
+}
+
+/** URL utilisée par Socket.IO (undefined = même origine). */
+export function socketUrl(): string | undefined {
+  return baseUrl || undefined;
+}
