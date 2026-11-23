@@ -136,7 +136,16 @@ Pour développer avec rechargement à chaud : lance `python run.py` d'un côté 
 
 ### 3. Application Android (Capacitor 8)
 
-Il faut Android Studio, avec un JDK 21 et un SDK Android récent.
+**APK automatique (GitHub Actions)** : à chaque push sur `main`, le workflow `.github/workflows/android.yml`
+lance les tests, construit l'APK et le publie dans la pré-version **« derniere-version »**
+(onglet *Releases* du dépôt). Il suffit d'ouvrir ce lien depuis le téléphone, d'autoriser l'installation
+depuis cette source et d'installer. Un tag `vX.Y.Z` (`git tag v1.0.0 && git push --tags`) crée une
+version publiée. Le build est aussi lançable à la main (*Actions → Tests et APK Android → Run workflow*).
+L'APK est signé avec la clé de debug : parfait pour la famille, pas pour le Play Store.
+
+**Build local**, avec Android Studio :
+
+Il faut un JDK 21 et un SDK Android récent.
 
 ```bash
 cd frontend
