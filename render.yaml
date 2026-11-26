@@ -1,0 +1,15 @@
+# Blueprint Render : New > Blueprint, puis choisir ce dépôt.
+# Seule valeur à fournir : DATABASE_URL (chaîne de connexion Neon).
+services:
+  - type: web
+    name: pvpmaths
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PVPMATHS_SECRET
+        generateValue: true

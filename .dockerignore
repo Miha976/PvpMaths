@@ -1,0 +1,10 @@
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+frontend/android
+backend/data
+backend/tests
+.git
+.github
+*.md

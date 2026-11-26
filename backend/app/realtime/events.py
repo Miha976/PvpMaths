@@ -46,7 +46,10 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
         return wrapper
 
     def load_profile(data: dict[str, Any]) -> dict[str, Any]:
-        profile = repo.get_basic(int(data["profileId"]))
+        pid = int(data["profileId"])
+        if not repo.check_token(pid, data.get("token")):
+            raise RoomError("Profil introuvable sur ce serveur.")
+        profile = repo.get_basic(pid)
         if not profile:
             raise RoomError("Profil introuvable.")
         return profile

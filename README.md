@@ -1,7 +1,14 @@
 # PvpMaths
 
-Application de maths pour enfants de CM2 : entraînement en autonomie et duels en famille sur le réseau local.
-Web (ordinateur, tablette, téléphone) et Android. Pas d'iOS pour l'instant.
+Application de maths pour enfants de CM2 : entraînement en autonomie et duels, en famille ou avec n'importe qui
+grâce à un code de partie.
+
+Deux façons de l'utiliser :
+
+- **En ligne** (Render + Neon, gratuit) : une **PWA** à installer depuis le navigateur sur téléphone,
+  tablette ou ordinateur. Rien à lancer à la maison, et les duels marchent à distance.
+- **À la maison** : le serveur tourne sur un PC du réseau local (`python run.py`), avec l'app Android
+  (APK Capacitor) qui le trouve toute seule.
 
 ## Pourquoi pas un simple quiz ?
 
@@ -81,9 +88,13 @@ pvpmaths/
   C'est la solution la plus rapide pour un duel local : aucun aller-retour disque pendant une manche.
   Le serveur est le seul arbitre : il génère la question, chronomètre et corrige. La réponse n'est jamais envoyée
   aux clients avant la correction.
-- **Persistance : SQLite en mode WAL.** Elle stocke ce qui doit survivre : profils, progression, cahier d'erreurs et
-  historique. C'est un seul fichier, il n'y a rien à installer, et les lectures restent possibles pendant les écritures.
-  Les résultats d'un duel sont écrits une seule fois, à la fin de la partie.
+- **Persistance : deux moteurs, un seul code SQL** (`app/db.py`). Elle stocke ce qui doit survivre : profils,
+  progression, cahier d'erreurs et historique. Les résultats d'un duel sont écrits une seule fois, à la fin de la partie.
+  - **SQLite en mode WAL** à la maison : un seul fichier, rien à installer.
+  - **PostgreSQL** en ligne (Neon), choisi automatiquement si `DATABASE_URL` est défini. Le disque des hébergeurs
+    gratuits est effacé à chaque redémarrage, donc SQLite n'y survivrait pas. Le pool de connexions vérifie chaque
+    connexion avant usage, car Neon coupe les connexions quand la base se met en pause.
+  - Le SQL est portable : paramètres `?` traduits pour PostgreSQL, dates ISO fournies par Python, `INSERT … RETURNING id`.
 - **Redis n'a pas été retenu** : avec un seul processus et quelques joueurs, il n'apporterait rien et ajouterait
   un service à installer à la maison. Il ne deviendrait utile qu'avec plusieurs workers (`message_queue` de Flask-SocketIO).
 
@@ -104,7 +115,42 @@ pvpmaths/
 
 Si l'hôte part, un autre joueur devient hôte. Quand tout le monde est parti, la salle est supprimée.
 
-## Installation
+### Profils privés et codes de partie (mode en ligne)
+
+En ligne, n'importe qui peut jouer, donc pas de code famille. Les profils sont privés :
+
+- À la création, le serveur renvoie un **jeton secret** de 12 caractères (≈ 59 bits). Il ne stocke que son empreinte
+  SHA-256. L'appareil garde le jeton et l'envoie dans l'en-tête `X-Profile-Token`, et aussi à `room:create` / `room:join`.
+- Le serveur **ne liste jamais les profils**. Chaque appareil affiche les siens. Deux inconnus peuvent avoir
+  le même pseudo.
+- Pour retrouver son profil sur un autre appareil, on recopie le **code de profil** (`42-K7PQ-M3XZ-9ABC`),
+  affiché dans « Ma progression ».
+- Pour jouer avec quelqu'un, l'hôte partage le **code de partie** ou le lien `…/#/duel/CODE`. On rejoint une partie
+  uniquement tant qu'elle est au salon.
+
+À la maison (`PVPMATHS_PUBLIC=0`, le défaut sans `DATABASE_URL`), le comportement reste celui de la v1 :
+liste des profils partagée sur le réseau de confiance, pseudos uniques. Les bases SQLite de la v1 sont migrées
+automatiquement.
+
+## Mise en ligne gratuite (Render + Neon)
+
+L'image Docker (`Dockerfile`) construit l'interface PWA puis lance Flask avec
+`gunicorn -w 1 --threads 64`. Un seul worker, car l'état des duels est en mémoire.
+
+1. **Base Neon** : crée un compte sur neon.com, puis un projet (région Europe). Copie la chaîne de connexion
+   `postgresql://…?sslmode=require`.
+2. **Serveur Render** : sur render.com, choisis *New → Blueprint*, sélectionne ce dépôt (le fichier `render.yaml`
+   est détecté), puis colle la chaîne Neon dans `DATABASE_URL`. Le déploiement démarre tout seul, puis à chaque push sur `main`.
+3. Ouvre l'adresse `https://<nom>.onrender.com` sur le téléphone, puis **Installer** (Android/Chrome) ou
+   *Partager → Sur l'écran d'accueil* (iPhone).
+4. Facultatif, pour l'APK : ajoute une variable de dépôt GitHub `PVPMATHS_SERVER_URL` avec cette adresse.
+   Le workflow l'intègre à l'APK.
+
+Limites du gratuit : le service Render s'endort après 15 minutes sans activité et met environ une minute
+à se réveiller. L'app s'ouvre quand même tout de suite (interface en cache) et affiche
+« Le serveur se réveille… ». Neon offre 1 Go de stockage et met la base en pause quand elle ne sert pas.
+
+## Installation à la maison
 
 ### 1. Serveur (sur l'ordinateur de la maison)
 
@@ -174,9 +220,14 @@ et `network_security_config.xml`.
 ## Tests
 
 ```bash
-cd backend && python -m pytest -q      # 53 tests
+cd backend && pip install -r requirements-dev.txt
+python -m pytest -q                                    # SQLite (maison + public)
+PVPMATHS_TEST_PG=postgresql://… python -m pytest -q    # + PostgreSQL : 80 tests
 cd frontend && npm run typecheck
 ```
+
+La CI GitHub Actions lance les tests sur SQLite et PostgreSQL, construit et démarre l'image Docker
+de production, puis construit l'APK.
 
 Les tests backend couvrent :
 
@@ -185,7 +236,9 @@ Les tests backend couvrent :
 - le cycle complet des sessions solo ;
 - un duel complet à deux joueurs via Socket.IO : création, droits de l'hôte, double réponse refusée, classement,
   enregistrement en base, revanche ;
-- le transfert d'hôte et le nettoyage des salles.
+- le transfert d'hôte et le nettoyage des salles ;
+- la confidentialité des profils en ligne : accès refusé sans le bon jeton, aucune liste, transfert par code ;
+- la migration d'une base SQLite de la v1.
 
 ## Pistes pour la suite
 

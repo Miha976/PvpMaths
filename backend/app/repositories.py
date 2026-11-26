@@ -1,16 +1,32 @@
 """Accès aux données (profils, progression, erreurs, historique)."""
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import re
+import secrets
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from .db import Database
+from .db import Database, now_iso
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy.generators import SKILLS, Question
 
 PSEUDO_RE = re.compile(r"^[\w\-\. ]{2,20}$", re.UNICODE)
 AVATARS = ["🦊", "🐼", "🐯", "🐸", "🐙", "🦁", "🐢", "🦄", "🐬", "🦉", "🐝", "🚀"]
+# alphabet sans caractères ambigus (0/O, 1/I/L) : le jeton peut être recopié à la main
+TOKEN_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+TOKEN_LENGTH = 12  # ≈ 59 bits d'entropie
+
+
+def new_token() -> str:
+    return "".join(secrets.choice(TOKEN_ALPHABET) for _ in range(TOKEN_LENGTH))
+
+
+def hash_token(token: str) -> str:
+    normalized = re.sub(r"[^A-Z0-9]", "", (token or "").upper())
+    return hashlib.sha256(normalized.encode()).hexdigest()
 
 
 class ValidationError(ValueError):
@@ -18,21 +34,42 @@ class ValidationError(ValueError):
 
 
 class Repository:
-    def __init__(self, db: Database):
+    """`public=True` : serveur en ligne. Les profils sont privés : seul l'appareil qui détient
+    le jeton du profil peut le lire ou l'utiliser, et aucune liste n'est exposée.
+    `public=False` : serveur de la maison, réseau de confiance, comportement de la v1."""
+
+    def __init__(self, db: Database, public: bool = False):
         self.db = db
+        self.public = public
 
     # ------------------------------------------------------------------ profils
     def create_profile(self, pseudo: str, avatar: str | None = None) -> dict[str, Any]:
         pseudo = (pseudo or "").strip()
         if not PSEUDO_RE.match(pseudo):
             raise ValidationError("Le pseudo doit faire entre 2 et 20 caractères (lettres, chiffres, espaces, - _ .)")
-        if self.db.one("SELECT id FROM profiles WHERE pseudo = ?", (pseudo,)):
+        # à la maison les pseudos sont uniques ; en ligne, deux « Léa » peuvent coexister
+        if not self.public and self.db.one("SELECT id FROM profiles WHERE lower(pseudo) = lower(?)", (pseudo,)):
             raise ValidationError("Ce pseudo est déjà pris.")
         avatar = avatar if avatar in AVATARS else AVATARS[0]
-        pid = self.db.execute("INSERT INTO profiles (pseudo, avatar) VALUES (?, ?)", (pseudo, avatar))
-        return self.get_profile(pid)
+        token = new_token()
+        pid = self.db.insert(
+            "INSERT INTO profiles (pseudo, avatar, token_hash, created_at) VALUES (?, ?, ?, ?)",
+            (pseudo, avatar, hash_token(token), now_iso()))
+        profile = self.get_profile(pid)
+        profile["token"] = token  # renvoyé une seule fois, jamais stocké en clair
+        return profile
+
+    def check_token(self, pid: int, token: str | None) -> bool:
+        if not self.public:
+            return self.profile_exists(pid)
+        row = self.db.one("SELECT token_hash FROM profiles WHERE id = ?", (pid,))
+        if not row or not row["token_hash"] or not token:
+            return False
+        return hmac.compare_digest(row["token_hash"], hash_token(token))
 
     def list_profiles(self) -> list[dict[str, Any]]:
+        if self.public:
+            return []
         rows = self.db.query("SELECT id, pseudo, avatar, xp FROM profiles ORDER BY pseudo")
         return [{**dict(r), **player_level(r["xp"])} for r in rows]
 
@@ -56,6 +93,7 @@ class Repository:
         if not row:
             return None
         profile = dict(row)
+        profile.pop("token_hash", None)
         skills = []
         for key, skill in SKILLS.items():
             st = self.get_skill_state(pid, key)
@@ -69,10 +107,11 @@ class Repository:
             "SELECT COUNT(*) c FROM mistakes WHERE profile_id = ? AND resolved_at IS NULL", (pid,))["c"]
         resolved = self.db.one(
             "SELECT COUNT(*) c FROM mistakes WHERE profile_id = ? AND resolved_at IS NOT NULL", (pid,))["c"]
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=13)).strftime("%Y-%m-%d")
         history = [dict(r) for r in self.db.query(
-            """SELECT date(created_at) day, SUM(answered) answered, SUM(correct) correct
-               FROM activity WHERE profile_id = ? AND created_at >= datetime('now', '-13 days')
-               GROUP BY day ORDER BY day""", (pid,))]
+            """SELECT substr(created_at, 1, 10) AS day, SUM(answered) answered, SUM(correct) correct
+               FROM activity WHERE profile_id = ? AND created_at >= ?
+               GROUP BY day ORDER BY day""", (pid, cutoff))]
         totals = self.db.one(
             "SELECT COALESCE(SUM(answered),0) a, COALESCE(SUM(correct),0) c FROM activity WHERE profile_id = ?",
             (pid,))
@@ -105,7 +144,7 @@ class Repository:
         self.db.execute("UPDATE profiles SET xp = xp + ? WHERE id = ?", (xp, pid))
 
     def update_best_streak(self, pid: int, streak: int) -> None:
-        self.db.execute("UPDATE profiles SET best_streak = MAX(best_streak, ?) WHERE id = ?", (streak, pid))
+        self.db.execute("UPDATE profiles SET best_streak = ? WHERE id = ? AND best_streak < ?", (streak, pid, streak))
 
     def update_chrono_best(self, pid: int, score: int) -> bool:
         row = self.db.one("SELECT chrono_best FROM profiles WHERE id = ?", (pid,))
@@ -138,8 +177,9 @@ class Repository:
     # ---------------------------------------------------------- cahier d'erreurs
     def add_mistake(self, pid: int, q: Question, given: Any) -> None:
         self.db.execute(
-            "INSERT INTO mistakes (profile_id, skill, level, question_json, given_answer) VALUES (?, ?, ?, ?, ?)",
-            (pid, q.skill, q.level, json.dumps(q.to_dict(), ensure_ascii=False), None if given is None else str(given)))
+            "INSERT INTO mistakes (profile_id, skill, level, question_json, given_answer, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (pid, q.skill, q.level, json.dumps(q.to_dict(), ensure_ascii=False),
+             None if given is None else str(given), now_iso()))
 
     def open_mistakes(self, pid: int, limit: int = 20) -> list[tuple[int, Question]]:
         rows = self.db.query(
@@ -148,12 +188,12 @@ class Repository:
         return [(r["id"], Question.from_dict(json.loads(r["question_json"]))) for r in rows]
 
     def resolve_mistake(self, mistake_id: int) -> None:
-        self.db.execute("UPDATE mistakes SET resolved_at = datetime('now') WHERE id = ?", (mistake_id,))
+        self.db.execute("UPDATE mistakes SET resolved_at = ? WHERE id = ?", (now_iso(), mistake_id))
 
     # ------------------------------------------------------------- historique
     def add_activity(self, pid: int, mode: str, skill: str | None, answered: int, correct: int, score: int = 0) -> None:
         if answered <= 0 and score <= 0:
             return
         self.db.execute(
-            "INSERT INTO activity (profile_id, mode, skill, answered, correct, score) VALUES (?, ?, ?, ?, ?, ?)",
-            (pid, mode, skill, answered, correct, score))
+            "INSERT INTO activity (profile_id, mode, skill, answered, correct, score, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (pid, mode, skill, answered, correct, score, now_iso()))

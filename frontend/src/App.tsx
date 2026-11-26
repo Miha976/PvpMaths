@@ -7,9 +7,16 @@ import { ProfilesScreen } from './views/screens/ProfilesScreen';
 import { ProgressScreen } from './views/screens/ProgressScreen';
 import { SettingsScreen } from './views/screens/SettingsScreen';
 
-/** Bandeau discret pendant la reconnexion automatique (Android). */
+/** Bandeau discret : reconnexion automatique (Android) ou serveur en ligne qui se réveille. */
 function ConnectionBanner() {
-  const { connection, rediscover } = useApp();
+  const { connection, rediscover, serverWaking } = useApp();
+  if (serverWaking) {
+    return (
+      <p className="bg-marker px-4 py-2 text-center font-bold" role="status">
+        Le serveur se réveille, ça peut prendre jusqu’à une minute…
+      </p>
+    );
+  }
   if (connection === 'searching') {
     return (
       <p className="bg-marker px-4 py-2 text-center font-bold" role="status">
@@ -44,7 +51,7 @@ function Router() {
         <>
           <Route path="/" element={<HomeScreen />} />
           <Route path="/practice/:mode/:skill?" element={<PracticeScreen />} />
-          <Route path="/duel" element={<DuelScreen />} />
+          <Route path="/duel/:code?" element={<DuelScreen />} />
           <Route path="/progress" element={<ProgressScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </>

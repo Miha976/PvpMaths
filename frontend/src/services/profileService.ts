@@ -4,7 +4,11 @@ import { request } from './apiClient';
 export const profileService = {
   list: () => request<ProfileSummary[]>('/profiles'),
   get: (id: number) => request<Profile>(`/profiles/${id}`),
-  create: (pseudo: string, avatar: string) => request<Profile>('/profiles', { method: 'POST', json: { pseudo, avatar } }),
+  create: (pseudo: string, avatar: string) =>
+    request<Profile & { token: string }>('/profiles', { method: 'POST', json: { pseudo, avatar } }),
+  /** Vérifie un code de profil saisi sur un nouvel appareil. */
+  claim: (id: number, token: string) =>
+    request<Profile>('/profiles/me', { headers: { 'X-Profile-Id': String(id), 'X-Profile-Token': token } }),
   update: (id: number, avatar: string) => request<Profile>(`/profiles/${id}`, { method: 'PATCH', json: { avatar } }),
   remove: (id: number) => request<void>(`/profiles/${id}`, { method: 'DELETE' }),
   mistakes: (id: number) => request<Mistake[]>(`/profiles/${id}/mistakes`),

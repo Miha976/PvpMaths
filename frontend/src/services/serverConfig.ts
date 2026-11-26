@@ -7,6 +7,9 @@ import { Capacitor } from '@capacitor/core';
  */
 let baseUrl = '';
 
+/** Serveur en ligne intégré à l'APK au moment du build (VITE_DEFAULT_SERVER, ex. https://pvpmaths.onrender.com). */
+export const defaultNativeServer = (import.meta.env.VITE_DEFAULT_SERVER as string | undefined)?.replace(/\/+$/, '') ?? '';
+
 export const isNative = Capacitor.isNativePlatform();
 
 export function normalizeServerUrl(input: string): string {

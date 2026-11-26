@@ -8,7 +8,7 @@ from flask_cors import CORS
 from flask_socketio import SocketIO
 
 from .config import Config
-from .db import Database
+from .db import open_database
 from .realtime.events import register_duel_events
 from .realtime.rooms import RoomManager
 from .repositories import Repository
@@ -23,8 +23,8 @@ def create_app(config: dict | None = None, timings: dict | None = None) -> Flask
 
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
 
-    db = Database(app.config["DATABASE"])
-    repo = Repository(db)
+    db = open_database(app.config["DATABASE"])
+    repo = Repository(db, public=app.config["PUBLIC"])
     rooms = RoomManager()
     app.extensions["pvpmaths"] = {"db": db, "repo": repo, "sessions": SessionService(repo), "rooms": rooms}
     app.register_blueprint(api)

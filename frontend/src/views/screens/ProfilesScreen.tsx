@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useProfilesVM } from '../../viewmodels/useProfilesVM';
+import { InstallCard } from '../components/InstallCard';
 import { ErrorNote, Screen } from '../components/Screen';
 
 export function ProfilesScreen() {
@@ -21,22 +22,23 @@ export function ProfilesScreen() {
           <ErrorNote message={vm.error} action={<button className="btn btn-paper self-start" onClick={vm.reload}>Réessayer</button>} />
         </div>
       )}
-      {vm.loading ? (
+      {vm.loading && vm.profiles.length === 0 ? (
         <p className="mt-4 text-ink-soft">Chargement des profils…</p>
       ) : vm.profiles.length === 0 ? (
-        <p className="mt-3 text-ink-soft">Aucun profil pour l’instant : crée le premier juste en dessous.</p>
+        <p className="mt-3 text-ink-soft">
+          Aucun profil sur cet appareil pour l’instant : crée le tien juste en dessous.
+        </p>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {vm.profiles.map((p) => (
             <li key={p.id}>
               <button
                 type="button"
-                onClick={() => vm.choose(p.id)}
+                onClick={() => void vm.choose(p)}
                 className="sheet flex w-full flex-col items-center gap-1 px-3 py-4 transition-transform active:translate-y-1"
               >
                 <span className="text-5xl" aria-hidden>{p.avatar}</span>
                 <span className="max-w-full truncate font-display text-xl font-bold">{p.pseudo}</span>
-                <span className="tag">Niveau {p.level}</span>
               </button>
             </li>
           ))}
@@ -85,6 +87,37 @@ export function ProfilesScreen() {
           {vm.creating ? 'Création…' : 'Créer mon profil'}
         </button>
       </form>
+
+      {vm.publicMode && (
+        <form
+          className="mt-6 flex flex-col gap-3 rounded-note border-2 border-dashed border-ink/30 p-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void vm.importProfile();
+          }}
+        >
+          <h2 className="text-xl">J’ai déjà un profil sur un autre appareil</h2>
+          <p className="text-ink-soft">
+            Recopie le code de profil affiché dans « Ma progression » sur l’autre appareil.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <input
+              className="field flex-1 font-display text-xl uppercase tracking-wider"
+              value={vm.importCode}
+              onChange={(e) => vm.setImportCode(e.target.value)}
+              placeholder="42-K7PQ-M3XZ-9ABC"
+              aria-label="Code de profil"
+              autoCapitalize="characters"
+              autoComplete="off"
+            />
+            <button type="submit" className="btn btn-paper" disabled={vm.importing || vm.importCode.length < 12}>
+              {vm.importing ? 'Vérification…' : 'Récupérer mon profil'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      <InstallCard />
     </Screen>
   );
 }

@@ -10,8 +10,8 @@ import { useCountdown } from './useCountdown';
  * Vue-modèle du duel en réseau local.
  * Le serveur est l'arbitre : il envoie les questions, chronomètre et corrige.
  */
-export function useDuelVM() {
-  const { profileId, refreshProfile } = useApp();
+export function useDuelVM(initialCode = '') {
+  const { profileId, profileToken, refreshProfile } = useApp();
   const socketRef = useRef<DuelSocket | null>(null);
   const [connected, setConnected] = useState(false);
   const [room, setRoom] = useState<RoomState | null>(null);
@@ -21,7 +21,7 @@ export function useDuelVM() {
   const [countdownEnd, setCountdownEnd] = useState<number | null>(null);
   const [myAnswer, setMyAnswer] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [joinCode, setJoinCode] = useState('');
+  const [joinCode, setJoinCode] = useState(initialCode.toUpperCase().slice(0, 4));
   const [serverInfo, setServerInfo] = useState<ServerInfo | null>(null);
 
   useEffect(() => {
@@ -101,8 +101,8 @@ export function useDuelVM() {
     connected, room, round, reveal, ranking, error, me, isHost, myAnswer, myResult, serverInfo,
     joinCode, setJoinCode: (v: string) => setJoinCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4)),
     roundRemaining, countdownRemaining, input, canAnswer,
-    create: (settings: Partial<DuelSettings>) => run((s) => s.create(profileId!, settings)),
-    join: () => run((s) => s.join(joinCode, profileId!)),
+    create: (settings: Partial<DuelSettings>) => run((s) => s.create(profileId!, profileToken, settings)),
+    join: () => run((s) => s.join(joinCode, profileId!, profileToken)),
     leave: async () => {
       await run((s) => s.leave());
       setRoom(null);

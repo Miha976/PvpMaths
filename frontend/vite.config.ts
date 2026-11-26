@@ -1,9 +1,42 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
-// En dev, Vite redirige l'API et Socket.IO vers le serveur Flask local.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // PWA : installable sur l'écran d'accueil, interface mise en cache pour s'ouvrir instantanément
+    // (même quand le serveur gratuit est encore en train de se réveiller).
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'PvpMaths',
+        short_name: 'PvpMaths',
+        description: 'Maths de CM2 en jouant : entraînement adaptatif, défi chrono et duels.',
+        lang: 'fr',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#F5F8FD',
+        theme_color: '#2F6BFF',
+        categories: ['education', 'games', 'kids'],
+        icons: [
+          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        navigateFallback: 'index.html',
+        // l'API et le temps réel ne passent jamais par le cache
+        navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
+        cleanupOutdatedCaches: true,
+      },
+    }),
+  ],
   base: './',
   server: {
     port: 5173,

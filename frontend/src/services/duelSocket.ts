@@ -38,8 +38,9 @@ export class DuelSocket {
     });
   }
 
-  create = (profileId: number, settings: Partial<DuelSettings>) => this.call('room:create', { profileId, settings });
-  join = (code: string, profileId: number) => this.call('room:join', { code, profileId });
+  create = (profileId: number, token: string | null, settings: Partial<DuelSettings>) =>
+    this.call('room:create', { profileId, token, settings });
+  join = (code: string, profileId: number, token: string | null) => this.call('room:join', { code, profileId, token });
   leave = () => this.call('room:leave');
   updateSettings = (settings: Partial<DuelSettings>) => this.call('room:settings', { settings });
   start = () => this.call('room:start');

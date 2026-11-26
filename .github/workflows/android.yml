@@ -1,4 +1,4 @@
-name: Tests et APK Android
+name: Tests, image Docker et APK Android
 
 on:
   push:
@@ -13,8 +13,19 @@ concurrency:
 
 jobs:
   tests:
-    name: Tests backend + typecheck frontend
+    name: Tests backend (SQLite + PostgreSQL) + typecheck frontend
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pvptest
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PVPMATHS_TEST_PG: postgresql://postgres:postgres@localhost:5432/pvptest
     steps:
       - uses: actions/checkout@v5
 
@@ -22,11 +33,11 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: backend/requirements*.txt
       - name: Tests Python
         working-directory: backend
         run: |
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
           python -m pytest -q
 
       - uses: actions/setup-node@v5
@@ -39,6 +50,20 @@ jobs:
         run: |
           npm ci
           npm run typecheck
+
+  docker:
+    name: Image Docker (Render)
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Construire l'image de production
+        run: docker build -t pvpmaths .
+      - name: Démarrer l'image et vérifier /api/health
+        run: |
+          docker run -d --name pvp -p 5000:5000 -e PORT=5000 pvpmaths
+          for i in $(seq 1 20); do curl -fs localhost:5000/api/health && exit 0; sleep 1; done
+          docker logs pvp; exit 1
 
   apk:
     name: Construire l'APK
@@ -70,6 +95,9 @@ jobs:
 
       - name: Build web + synchronisation Capacitor
         working-directory: frontend
+        env:
+          # adresse du serveur en ligne intégrée à l'APK (variable du dépôt, facultative)
+          VITE_DEFAULT_SERVER: ${{ vars.PVPMATHS_SERVER_URL }}
         run: |
           npm ci
           npm run build

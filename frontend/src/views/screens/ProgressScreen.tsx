@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { formatProfileCode } from '../../services/profileStore';
+import { useApp } from '../../viewmodels/AppViewModel';
 import { LEVEL_NAMES, SKILL_LABELS } from '../../models/catalog';
 import { useProgressVM } from '../../viewmodels/useProgressVM';
 import { Screen } from '../components/Screen';
@@ -81,6 +84,7 @@ export function ProgressScreen() {
               ))}
             </ul>
           </div>
+          <ProfileCode />
           <div>
             <h2 className="mb-3 text-xl">Cahier d’erreurs ({vm.mistakes.length})</h2>
             {vm.mistakes.length === 0 ? (
@@ -102,5 +106,27 @@ export function ProgressScreen() {
         </section>
       </div>
     </Screen>
+  );
+}
+
+/** Code de profil : permet de retrouver son profil sur un autre appareil (mode en ligne). */
+function ProfileCode() {
+  const { profileId, profileToken, publicMode } = useApp();
+  const [shown, setShown] = useState(false);
+  if (!publicMode || !profileToken || profileId === null) return null;
+  return (
+    <div className="rounded-note border-2 border-dashed border-ink/30 p-4">
+      <h2 className="mb-2 text-xl">Jouer sur un autre appareil</h2>
+      <p className="mb-3 text-ink-soft">
+        Ce code permet de retrouver ton profil ailleurs. Garde-le secret : ne le donne qu’à tes parents.
+      </p>
+      {shown ? (
+        <p className="font-display text-2xl font-bold tracking-wider">
+          <span className="marker">{formatProfileCode(profileId, profileToken)}</span>
+        </p>
+      ) : (
+        <button type="button" className="btn btn-paper" onClick={() => setShown(true)}>Afficher mon code</button>
+      )}
+    </div>
   );
 }

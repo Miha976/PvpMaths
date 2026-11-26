@@ -24,6 +24,32 @@ def _body() -> dict:
     return request.get_json(silent=True) or {}
 
 
+class Forbidden(Exception):
+    pass
+
+
+class ProfileNotFound(Exception):
+    pass
+
+
+def require_profile(pid: int) -> None:
+    """En mode public, seul l'appareil qui possède le jeton du profil peut l'utiliser."""
+    if not _repo().profile_exists(pid):
+        raise ProfileNotFound()
+    if not _repo().check_token(pid, request.headers.get("X-Profile-Token")):
+        raise Forbidden()
+
+
+@api.errorhandler(Forbidden)
+def _forbidden(_e):
+    return jsonify(error="Code de profil invalide."), 403
+
+
+@api.errorhandler(ProfileNotFound)
+def _not_found(_e):
+    return jsonify(error="Profil introuvable sur ce serveur."), 404
+
+
 def lan_addresses() -> list[str]:
     ips: set[str] = set()
     try:
@@ -60,8 +86,8 @@ def health():
 def server_info():
     port = current_app.config["PORT"]
     return jsonify(
-        name="PvpMaths", port=port, hostname=socket.gethostname(),
-        urls=[f"http://{ip}:{port}" for ip in lan_addresses()],
+        name="PvpMaths", port=port, hostname=socket.gethostname(), public=current_app.config["PUBLIC"],
+        urls=[] if current_app.config["PUBLIC"] else [f"http://{ip}:{port}" for ip in lan_addresses()],
     )
 
 
@@ -81,6 +107,17 @@ def list_profiles():
     return jsonify(_repo().list_profiles())
 
 
+@api.get("/profiles/me")
+def whoami():
+    """Vérifie un code de profil (transfert vers un nouvel appareil) : X-Profile-Id + X-Profile-Token."""
+    try:
+        pid = int(request.headers.get("X-Profile-Id", ""))
+    except ValueError:
+        raise Forbidden()
+    require_profile(pid)
+    return jsonify(_repo().get_profile(pid))
+
+
 @api.post("/profiles")
 def create_profile():
     data = _body()
@@ -89,24 +126,27 @@ def create_profile():
 
 @api.get("/profiles/<int:pid>")
 def get_profile(pid: int):
-    profile = _repo().get_profile(pid)
-    return (jsonify(profile), 200) if profile else (jsonify(error="Profil introuvable."), 404)
+    require_profile(pid)
+    return jsonify(_repo().get_profile(pid))
 
 
 @api.patch("/profiles/<int:pid>")
 def update_profile(pid: int):
+    require_profile(pid)
     profile = _repo().update_profile(pid, _body().get("avatar"))
     return (jsonify(profile), 200) if profile else (jsonify(error="Profil introuvable."), 404)
 
 
 @api.delete("/profiles/<int:pid>")
 def delete_profile(pid: int):
+    require_profile(pid)
     _repo().delete_profile(pid)
     return "", 204
 
 
 @api.get("/profiles/<int:pid>/mistakes")
 def list_mistakes(pid: int):
+    require_profile(pid)
     items = [{"id": mid, "skill": q.skill, "level": q.level, "prompt": q.prompt}
              for mid, q in _repo().open_mistakes(pid, 100)]
     return jsonify(items)
@@ -120,6 +160,7 @@ def start_session():
         pid = int(data.get("profileId"))
     except (TypeError, ValueError):
         raise SessionError("profileId manquant.")
+    require_profile(pid)
     return jsonify(_sessions().start(pid, data.get("mode", "training"), data.get("skill"))), 201
 
 

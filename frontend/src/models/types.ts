@@ -128,6 +128,7 @@ export interface Mistake {
 
 export interface ServerInfo {
   name: string;
+  public: boolean;
   port: number;
   hostname: string;
   urls: string[];

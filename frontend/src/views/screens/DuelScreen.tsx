@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { useApp } from '../../viewmodels/AppViewModel';
 import { DUEL_SKILLS, LEVEL_NAMES } from '../../models/catalog';
 import type { DuelPlayer, DuelSettings } from '../../models/types';
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
@@ -11,7 +13,8 @@ import { TimeBar } from '../components/TimeBar';
 import { TopBar } from '../components/TopBar';
 
 export function DuelScreen() {
-  const vm = useDuelVM();
+  const { code = '' } = useParams<{ code?: string }>();
+  const vm = useDuelVM(code);
   const status = vm.room?.status;
 
   return (
@@ -134,9 +137,37 @@ function PlayerList({ players, showAnswered = false, compact = false }: { player
   );
 }
 
+function shareLink(code: string): string {
+  return `${window.location.origin}${window.location.pathname}#/duel/${code}`;
+}
+
+function ShareButton({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const link = shareLink(code);
+  return (
+    <button
+      type="button"
+      className="btn btn-marker"
+      onClick={async () => {
+        const text = `Viens jouer à PvpMaths avec moi ! Code de la partie : ${code}`;
+        if (navigator.share) {
+          await navigator.share({ title: 'PvpMaths', text, url: link }).catch(() => undefined);
+        } else {
+          await navigator.clipboard?.writeText(`${text}\n${link}`).catch(() => undefined);
+          setCopied(true);
+        }
+      }}
+    >
+      {copied ? 'Lien copié !' : 'Inviter quelqu’un'}
+    </button>
+  );
+}
+
 function Lobby({ vm }: { vm: DuelVM }) {
   const room = vm.room!;
+  const { publicMode } = useApp();
   const otherUrl = vm.serverInfo?.urls[0];
+  const online = publicMode;
   return (
     <div className="mt-2 grid gap-6 lg:grid-cols-2">
       <section className="sheet flex flex-col items-center gap-3 p-6 text-center">
@@ -144,10 +175,19 @@ function Lobby({ vm }: { vm: DuelVM }) {
         <p className="font-display text-5xl font-extrabold tracking-[0.3em] sm:text-[5.5rem] sm:leading-none">
           <span className="marker">{room.code}</span>
         </p>
-        <p className="max-w-[36ch] text-ink-soft">
-          Sur l’autre appareil, ouvre PvpMaths{otherUrl ? <> (ou <strong className="text-ink">{otherUrl}</strong> dans un navigateur)</> : null}, choisis
-          {' '}« Duel » puis « Rejoindre ».
-        </p>
+        {online ? (
+          <>
+            <p className="max-w-[36ch] text-ink-soft">
+              Envoie le lien à tes adversaires, ou donne-leur le code : dans PvpMaths, « Duel » puis « Rejoindre ».
+            </p>
+            <ShareButton code={room.code} />
+          </>
+        ) : (
+          <p className="max-w-[36ch] text-ink-soft">
+            Sur l’autre appareil, ouvre PvpMaths{otherUrl ? <> (ou <strong className="text-ink">{otherUrl}</strong> dans un navigateur)</> : null}, choisis
+            {' '}« Duel » puis « Rejoindre ».
+          </p>
+        )}
         <h2 className="mt-4 self-start text-xl">Joueurs ({room.players.length})</h2>
         <div className="w-full text-left"><PlayerList players={room.players} /></div>
       </section>
