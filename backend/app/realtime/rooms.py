@@ -7,7 +7,11 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer, fmt, generate
+from collections import deque
+
+from ..pedagogy.bank import THEMES
+from ..pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer
+from ..pedagogy.questions import REAL_LIFE, pick_question
 
 MAX_PLAYERS = 6
 ROUND_CHOICES = (5, 10, 15, 20)
@@ -15,7 +19,7 @@ TIME_CHOICES = (10, 15, 20, 30, 45, 60)
 BASE_POINTS = 100
 SPEED_BONUS = 100
 
-DEFAULT_SETTINGS = {"skill": "mental", "level": 2, "rounds": 10, "roundTime": 20}
+DEFAULT_SETTINGS = {"skill": "mental", "level": 2, "rounds": 10, "roundTime": 20, "theme": None}
 
 
 class RoomError(Exception):
@@ -58,6 +62,7 @@ class Room:
     game_id: int = 0
     last_reveal: dict[str, Any] | None = None
     ranking: list[dict[str, Any]] | None = None
+    recent: deque = field(default_factory=lambda: deque(maxlen=60))  # situations déjà jouées
 
     # --------------------------------------------------------------- lecture
     def public(self) -> dict[str, Any]:
@@ -82,12 +87,21 @@ class Room:
 
     # ---------------------------------------------------------- déroulement
     def next_question(self, rng: random.Random) -> Question:
-        skill = self.settings["skill"]
-        if skill == "mental":
-            skill = rng.choice(MENTAL_SKILLS)
+        skill, theme = self.settings["skill"], self.settings.get("theme")
+        level = int(self.settings["level"])
+        if theme:  # duel à thème : uniquement des situations de ce thème
+            target = skill if skill in SKILLS else REAL_LIFE
+            self.question = pick_question(target, level, rng, self.recent, theme=theme, mode="bank")
+        elif skill == "mental":
+            self.question = pick_question(rng.choice(MENTAL_SKILLS), level, rng, self.recent, mode="classic")
         elif skill == "all":
-            skill = rng.choice(list(SKILLS))
-        self.question = generate(skill, int(self.settings["level"]), rng)
+            self.question = pick_question(rng.choice(list(SKILLS)), level, rng, self.recent)
+        elif skill == REAL_LIFE:
+            self.question = pick_question(REAL_LIFE, level, rng, self.recent, mode="bank")
+        else:
+            self.question = pick_question(skill, level, rng, self.recent)
+        if self.question.template:
+            self.recent.append(self.question.template)
         self.round_index += 1
         self.round_started = time.monotonic()
         self.status = "question"
@@ -132,7 +146,7 @@ class Room:
                             "timeMs": p.answer_ms, "gained": gained})
         self.status = "reveal"
         self.last_reveal = {
-            "index": self.round_index, "expected": fmt(q.answer), "unit": q.unit,
+            "index": self.round_index, "expected": q.expected_label(), "unit": None if q.choices else q.unit,
             "prompt": q.prompt, "explanation": q.explanation, "results": results,
         }
         return self.last_reveal
@@ -168,8 +182,10 @@ def sanitize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = 
     s = dict(base or DEFAULT_SETTINGS)
     raw = raw or {}
     skill = raw.get("skill", s["skill"])
-    if skill in ("mental", "all") or skill in SKILLS:
+    if skill in ("mental", "all", REAL_LIFE) or skill in SKILLS:
         s["skill"] = skill
+    if "theme" in raw:
+        s["theme"] = raw["theme"] if raw["theme"] in THEMES else None
     try:
         s["level"] = max(1, min(5, int(raw.get("level", s["level"]))))
     except (TypeError, ValueError):

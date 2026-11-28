@@ -1,7 +1,11 @@
 // ---------------------------------------------------------------------------
 // Modèles (M de MVVM) : types partagés avec l'API Flask
 // ---------------------------------------------------------------------------
-export type SkillKey = 'addition' | 'tables' | 'mult10' | 'posees' | 'decimaux' | 'fractions' | 'problemes';
+export type SkillKey =
+  | 'addition' | 'tables' | 'mult10' | 'posees' | 'decimaux' | 'fractions' | 'problemes' | 'mesures' | 'proportion';
+
+export type ThemeKey =
+  | 'cuisine' | 'courses' | 'sport' | 'voyage' | 'nature' | 'espace' | 'jeux' | 'maison' | 'temps' | 'loisirs' | 'corps' | 'planete';
 
 export interface Skill {
   key: SkillKey;
@@ -68,6 +72,10 @@ export interface Question {
   visual: Visual | null;
   unit: string | null;
   decimals: number;
+  /** Question à choix : on répond par l'indice du choix. */
+  choices: string[] | null;
+  /** Thème de la situation de la vie courante (null pour un calcul « nu »). */
+  theme: ThemeKey | null;
 }
 
 export type PracticeMode = 'training' | 'chrono' | 'review';
@@ -135,13 +143,14 @@ export interface ServerInfo {
 }
 
 // ------------------------------------------------------------------- duel
-export type DuelSkill = SkillKey | 'mental' | 'all';
+export type DuelSkill = SkillKey | 'mental' | 'all' | 'vraie-vie';
 
 export interface DuelSettings {
   skill: DuelSkill;
   level: number;
   rounds: number;
   roundTime: number;
+  theme: ThemeKey | null;
 }
 
 export interface DuelPlayer {

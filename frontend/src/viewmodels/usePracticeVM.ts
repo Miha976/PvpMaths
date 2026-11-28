@@ -24,6 +24,7 @@ export function usePracticeVM(mode: PracticeMode, skill?: string) {
   const [stats, setStats] = useState<SessionStats>(EMPTY_STATS);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
   const [chronoEnd, setChronoEnd] = useState<number | null>(null);
   const [durationMs, setDurationMs] = useState<number | null>(null);
   const sessionRef = useRef<string | null>(null);
@@ -51,6 +52,7 @@ export function usePracticeVM(mode: PracticeMode, skill?: string) {
       setQuestion(res.question!);
       setIndex(res.index ?? 0);
       setHintsShown(0);
+      setPicked(null);
       setResult(null);
       if (res.stats) setStats(res.stats);
       if (res.remainingMs != null) setChronoEnd(Date.now() + res.remainingMs);
@@ -65,6 +67,7 @@ export function usePracticeVM(mode: PracticeMode, skill?: string) {
       const sid = sessionRef.current;
       if (!sid || !question || busy.current) return;
       busy.current = true;
+      if (question.choices) setPicked(Number(value));
       try {
         const r = await sessionService.answer(sid, question.id, value, hintsShown);
         setResult(r);
@@ -83,7 +86,8 @@ export function usePracticeVM(mode: PracticeMode, skill?: string) {
     [question, hintsShown, mode, loadNext],
   );
 
-  const input = useAnswerInput(submit, phase === 'question');
+  const input = useAnswerInput(submit, phase === 'question' && !question?.choices);
+  const correctIndex = result && question?.choices ? question.choices.indexOf(result.expected) : null;
 
   useEffect(() => {
     if (phase === 'question') input.clear();
@@ -149,6 +153,7 @@ export function usePracticeVM(mode: PracticeMode, skill?: string) {
     showHint: () => setHintsShown((h) => h + 1),
     remainingMs, durationMs,
     input, submit, next: loadNext, restart: start, quit,
+    picked, correctIndex, pick: (i: number) => void submit(String(i)),
   };
 }
 

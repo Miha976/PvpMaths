@@ -1,0 +1,129 @@
+theme = "maison"
+
+[[q]]
+id = "maison-mur-aire"
+skill = "mesures"
+levels = [4, 5]
+vars = { l = "3..8", h = [2, 3] }
+calc = { a = "l * h" }
+text = "Pour repeindre sa chambre, la famille mesure un mur : {l} m de long et {h} m de haut. Quelle est l'aire de ce mur ?"
+answer = "a"
+unit = "m²"
+hints = ["Aire d'un rectangle = longueur × largeur."]
+steps = ["Aire = {l} × {h} = {a} m²."]
+
+[[q]]
+id = "maison-jardin-perimetre"
+skill = "mesures"
+levels = [3, 4]
+vars = { l = "6..25", w = "4..15" }
+calc = { lw = "l + w", p = "2 * (l + w)" }
+when = "l > w"
+text = "Le jardin rectangulaire mesure {l} m de long et {w} m de large. Combien de mètres de grillage faut-il pour en faire le tour complet ?"
+answer = "p"
+unit = "m"
+hints = ["Faire le tour, c'est calculer le périmètre.", "Un rectangle a 2 longueurs et 2 largeurs."]
+steps = ["Une longueur + une largeur : {l} + {w} = {lw} m.", "Le tour complet : 2 × {lw} = {p} m."]
+
+[[q]]
+id = "maison-carrelage"
+skill = "problemes"
+levels = [4, 5]
+vars = { l = "2..6", w = "2..5", c = [4, 9, 16, 25] }
+calc = { a = "l * w", n = "l * w * c" }
+text = "Une salle de bain mesure {l} m sur {w} m. Il faut {c} carreaux pour couvrir 1 m². Combien de carreaux faut-il pour tout le sol ?"
+answer = "n"
+unit = "carreaux"
+hints = ["Calcule d'abord l'aire du sol en m²."]
+steps = ["Aire : {l} × {w} = {a} m².", "{a} × {c} = {n} carreaux."]
+
+[[q]]
+id = "maison-planche-morceaux"
+skill = "decimaux"
+levels = [4, 5]
+vars = { L = "1.2..3.6 step 0.2", n = [2, 4, 5], nom = "@prenom" }
+calc = { m = "L / n" }
+when = "(L * 100) % n == 0"
+text = "{nom} coupe une planche de {L} m en {n} morceaux de même longueur pour fabriquer une étagère. Combien mesure chaque morceau, en mètres ?"
+answer = "m"
+decimals = 2
+unit = "m"
+hints = ["Tu peux convertir en centimètres : {L} m = ? cm.", "Puis divise par {n}."]
+steps = ["{L} ÷ {n} = {m} m."]
+
+[[q]]
+id = "maison-livres-etageres"
+skill = "problemes"
+levels = [3, 4]
+vars = { n = "40..150", p = [12, 15, 18, 20, 25] }
+calc = { e = "n // p", r = "n % p" }
+when = "n % p >= 2 and n >= 2 * p"
+text = "{n} livres sont rangés sur des étagères de {p} livres chacune. On remplit les étagères une par une. Combien de livres y aura-t-il sur la dernière étagère, qui n'est pas pleine ?"
+answer = "r"
+unit = "livres"
+hints = ["Combien d'étagères pleines ? Combien de livres reste-t-il ensuite ?"]
+steps = ["{n} ÷ {p} = {e} étagères pleines, il reste {r} livres.", "La dernière étagère contient {r} livres."]
+
+[[q]]
+id = "maison-aquarium-bouteilles"
+skill = "decimaux"
+levels = [5]
+vars = { l = "12..60 step 3" }
+calc = { n = "l / 1.5", g = "l / 3" }
+text = "Un aquarium contient {l} litres. On le remplit avec des bouteilles de 1,5 L. Combien de bouteilles faut-il ?"
+answer = "n"
+unit = "bouteilles"
+hints = ["Combien de bouteilles pour 3 L ?", "Puis combien de fois 3 L dans {l} L ?"]
+steps = ["2 bouteilles de 1,5 L font 3 L.", "Dans {l} L, il y a {l} ÷ 3 = {g} fois 3 L.", "{g} × 2 = {n} bouteilles."]
+
+[[q]]
+id = "maison-chambres-comparer"
+skill = "mesures"
+levels = [4, 5]
+vars = { a1 = "3..6", a2 = "2..5", b1 = "3..6", b2 = "2..5" }
+calc = { aa = "a1 * a2", ab = "b1 * b2", qui = "'la chambre A' if a1 * a2 > b1 * b2 else ('la chambre B' if b1 * b2 > a1 * a2 else 'aucune des deux')" }
+when = "a1 != b1 and a2 != b2 and abs(a1 * a2 - b1 * b2) <= 4"
+text = "La chambre A mesure {a1} m sur {a2} m. La chambre B mesure {b1} m sur {b2} m. Quelle chambre a la plus grande surface ?"
+choices = ["La chambre A", "La chambre B", "Elles ont la même surface"]
+ordered = true
+correct = "0 if a1 * a2 > b1 * b2 else (1 if b1 * b2 > a1 * a2 else 2)"
+hints = ["Calcule l'aire de chaque chambre."]
+steps = ["Chambre A : {a1} × {a2} = {aa} m².", "Chambre B : {b1} × {b2} = {ab} m².", "La plus grande : {qui}."]
+
+[[q]]
+id = "maison-potager-graines"
+skill = "tables"
+levels = [2, 3]
+vars = { r = { 2 = "3..5", 3 = "6..9" }, g = "4..9", nom = "@prenom" }
+calc = { t = "r * g" }
+text = "Dans le potager, {nom} sème {r} rangs de radis. Dans chaque rang, {nom_il} met {g} graines. Combien de graines a-t-{nom_il} semées ?"
+answer = "t"
+unit = "graines"
+hints = ["{r} rangs de {g} graines."]
+steps = ["{r} × {g} = {t} graines."]
+
+[[q]]
+id = "maison-ampoules"
+skill = "mult10"
+levels = [1, 2]
+vars = { n = "2..9" }
+pick = [{ k = 10, obj = "ampoules", boite = "boîtes de 10 ampoules", de = "d'ampoules" }, { k = 100, obj = "clous", boite = "sachets de 100 clous", de = "de clous" }, { k = 1000, obj = "feuilles", boite = "ramettes de 1 000 feuilles", de = "de feuilles" }]
+calc = { t = "n * k" }
+text = "Pour la maison, on achète {n} {boite}. Combien {de} cela fait-il en tout ?"
+answer = "t"
+unit = "{obj}"
+hints = ["Multiplier par {k}, c'est ajouter des zéros."]
+steps = ["{n} × {k} = {t}."]
+
+[[q]]
+id = "maison-facture-eau"
+skill = "decimaux"
+levels = [4, 5]
+vars = { m = "4..15", p = [3.5, 4, 4.5] }
+calc = { t = "m * p" }
+text = "Ce mois-ci, la maison a consommé {m} m³ d'eau. Un mètre cube coûte {p} €. Combien coûte l'eau consommée ?"
+answer = "t"
+decimals = 2
+unit = "€"
+hints = ["Multiplie la quantité par le prix d'un mètre cube."]
+steps = ["{m} × {p:€} = {t:€}."]

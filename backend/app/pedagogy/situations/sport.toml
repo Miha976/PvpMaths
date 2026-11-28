@@ -1,0 +1,162 @@
+theme = "sport"
+
+[[q]]
+id = "sport-foot-buts"
+skill = "addition"
+levels = [1, 2]
+vars = { a = { 1 = "2..4", 2 = "3..9" }, b = { 1 = "2..5", 2 = "4..9" }, c = { 1 = "2..3", 2 = "2..8" }, nom = "@prenom" }
+calc = { ab = "a + b", t = "a + b + c" }
+text = "Pendant le tournoi, l'équipe de {nom} marque {a} buts au premier match, {b} au deuxième et {c} au troisième. Combien de buts en tout ?"
+answer = "t"
+unit = "buts"
+hints = ["Additionne les buts des deux premiers matchs, puis ajoute le troisième."]
+steps = ["{a} + {b} = {ab}", "{ab} + {c} = {t} buts."]
+
+[[q]]
+id = "sport-basket-points"
+skill = "problemes"
+levels = [2, 3]
+vars = { n3 = "2..6", n2 = "2..9", lf = "2..5", nom = "@prenom" }
+calc = { p3 = "3 * n3", p2 = "2 * n2", t = "3 * n3 + 2 * n2 + lf" }
+text = "Au basket, {nom} réussit {n3} paniers à 3 points, {n2} paniers à 2 points et {lf} lancers francs à 1 point. Combien de points a-t-{nom_il} marqués ?"
+answer = "t"
+unit = "points"
+hints = ["Calcule les points de chaque sorte de panier, puis additionne."]
+steps = ["Paniers à 3 points : {n3} × 3 = {p3}.", "Paniers à 2 points : {n2} × 2 = {p2}.", "Total : {p3} + {p2} + {lf} = {t} points."]
+
+[[q]]
+id = "sport-100m-ecart"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { t1 = "13..17.5 step 0.01", d = "0.08..1.9 step 0.01", a = "@prenom", b = "@prenom" }
+calc = { t2 = "t1 + d" }
+text = "Au 100 mètres, {a} court en {t1:2} secondes et {b} en {t2:2} secondes. Combien de secondes d'écart y a-t-il entre leurs deux temps ?"
+answer = "d"
+decimals = 2
+unit = "s"
+hints = ["Soustrais le plus petit temps du plus grand.", "Aligne bien les virgules."]
+steps = ["{t2:2} − {t1:2} = {d:2} s."]
+
+[[q]]
+id = "sport-piscine-longueurs"
+skill = "problemes"
+levels = [2, 3]
+vars = { L = [25, 50], n = "4..16", nom = "@prenom" }
+calc = { t = "L * n" }
+text = "La piscine mesure {L} mètres de long. À l'entraînement, {nom} nage {n} longueurs. Combien de mètres a-t-{nom_il} nagés ?"
+answer = "t"
+unit = "m"
+hints = ["Chaque longueur fait {L} m.", "{n} longueurs, c'est {n} fois {L} m."]
+steps = ["{n} × {L} = {t} m."]
+
+[[q]]
+id = "sport-course-fraction"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { den = [3, 4, 5], k = "2..6", num = "1..4", nom = "@prenom" }
+calc = { d = "den * k", fait = "d * num / den", reste = "d - d * num / den" }
+when = "num < den"
+text = "Une course à pied mesure {d} km. {nom} a déjà parcouru les {num}/{den} du parcours. Combien de kilomètres a-t-{nom_il} déjà faits ?"
+answer = "fait"
+unit = "km"
+hints = ["Cherche d'abord 1/{den} de {d} km."]
+steps = ["1/{den} de {d} km = {d} ÷ {den} = {k} km.", "{num}/{den} de {d} km = {num} × {k} = {fait} km (il reste {reste} km)."]
+
+[[q]]
+id = "sport-velo-vitesse"
+skill = "proportion"
+levels = [4, 5]
+vars = { v = [12, 15, 16, 18, 20, 24], m = [15, 20, 30, 45, 90], nom = "@prenom" }
+calc = { d = "v * m / 60" }
+when = "(v * m) % 60 == 0"
+text = "À vélo, {nom} roule à {v} km/h. Combien de kilomètres parcourt-{nom_il} en {m} minutes ?"
+answer = "d"
+unit = "km"
+hints = ["{v} km/h veut dire {v} km en 60 minutes.", "{m} minutes, c'est quelle fraction de 60 minutes ?"]
+steps = ["En 60 min, {nom} fait {v} km.", "En {m} min : {v} × {m} ÷ 60 = {d} km."]
+
+[[q]]
+id = "sport-stade-places"
+skill = "posees"
+levels = [3, 4]
+vars = { r = { 3 = "112..498", 4 = "112..389" }, p = { 3 = "3..9", 4 = "12..48" } }
+calc = { t = "r * p" }
+text = "Une tribune du stade compte {r} rangées de {p} sièges. Combien de spectateurs peut-elle accueillir ?"
+answer = "t"
+unit = "spectateurs"
+hints = ["Pose la multiplication {r} × {p}."]
+steps = ["{r} × {p} = {t} places."]
+
+[[q]]
+id = "sport-trail-plus-rapide"
+skill = "mesures"
+levels = [3, 4]
+vars = { a = "@prenom", b = "@prenom", c = "@prenom", t1 = "48..95", t2 = "48..95", t3 = "48..95" }
+when = "t1 != t2 and t1 != t3 and t2 != t3 and (t1 >= 60 or t2 >= 60 or t3 >= 60) and (t1 < 60 or t2 < 60 or t3 < 60)"
+calc = { best = "min(t1, t2, t3)" }
+text = "Au cross du collège, {a} met {t1:d}, {b} met {t2:d} et {c} met {t3:d}. Qui est arrivé en premier ?"
+choices = ["{a}", "{b}", "{c}"]
+correct = "0 if t1 < t2 and t1 < t3 else (1 if t2 < t3 else 2)"
+hints = ["Convertis tous les temps en minutes : 1 h = 60 min.", "Le premier arrivé est celui qui met le moins de temps."]
+steps = ["En minutes : {a} {t1} min, {b} {t2} min, {c} {t3} min.", "Le plus petit temps est {best} min."]
+
+[[q]]
+id = "sport-saut-hauteur"
+skill = "mesures"
+levels = [2, 3]
+vars = { h = "0.85..1.45 step 0.05", nom = "@prenom" }
+calc = { cm = "h * 100" }
+text = "Au saut en hauteur, {nom} franchit la barre à {h} m. Combien de centimètres cela fait-il ?"
+answer = "cm"
+unit = "cm"
+hints = ["1 m = 100 cm"]
+steps = ["1 m = 100 cm, donc {h} m = {h} × 100 = {cm} cm."]
+
+[[q]]
+id = "sport-tournoi-matchs"
+skill = "problemes"
+levels = [5]
+vars = { e = "4..8" }
+calc = { e1 = "e - 1", p = "e * (e - 1)", t = "e * (e - 1) / 2" }
+text = "Dans un tournoi de {e} équipes, chaque équipe affronte une fois chacune des autres. Combien de matchs faut-il organiser ?"
+answer = "t"
+unit = "matchs"
+hints = ["Contre combien d'équipes chaque équipe joue-t-elle ?", "Attention : un match A contre B est le même que B contre A."]
+steps = ["Chaque équipe joue {e1} matchs : {e} × {e1} = {p}.", "Mais chaque match est compté deux fois (une fois pour chaque équipe) : {p} ÷ 2 = {t} matchs."]
+
+[[q]]
+id = "sport-championnat-points"
+skill = "problemes"
+levels = [3, 4]
+vars = { v = "3..12", n = "2..8", d = "2..6" }
+calc = { pv = "3 * v", t = "3 * v + n" }
+text = "Au championnat, une victoire rapporte 3 points, un match nul 1 point et une défaite 0 point. L'équipe compte {v} victoires, {n} nuls et {d} défaites. Combien a-t-elle de points ?"
+answer = "t"
+unit = "points"
+hints = ["Les défaites ne rapportent rien.", "Calcule les points des victoires, puis ajoute les nuls."]
+steps = ["Victoires : {v} × 3 = {pv} points.", "Nuls : {n} × 1 = {n} points ; défaites : 0 point.", "Total : {pv} + {n} = {t} points."]
+
+[[q]]
+id = "sport-marathon-relais"
+skill = "decimaux"
+levels = [4, 5]
+vars = { n = [2, 4, 5], d = "4..12 step 0.5" }
+calc = { total = "n * d" }
+text = "Une course en relais se court à {n} coureurs. Chaque coureur fait {d} km. Quelle est la longueur totale de la course ?"
+answer = "total"
+decimals = 1
+unit = "km"
+hints = ["Multiplie sans la virgule, puis replace-la."]
+steps = ["{n} × {d} = {total} km."]
+
+[[q]]
+id = "sport-gourdes"
+skill = "tables"
+levels = [4, 5]
+vars = { e = "6..9", g = "6..9" }
+calc = { t = "e * g" }
+text = "Pour la sortie vélo, chaque club apporte {g} gourdes. {e} clubs participent. Combien de gourdes y a-t-il en tout ?"
+answer = "t"
+unit = "gourdes"
+hints = ["Table de {g}."]
+steps = ["{e} × {g} = {t} gourdes."]

@@ -1,0 +1,150 @@
+theme = "jeux"
+
+[[q]]
+id = "jeux-xp-monstres"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { x = [5, 10, 15, 20, 25], t = "40..240", nom = "@prenom" }
+calc = { n = "plafond(t / x)", pleins = "t // x", reste = "t % x" }
+when = "t % x >= 2"
+text = "Dans son jeu, {nom} gagne {x} points d'expérience par monstre vaincu. {nom_Il} a besoin de {t} points pour passer au niveau suivant. Combien de monstres doit-{nom_il} battre au minimum ?"
+answer = "n"
+unit = "monstres"
+hints = ["Combien de fois {x} dans {t} ?", "S'il manque quelques points, il faut un monstre de plus."]
+steps = ["{t} ÷ {x} = {pleins}, il reste {reste} points.", "Il faut un monstre de plus pour les derniers points : {n} monstres."]
+
+[[q]]
+id = "jeux-cle-usb"
+skill = "mult10"
+levels = [3, 4, 5]
+vars = { m = [100, 200, 250, 500], g = "1..8" }
+calc = { mo = "g * 1000", n = "g * 1000 / m" }
+text = "Une vidéo pèse {m} Mo. Combien de vidéos peut-on mettre sur une clé USB de {g} Go ? (1 Go = 1 000 Mo)"
+answer = "n"
+unit = "vidéos"
+hints = ["Convertis d'abord les Go en Mo."]
+steps = ["{g} Go = {mo} Mo.", "{mo} ÷ {m} = {n} vidéos."]
+
+[[q]]
+id = "jeux-temps-ecran"
+skill = "mesures"
+levels = [3, 4]
+vars = { m = [20, 25, 30, 35, 40, 45], j = "3..7", nom = "@prenom" }
+calc = { t = "m * j", f1 = "m * j + 60", f2 = "m * j - 30" }
+when = "m * j > 90"
+text = "{nom} joue {m} minutes à la console chaque jour pendant {j} jours. Combien de temps a-t-{nom_il} joué en tout ?"
+choices = ["{t:d}", "{f1:d}", "{f2:d}"]
+correct = 0
+hints = ["Calcule le total en minutes, puis convertis : 60 min = 1 h."]
+steps = ["{m} × {j} = {t} minutes.", "{t} min = {t:d}."]
+
+[[q]]
+id = "jeux-cartes-distribution"
+skill = "tables"
+levels = [5]
+vars = { j = "3..9", k = "4..9" }
+calc = { t = "j * k" }
+text = "On distribue {t} cartes à {j} joueurs, et chacun en reçoit autant. Combien de cartes chaque joueur reçoit-il ?"
+answer = "k"
+unit = "cartes"
+hints = ["{j} × ? = {t}"]
+steps = ["On cherche combien de fois {j} dans {t}.", "{j} × {k} = {t}, donc {k} cartes chacun."]
+
+[[q]]
+id = "jeux-lego"
+skill = "posees"
+levels = [2]
+vars = { n = "1200..4500", a = "350..1150", nom = "@prenom" }
+calc = { r = "n - a" }
+text = "La boîte LEGO de {nom} contient {n} pièces. {nom_Il} en a déjà assemblé {a}. Combien de pièces lui reste-t-il à assembler ?"
+answer = "r"
+unit = "pièces"
+hints = ["Pose la soustraction en alignant les unités."]
+steps = ["{n} − {a} = {r} pièces."]
+
+[[q]]
+id = "jeux-score-bonus"
+skill = "problemes"
+levels = [4, 5]
+vars = { p = [5, 10, 20, 25], n = "6..18", m = [2, 3] }
+calc = { base = "p * n", t = "p * n * m" }
+text = "Dans un jeu de plateforme, chaque pièce rapporte {p} points. À la fin du niveau, un bonus multiplie le score par {m}. {n} pièces ont été ramassées. Quel est le score final ?"
+answer = "t"
+unit = "points"
+hints = ["Calcule d'abord le score des pièces, puis applique le bonus."]
+steps = ["Score des pièces : {n} × {p} = {base}.", "Avec le bonus : {base} × {m} = {t} points."]
+
+[[q]]
+id = "jeux-plateau-cases"
+skill = "tables"
+levels = [2, 3, 4]
+vars = { l = { 2 = "3..5", 3 = "6..9", 4 = "7..9" }, c = { 2 = "4..9", 4 = "6..9" } }
+calc = { t = "l * c" }
+text = "Un plateau de jeu a {l} lignes et {c} colonnes de cases. Combien de cases y a-t-il ?"
+answer = "t"
+unit = "cases"
+hints = ["{l} lignes de {c} cases."]
+steps = ["{l} × {c} = {t} cases."]
+
+[[q]]
+id = "jeux-batterie"
+skill = "proportion"
+levels = [2, 3]
+vars = { p = [5, 10, 15, 20, 25], k = "2..8" }
+calc = { b = "p * k" }
+when = "p * k <= 100"
+text = "La batterie de la console portable est à {b} %. Elle perd {p} % par heure de jeu. Combien d'heures peut-on encore jouer ?"
+answer = "k"
+unit = "heures"
+hints = ["Combien de fois {p} % dans {b} % ?"]
+steps = ["{b} ÷ {p} = {k} heures."]
+
+[[q]]
+id = "jeux-telechargement"
+skill = "proportion"
+levels = [4]
+vars = { v = [5, 8, 12, 15, 20, 25], s = "12..60" }
+calc = { g = "v * s" }
+text = "Un jeu de {g} Mo se télécharge à {v} Mo par seconde. Combien de secondes faut-il attendre ?"
+answer = "s"
+unit = "s"
+hints = ["Chaque seconde, {v} Mo arrivent.", "Combien de fois {v} dans {g} ?"]
+steps = ["{g} ÷ {v} = {s} secondes."]
+
+[[q]]
+id = "jeux-installation-fraction"
+skill = "fractions"
+levels = [2, 3]
+vars = { den = [4, 5, 10], num = "1..9", k = "2..4" }
+calc = { cases = "den * k", pleines = "num * k" }
+when = "num < den and pgcd(num, den) == 1"
+text = "La barre de chargement compte {cases} petites cases. L'installation est arrivée aux {num}/{den}. Combien de cases sont remplies ?"
+answer = "pleines"
+unit = "cases"
+hints = ["Cherche combien de cases font 1/{den} de la barre."]
+steps = ["1/{den} de {cases} cases = {k} cases.", "{num}/{den} = {num} × {k} = {pleines} cases."]
+
+[[q]]
+id = "jeux-des-probables"
+skill = "addition"
+levels = [1, 2]
+vars = { a = "1..6", b = "1..6", c = "1..6", nom = "@prenom" }
+calc = { t = "a + b + c", ab = "a + b" }
+text = "{nom} lance trois dés et obtient {a}, {b} et {c}. De combien de cases avance son pion ?"
+answer = "t"
+unit = "cases"
+hints = ["Additionne les deux premiers dés, puis le troisième."]
+steps = ["{a} + {b} = {ab}", "{ab} + {c} = {t} cases."]
+
+[[q]]
+id = "jeux-niveaux-vrai-faux"
+skill = "tables"
+levels = [3, 4]
+vars = { e = "6..9", n = "4..9", erreur = [0, 1], nom = "@prenom" }
+calc = { juste = "e * n", dit = "e * n if erreur == 0 else e * n + e" }
+text = "Chaque niveau du jeu contient {e} étoiles. {nom} a terminé {n} niveaux en ramassant toutes les étoiles. {nom_Il} annonce : « J'ai {dit} étoiles ! » Vrai ou faux ?"
+choices = ["Vrai", "Faux"]
+ordered = true
+correct = "0 if dit == juste else 1"
+hints = ["{n} niveaux de {e} étoiles."]
+steps = ["{n} × {e} = {juste} étoiles.", "{nom} annonce {dit}."]

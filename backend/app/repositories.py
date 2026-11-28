@@ -94,6 +94,7 @@ class Repository:
             return None
         profile = dict(row)
         profile.pop("token_hash", None)
+        profile.pop("recent_templates", None)
         skills = []
         for key, skill in SKILLS.items():
             st = self.get_skill_state(pid, key)
@@ -157,6 +158,21 @@ class Repository:
         self.db.execute(
             "UPDATE profiles SET duels_played = duels_played + 1, duels_won = duels_won + ? WHERE id = ?",
             (1 if won else 0, pid))
+
+    # ------------------------------------------------- situations déjà vues
+    RECENT_MAX = 80  # ≈ 8 séances d'entraînement sans revoir la même situation
+
+    def recent_templates(self, pid: int) -> list[str]:
+        row = self.db.one("SELECT recent_templates FROM profiles WHERE id = ?", (pid,))
+        try:
+            return json.loads(row["recent_templates"]) if row and row["recent_templates"] else []
+        except ValueError:
+            return []
+
+    def remember_template(self, pid: int, template: str) -> None:
+        recent = [t for t in self.recent_templates(pid) if t != template] + [template]
+        self.db.execute("UPDATE profiles SET recent_templates = ? WHERE id = ?",
+                        (json.dumps(recent[-self.RECENT_MAX:]), pid))
 
     # -------------------------------------------------------------- progression
     def get_skill_state(self, pid: int, skill: str) -> SkillState:

@@ -1,8 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
-import { SKILL_LABELS } from '../../models/catalog';
+import { REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS } from '../../models/catalog';
 import type { PracticeMode, SkillKey } from '../../models/types';
 import { usePracticeVM, type PracticeVM } from '../../viewmodels/usePracticeVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
+import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
 import { Keypad } from '../components/Keypad';
 import { QuestionView } from '../components/QuestionView';
@@ -19,7 +20,7 @@ const TITLES: Record<PracticeMode, string> = {
 export function PracticeScreen() {
   const { mode = 'training', skill } = useParams<{ mode: PracticeMode; skill?: string }>();
   const vm = usePracticeVM(mode as PracticeMode, skill);
-  const skillLabel = skill && skill !== 'auto' ? SKILL_LABELS[skill as SkillKey]?.label : null;
+  const skillLabel = skill === REAL_LIFE ? REAL_LIFE_LABEL : skill && skill !== 'auto' ? SKILL_LABELS[skill as SkillKey]?.label : null;
 
   return (
     <Screen wide>
@@ -73,7 +74,7 @@ function Board({ vm }: { vm: PracticeVM }) {
     <div className="mt-4 grid gap-5 lg:mt-8 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-10">
       <section className="sheet flex flex-col gap-6 p-5 sm:p-8" aria-live="polite">
         <QuestionView question={q} />
-        <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />
+        {!q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
 
         {answering && vm.hintsShown > 0 && (
           <ul className="flex flex-col gap-2">
@@ -105,7 +106,21 @@ function Board({ vm }: { vm: PracticeVM }) {
       </section>
 
       <section className="flex flex-col gap-3">
-        {answering ? (
+        {q.choices ? (
+          <>
+            <ChoicePad choices={q.choices} onPick={vm.pick} disabled={!answering} picked={vm.picked} correct={vm.correctIndex} />
+            {answering && vm.canShowHint && (
+              <button type="button" className="btn btn-ghost self-center text-base" onClick={vm.showHint}>
+                💡 Un indice ? <span className="font-normal">(moins d’XP)</span>
+              </button>
+            )}
+            {!answering && vm.mode !== 'chrono' && (
+              <button type="button" className="btn btn-primary w-full text-xl" onClick={() => void vm.next()} autoFocus>
+                Question suivante
+              </button>
+            )}
+          </>
+        ) : answering ? (
           <>
             <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />
             {vm.canShowHint && (

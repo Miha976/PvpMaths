@@ -1,0 +1,122 @@
+theme = "espace"
+
+[[q]]
+id = "espace-annee-planetes"
+skill = "addition"
+levels = [4, 5]
+pick = [{ p = "Mercure", j = 88 }, { p = "Vénus", j = 225 }, { p = "Mars", j = 687 }]
+calc = { ecart = "abs(365 - j)", cmp = "'plus longue' if j > 365 else 'plus courte'" }
+text = "Une année sur {p} dure environ {j} jours terrestres, et une année sur Terre 365 jours. Quelle est la différence, en jours ?"
+answer = "ecart"
+unit = "jours"
+hints = ["Soustrais le plus petit nombre du plus grand."]
+steps = ["Une année sur {p} est {cmp} qu'une année sur Terre.", "Différence : {ecart} jours."]
+
+[[q]]
+id = "espace-compte-a-rebours"
+skill = "mesures"
+levels = [2, 3]
+vars = { m = "1..9", s = "5..55 step 5" }
+calc = { m60 = "m * 60", t = "m * 60 + s" }
+text = "Le compte à rebours du décollage indique {m} min {s} s. Combien de secondes reste-t-il avant le décollage ?"
+answer = "t"
+unit = "s"
+hints = ["1 minute = 60 secondes."]
+steps = ["{m} min = {m} × 60 = {m60} s.", "{m60} + {s} = {t} s."]
+
+[[q]]
+id = "espace-iss-tours"
+skill = "proportion"
+levels = [4, 5]
+vars = { h = [3, 6, 9, 12, 24] }
+calc = { minutes = "h * 60", tours = "h * 60 / 90" }
+text = "La Station spatiale internationale fait le tour de la Terre en environ 90 minutes. Combien de tours fait-elle en {h} heures ?"
+answer = "tours"
+unit = "tours"
+hints = ["Convertis {h} heures en minutes.", "Combien de fois 90 minutes dans ce total ?"]
+steps = ["{h} h = {h} × 60 = {minutes} min.", "{minutes} ÷ 90 = {tours} tours."]
+
+[[q]]
+id = "espace-balance-lune"
+skill = "fractions"
+levels = [3, 4]
+vars = { p = "60..180 step 6" }
+calc = { l = "p / 6" }
+text = "Sur la Lune, une balance affiche environ 6 fois moins que sur la Terre. Un astronaute avec sa combinaison affiche {p} kg sur la Terre. Combien la balance afficherait-elle sur la Lune ?"
+answer = "l"
+unit = "kg"
+hints = ["6 fois moins, c'est diviser par 6 (prendre 1/6)."]
+steps = ["{p} ÷ 6 = {l} kg."]
+
+[[q]]
+id = "espace-lumiere"
+skill = "mult10"
+levels = [3, 4, 5]
+vars = { s = "2..9" }
+calc = { d = "300000 * s", d_court = "3 * s" }
+text = "La lumière parcourt environ 300 000 km en une seconde. Quelle distance parcourt-elle en {s} secondes ?"
+answer = "d"
+unit = "km"
+hints = ["Calcule 3 × {s}, puis ajoute les zéros."]
+steps = ["3 × {s} = {d_court}, puis on ajoute 5 zéros.", "300 000 × {s} = {d} km."]
+
+[[q]]
+id = "espace-mission-eau"
+skill = "posees"
+levels = [3]
+vars = { l = "2..4", j = "120..365" }
+calc = { t = "l * j" }
+text = "Pendant une mission, un astronaute boit environ {l} litres d'eau par jour. Combien de litres faut-il prévoir pour une mission de {j} jours ?"
+answer = "t"
+unit = "L"
+hints = ["Pose {j} × {l}."]
+steps = ["{j} × {l} = {t} L."]
+
+[[q]]
+id = "espace-fusee-etages"
+skill = "problemes"
+levels = [3, 4]
+vars = { e1 = "30..50", e2 = "12..25", e3 = "5..12" }
+calc = { t = "e1 + e2 + e3", sans1 = "e2 + e3" }
+text = "Une fusée a trois étages qui mesurent {e1} m, {e2} m et {e3} m. Après le largage du premier étage, quelle hauteur mesure encore la fusée ?"
+answer = "sans1"
+unit = "m"
+hints = ["Le premier étage s'est détaché : il ne reste que les deux autres."]
+steps = ["Hauteur totale au départ : {e1} + {e2} + {e3} = {t} m.", "Sans le premier étage : {e2} + {e3} = {sans1} m."]
+
+[[q]]
+id = "espace-satellites-decimaux"
+skill = "decimaux"
+levels = [4, 5]
+vars = { a = "0.8..2.5 step 0.1", b = "0.05..0.45 step 0.05" }
+calc = { t = "a + b" }
+text = "Un petit satellite a une masse de {a} t et son panneau solaire de {b} t. Quelle masse la fusée doit-elle emporter en tout, en tonnes ?"
+answer = "t"
+decimals = 2
+unit = "t"
+hints = ["Aligne les virgules : {a} = {a}0 si besoin."]
+steps = ["{a} + {b} = {t} t."]
+
+[[q]]
+id = "espace-age-mars"
+skill = "problemes"
+levels = [5]
+vars = { a = [4, 6, 8, 10, 12] }
+calc = { m = "a / 2" }
+text = "Une année sur Mars dure presque 2 années terrestres. Environ quel âge « martien » aurait un enfant de {a} ans ?"
+answer = "m"
+unit = "ans"
+hints = ["Combien d'années martiennes tiennent dans {a} années terrestres ?"]
+steps = ["1 année martienne ≈ 2 années terrestres.", "{a} ÷ 2 = {m} ans martiens."]
+
+[[q]]
+id = "espace-planetes-ordre"
+skill = "posees"
+levels = [2, 3]
+pick = [{ a = "Mercure", da = 58, b = "Vénus", db = 108 }, { a = "Vénus", da = 108, b = "la Terre", db = 150 }, { a = "la Terre", da = 150, b = "Mars", db = 228 }, { a = "Mars", da = 228, b = "Jupiter", db = 778 }, { a = "Jupiter", da = 778, b = "Saturne", db = 1434 }]
+calc = { e = "db - da" }
+text = "En moyenne, {a} est à {da} millions de km du Soleil et {b} à {db} millions de km. Combien de millions de kilomètres séparent leurs orbites ?"
+answer = "e"
+unit = "millions de km"
+hints = ["Soustrais la plus petite distance de la plus grande."]
+steps = ["{db} − {da} = {e} millions de km."]

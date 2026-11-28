@@ -1,0 +1,151 @@
+theme = "nature"
+
+[[q]]
+id = "nature-pattes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = { 1 = "2..5", 2 = "3..9", 3 = "6..10" } }
+pick = [{ animal = "araignées", un = "Une araignée", lieu = "Dans le grenier", p = 8, mot = "pattes" }, { animal = "fourmis", un = "Une fourmi", lieu = "Sur la table du pique-nique", p = 6, mot = "pattes" }, { animal = "chiens", un = "Un chien", lieu = "Au parc", p = 4, mot = "pattes" }, { animal = "pieuvres", un = "Une pieuvre", lieu = "Dans le lagon", p = 8, mot = "bras" }, { animal = "étoiles de mer", un = "Une étoile de mer", lieu = "Sur les rochers", p = 5, mot = "bras" }]
+calc = { t = "n * p" }
+text = "{lieu}, on compte {n} {animal}. {un} a {p} {mot}. Combien de {mot} en tout ?"
+answer = "t"
+unit = "{mot}"
+hints = ["Table de {p}."]
+steps = ["{n} × {p} = {t} {mot}."]
+
+[[q]]
+id = "nature-ferme-pattes"
+skill = "problemes"
+levels = [2, 3]
+vars = { a = "2..9", b = "2..7" }
+pick = [{ deux = "poules", quatre = "chèvres" }, { deux = "canards", quatre = "lapins" }, { deux = "oies", quatre = "moutons" }]
+calc = { pa = "2 * a", pb = "4 * b", t = "2 * a + 4 * b" }
+text = "À la ferme, il y a {a} {deux} et {b} {quatre}. Combien de pattes y a-t-il en tout ?"
+answer = "t"
+unit = "pattes"
+hints = ["Les {deux} ont 2 pattes, les {quatre} en ont 4."]
+steps = ["Les {deux} : {a} × 2 = {pa} pattes.", "Les {quatre} : {b} × 4 = {pb} pattes.", "Total : {pa} + {pb} = {t} pattes."]
+
+[[q]]
+id = "nature-colibri"
+skill = "mult10"
+levels = [2, 3]
+vars = { b = [50, 60, 70, 80], s = [10, 20, 30, 100] }
+calc = { t = "b * s" }
+text = "Un colibri peut battre des ailes {b} fois par seconde. Combien de battements fait-il en {s} secondes ?"
+answer = "t"
+unit = "battements"
+hints = ["Multiplier par {s}, c'est multiplier par un chiffre puis ajouter des zéros."]
+steps = ["{b} × {s} = {t} battements."]
+
+[[q]]
+id = "nature-bambou"
+skill = "mesures"
+levels = [3, 4]
+vars = { c = "20..60 step 5", j = "3..9" }
+calc = { cm = "c * j", m = "c * j / 100" }
+text = "Certains bambous peuvent pousser de {c} cm par jour. De combien de mètres un bambou pousse-t-il en {j} jours ?"
+answer = "m"
+decimals = 2
+unit = "m"
+hints = ["Calcule d'abord en centimètres.", "Puis convertis : 100 cm = 1 m."]
+steps = ["{c} × {j} = {cm} cm.", "{cm} cm = {m} m."]
+
+[[q]]
+id = "nature-tortues-mer"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { den = [4, 5, 10], num = "1..3", k = "8..30" }
+calc = { o = "den * k", arr = "den * k * num / den" }
+when = "num < den and pgcd(num, den) == 1"
+text = "Sur une plage de Mayotte, {o} bébés tortues sortent du sable. Les {num}/{den} d'entre eux atteignent la mer cette nuit. Combien de bébés tortues atteignent la mer ?"
+answer = "arr"
+unit = "tortues"
+hints = ["Cherche d'abord 1/{den} de {o}."]
+steps = ["1/{den} de {o} = {o} ÷ {den} = {k}.", "{num}/{den} de {o} = {num} × {k} = {arr} tortues."]
+
+[[q]]
+id = "nature-ruche-pots"
+skill = "mesures"
+levels = [3, 4]
+vars = { k = "5..25", pot = [250, 500] }
+calc = { g = "k * 1000", n = "k * 1000 / pot" }
+text = "Une ruche a produit {k} kg de miel cette année. Combien de pots de {pot} g peut-on remplir ?"
+answer = "n"
+unit = "pots"
+hints = ["1 kg = 1 000 g"]
+steps = ["{k} kg = {g} g.", "{g} ÷ {pot} = {n} pots."]
+
+[[q]]
+id = "nature-manguiers"
+skill = "tables"
+levels = [1, 2, 3, 4]
+vars = { r = { 1 = [2, 5, 10], 2 = "3..5", 3 = "6..9", 4 = "6..9" }, n = { 1 = "2..9", 4 = "6..9" } }
+calc = { t = "r * n" }
+text = "Dans le verger, on a planté {r} rangées de {n} manguiers. Combien de manguiers y a-t-il ?"
+answer = "t"
+unit = "manguiers"
+hints = ["{r} rangées de {n} : quelle multiplication ?"]
+steps = ["{r} × {n} = {t} manguiers."]
+
+[[q]]
+id = "nature-elephant-estimation"
+skill = "problemes"
+levels = [4, 5]
+vars = { k = [100, 150, 200] }
+calc = { exact = "k * 365", r = "round(k * 365 / 1000) * 1000", r10 = "round(k * 365 / 1000) * 10000", rdiv = "round(k * 365 / 1000) * 100" }
+text = "Un éléphant mange environ {k} kg de végétaux par jour. Environ combien en mange-t-il en un an ?"
+choices = ["environ {r} kg", "environ {r10} kg", "environ {rdiv} kg"]
+correct = 0
+hints = ["Une année compte 365 jours, c'est presque 400 jours… ou un peu plus de 300."]
+steps = ["{k} × 365 = {exact} kg.", "C'est environ {r} kg, soit plusieurs dizaines de tonnes !"]
+
+[[q]]
+id = "nature-temperature"
+skill = "addition"
+levels = [2, 3]
+vars = { m = "12..24", d = "4..15" }
+calc = { a = "m + d" }
+text = "Ce matin, le thermomètre indique {m} °C. Cet après-midi, il indique {a} °C. De combien de degrés la température a-t-elle augmenté ?"
+answer = "d"
+unit = "°C"
+hints = ["Combien faut-il ajouter à {m} pour arriver à {a} ?"]
+steps = ["{a} − {m} = {d} °C."]
+
+[[q]]
+id = "nature-migration"
+skill = "posees"
+levels = [2]
+vars = { t = "4200..9800", f = "1350..3900" }
+calc = { r = "t - f" }
+text = "Un oiseau migrateur doit parcourir {t} km. Il en a déjà parcouru {f}. Combien de kilomètres lui reste-t-il ?"
+answer = "r"
+unit = "km"
+hints = ["Pose la soustraction, le plus grand nombre en haut."]
+steps = ["{t} − {f} = {r} km."]
+
+[[q]]
+id = "nature-guepard-comparaison"
+skill = "proportion"
+levels = [3, 4]
+pick = [{ a = "le guépard", va = 100, b = "un humain", vb = 25 }, { a = "le lièvre", va = 60, b = "l'éléphant", vb = 30 }, { a = "le cheval", va = 60, b = "un humain", vb = 20 }, { a = "le guépard", va = 100, b = "l'éléphant", vb = 25 }]
+calc = { k = "va / vb" }
+text = "En pointe, {a} peut courir à environ {va} km/h et {b} à environ {vb} km/h. Combien de fois plus vite court {a} ?"
+answer = "k"
+unit = "fois plus vite"
+hints = ["Combien de fois {vb} dans {va} ?"]
+steps = ["{va} ÷ {vb} = {k}.", "Donc {a} court environ {k} fois plus vite."]
+
+[[q]]
+id = "nature-arrosage-vrai-faux"
+skill = "fractions"
+levels = [2, 3]
+vars = { n = [12, 16, 20, 24], erreur = [0, 1], nom = "@prenom" }
+pick = [{ frac = "la moitié", d = 2 }, { frac = "le quart", d = 4 }]
+calc = { juste = "n / d", dit = "n / d if erreur == 0 else n / d + 2" }
+text = "Le potager compte {n} plants de tomates. {nom} en a arrosé {frac}. {nom_Il} dit : « J'en ai arrosé {dit}. » A-t-{nom_il} raison ?"
+choices = ["Oui", "Non"]
+ordered = true
+correct = "0 if dit == juste else 1"
+hints = ["{frac} de {n}, c'est {n} ÷ {d}."]
+steps = ["{nom} a arrosé {frac} de {n} plants : {n} ÷ {d} = {juste}.", "{nom} dit {dit}."]

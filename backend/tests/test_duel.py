@@ -89,3 +89,28 @@ def test_cannot_join_with_someone_elses_profile(app, make_profile, public):
     c = sio.test_client(app)
     r = c.emit("room:create", {"profileId": a["id"], "token": "MAUVAISCODE1"}, callback=True)
     assert r["ok"] is (not public)
+
+
+def test_themed_duel_uses_only_that_theme(app, make_profile):
+    sio = app.extensions["pvpmaths"]["socketio"]
+    rooms = app.extensions["pvpmaths"]["rooms"]
+    a, b = make_profile("Jade"), make_profile("Hugo")
+    ca, cb = sio.test_client(app), sio.test_client(app)
+    code = ca.emit("room:create", {"profileId": a["id"], "token": a["token"],
+                                   "settings": {"rounds": 5, "roundTime": 10, "theme": "espace", "skill": "vraie-vie"}},
+                   callback=True)["code"]
+    cb.emit("room:join", {"code": code, "profileId": b["id"], "token": b["token"]}, callback=True)
+    room = rooms.rooms[code]
+    assert room.settings["theme"] == "espace" and room.settings["skill"] == "vraie-vie"
+    assert ca.emit("room:start", {}, callback=True)["ok"]
+    themes = set()
+    for rnd in range(5):
+        assert _wait(lambda: room.status == "question" and room.round_index == rnd + 1)
+        themes.add(room.question.theme)
+        ca.emit("round:answer", {"answer": "0"}, callback=True)
+        cb.emit("round:answer", {"answer": "0"}, callback=True)
+        assert _wait(lambda: room.status in ("reveal", "finished") or room.round_index > rnd + 1)
+    assert _wait(lambda: room.status == "finished")
+    assert _wait(lambda: any(e["name"] == "game:over" for e in ca.get_received()))
+    assert themes == {"espace"} and len(set(room.recent)) == 5
+    assert ca.emit("room:settings", {"settings": {"theme": "inconnu"}}, callback=True)["ok"] is False  # partie finie/en cours

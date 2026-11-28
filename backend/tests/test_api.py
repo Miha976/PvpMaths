@@ -1,9 +1,10 @@
+from app.pedagogy.generators import SKILLS
 from tests.conftest import auth
 
 
 def test_profile_lifecycle(client, make_profile, public):
     p = make_profile("Anli")
-    assert p["pseudo"] == "Anli" and len(p["skills"]) == 7 and p["level"] == 1
+    assert p["pseudo"] == "Anli" and len(p["skills"]) == len(SKILLS) and p["level"] == 1
     assert len(p["token"]) == 12 and "token_hash" not in p
     dup = client.post("/api/profiles", json={"pseudo": "anli"})
     # à la maison, pseudos uniques ; en ligne, des inconnus peuvent avoir le même pseudo
@@ -104,3 +105,39 @@ def test_server_info_and_spa_fallback(client):
     info = client.get("/api/server-info").json
     assert info["port"] and isinstance(info["urls"], list) and "public" in info
     assert client.get("/api/skills").json[0]["key"] == "addition"
+
+
+def test_real_life_training_does_not_repeat_situations(app, client, make_profile):
+    p = make_profile("Fatima")
+    sessions = app.extensions["pvpmaths"]["sessions"]
+    seen = []
+    for _ in range(2):  # deux séances de suite : aucune situation ne doit revenir
+        sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "training", "skill": "vraie-vie"},
+                          headers=auth(p)).json["sessionId"]
+        for _ in range(10):
+            q = client.post(f"/api/sessions/{sid}/next").json["question"]
+            assert q["theme"]
+            seen.append(sessions._sessions[sid].question.template)
+            r = client.post(f"/api/sessions/{sid}/answer", headers=auth(p),
+                            json={"questionId": q["id"], "answer": "0" if q["choices"] else "1"}).json
+            assert r["expected"] and r["explanation"]
+    assert len(set(seen)) == len(seen) == 20
+
+
+def test_choice_question_correction_shows_label(app, client, make_profile):
+    from app.pedagogy import bank
+    p = make_profile("Tom")
+    sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "training", "skill": "mesures"},
+                      headers=auth(p)).json["sessionId"]
+    s = app.extensions["pvpmaths"]["sessions"]._sessions[sid]
+    client.post(f"/api/sessions/{sid}/next")
+    sit = next(x for x in bank.BANK if x.id == "cuisine-cuisson-heure")
+    q = s.question = bank.instantiate(sit, 2, __import__("random").Random(3))
+    good = int(q.answer)
+    r = client.post(f"/api/sessions/{sid}/answer", json={"questionId": q.id, "answer": str(good)}).json
+    assert r["correct"] and r["expected"] == q.choices[good] and " h " in r["expected"] and r["unit"] is None
+
+
+def test_themes_catalog(client):
+    themes = client.get("/api/themes").json
+    assert {t["key"] for t in themes} >= {"cuisine", "sport", "espace"} and all(t["count"] > 0 for t in themes)

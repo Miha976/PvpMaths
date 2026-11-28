@@ -28,7 +28,51 @@ PvpMaths garde le côté ludique du quiz, avec quatre différences :
 Calcul mental + / − · Tables de multiplication · × et ÷ par 10, 100, 1000 · Opérations posées
 (addition, soustraction par compensation, multiplication à 1 et 2 chiffres, division euclidienne) ·
 Nombres décimaux (calcul, comparaison, arrondi) · Fractions (d'une quantité, écriture décimale) ·
-Résolution de problèmes (1 et 2 étapes, monnaie, durées, division avec reste).
+Résolution de problèmes (1 et 2 étapes, monnaie, durées, division avec reste) ·
+Mesures et durées (conversions, heures, périmètres, aires) · Proportionnalité (recettes, échelles, vitesses,
+pourcentages simples).
+
+### Des maths de la vraie vie : la banque de situations
+
+Changer les nombres ne suffit pas à varier : au bout de deux parties, on reconnaît la question.
+La banque `backend/app/pedagogy/situations/*.toml` contient **154 situations** de la vie courante,
+réparties en 12 thèmes : cuisine, courses et argent, sport, voyages, animaux et nature, espace, jeux et écrans,
+maison et jardin, heures et histoire, musique et cinéma, corps et santé, écologie.
+
+- **Plusieurs formes de questions** : saisie d'un nombre, comparaison d'offres (« quel lot est le plus
+  avantageux ? »), estimation (« environ combien ? »), vrai/faux (« A-t-il raison ? »), lecture d'heure, problème
+  à l'envers, division avec reste à interpréter.
+- **Pas de répétition** : le profil garde les 80 dernières situations vues, en base, donc d'une séance à l'autre.
+  Le tirage choisit d'abord un thème (jamais le même deux fois de suite), puis une situation.
+- **Mode « Maths de la vraie vie »** : uniquement des situations, chaque notion à son propre niveau.
+- **Duels à thème** : l'hôte peut choisir un thème, par exemple un duel 100 % sport.
+- L'entraînement classique mélange calculs « nus » (40 %) et situations (60 %). Le défi chrono reste en calcul pur.
+
+**Ajouter une situation ne demande aucun code.** Il suffit d'écrire un bloc TOML :
+
+```toml
+[[q]]
+id = "cuisine-crepes-oeufs"
+skill = "proportion"                  # notion travaillée
+levels = [1, 2]                       # niveaux où elle peut sortir
+vars = { pers = [2, 3, 4], k = [2, 3], oeufs = "2..4" }
+calc = { cible = "pers * k", total = "oeufs * k" }
+text = "Pour {pers} personnes, il faut {oeufs} œufs. Combien d'œufs pour {cible} personnes ?"
+answer = "total"                      # ou : choices = [...] + correct = …
+unit = "œufs"
+hints = ["{cible} personnes, c'est combien de fois {pers} personnes ?"]
+steps = ["{cible} personnes, c'est {k} fois plus.", "{oeufs} × {k} = {total} œufs."]
+```
+
+Le moteur (`bank.py`) fait ses calculs avec des fractions exactes, donc sans erreur d'arrondi, et évalue les
+formules dans un interpréteur restreint, sans `eval`. Il tire de nouvelles valeurs tant que la condition `when`
+n'est pas remplie. Les tests génèrent 150 questions par situation et par niveau, et vérifient :
+
+- que la réponse est cohérente ;
+- que tous les textes sont remplis ;
+- que les choix sont distincts ;
+- que l'énoncé varie ;
+- l'accord de « 1 » avec un nom au pluriel, qui ne doit pas donner « 1 places ».
 
 ### Modes de jeu
 
@@ -36,8 +80,9 @@ Résolution de problèmes (1 et 2 étapes, monnaie, durées, division avec reste
 - **Entraînement par notion** : 10 questions sur une seule notion.
 - **Défi chrono** : un maximum de calculs mentaux en 60 secondes, avec un record personnel.
 - **Cahier d'erreurs** : révision des questions ratées.
-- **Duel en famille** (réseau local, de 2 à 6 joueurs) : l'hôte choisit la notion, la difficulté, le nombre de questions
-  et le temps de réponse. Tout le monde reçoit la même question en même temps. Une bonne réponse rapporte 100 points,
+- **Maths de la vraie vie** : 10 situations de la vie courante, de thèmes variés.
+- **Duel** (de 2 à 6 joueurs, par code de partie) : l'hôte choisit la notion ou un thème, la difficulté,
+  le nombre de questions et le temps de réponse. Tout le monde reçoit la même question en même temps. Une bonne réponse rapporte 100 points,
   plus un bonus de vitesse et un bonus de série. Revanche en un clic.
 - **Profil** : un pseudo et un avatar. Le profil garde le niveau et l'XP, les étoiles par notion, les badges,
   l'activité des 14 derniers jours et les statistiques de duel.
@@ -54,7 +99,10 @@ pvpmaths/
 │   │   ├── repositories.py      profils, progression, erreurs, historique, badges
 │   │   ├── sessions.py          sessions solo (entraînement, chrono, révision)
 │   │   ├── pedagogy/
-│   │   │   ├── generators.py    7 notions × 5 niveaux, indices et corrections
+│   │   │   ├── generators.py    calculs « nus » : 7 notions × 5 niveaux, indices et corrections
+│   │   │   ├── bank.py          moteur de la banque de situations (TOML, calcul exact)
+│   │   │   ├── situations/      154 situations de la vie courante, 12 thèmes
+│   │   │   ├── questions.py     choix de la question suivante, sans répétition
 │   │   │   └── adaptive.py      règles de montée et de descente de niveau, XP
 │   │   ├── realtime/
 │   │   │   ├── rooms.py         état des duels en mémoire (salles, scores, chrono)
@@ -222,7 +270,7 @@ et `network_security_config.xml`.
 ```bash
 cd backend && pip install -r requirements-dev.txt
 python -m pytest -q                                    # SQLite (maison + public)
-PVPMATHS_TEST_PG=postgresql://… python -m pytest -q    # + PostgreSQL : 80 tests
+PVPMATHS_TEST_PG=postgresql://… python -m pytest -q    # + PostgreSQL : 252 tests
 cd frontend && npm run typecheck
 ```
 

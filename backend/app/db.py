@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     duels_played  INTEGER NOT NULL DEFAULT 0,
     duels_won     INTEGER NOT NULL DEFAULT 0,
     best_streak   INTEGER NOT NULL DEFAULT 0,
+    recent_templates TEXT,
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -78,6 +79,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     duels_played  INTEGER NOT NULL DEFAULT 0,
     duels_won     INTEGER NOT NULL DEFAULT 0,
     best_streak   INTEGER NOT NULL DEFAULT 0,
+    recent_templates TEXT,
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -113,6 +115,8 @@ CREATE TABLE IF NOT EXISTS activity (
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_activity_profile ON activity(profile_id, created_at);
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;
 """
 
 
@@ -164,11 +168,12 @@ class SQLiteDatabase(Database):
 
     @staticmethod
     def _migrate_legacy(conn: sqlite3.Connection) -> None:
-        """Bases créées par la v1 : ajoute la colonne du jeton de profil."""
+        """Bases créées par une version précédente : ajoute les colonnes manquantes."""
         cols = {r[1] for r in conn.execute("PRAGMA table_info(profiles)")}
-        if cols and "token_hash" not in cols:
-            conn.execute("ALTER TABLE profiles ADD COLUMN token_hash TEXT")
-            conn.commit()
+        for col in ("token_hash", "recent_templates"):
+            if cols and col not in cols:
+                conn.execute(f"ALTER TABLE profiles ADD COLUMN {col} TEXT")
+        conn.commit()
 
     def query(self, sql, params=()):
         return [dict(r) for r in self._conn().execute(sql, params).fetchall()]

@@ -74,7 +74,7 @@ export function useDuelVM(initialCode = '') {
   );
 
   const canAnswer = room?.status === 'question' && myAnswer === null && !reveal;
-  const input = useAnswerInput(answer, canAnswer);
+  const input = useAnswerInput(answer, canAnswer && !round?.question.choices);
 
   useEffect(() => {
     input.clear();
@@ -100,7 +100,7 @@ export function useDuelVM(initialCode = '') {
   return {
     connected, room, round, reveal, ranking, error, me, isHost, myAnswer, myResult, serverInfo,
     joinCode, setJoinCode: (v: string) => setJoinCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4)),
-    roundRemaining, countdownRemaining, input, canAnswer,
+    roundRemaining, countdownRemaining, input, canAnswer, answer,
     create: (settings: Partial<DuelSettings>) => run((s) => s.create(profileId!, profileToken, settings)),
     join: () => run((s) => s.join(joinCode, profileId!, profileToken)),
     leave: async () => {

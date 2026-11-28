@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
-import { DUEL_SKILLS, LEVEL_NAMES } from '../../models/catalog';
-import type { DuelPlayer, DuelSettings } from '../../models/types';
+import { DUEL_SKILLS, LEVEL_NAMES, THEMES } from '../../models/catalog';
+import type { DuelPlayer, DuelSettings, ThemeKey } from '../../models/types';
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
+import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
 import { Keypad } from '../components/Keypad';
 import { QuestionView } from '../components/QuestionView';
@@ -54,6 +55,21 @@ function SettingsForm({ value, onChange, disabled }: { value: DuelSettings; onCh
           {DUEL_SKILLS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
         </select>
       </label>
+      <label className="flex flex-col gap-1 sm:col-span-2">
+        <span className="font-bold">Thème</span>
+        <select
+          className="field"
+          disabled={disabled}
+          value={value.theme ?? ''}
+          onChange={(e) => set('theme', (e.target.value || null) as ThemeKey | null)}
+        >
+          <option value="">Tous les thèmes</option>
+          {(Object.keys(THEMES) as ThemeKey[]).map((k) => (
+            <option key={k} value={k}>{THEMES[k].icon} {THEMES[k].label}</option>
+          ))}
+        </select>
+        {value.theme && <span className="text-sm text-ink-soft">Uniquement des situations de ce thème, toutes notions confondues.</span>}
+      </label>
       <label className="flex flex-col gap-1">
         <span className="font-bold">Difficulté</span>
         <select className="field" disabled={disabled} value={value.level} onChange={(e) => set('level', Number(e.target.value))}>
@@ -77,7 +93,7 @@ function SettingsForm({ value, onChange, disabled }: { value: DuelSettings; onCh
 }
 
 function Entrance({ vm }: { vm: DuelVM }) {
-  const [settings, setSettings] = useState<DuelSettings>({ skill: 'mental', level: 2, rounds: 10, roundTime: 20 });
+  const [settings, setSettings] = useState<DuelSettings>({ skill: 'mental', level: 2, rounds: 10, roundTime: 20, theme: null });
   return (
     <div className="mt-2 grid gap-6 lg:grid-cols-2">
       <section className="sheet flex flex-col gap-4 p-5 sm:p-6">
@@ -238,7 +254,7 @@ function Round({ vm }: { vm: DuelVM }) {
         </div>
         {!reveal && <TimeBar remaining={vm.roundRemaining} total={round.durationMs} />}
         <QuestionView question={round.question} />
-        <AnswerDisplay value={shownValue} unit={round.question.unit} state={state} />
+        {!round.question.choices && <AnswerDisplay value={shownValue} unit={round.question.unit} state={state} />}
         {!reveal && vm.myAnswer !== null && (
           <p className="text-center font-bold text-pen-dark">Réponse envoyée, on attend les autres…</p>
         )}
@@ -254,7 +270,17 @@ function Round({ vm }: { vm: DuelVM }) {
       </section>
 
       <section className="flex flex-col gap-4">
-        {vm.canAnswer && <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} />}
+        {round.question.choices ? (
+          <ChoicePad
+            choices={round.question.choices}
+            onPick={(i) => void vm.answer(String(i))}
+            disabled={!vm.canAnswer}
+            picked={vm.myAnswer !== null ? Number(vm.myAnswer) : null}
+            correct={reveal ? round.question.choices.indexOf(reveal.expected) : null}
+          />
+        ) : (
+          vm.canAnswer && <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} />
+        )}
         <div className="sheet p-4">
           <h2 className="mb-3 text-lg">Scores</h2>
           <PlayerList players={room.players} showAnswered={!reveal} compact />

@@ -1,0 +1,281 @@
+# Situations ajoutées pour couvrir tous les niveaux de chaque notion (le thème est précisé à chaque fois).
+theme = "courses"
+
+# ----------------------------------------------------------------- mesures, niveau 1
+[[q]]
+id = "mesures-regle-crayon"
+theme = "maison"
+skill = "mesures"
+levels = [1, 2]
+vars = { a = "6..14", b = "3..9" }
+calc = { t = "a + b" }
+text = "Sur la règle, un crayon mesure {a} cm. On le pose bout à bout avec une gomme de {b} cm. Quelle longueur font-ils ensemble ?"
+answer = "t"
+unit = "cm"
+hints = ["Bout à bout, les longueurs s'additionnent."]
+steps = ["{a} + {b} = {t} cm."]
+
+[[q]]
+id = "mesures-plus-lourd"
+theme = "cuisine"
+skill = "mesures"
+levels = [1, 2]
+vars = { kg = [1, 2], g = [500, 800, 900, 1500, 2500] }
+calc = { kgg = "kg * 1000", qui = "'le sac de farine' if kg * 1000 > g else 'le sac de riz'" }
+when = "kg * 1000 != g"
+text = "Un sac de farine pèse {kg} kg. Un sac de riz pèse {g} g. Lequel est le plus lourd ?"
+choices = ["Le sac de farine", "Le sac de riz"]
+ordered = true
+correct = "0 if kg * 1000 > g else 1"
+hints = ["1 kg = 1 000 g : compare dans la même unité."]
+steps = ["{kg} kg = {kgg} g.", "On compare {kgg} g et {g} g : le plus lourd est {qui}."]
+
+[[q]]
+id = "mesures-recreation"
+theme = "temps"
+skill = "mesures"
+levels = [1, 2]
+vars = { d = [600, 615, 630, 645], t = [10, 15, 20] }
+calc = { f = "d + t", f1 = "d + t + 10", f2 = "d + t + 30" }
+text = "La récréation commence à {d:h} et dure {t} minutes. À quelle heure se termine-t-elle ?"
+choices = ["{f:h}", "{f1:h}", "{f2:h}"]
+correct = 0
+hints = ["Ajoute {t} minutes à {d:h}."]
+steps = ["{d:h} + {t} min = {f:h}."]
+
+# ----------------------------------------------------------------- mesures, niveau 5
+[[q]]
+id = "mesures-terrain-aire-perimetre"
+theme = "sport"
+skill = "mesures"
+levels = [5]
+vars = { l = "20..60 step 5", w = "10..35 step 5", demande = [0, 1] }
+calc = { a = "l * w", p = "2 * (l + w)", rep = "l * w if demande == 0 else 2 * (l + w)", quoi = "'l\\'aire du terrain' if demande == 0 else 'le périmètre du terrain'", u = "'m²' if demande == 0 else 'm'" }
+when = "l > w"
+text = "Un terrain de handball pour enfants mesure {l} m sur {w} m. Calcule {quoi}."
+answer = "rep"
+unit = "{u}"
+hints = ["Aire = longueur × largeur.", "Périmètre = 2 × (longueur + largeur)."]
+steps = ["Aire : {l} × {w} = {a} m².", "Périmètre : 2 × ({l} + {w}) = {p} m."]
+
+[[q]]
+id = "mesures-litres-verres"
+theme = "cuisine"
+skill = "mesures"
+levels = [4, 5]
+vars = { l = [1, 1.5, 2, 3], v = [20, 25] }
+calc = { cl = "l * 100", n = "l * 100 / v" }
+text = "Une bouteille contient {l} L de jus. On remplit des verres de {v} cL. Combien de verres peut-on remplir ?"
+answer = "n"
+unit = "verres"
+hints = ["1 L = 100 cL"]
+steps = ["{l} L = {cl} cL.", "{cl} ÷ {v} = {n} verres."]
+
+[[q]]
+id = "mesures-randonnee-vitesse"
+theme = "sport"
+skill = "mesures"
+levels = [5]
+vars = { k = [3, 4, 5], d = "720..900 step 15" }
+calc = { dist = "k * 3", fin = "d + 180", f1 = "d + 120", f2 = "d + 240" }
+text = "Une randonnée de {dist} km commence à {d:h}. Le groupe marche à {k} km/h. À quelle heure arrivera-t-il ?"
+choices = ["{fin:h}", "{f1:h}", "{f2:h}"]
+correct = 0
+hints = ["À {k} km/h, combien d'heures faut-il pour {dist} km ?"]
+steps = ["{dist} km ÷ {k} km/h = 3 heures de marche.", "{d:h} + 3 h = {fin:h}."]
+
+# ------------------------------------------------------------ proportion, niveaux 1-2
+[[q]]
+id = "proportion-paquets-gateaux"
+theme = "courses"
+skill = "proportion"
+levels = [1, 2]
+vars = { p = "2..5", n = [2, 3, 4, 5, 10] }
+calc = { t = "p * n" }
+text = "Un paquet de gâteaux coûte {p} €. Combien coûtent {n} paquets identiques ?"
+answer = "t"
+unit = "€"
+hints = ["{n} paquets, c'est {n} fois le prix d'un paquet."]
+steps = ["{n} × {p} = {t} €."]
+
+[[q]]
+id = "proportion-limonade-vrai-faux"
+theme = "cuisine"
+skill = "proportion"
+levels = [2, 3]
+vars = { c = [2, 3], e = [5, 6, 8], k = [2, 3], erreur = [0, 1], nom = "@prenom" }
+calc = { ck = "c * k", ek = "e * k", dit = "e * k if erreur == 0 else e + k" }
+when = "dit != ek or erreur == 0"
+text = "Pour faire du sirop, on mélange {c} verres de jus de citron avec {e} verres d'eau. {nom} met {ck} verres de jus. {nom_Il} dit : « Il me faut {dit} verres d'eau. » A-t-{nom_il} raison ?"
+choices = ["Oui", "Non"]
+ordered = true
+correct = "0 if dit == ek else 1"
+hints = ["{ck} verres de jus, c'est combien de fois {c} ?"]
+steps = ["{ck} = {c} × {k} : on met {k} fois plus de jus.", "Il faut donc {k} fois plus d'eau : {e} × {k} = {ek} verres."]
+
+[[q]]
+id = "proportion-tableau-manquant"
+theme = "courses"
+skill = "proportion"
+levels = [2, 3]
+vars = { u = "2..9", a = [2, 3, 4], b = [5, 6, 10] }
+calc = { pa = "u * a", pb = "u * b" }
+text = "Au marché : {a} kg de pommes de terre coûtent {pa} €. Combien coûtent {b} kg au même prix ?"
+answer = "pb"
+unit = "€"
+hints = ["Cherche d'abord le prix d'un kilo."]
+steps = ["1 kg : {pa} ÷ {a} = {u} €.", "{b} kg : {u} × {b} = {pb} €."]
+
+# ------------------------------------------------------------- posées, niveau 5 (division)
+[[q]]
+id = "posees-oeufs-boites"
+theme = "nature"
+skill = "posees"
+levels = [5]
+vars = { d = [6, 12], n = "150..980" }
+calc = { q = "n // d", r = "n % d" }
+when = "n % d >= 2"
+text = "La ferme a ramassé {n} œufs cette semaine. On les range dans des boîtes de {d}. Combien de boîtes pleines obtient-on ?"
+answer = "q"
+unit = "boîtes"
+hints = ["Pose la division {n} ÷ {d}."]
+steps = ["{n} ÷ {d} = {q}, reste {r}.", "On obtient {q} boîtes pleines (et {r} œufs en plus)."]
+
+[[q]]
+id = "posees-voyage-partage"
+theme = "voyage"
+skill = "posees"
+levels = [5]
+vars = { p = "3..8", u = "85..245" }
+calc = { t = "p * u" }
+text = "Un voyage scolaire coûte {t} € pour un groupe de {p} familles, qui partagent le prix équitablement. Combien paie chaque famille ?"
+answer = "u"
+unit = "€"
+hints = ["Pose la division {t} ÷ {p}."]
+steps = ["{t} ÷ {p} = {u} €.", "Vérification : {p} × {u} = {t}."]
+
+[[q]]
+id = "posees-ruban-reste"
+theme = "loisirs"
+skill = "posees"
+levels = [5]
+vars = { L = "200..900", m = [7, 8, 9] }
+calc = { q = "L // m", r = "L % m" }
+when = "L % m >= 2"
+text = "Pour décorer la classe, on découpe un ruban de {L} cm en morceaux de {m} cm. Combien de centimètres de ruban restera-t-il ?"
+answer = "r"
+unit = "cm"
+hints = ["Pose la division : le reste est la réponse."]
+steps = ["{L} ÷ {m} = {q}, reste {r}.", "Il restera {r} cm de ruban."]
+
+# ------------------------------------------------------------------ décimaux, niveau 1
+[[q]]
+id = "decimaux-pieces-monnaie"
+theme = "courses"
+skill = "decimaux"
+levels = [1, 2]
+vars = { e = "1..5", c = [10, 20, 50], nom = "@prenom" }
+calc = { t = "e + c / 100", cc = "c / 100" }
+text = "Dans son porte-monnaie, {nom} a {e} pièces de 1 € et une pièce de {c} centimes. Combien d'argent a-t-{nom_il} ?"
+answer = "t"
+decimals = 2
+unit = "€"
+hints = ["100 centimes = 1 €"]
+steps = ["{c} centimes = {cc:€}.", "{e} € + {cc:€} = {t:€}."]
+
+[[q]]
+id = "decimaux-taille-plus-grand"
+theme = "corps"
+skill = "decimaux"
+levels = [1, 2]
+vars = { a = "@prenom", b = "@prenom", x = "1.3..1.5 step 0.01", y = "1.3..1.5 step 0.1" }
+when = "x != y and x * 10 != plancher(x * 10)"
+text = "{a} mesure {x} m et {b} mesure {y} m. Qui est la personne la plus grande ?"
+choices = ["{a}", "{b}"]
+correct = "0 if x > y else 1"
+hints = ["Écris les deux tailles avec 2 chiffres après la virgule."]
+steps = ["{x} m et {y:2} m.", "On compare les dixièmes, puis les centièmes."]
+
+# ----------------------------------------------------------------- problèmes, niveau 1
+[[q]]
+id = "problemes-billes-recre"
+theme = "jeux"
+skill = "problemes"
+levels = [1]
+vars = { a = "10..40", g = "3..9", p = "2..8", nom = "@prenom" }
+calc = { ag = "a + g", t = "a + g - p" }
+text = "{nom} arrive à l'école avec {a} billes. À la récréation, {nom_il} en gagne {g}, puis en perd {p}. Combien de billes a-t-{nom_il} à la fin ?"
+answer = "t"
+unit = "billes"
+hints = ["Gagner : on ajoute. Perdre : on enlève."]
+steps = ["{a} + {g} = {ag}", "{ag} − {p} = {t} billes."]
+
+[[q]]
+id = "problemes-bus-montees"
+theme = "voyage"
+skill = "problemes"
+levels = [1, 2]
+vars = { a = "10..25", m = "3..9", d = "2..8" }
+calc = { am = "a + m", t = "a + m - d" }
+text = "Dans le bus, il y a {a} passagers. À l'arrêt, {m} personnes montent et {d} descendent. Combien de passagers y a-t-il maintenant ?"
+answer = "t"
+unit = "passagers"
+hints = ["Ceux qui montent s'ajoutent, ceux qui descendent s'enlèvent."]
+steps = ["{a} + {m} = {am}", "{am} − {d} = {t} passagers."]
+
+# ------------------------------------------------------------------ fractions, niveau 5
+[[q]]
+id = "fractions-comparer-parts"
+theme = "cuisine"
+skill = "fractions"
+levels = [4, 5]
+vars = { a = "@prenom", b = "@prenom" }
+pick = [{ fa = "1/2", fb = "2/5", va = 10, vb = 8, den = 20 }, { fa = "3/4", fb = "2/3", va = 9, vb = 8, den = 12 }, { fa = "2/5", fb = "1/3", va = 6, vb = 5, den = 15 }, { fa = "3/8", fb = "1/2", va = 3, vb = 4, den = 8 }, { fa = "5/6", fb = "3/4", va = 10, vb = 9, den = 12 }]
+text = "Deux gâteaux identiques. {a} mange les {fa} du sien et {b} les {fb} du sien. Qui en a mangé le plus ?"
+choices = ["{a}", "{b}"]
+correct = "0 if va > vb else 1"
+hints = ["Écris les deux fractions avec le même nombre en bas."]
+steps = ["{fa} = {va}/{den} et {fb} = {vb}/{den}.", "On compare {va}/{den} et {vb}/{den}."]
+
+[[q]]
+id = "fractions-trajet-reste"
+theme = "voyage"
+skill = "fractions"
+levels = [5]
+vars = { den = [4, 5, 8], num = "1..7", k = "5..30" }
+calc = { d = "den * k", fait = "num * k", reste = "den * k - num * k", rnum = "den - num" }
+when = "num < den and pgcd(num, den) == 1"
+text = "Le trajet en voiture fait {d} km. La famille a déjà parcouru les {num}/{den} du trajet. Combien de kilomètres reste-t-il ?"
+answer = "reste"
+unit = "km"
+hints = ["Quelle fraction du trajet reste-t-il ?"]
+steps = ["Il reste {rnum}/{den} du trajet.", "1/{den} de {d} = {k} km, donc {rnum} × {k} = {reste} km."]
+
+# ------------------------------------------------------------------ mult10, niveaux 4-5
+[[q]]
+id = "mult10-prix-centimes"
+theme = "courses"
+skill = "mult10"
+levels = [4, 5]
+vars = { p = "0.15..0.95 step 0.05", k = [10, 100, 1000] }
+calc = { t = "p * k" }
+text = "Un bonbon coûte {p:€}. Combien coûtent {k} bonbons ?"
+answer = "t"
+decimals = 2
+unit = "€"
+hints = ["Multiplier par {k} décale la virgule vers la droite."]
+steps = ["{p} × {k} = {t:€}."]
+
+[[q]]
+id = "mult10-paquet-feuilles"
+theme = "maison"
+skill = "mult10"
+levels = [4, 5]
+vars = { e = [0.1, 0.05, 0.08], n = [100, 500, 1000] }
+calc = { t = "e * n" }
+text = "Une feuille de papier a une épaisseur de {e} mm. Quelle est l'épaisseur d'une pile de {n} feuilles ?"
+answer = "t"
+decimals = 2
+unit = "mm"
+hints = ["Multiplie {e} par {n} : décale la virgule."]
+steps = ["{e} × {n} = {t} mm."]

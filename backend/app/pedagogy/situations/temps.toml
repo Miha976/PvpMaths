@@ -1,0 +1,126 @@
+theme = "temps"
+
+[[q]]
+id = "temps-age-futur"
+skill = "addition"
+levels = [2, 3]
+vars = { an = "2014..2018", cible = [2030, 2035, 2040, 2050], nom = "@prenom" }
+calc = { age = "cible - an" }
+text = "{nom} est né{nom_e} en {an:n}. Quel âge aura-t-{nom_il} en {cible:n} ?"
+answer = "age"
+unit = "ans"
+hints = ["Combien d'années entre {an:n} et {cible:n} ?"]
+steps = ["{cible:n} − {an:n} = {age} ans."]
+
+[[q]]
+id = "temps-histoire-annees"
+skill = "posees"
+levels = [2, 3]
+vars = { cible = [2000, 2025, 2030] }
+pick = [{ ev = "la tour Eiffel a été inaugurée", y = 1889 }, { ev = "le premier humain a marché sur la Lune", y = 1969 }, { ev = "Mayotte est devenue un département français", y = 2011 }, { ev = "Louis Pasteur a réussi la première vaccination contre la rage", y = 1885 }, { ev = "les premiers Jeux olympiques modernes ont eu lieu à Athènes", y = 1896 }, { ev = "Christophe Colomb a atteint l'Amérique", y = 1492 }, { ev = "la première Coupe du monde de football a été jouée", y = 1930 }]
+calc = { d = "cible - y" }
+when = "cible > y"
+text = "En {y:n}, {ev}. Combien d'années se sont écoulées entre {y:n} et {cible:n} ?"
+answer = "d"
+unit = "ans"
+hints = ["Pose la soustraction {cible:n} − {y:n}."]
+steps = ["{cible:n} − {y:n} = {d} ans."]
+
+[[q]]
+id = "temps-calendrier-mars"
+skill = "problemes"
+levels = [3, 4]
+vars = { d = "10..29", n = "5..20" }
+calc = { jour = "d + n if d + n <= 31 else d + n - 31", mois = "'mars' if d + n <= 31 else 'avril'", j2 = "(d + n if d + n <= 31 else d + n - 31) + 1", j3 = "(d + n if d + n <= 31 else d + n - 31) - 1", fin = "31 - d" }
+when = "d + n > 31 and d + n - 31 >= 3"
+text = "Aujourd'hui, nous sommes le {d} mars. Les vacances commencent dans {n} jours. Quelle sera la date ? (Le mois de mars a 31 jours.)"
+choices = ["le {jour} {mois}", "le {j2} {mois}", "le {j3} {mois}"]
+correct = 0
+hints = ["Combien de jours reste-t-il jusqu'au 31 mars ?"]
+steps = ["Du {d} au 31 mars : {fin} jours.", "Il reste {n} − {fin} = {jour} jours à compter en avril : le {jour} avril."]
+
+[[q]]
+id = "temps-semaines-jours"
+skill = "mesures"
+levels = [2, 3]
+vars = { s = "2..8", j = "2..6" }
+calc = { sj = "7 * s", t = "7 * s + j" }
+text = "Les grandes vacances durent {s} semaines et {j} jours. Combien de jours cela fait-il ?"
+answer = "t"
+unit = "jours"
+hints = ["Une semaine = 7 jours."]
+steps = ["{s} semaines = {s} × 7 = {sj} jours.", "{sj} + {j} = {t} jours."]
+
+[[q]]
+id = "temps-heures-minutes"
+skill = "mesures"
+levels = [1, 2]
+vars = { h = [1, 2], m = "5..55 step 5" }
+calc = { hm = "60 * h", t = "60 * h + m" }
+text = "Le film d'animation dure {h} h {m} min. Combien de minutes dure-t-il ?"
+answer = "t"
+unit = "min"
+hints = ["1 heure = 60 minutes."]
+steps = ["{h} h = {hm} min.", "{hm} + {m} = {t} min."]
+
+[[q]]
+id = "temps-aiguilles"
+skill = "mesures"
+levels = [1, 2]
+vars = { p = "1..11", g = "1..11" }
+calc = { mm = "g * 5", ok = "p * 60 + g * 5", f1 = "g * 60 + p * 5", f2 = "p * 60 + g", p1 = "p + 1" }
+when = "g != p"
+text = "Sur l'horloge de la classe, la petite aiguille est entre le {p} et le {p1}, et la grande aiguille est sur le {g}. Quelle heure est-il (le matin) ?"
+choices = ["{ok:h}", "{f1:h}", "{f2:h}"]
+correct = 0
+hints = ["La petite aiguille donne les heures.", "La grande aiguille donne les minutes : chaque chiffre vaut 5 minutes."]
+steps = ["La petite aiguille a dépassé le {p} : il est un peu plus de {p} h.", "La grande aiguille sur le {g} : {g} × 5 = {mm} minutes.", "Il est {ok:h}."]
+
+[[q]]
+id = "temps-attente"
+skill = "mesures"
+levels = [2, 3]
+vars = { n = "840..1000 step 5", w = "15..55 step 5" }
+calc = { c = "n + w" }
+text = "Il est {n:h}. Le cours de natation commence à {c:h}. Dans combien de minutes commence-t-il ?"
+answer = "w"
+unit = "min"
+hints = ["Compte de {n:h} jusqu'à l'heure pile, puis jusqu'à {c:h}."]
+steps = ["De {n:h} à {c:h}, il y a {w} minutes."]
+
+[[q]]
+id = "temps-siecles"
+skill = "mult10"
+levels = [1, 2]
+vars = { k = "2..9" }
+pick = [{ u = "siècles", v = 100 }, { u = "décennies", v = 10 }, { u = "millénaires", v = 1000 }]
+calc = { t = "k * v" }
+text = "Combien d'années y a-t-il dans {k} {u} ?"
+answer = "t"
+unit = "ans"
+hints = ["Une décennie = 10 ans, un siècle = 100 ans, un millénaire = 1 000 ans."]
+steps = ["{k} × {v} = {t} ans."]
+
+[[q]]
+id = "temps-age-frere"
+skill = "addition"
+levels = [1, 2]
+vars = { x = "6..11", d = "2..9", a = "@prenom" }
+calc = { y = "x + d" }
+text = "{a} a {x} ans. Sa grande cousine a {d} ans de plus. Quel âge a la cousine ?"
+answer = "y"
+unit = "ans"
+hints = ["« De plus », c'est une addition."]
+steps = ["{x} + {d} = {y} ans."]
+
+[[q]]
+id = "temps-anniversaire-jours"
+skill = "problemes"
+levels = [4, 5]
+vars = { s = "2..7", j = "2..6" }
+calc = { t = "s * 7 + j", f1 = "s * 7 + j + 7", f2 = "s * 10 + j" }
+text = "Ton anniversaire est dans {s} semaines et {j} jours. Dans combien de jours est-ce ?"
+choices = ["dans {t} jours", "dans {f1} jours", "dans {f2} jours"]
+correct = 0
+hints = ["Une semaine compte 7 jours, pas 10 !"]
+steps = ["{s} semaines = {s} × 7 jours.", "{s} × 7 + {j} = {t} jours."]

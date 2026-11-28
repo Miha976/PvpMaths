@@ -13,7 +13,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .pedagogy.adaptive import apply_answer, xp_for
-from .pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer, fmt, generate
+from .pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer
+from .pedagogy.questions import REAL_LIFE, pick_question
 from .repositories import Repository
 
 TRAINING_LENGTH = 10
@@ -91,7 +92,7 @@ class SessionService:
             raise SessionError("Profil introuvable.", 404)
         if mode == "training":
             skill = skill or "auto"
-            if skill != "auto" and skill not in SKILLS:
+            if skill not in ("auto", REAL_LIFE) and skill not in SKILLS:
                 raise SessionError("Compétence inconnue.")
         else:
             skill = "mental" if mode == "chrono" else "review"
@@ -119,13 +120,21 @@ class SessionService:
                 return {"done": True, "summary": self.finish(sid)}
             skill = self.rng.choice(MENTAL_SKILLS)
             level = self.repo.get_skill_state(s.profile_id, skill).level
-            s.question = generate(skill, level, self.rng)
+            s.question = pick_question(skill, level, self.rng, mode="classic")
         elif s.mode == "training":
             if s.answered >= TRAINING_LENGTH:
                 return {"done": True, "summary": self.finish(sid)}
-            skill = self._pick_auto_skill(s.profile_id) if s.skill == "auto" else s.skill
-            level = self.repo.get_skill_state(s.profile_id, skill).level
-            s.question = generate(skill, level, self.rng)
+            recent = self.repo.recent_templates(s.profile_id)
+            if s.skill == REAL_LIFE:
+                # situations de toutes les notions, chacune au niveau atteint par l'enfant
+                levels = {k: self.repo.get_skill_state(s.profile_id, k).level for k in SKILLS}
+                s.question = pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__)
+            else:
+                skill = self._pick_auto_skill(s.profile_id) if s.skill == "auto" else s.skill
+                level = self.repo.get_skill_state(s.profile_id, skill).level
+                s.question = pick_question(skill, level, self.rng, recent)
+            if s.question.template:
+                self.repo.remember_template(s.profile_id, s.question.template)
         else:  # review
             pending = self.repo.open_mistakes(s.profile_id, 50)
             # on ne repose pas tout de suite une question ratée dans cette session
@@ -186,7 +195,7 @@ class SessionService:
         self.repo.add_xp(s.profile_id, gained)
 
         result.update(
-            expected=fmt(q.answer), unit=q.unit, explanation=q.explanation,
+            expected=q.expected_label(), unit=None if q.choices else q.unit, explanation=q.explanation,
             xpGained=gained, elapsedMs=elapsed_ms, remainingMs=self._remaining_ms(s), stats=self._stats(s),
         )
         return result

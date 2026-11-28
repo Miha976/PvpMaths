@@ -1,0 +1,131 @@
+theme = "planete"
+
+[[q]]
+id = "planete-bouteilles-pulls"
+skill = "proportion"
+levels = [3, 4]
+vars = { b = [20, 25, 30], n = "3..12" }
+calc = { t = "b * n" }
+text = "Dans un atelier de recyclage, il faut {b} bouteilles en plastique pour fabriquer un pull en fibre polaire. Combien de pulls peut-on fabriquer avec {t} bouteilles ?"
+answer = "n"
+unit = "pulls"
+hints = ["Combien de fois {b} dans {t} ?"]
+steps = ["{t} ÷ {b} = {n} pulls."]
+
+[[q]]
+id = "planete-douche-bain"
+skill = "problemes"
+levels = [3, 4]
+vars = { l = [8, 10, 12], m = "4..15", bain = [150, 180, 200], nom = "@prenom" }
+calc = { d = "l * m", qui = "'la douche' if l * m < bain else ('le bain' if bain < l * m else 'aucun des deux')" }
+when = "l * m != bain"
+text = "Une douche consomme {l} litres d'eau par minute. {nom} prend une douche de {m} minutes. Un bain consomme {bain} litres. Lequel utilise le moins d'eau ?"
+choices = ["La douche", "Le bain"]
+ordered = true
+correct = "0 if l * m < bain else 1"
+hints = ["Calcule l'eau utilisée par la douche."]
+steps = ["Douche : {l} × {m} = {d} L.", "Bain : {bain} L.", "Le moins gourmand en eau : {qui}."]
+
+[[q]]
+id = "planete-panneau-solaire"
+skill = "mult10"
+levels = [1, 2, 3]
+vars = { p = "2..9" }
+pick = [{ k = 10, u = "10 jours" }, { k = 100, u = "100 jours" }, { k = 1000, u = "1 000 jours" }]
+calc = { t = "p * k" }
+text = "Un panneau solaire produit {p} kWh d'électricité par jour ensoleillé. Combien en produit-il en {u} de soleil ?"
+answer = "t"
+unit = "kWh"
+hints = ["Multiplier par {k}, c'est décaler les chiffres vers la gauche."]
+steps = ["{p} × {k} = {t} kWh."]
+
+[[q]]
+id = "planete-dechets-annee"
+skill = "posees"
+levels = [3, 4]
+vars = { k = { 3 = "12..35", 4 = "12..35" }, s = { 3 = [4, 6, 8], 4 = [12, 26, 52] } }
+calc = { t = "k * s" }
+text = "Une famille jette environ {k} kg de déchets par semaine. Combien de kilogrammes jette-t-elle en {s} semaines ?"
+answer = "t"
+unit = "kg"
+hints = ["Pose la multiplication {k} × {s}."]
+steps = ["{k} × {s} = {t} kg."]
+
+[[q]]
+id = "planete-plage-plastique"
+skill = "fractions"
+levels = [4, 5]
+vars = { d = [3, 4, 5, 8], n = "1..7", k = "6..25" }
+calc = { t = "d * k", p = "n * k" }
+when = "n < d and pgcd(n, d) == 1"
+text = "Lors du nettoyage de la plage, la classe ramasse {t} déchets. Les {n}/{d} sont en plastique. Combien de déchets en plastique ont été ramassés ?"
+answer = "p"
+unit = "déchets"
+hints = ["Cherche d'abord 1/{d} de {t}."]
+steps = ["1/{d} de {t} = {t} ÷ {d} = {k}.", "{n}/{d} de {t} = {n} × {k} = {p} déchets."]
+
+[[q]]
+id = "planete-robinet-fuite"
+skill = "proportion"
+levels = [3, 4]
+vars = { l = "5..20" }
+pick = [{ j = 2, u = "deux semaines" }, { j = 3, u = "trois semaines" }, { j = 4, u = "quatre semaines" }]
+calc = { sem = "l * 7", t = "l * 7 * j" }
+text = "Un robinet qui goutte gaspille environ {l} litres d'eau par jour. Combien de litres sont gaspillés en {u} ?"
+answer = "t"
+unit = "L"
+hints = ["Une semaine compte 7 jours."]
+steps = ["En une semaine : {l} × 7 = {sem} L.", "En {u} : {sem} × {j} = {t} L."]
+
+[[q]]
+id = "planete-recuperateur-pluie"
+skill = "problemes"
+levels = [3, 4]
+vars = { l = "100..300", a = [8, 10, 12] }
+calc = { n = "l // a", r = "l % a" }
+when = "l % a >= 2"
+text = "Le récupérateur d'eau de pluie contient {l} litres. Pour arroser, on remplit un arrosoir de {a} litres. Combien d'arrosoirs pleins peut-on remplir ?"
+answer = "n"
+unit = "arrosoirs"
+hints = ["Combien de fois {a} dans {l} ?", "Un arrosoir à moitié rempli ne compte pas."]
+steps = ["{l} ÷ {a} = {n}, il reste {r} litres.", "On peut remplir {n} arrosoirs pleins."]
+
+[[q]]
+id = "planete-veille-box"
+skill = "decimaux"
+levels = [4, 5]
+vars = { c = "0.05..0.15 step 0.01", j = [7, 10, 30] }
+calc = { t = "c * j" }
+text = "Laisser une box internet en veille coûte environ {c:€} par jour. Combien cela coûte-t-il en {j} jours ?"
+answer = "t"
+decimals = 2
+unit = "€"
+hints = ["Calcule en centimes, puis reconvertis en euros."]
+steps = ["{j} × {c:€} = {t:€}."]
+
+[[q]]
+id = "planete-velo-co2"
+skill = "addition"
+levels = [4, 5]
+vars = { a = "120..480", b = "120..480", nom = "@prenom" }
+calc = { t = "a + b" }
+text = "Cette année, {nom} a fait {a} km à vélo au lieu de prendre la voiture, et sa sœur {b} km. Combien de kilomètres en voiture ont été évités au total ?"
+answer = "t"
+unit = "km"
+hints = ["Additionne les centaines, puis les dizaines, puis les unités."]
+steps = ["{a} + {b} = {t} km."]
+
+[[q]]
+id = "planete-tri-vrai-faux"
+skill = "fractions"
+levels = [3, 4]
+vars = { t = [20, 24, 30, 40], erreur = [0, 1] }
+pick = [{ frac = "la moitié", d = 2 }, { frac = "le quart", d = 4 }, { frac = "le cinquième", d = 5 }]
+calc = { juste = "t / d", dit = "t / d if erreur == 0 else t / d + d" }
+when = "t % d == 0"
+text = "La poubelle de la classe contient {t} déchets, dont {frac} en papier. La maîtresse dit : « Il y a {dit} papiers. » Est-ce juste ?"
+choices = ["Oui", "Non"]
+ordered = true
+correct = "0 if dit == juste else 1"
+hints = ["{frac} de {t}, c'est {t} ÷ {d}."]
+steps = ["{t} ÷ {d} = {juste} papiers.", "La maîtresse annonce {dit}."]

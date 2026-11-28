@@ -14,6 +14,7 @@ Serveur → clients de la salle :
 """
 from __future__ import annotations
 
+import logging
 from typing import Any, Callable
 
 from flask import request
@@ -21,6 +22,8 @@ from flask_socketio import SocketIO, join_room, leave_room
 
 from ..repositories import Repository
 from .rooms import Room, RoomError, RoomManager, sanitize_settings
+
+log = logging.getLogger(__name__)
 
 COUNTDOWN_S = 3
 REVEAL_S = 4.5
@@ -105,12 +108,15 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
             players = list(room.players.values())
         for p in players:
             won = any(r["id"] == p.profile_id and r["winner"] for r in ranking)
-            repo.record_duel(p.profile_id, won)
-            repo.add_xp(p.profile_id, 5 * p.correct_count + (20 if won else 0))
-            repo.add_activity(p.profile_id, "duel", room.settings["skill"],
-                              room.settings["rounds"], p.correct_count, p.score)
-            for q, given in p.wrong_questions[:10]:
-                repo.add_mistake(p.profile_id, q, given)
+            try:
+                repo.record_duel(p.profile_id, won)
+                repo.add_xp(p.profile_id, 5 * p.correct_count + (20 if won else 0))
+                repo.add_activity(p.profile_id, "duel", room.settings["skill"],
+                                  room.settings["rounds"], p.correct_count, p.score)
+                for q, given in p.wrong_questions[:10]:
+                    repo.add_mistake(p.profile_id, q, given)
+            except Exception:  # base momentanément injoignable : le classement est quand même annoncé
+                log.exception("Enregistrement du duel impossible pour le profil %s", p.profile_id)
         socketio.emit("game:over", {"ranking": ranking}, to=code)
         broadcast(room)
 

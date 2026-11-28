@@ -6,8 +6,9 @@ Chaque compétence (skill) propose 5 niveaux de difficulté. Une question contie
 - une correction détaillée (explanation) pas à pas,
 - éventuellement un support visuel (opération posée, fraction).
 
-Toutes les réponses sont numériques : l'enfant doit *produire* le résultat
-(pas de QCM où l'on peut deviner), ce qui est ce qu'on attend en calcul mental.
+Les calculs demandent une réponse saisie : l'enfant doit *produire* le résultat.
+Les situations de la vie courante (pedagogy/bank.py) ajoutent d'autres formes :
+choix entre plusieurs offres, estimation, vrai/faux, heures… (champ `choices`).
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import random
 import uuid
 from dataclasses import dataclass, field, asdict
 from decimal import Decimal
+from fractions import Fraction
 from math import gcd
 from typing import Any, Callable
 
@@ -35,7 +37,17 @@ class Question:
     visual: dict[str, Any] | None = None
     unit: str | None = None
     decimals: int = 0
+    choices: list[str] | None = None   # question à choix : `answer` est l'indice de la bonne réponse
+    theme: str | None = None           # thème de la situation (cuisine, sport…), None pour un calcul « nu »
+    template: str | None = None        # identifiant de la situation, pour éviter les répétitions
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+
+    def expected_label(self) -> str:
+        if self.choices:
+            return self.choices[int(self.answer)]
+        if self.unit == "€" and self.answer != int(self.answer):
+            return f"{self.answer:.2f}".replace(".", ",")  # 6,10 et non 6,1 pour un prix
+        return fmt(self.answer)
 
     def public(self, with_hints: bool = True) -> dict[str, Any]:
         """Version envoyée au client : sans la réponse ni la correction."""
@@ -48,6 +60,8 @@ class Question:
             "visual": self.visual,
             "unit": self.unit,
             "decimals": self.decimals,
+            "choices": self.choices,
+            "theme": self.theme,
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -55,14 +69,17 @@ class Question:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Question":
-        return cls(**data)
+        known = cls.__dataclass_fields__
+        return cls(**{k: v for k, v in data.items() if k in known})
 
 
 # --------------------------------------------------------------------------- #
 # Outils
 # --------------------------------------------------------------------------- #
-def fmt(value: float | int | Decimal) -> str:
+def fmt(value: float | int | Decimal | Fraction) -> str:
     """Formate un nombre à la française : 12 345,6"""
+    if isinstance(value, Fraction):
+        value = Decimal(value.numerator) / Decimal(value.denominator)
     v = Decimal(str(value)).quantize(Decimal("0.000001"))
     negative = v < 0
     v = abs(v)
@@ -91,6 +108,9 @@ def parse_answer(raw: Any) -> float | None:
 
 
 def check_answer(question: Question, raw: Any) -> bool:
+    if question.choices:
+        value = parse_answer(raw)
+        return value is not None and value == int(value) and int(value) == int(question.answer)
     value = parse_answer(raw)
     if value is None:
         return False
@@ -676,7 +696,7 @@ class Skill:
     label: str
     description: str
     icon: str
-    generator: Callable[[int, random.Random], Question]
+    generator: Callable[[int, random.Random], Question] | None  # None : uniquement la banque de situations
     mental: bool  # utilisable en défi chrono / duel rapide
 
 
@@ -690,17 +710,22 @@ SKILLS: dict[str, Skill] = {
         Skill("decimaux", "Nombres décimaux", "Calculer, comparer et arrondir", "🔢", gen_decimaux, False),
         Skill("fractions", "Fractions", "Fractions d'une quantité, écritures décimales", "🍕", gen_fractions, False),
         Skill("problemes", "Résolution de problèmes", "Comprendre l'énoncé et choisir l'opération", "🧩", gen_problemes, False),
+        Skill("mesures", "Mesures et durées", "Longueurs, masses, contenances, heures, aires", "📏", None, False),
+        Skill("proportion", "Proportionnalité", "Recettes, échelles, vitesses et pourcentages", "⚖️", None, False),
     ]
 }
 
 MENTAL_SKILLS = [k for k, s in SKILLS.items() if s.mental]
 
 
-def generate(skill: str, level: int, rng: random.Random | None = None) -> Question:
+def generate_classic(skill: str, level: int, rng: random.Random | None = None) -> Question | None:
+    """Calcul « nu » (sans mise en situation), ou None si la notion n'existe que dans la banque."""
     if skill not in SKILLS:
         raise ValueError(f"Compétence inconnue : {skill}")
-    level = max(MIN_LEVEL, min(MAX_LEVEL, int(level)))
-    return SKILLS[skill].generator(level, rng or random.Random())
+    gen = SKILLS[skill].generator
+    if gen is None:
+        return None
+    return gen(max(MIN_LEVEL, min(MAX_LEVEL, int(level))), rng or random.Random())
 
 
 def skills_catalog() -> list[dict[str, Any]]:

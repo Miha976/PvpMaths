@@ -1,0 +1,139 @@
+theme = "loisirs"
+
+[[q]]
+id = "loisirs-playlist-secondes"
+skill = "problemes"
+levels = [4, 5]
+vars = { n = "4..9", m = [2, 3, 4], s = [0, 15, 30, 45] }
+calc = { une = "m * 60 + s", t = "n * (m * 60 + s)", m60 = "m * 60" }
+text = "Une playlist contient {n} chansons qui durent chacune {m} min {s} s. Combien de secondes dure la playlist ?"
+answer = "t"
+unit = "s"
+hints = ["Convertis d'abord une chanson en secondes : 1 min = 60 s."]
+steps = ["Une chanson : {m} × 60 + {s} = {m60} + {s} = {une} s.", "{n} chansons : {n} × {une} = {t} s."]
+
+[[q]]
+id = "loisirs-film-fin"
+skill = "mesures"
+levels = [3, 4]
+vars = { d = "840..1230 step 5", t = "85..150 step 5" }
+calc = { a = "d + t", h = "t // 60", m = "t % 60", mid = "d + (t // 60) * 60", f1 = "d + t + 40", f2 = "d + t - 60" }
+when = "t % 60 != 0"
+text = "Au cinéma, le film commence à {d:h} et dure {t:d}. À quelle heure se termine-t-il ?"
+choices = ["{a:h}", "{f1:h}", "{f2:h}"]
+correct = 0
+hints = ["Ajoute d'abord les heures, puis les minutes."]
+steps = ["{d:h} + {h} h = {mid:h}.", "{mid:h} + {m} min = {a:h}."]
+
+[[q]]
+id = "loisirs-livre-jours"
+skill = "problemes"
+levels = [2, 3]
+vars = { p = "90..320", j = [10, 15, 20, 25, 30], nom = "@prenom" }
+calc = { n = "plafond(p / j)", pleins = "p // j", reste = "p % j" }
+when = "p % j >= 2"
+text = "Le roman fait {p} pages. {nom} lit {j} pages chaque soir. Combien de soirs lui faut-il pour finir le livre ?"
+answer = "n"
+unit = "soirs"
+hints = ["Combien de fois {j} pages dans {p} pages ?", "Les dernières pages comptent aussi !"]
+steps = ["{p} ÷ {j} = {pleins}, il reste {reste} pages.", "Il faut un soir de plus pour ces pages : {n} soirs."]
+
+[[q]]
+id = "loisirs-cinema-famille"
+skill = "problemes"
+levels = [3, 4]
+vars = { a = "8..12", e = "4..7", n = "2..4" }
+calc = { pa = "2 * a", pe = "n * e", t = "2 * a + n * e" }
+text = "Au cinéma, une place adulte coûte {a} € et une place enfant {e} €. Combien paie une famille de 2 adultes et {n} enfants ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule le prix des adultes, puis celui des enfants."]
+steps = ["Adultes : 2 × {a} = {pa} €.", "Enfants : {n} × {e} = {pe} €.", "Total : {pa} + {pe} = {t} €."]
+
+[[q]]
+id = "loisirs-tempo"
+skill = "proportion"
+levels = [4, 5]
+vars = { b = [60, 90, 120, 150], s = [20, 30, 40] }
+calc = { t = "b * s / 60" }
+when = "(b * s) % 60 == 0"
+text = "Une chanson a un tempo de {b} battements par minute. Combien de battements y a-t-il en {s} secondes ?"
+answer = "t"
+unit = "battements"
+hints = ["1 minute = 60 secondes.", "{s} secondes, c'est quelle fraction de minute ?"]
+steps = ["En 60 s : {b} battements.", "En {s} s : {b} × {s} ÷ 60 = {t} battements."]
+
+[[q]]
+id = "loisirs-frise-fraction"
+skill = "fractions"
+levels = [1, 2]
+vars = { k = "2..8", nom = "@prenom" }
+pick = [{ frac = "la moitié", d = 2 }, { frac = "le tiers", d = 3 }, { frac = "le quart", d = 4 }]
+calc = { n = "k * d" }
+text = "Une frise compte {n} cases. {nom} colorie {frac} des cases en bleu. Combien de cases sont bleues ?"
+answer = "k"
+unit = "cases"
+hints = ["{frac}, c'est partager en {d} parts égales."]
+steps = ["Colorier {frac} de {n} cases : {n} ÷ {d} = {k} cases."]
+
+[[q]]
+id = "loisirs-chorale"
+skill = "tables"
+levels = [5]
+vars = { r = "3..9", k = "4..9" }
+calc = { c = "r * k" }
+text = "La chorale de l'école compte {c} chanteurs. Pour la photo, ils se placent en {r} rangs égaux. Combien de chanteurs y a-t-il par rang ?"
+answer = "k"
+unit = "chanteurs"
+hints = ["{r} × ? = {c}"]
+steps = ["{r} × {k} = {c}, donc {k} chanteurs par rang."]
+
+[[q]]
+id = "loisirs-lecture-semaine"
+skill = "tables"
+levels = [3, 4]
+vars = { p = "6..9", erreur = [0, 1], nom = "@prenom" }
+calc = { juste = "7 * p", dit = "7 * p if erreur == 0 else 7 * p + p" }
+text = "{nom} lit {p} pages par jour, tous les jours. {nom_Il} dit : « En une semaine, je lis {dit} pages. » A-t-{nom_il} raison ?"
+choices = ["Oui", "Non"]
+ordered = true
+correct = "0 if dit == juste else 1"
+hints = ["Une semaine compte 7 jours."]
+steps = ["7 × {p} = {juste} pages.", "{nom} dit {dit}."]
+
+[[q]]
+id = "loisirs-concert-recette"
+skill = "posees"
+levels = [4]
+vars = { n = "112..480", p = "12..39" }
+calc = { t = "n * p" }
+text = "Une salle de concert vend {n} billets à {p} € chacun. Combien d'argent rapporte la vente des billets ?"
+answer = "t"
+unit = "€"
+hints = ["Pose {n} × {p} : d'abord × {p}, unités puis dizaines."]
+steps = ["{n} × {p} = {t} €."]
+
+[[q]]
+id = "loisirs-musee-groupes"
+skill = "problemes"
+levels = [3, 4]
+vars = { g = [8, 10, 12, 15], v = "50..140" }
+calc = { n = "plafond(v / g)", pleins = "v // g", reste = "v % g" }
+when = "v % g >= 2"
+text = "Au musée, les visites guidées se font par groupes de {g} personnes au maximum. {v} visiteurs attendent. Combien de groupes faut-il former au minimum ?"
+answer = "n"
+unit = "groupes"
+hints = ["Combien de groupes complets ? Que faire des visiteurs restants ?"]
+steps = ["{v} ÷ {g} = {pleins} groupes complets, il reste {reste} visiteurs.", "Il faut un groupe de plus : {n} groupes."]
+
+[[q]]
+id = "loisirs-dessin-symetrie"
+skill = "addition"
+levels = [3, 4]
+vars = { a = "25..75", b = "18..64" }
+calc = { t = "a + b" }
+text = "Pour une fresque, la classe a déjà peint {a} carreaux et va encore en peindre {b}. Combien de carreaux seront peints au total ?"
+answer = "t"
+unit = "carreaux"
+hints = ["Complète d'abord {a} jusqu'à la dizaine suivante."]
+steps = ["{a} + {b} = {t} carreaux."]

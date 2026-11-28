@@ -3,15 +3,15 @@ import random
 import pytest
 
 from app.pedagogy.adaptive import SkillState, apply_answer, player_level
-from app.pedagogy.generators import SKILLS, check_answer, fmt, generate, parse_answer
+from app.pedagogy.generators import SKILLS, check_answer, fmt, generate_classic, parse_answer
 
 
-@pytest.mark.parametrize("skill", list(SKILLS))
+@pytest.mark.parametrize("skill", [k for k, s in SKILLS.items() if s.generator])
 @pytest.mark.parametrize("level", range(1, 6))
 def test_generators_are_self_consistent(skill, level):
     rng = random.Random(skill + str(level))
     for _ in range(500):
-        q = generate(skill, level, rng)
+        q = generate_classic(skill, level, rng)
         assert q.prompt and q.explanation
         assert q.answer >= 0
         assert check_answer(q, fmt(q.answer)), (q.prompt, q.answer)

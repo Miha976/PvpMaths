@@ -1,0 +1,160 @@
+theme = "courses"
+
+[[q]]
+id = "courses-monnaie"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { p = { 2 = "1.5..8.5 step 0.5", 3 = "1.2..9.8 step 0.1", 4 = "3.15..18.95 step 0.05" }, b = [10, 20], nom = "@prenom" }
+pick = [{ article = "un magazine" }, { article = "une gourde" }, { article = "un ballon" }, { article = "un livre de BD" }, { article = "une boîte de feutres" }]
+calc = { up = "plafond(p)", c1 = "plafond(p) - p", c2 = "b - plafond(p)", r = "b - p" }
+when = "p < b and plafond(p) != p and b - p > 0.5"
+text = "{nom} achète {article} à {p:€} et paie avec un billet de {b} €. Combien d'argent lui rend-on ?"
+answer = "r"
+decimals = 2
+unit = "€"
+hints = ["Complète d'abord jusqu'à l'euro rond suivant.", "Puis complète jusqu'à {b} €."]
+steps = ["Jusqu'à l'euro suivant : {p:€} + {c1:€} = {up} €.", "Jusqu'à {b} € : {up} € + {c2} € = {b} €.", "On rend {c1:€} + {c2} € = {r:€}."]
+
+[[q]]
+id = "courses-lots-jus"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { na = [2, 3, 4], nb = [6, 8, 10], ua = "0.6..1.5 step 0.1", ub = "0.6..1.5 step 0.1" }
+calc = { pa = "na * ua", pb = "nb * ub", gagnant = "'le lot A' if ua < ub else ('le lot B' if ub < ua else 'aucun des deux')" }
+text = "Au magasin, le lot A contient {na} bouteilles de jus pour {pa:€}. Le lot B contient {nb} bouteilles pour {pb:€}. Quel lot est le plus avantageux ?"
+choices = ["Le lot A", "Le lot B", "Ils reviennent au même prix"]
+ordered = true
+correct = "0 if ua < ub else (1 if ub < ua else 2)"
+hints = ["Compare le prix d'une seule bouteille dans chaque lot."]
+steps = ["Lot A : {pa:€} ÷ {na} = {ua:€} la bouteille.", "Lot B : {pb:€} ÷ {nb} = {ub:€} la bouteille.", "Le moins cher à la bouteille : {gagnant}."]
+
+[[q]]
+id = "courses-soldes"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { p = "20..120 step 20" }
+pick = [{ pc = 50, frac = "la moitié", d = 2 }, { pc = 25, frac = "le quart", d = 4 }, { pc = 10, frac = "le dixième", d = 10 }, { pc = 20, frac = "le cinquième", d = 5 }]
+calc = { remise = "p / d", np = "p - p / d" }
+text = "Un jeu vidéo coûte {p} €. Pendant les soldes, il est à −{pc} %. Combien coûte-t-il maintenant ?"
+answer = "np"
+unit = "€"
+hints = ["−{pc} %, c'est enlever {frac} du prix."]
+steps = ["−{pc} %, c'est enlever {frac} du prix : {p} ÷ {d} = {remise} €.", "Nouveau prix : {p} − {remise} = {np} €."]
+
+[[q]]
+id = "courses-tirelire-semaines"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { a = "3..10", prix = "25..90", nom = "@prenom" }
+pick = [{ objet = "un skateboard" }, { objet = "un jeu de société" }, { objet = "une montre" }, { objet = "un kit de magie" }]
+calc = { q = "prix // a", reste = "prix % a", manque = "prix - (prix // a) * a", sem = "plafond(prix / a)" }
+when = "prix % a != 0"
+text = "{nom} met {a} € de côté chaque semaine pour s'offrir {objet} à {prix} €. Combien de semaines lui faut-il ?"
+answer = "sem"
+unit = "semaines"
+hints = ["Combien de fois {a} € dans {prix} € ?", "Que se passe-t-il s'il manque encore un peu d'argent ?"]
+steps = ["{prix} ÷ {a} = {q}, il reste {reste}.", "Après {q} semaines, il manque encore {manque} € : il faut une semaine de plus.", "Il faut {sem} semaines."]
+
+[[q]]
+id = "courses-rentree-total"
+skill = "posees"
+levels = [1, 2]
+vars = { a = "112..389", b = "125..470", c = "56..199" }
+calc = { ab = "a + b", t = "a + b + c" }
+text = "Pour la rentrée, une famille dépense {a} € de fournitures, {b} € de vêtements et {c} € de chaussures. Combien a-t-elle dépensé en tout ?"
+answer = "t"
+unit = "€"
+hints = ["Pose l'addition en alignant les unités.", "Tu peux d'abord additionner deux nombres, puis ajouter le troisième."]
+steps = ["{a} + {b} = {ab}", "{ab} + {c} = {t} €"]
+
+[[q]]
+id = "courses-prix-kilo"
+skill = "proportion"
+levels = [4, 5]
+vars = { pk = "2..6 step 0.4", g = [250, 500, 750, 1500], nom = "@prenom" }
+pick = [{ produit = "tomates" }, { produit = "bananes" }, { produit = "mangues" }, { produit = "carottes" }]
+calc = { cout = "pk * g / 1000", kg = "g / 1000" }
+text = "Les {produit} coûtent {pk:€} le kilo. {nom} en achète {g} g. Combien paie-t-{nom_il} ?"
+answer = "cout"
+decimals = 2
+unit = "€"
+hints = ["{g} g, c'est quelle fraction d'un kilo (1 000 g) ?"]
+steps = ["{g} g = {kg} kg.", "{pk:€} × {kg} = {cout:€}."]
+
+[[q]]
+id = "courses-assez-argent"
+skill = "addition"
+levels = [2, 3]
+vars = { b = "20..50", l = "8..25", s = "3..12", nom = "@prenom" }
+calc = { tot = "l + s" }
+when = "abs(l + s - b) <= 6 and l + s != b"
+text = "{nom} a {b} €. {nom_Il} veut acheter un livre à {l} € et une trousse à {s} €. A-t-{nom_il} assez d'argent ?"
+choices = ["Oui", "Non"]
+ordered = true
+correct = "0 if l + s <= b else 1"
+hints = ["Calcule le prix total, puis compare avec {b} €."]
+steps = ["Prix total : {l} + {s} = {tot} €.", "{nom} a {b} €."]
+
+[[q]]
+id = "courses-caddie-estimation"
+skill = "addition"
+levels = [4, 5]
+vars = { a = "2.5..19.9 step 0.1", b = "2.5..19.9 step 0.1", c = "2.5..19.9 step 0.1", d = "2.5..19.9 step 0.1" }
+calc = { t = "a + b + c + d", ra = "round(a)", rb = "round(b)", rc = "round(c)", rd = "round(d)", somme = "round(a) + round(b) + round(c) + round(d)", e1 = "round((a + b + c + d) / 10) * 10", e2 = "round((a + b + c + d) / 10) * 10 + 30", e3 = "round((a + b + c + d) / 10) * 10 + 60" }
+when = "abs(somme - e1) <= 5"
+text = "Au supermarché, le caddie contient des articles à {a:€}, {b:€}, {c:€} et {d:€}. Environ combien va-t-on payer ?"
+choices = ["environ {e1} €", "environ {e2} €", "environ {e3} €"]
+correct = 0
+hints = ["Arrondis chaque prix à l'euro le plus proche, puis additionne."]
+steps = ["J'arrondis : {ra} + {rb} + {rc} + {rd} = {somme} €.", "Le prix exact est {t:€}, soit environ {e1} €."]
+
+[[q]]
+id = "courses-boosters"
+skill = "tables"
+levels = [2, 3, 4]
+vars = { p = { 2 = "2..5", 3 = "4..9", 4 = "6..9" }, n = { 2 = "2..9", 4 = "6..9" }, nom = "@prenom" }
+calc = { t = "p * n" }
+text = "Un paquet de cartes à collectionner coûte {p} €. {nom} en achète {n} pour ses amis. Combien paie-t-{nom_il} ?"
+answer = "t"
+unit = "€"
+hints = ["{n} paquets à {p} € : pense à la table de {p}."]
+steps = ["{n} × {p} = {t} €."]
+
+[[q]]
+id = "courses-tirelire-pieces"
+skill = "tables"
+levels = [5]
+vars = { k = "6..9", nom = "@prenom" }
+pick = [{ v = 2, sorte = "pièces" }, { v = 5, sorte = "billets" }]
+calc = { s = "v * k" }
+text = "{nom} casse sa tirelire : elle contient {s} € uniquement en {sorte} de {v} €. Combien de {sorte} y avait-il ?"
+answer = "k"
+unit = "{sorte}"
+hints = ["Combien de fois {v} € dans {s} € ?"]
+steps = ["On cherche {v} × ? = {s}.", "{v} × {k} = {s}, donc {k} {sorte}."]
+
+[[q]]
+id = "courses-promo-3-pour-2"
+skill = "problemes"
+levels = [4, 5]
+vars = { p = "2..9", n = [3, 6, 9, 12] }
+calc = { g = "n / 3", payes = "n / 3 * 2", total = "p * n / 3 * 2", sans = "p * n", eco = "p * n / 3" }
+pick = [{ article = "pots de compote" }, { article = "paquets de gâteaux" }, { article = "boîtes de thon" }]
+text = "Promotion : « 3 achetés, le 3e offert ». Un article coûte {p} €. Combien paie-t-on pour {n} {article} ?"
+answer = "total"
+unit = "€"
+hints = ["Combien de groupes de 3 ? Dans chaque groupe, combien d'articles paie-t-on ?"]
+steps = ["{n} articles = {g} × 3 articles. Dans chaque lot de 3, on paie seulement 2 articles.", "On paie {payes} articles : {payes} × {p} = {total} €.", "Sans la promotion, on aurait payé {sans} € : on économise {eco} €."]
+
+[[q]]
+id = "courses-ticket-erreur"
+skill = "decimaux"
+levels = [4, 5]
+vars = { a = "1.2..6.8 step 0.1", b = "1.2..6.8 step 0.1", c = "1.2..6.8 step 0.1", erreur = [0, 1] }
+calc = { juste = "a + b + c", affiche = "a + b + c if erreur == 0 else a + b + c + 1" }
+text = "Sur le ticket de caisse : {a:€}, {b:€} et {c:€}. Le total affiché est {affiche:€}. Le ticket est-il juste ?"
+choices = ["Oui, le total est juste", "Non, il y a une erreur"]
+ordered = true
+correct = "0 if affiche == juste else 1"
+hints = ["Additionne d'abord les euros, puis les centimes."]
+steps = ["{a:€} + {b:€} + {c:€} = {juste:€}.", "Le ticket affiche {affiche:€}."]

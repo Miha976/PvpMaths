@@ -5,6 +5,7 @@ import socket
 
 from flask import Blueprint, current_app, jsonify, request
 
+from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
 from ..repositories import AVATARS, ValidationError
 from ..sessions import SessionError
@@ -94,6 +95,11 @@ def server_info():
 @api.get("/skills")
 def skills():
     return jsonify(skills_catalog())
+
+
+@api.get("/themes")
+def themes():
+    return jsonify(themes_catalog())
 
 
 @api.get("/avatars")

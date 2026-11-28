@@ -55,6 +55,18 @@ export function HomeScreen() {
             <span className="text-lg text-white/90">10 questions choisies là où tu as le plus besoin de t’entraîner.</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => navigate('/practice/training/vraie-vie')}
+            className="sheet flex items-center gap-4 bg-marker p-5 text-left active:translate-y-1"
+          >
+            <span className="text-4xl" aria-hidden>🌍</span>
+            <span className="flex flex-col">
+              <span className="font-display text-2xl font-extrabold leading-tight">Maths de la vraie vie</span>
+              <span className="text-base">Cuisine, sport, espace, jeux vidéo… des situations de tous les jours.</span>
+            </span>
+          </button>
+
           <div className="grid grid-cols-3 gap-3">
             <Link to="/practice/chrono" className="btn btn-marker h-auto flex-col gap-1 py-4 text-center">
               <span className="text-3xl" aria-hidden>⏱️</span>

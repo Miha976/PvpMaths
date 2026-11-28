@@ -1,3 +1,4 @@
+import { THEMES } from '../../models/catalog';
 import type { Question, Visual } from '../../models/types';
 
 function digitsOf(n: number): string[] {
@@ -61,8 +62,14 @@ function VisualView({ visual }: { visual: Visual }) {
 export function QuestionView({ question }: { question: Question }) {
   // énoncé en phrase (problème, consigne) ou calcul pur (affiché en grand)
   const isWordy = /[a-zà-ÿ]{3,}/i.test(question.prompt);
+  const theme = question.theme ? THEMES[question.theme] : null;
   return (
     <div className="flex flex-col items-center gap-5 text-center">
+      {theme && (
+        <span className="tag bg-marker-soft text-ink">
+          <span aria-hidden>{theme.icon}</span> {theme.label}
+        </span>
+      )}
       {isWordy ? (
         <p className="max-w-[34ch] font-body text-xl font-bold leading-snug text-ink sm:text-2xl">{question.prompt}</p>
       ) : (

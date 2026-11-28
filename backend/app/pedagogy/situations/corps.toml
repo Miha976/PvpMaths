@@ -1,0 +1,112 @@
+theme = "corps"
+
+[[q]]
+id = "corps-coeur"
+skill = "mult10"
+levels = [2, 3]
+vars = { b = [80, 90, 100], m = [10, 20, 30, 60] }
+calc = { t = "b * m" }
+text = "Au repos, le cœur d'un enfant bat environ {b} fois par minute. Combien de fois bat-il en {m} minutes ?"
+answer = "t"
+unit = "battements"
+hints = ["Multiplie les chiffres sans les zéros, puis ajoute les zéros."]
+steps = ["{b} × {m} = {t} battements."]
+
+[[q]]
+id = "corps-sommeil"
+skill = "mesures"
+levels = [3, 4]
+vars = { c = "1230..1305 step 15", l = "390..450 step 15", nom = "@prenom" }
+calc = { a = "1440 - c", b = "l", t = "1440 - c + l", f1 = "1440 - c + l + 60", f2 = "1440 - c + l - 45" }
+text = "{nom} se couche à {c:h} et se réveille à {l:h}. Combien de temps a-t-{nom_il} dormi ?"
+choices = ["{t:d}", "{f1:d}", "{f2:d}"]
+correct = 0
+hints = ["Coupe en deux : du coucher jusqu'à minuit, puis de minuit au réveil."]
+steps = ["De {c:h} à minuit : {a:d}.", "De minuit à {l:h} : {b:d}.", "Total : {t:d}."]
+
+[[q]]
+id = "corps-eau-litres"
+skill = "mesures"
+levels = [3, 4]
+vars = { v = "4..8", cl = [20, 25], nom = "@prenom" }
+calc = { tcl = "v * cl", l = "v * cl / 100" }
+text = "{nom} boit {v} verres d'eau de {cl} cL dans la journée. Combien de litres a-t-{nom_il} bus ?"
+answer = "l"
+decimals = 2
+unit = "L"
+hints = ["Calcule d'abord en centilitres.", "1 L = 100 cL"]
+steps = ["{v} × {cl} = {tcl} cL.", "{tcl} cL = {l} L."]
+
+[[q]]
+id = "corps-croissance"
+skill = "decimaux"
+levels = [3, 4]
+vars = { a = "1.25..1.45 step 0.01", g = "3..8", nom = "@prenom" }
+calc = { gm = "g / 100", t = "a + g / 100" }
+text = "L'année dernière, {nom} mesurait {a} m. Depuis, {nom_il} a grandi de {g} cm. Combien mesure-t-{nom_il} maintenant, en mètres ?"
+answer = "t"
+decimals = 2
+unit = "m"
+hints = ["Convertis {g} cm en mètres : 100 cm = 1 m."]
+steps = ["{g} cm = {gm} m.", "{a} + {gm} = {t} m."]
+
+[[q]]
+id = "corps-podometre"
+skill = "posees"
+levels = [4]
+vars = { p = [100, 110, 120], m = "15..45" }
+calc = { t = "p * m" }
+text = "En marchant, on fait environ {p} pas par minute. Combien de pas fait-on en {m} minutes de marche ?"
+answer = "t"
+unit = "pas"
+hints = ["Pose {p} × {m}."]
+steps = ["{p} × {m} = {t} pas."]
+
+[[q]]
+id = "corps-respiration"
+skill = "problemes"
+levels = [5]
+vars = { r = [12, 15, 18, 20] }
+calc = { x = "r * 1440", e = "round(r * 1440 / 1000) * 1000", e10 = "round(r * 1440 / 1000) * 10000", ed = "round(r * 1440 / 1000) * 100" }
+text = "Au repos, on respire environ {r} fois par minute. Environ combien de fois respire-t-on en une journée ?"
+choices = ["environ {e} fois", "environ {e10} fois", "environ {ed} fois"]
+correct = 0
+hints = ["Une journée = 24 heures. Combien de minutes cela fait-il ?"]
+steps = ["1 jour = 24 × 60 = 1 440 minutes.", "{r} × 1 440 = {x}, soit environ {e} respirations."]
+
+[[q]]
+id = "corps-fruits-legumes"
+skill = "problemes"
+levels = [2, 3]
+vars = { m = "1..4", j = "3..7", nom = "@prenom" }
+calc = { manque = "5 - m", t = "(5 - m) * j" }
+text = "On conseille de manger 5 fruits et légumes par jour. {nom} n'en mange que {m} par jour. Combien lui en manque-t-il en {j} jours ?"
+answer = "t"
+unit = "fruits et légumes"
+hints = ["Combien en manque-t-il chaque jour ?"]
+steps = ["Chaque jour, il en manque 5 − {m} = {manque}.", "En {j} jours : {manque} × {j} = {t}."]
+
+[[q]]
+id = "corps-temperature-fievre"
+skill = "decimaux"
+levels = [3, 4]
+vars = { t = "37.6..39.4 step 0.1", nom = "@prenom" }
+calc = { e = "t - 37" }
+text = "La température normale du corps est d'environ 37 °C. Le thermomètre de {nom} affiche {t} °C. De combien de degrés est-elle au-dessus de la normale ?"
+answer = "e"
+decimals = 1
+unit = "°C"
+hints = ["Soustrais 37 à {t}."]
+steps = ["{t} − 37 = {e} °C."]
+
+[[q]]
+id = "corps-sport-minutes"
+skill = "proportion"
+levels = [1, 2]
+vars = { m = [15, 20, 30], k = [2, 3, 4], nom = "@prenom" }
+calc = { t = "m * k" }
+text = "{nom} fait {m} minutes de sport par séance. Combien de minutes fait-{nom_il} en {k} séances ?"
+answer = "t"
+unit = "min"
+hints = ["{k} séances, c'est {k} fois {m} minutes."]
+steps = ["{m} × {k} = {t} minutes."]

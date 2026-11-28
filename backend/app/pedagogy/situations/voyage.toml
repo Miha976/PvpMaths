@@ -1,0 +1,166 @@
+theme = "voyage"
+
+[[q]]
+id = "voyage-barge-duree"
+skill = "mesures"
+levels = [2, 3]
+vars = { d = "420..1080 step 5", t = "15..40 step 5" }
+calc = { a = "d + t", r1 = "60 - d % 60", mid = "d + 60 - d % 60", rest = "t - (60 - d % 60)" }
+when = "d % 60 != 0 and t > 60 - d % 60"
+text = "La barge part de Dzaoudzi à {d:h} et arrive à Mamoudzou à {a:h}. Combien de minutes dure la traversée ?"
+answer = "t"
+unit = "min"
+hints = ["Compte d'abord les minutes jusqu'à l'heure pile."]
+steps = ["De {d:h} à {mid:h} : {r1} min.", "De {mid:h} à {a:h} : {rest} min.", "Total : {r1} + {rest} = {t} min."]
+
+[[q]]
+id = "voyage-train-arrivee"
+skill = "mesures"
+levels = [3, 4]
+vars = { d = "450..1020 step 5", t = "65..170 step 5" }
+calc = { a = "d + t", h = "t // 60", m = "t % 60", mid = "d + (t // 60) * 60", f1 = "d + t - 60", f2 = "d + t + 20" }
+when = "t % 60 != 0"
+text = "Le train part à {d:h}. Le trajet dure {t:d}. À quelle heure arrive-t-il ?"
+choices = ["{a:h}", "{f1:h}", "{f2:h}"]
+correct = 0
+hints = ["Ajoute d'abord les heures, puis les minutes."]
+steps = ["{d:h} + {h} h = {mid:h}.", "{mid:h} + {m} min = {a:h}."]
+
+[[q]]
+id = "voyage-carte-echelle"
+skill = "proportion"
+levels = [4, 5]
+vars = { e = [2, 5, 10, 20, 50], c = { 4 = "2..12", 5 = "1.5..9.5 step 0.5" } }
+calc = { d = "e * c" }
+text = "Sur une carte, 1 cm représente {e} km dans la réalité. Deux villes sont à {c} cm l'une de l'autre sur la carte. Quelle est la distance réelle entre elles ?"
+answer = "d"
+unit = "km"
+hints = ["Chaque centimètre sur la carte vaut {e} km."]
+steps = ["{c} cm sur la carte : {c} × {e} = {d} km en vrai."]
+
+[[q]]
+id = "voyage-carburant"
+skill = "proportion"
+levels = [4, 5]
+vars = { l = [5, 6, 7, 8], d = [50, 150, 200, 250, 300, 450] }
+calc = { tot = "l * d / 100", f = "d / 100" }
+text = "La voiture de la famille consomme {l} litres d'essence pour 100 km. Combien de litres faut-il pour un trajet de {d} km ?"
+answer = "tot"
+decimals = 1
+unit = "L"
+hints = ["{d} km, c'est combien de fois 100 km ?"]
+steps = ["{d} km, c'est {f} fois 100 km.", "{l} × {f} = {tot} L."]
+
+[[q]]
+id = "voyage-avion-duree"
+skill = "proportion"
+levels = [5]
+vars = { v = [600, 720, 800, 900], m = [30, 45, 90, 120, 150] }
+calc = { d = "v * m / 60" }
+when = "(v * m) % 60 == 0"
+text = "Un avion vole à {v} km/h. Combien de minutes lui faut-il pour parcourir {d} km ?"
+answer = "m"
+unit = "min"
+hints = ["En 60 minutes, l'avion parcourt {v} km.", "{d} km, c'est quelle fraction de {v} km ?"]
+steps = ["En 1 h (60 min) : {v} km.", "{d} km : 60 × {d} ÷ {v} = {m} min."]
+
+[[q]]
+id = "voyage-road-trip"
+skill = "posees"
+levels = [3]
+vars = { j = "3..9", k = "120..380 step 10" }
+calc = { t = "j * k" }
+text = "Pendant un voyage en camping-car de {j} jours, la famille roule {k} km chaque jour. Combien de kilomètres parcourt-elle en tout ?"
+answer = "t"
+unit = "km"
+hints = ["Pose la multiplication {k} × {j}."]
+steps = ["{k} × {j} = {t} km."]
+
+[[q]]
+id = "voyage-bus-sortie"
+skill = "problemes"
+levels = [3, 4]
+vars = { p = [30, 45, 50, 55], e = "70..230" }
+calc = { b = "plafond(e / p)", vides = "plafond(e / p) * p - e", pleins = "e // p" }
+when = "e % p != 0 and e >= 2 * p and vides >= 2"
+text = "{e} élèves partent en sortie scolaire. Un bus peut transporter {p} élèves. Combien de bus faut-il réserver ?"
+answer = "b"
+unit = "bus"
+hints = ["Combien de bus pleins ? Reste-t-il des élèves sans place ?"]
+steps = ["{e} ÷ {p} = {pleins} bus pleins, et il reste des élèves.", "Il faut un bus de plus : {b} bus (il restera {vides} places libres)."]
+
+[[q]]
+id = "voyage-bus-places-vides"
+skill = "problemes"
+levels = [4, 5]
+vars = { p = [30, 45, 50, 55], e = "70..230" }
+calc = { b = "plafond(e / p)", places = "plafond(e / p) * p", vides = "plafond(e / p) * p - e" }
+when = "e % p != 0 and vides >= 2"
+text = "{e} supporters partent voir un match en car. Chaque car a {p} places et on prend juste assez de cars. Combien de places resteront vides ?"
+answer = "vides"
+unit = "places"
+hints = ["Cherche d'abord combien de cars il faut.", "Puis compare le nombre de places au nombre de supporters."]
+steps = ["Il faut {b} cars (on arrondit au-dessus).", "{b} × {p} = {places} places.", "{places} − {e} = {vides} places vides."]
+
+[[q]]
+id = "voyage-decalage-mayotte"
+skill = "mesures"
+levels = [3, 4]
+vars = { p = "360..1260 step 15" }
+calc = { m = "p + 120", f1 = "p - 120", f2 = "p + 60" }
+text = "En hiver, Mayotte a 2 heures d'avance sur Paris. Quand il est {p:h} à Paris, quelle heure est-il à Mamoudzou ?"
+choices = ["{m:h}", "{f1:h}", "{f2:h}"]
+correct = 0
+hints = ["« Avoir de l'avance », c'est être plus tard dans la journée."]
+steps = ["Mayotte est en avance : on ajoute 2 heures.", "{p:h} + 2 h = {m:h}."]
+
+[[q]]
+id = "voyage-velo-ecole"
+skill = "problemes"
+levels = [2, 3]
+vars = { k = "2..6", j = [4, 5], nom = "@prenom" }
+calc = { jour = "2 * k", t = "2 * k * j" }
+text = "{nom} habite à {k} km de l'école. {nom_Il} y va à vélo et revient à vélo, {j} jours par semaine. Combien de kilomètres fait-{nom_il} par semaine ?"
+answer = "t"
+unit = "km"
+hints = ["N'oublie pas le retour !"]
+steps = ["Aller et retour : {k} + {k} = {jour} km par jour.", "{jour} × {j} = {t} km par semaine."]
+
+[[q]]
+id = "voyage-carnet-tickets"
+skill = "decimaux"
+levels = [4, 5]
+vars = { p = "1.5..2.2 step 0.1", eco = "1..4 step 0.5" }
+calc = { dix = "10 * p", c = "10 * p - eco" }
+text = "Un ticket de bus coûte {p:€}. Le carnet de 10 tickets coûte {c:€}. Combien économise-t-on en achetant un carnet plutôt que 10 tickets séparés ?"
+answer = "eco"
+decimals = 2
+unit = "€"
+hints = ["Combien coûtent 10 tickets achetés un par un ?"]
+steps = ["10 tickets à l'unité : 10 × {p:€} = {dix:€}.", "Économie : {dix:€} − {c:€} = {eco:€}."]
+
+[[q]]
+id = "voyage-distance-etapes"
+skill = "addition"
+levels = [3, 4, 5]
+vars = { a = { 3 = "35..95", 4 = "120..480", 5 = "250..890" }, b = { 3 = "25..85", 4 = "45..99", 5 = "150..680" } }
+calc = { t = "a + b" }
+text = "Pour aller chez ses grands-parents, la famille roule {a} km jusqu'à la pause, puis encore {b} km. Quelle est la longueur du trajet ?"
+answer = "t"
+unit = "km"
+hints = ["Décompose : ajoute d'abord les centaines, puis les dizaines, puis les unités."]
+steps = ["{a} + {b} = {t} km."]
+
+[[q]]
+id = "voyage-valise-poids"
+skill = "decimaux"
+levels = [3, 4]
+vars = { lim = [20, 23], v = "14.5..21.5 step 0.1", s = "0.4..2.8 step 0.1" }
+calc = { t = "v + s", ok = "v + s <= lim" }
+text = "La compagnie aérienne autorise {lim} kg par valise. La valise pèse {v} kg et on veut ajouter un sac de {s} kg. La valise restera-t-elle sous la limite ?"
+choices = ["Oui", "Non"]
+ordered = true
+correct = "0 if v + s <= lim else 1"
+when = "abs(v + s - lim) <= 2 and v + s != lim"
+hints = ["Additionne les deux poids, puis compare à {lim} kg."]
+steps = ["{v} + {s} = {t} kg.", "La limite est de {lim} kg."]

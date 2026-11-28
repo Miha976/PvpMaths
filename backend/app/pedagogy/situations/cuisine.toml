@@ -1,0 +1,152 @@
+theme = "cuisine"
+
+[[q]]
+id = "cuisine-crepes-oeufs"
+skill = "proportion"
+levels = [1, 2]
+vars = { pers = [2, 3, 4], k = [2, 3], oeufs = "2..4" }
+calc = { cible = "pers * k", total = "oeufs * k" }
+text = "Pour faire des crêpes pour {pers} personnes, il faut {oeufs} œufs. Combien d'œufs faut-il pour {cible} personnes ?"
+answer = "total"
+unit = "œufs"
+hints = ["{cible} personnes, c'est combien de fois {pers} personnes ?"]
+steps = ["{cible} personnes, c'est {k} fois plus que {pers} personnes.", "Il faut donc {k} fois plus d'œufs : {oeufs} × {k} = {total} œufs."]
+
+[[q]]
+id = "cuisine-gateau-farine"
+skill = "proportion"
+levels = [3, 4]
+vars = { pers = [4, 5, 6, 8], u = [20, 25, 30, 40, 50], cible = "2..12" }
+calc = { farine = "pers * u", total = "u * cible" }
+when = "cible != pers and cible % pers != 0 and pers % cible != 0"
+text = "Une recette de gâteau pour {pers} personnes demande {farine} g de farine. Combien de grammes de farine faut-il pour {cible} personnes ?"
+answer = "total"
+unit = "g"
+hints = ["Cherche d'abord la quantité pour 1 personne.", "Puis multiplie par {cible}."]
+steps = ["Pour 1 personne : {farine} ÷ {pers} = {u} g.", "Pour {cible} personnes : {u} × {cible} = {total} g."]
+
+[[q]]
+id = "cuisine-pizza-reste"
+skill = "fractions"
+levels = [1, 2]
+vars = { parts = [4, 6, 8], m = "1..7", nom = "@prenom" }
+calc = { r = "parts - m" }
+when = "m < parts and r != m and r >= 2"
+text = "Une pizza est coupée en {parts} parts égales. {nom} en mange {m}. Quelle part de la pizza reste-t-il ?"
+choices = ["{r}/{parts}", "{m}/{parts}", "{r}/{m}"]
+correct = 0
+hints = ["Combien de parts reste-t-il ? Et combien y en avait-il en tout ?"]
+steps = ["Il reste {parts} − {m} = {r} parts sur {parts}.", "La part restante est donc {r}/{parts} de la pizza."]
+
+[[q]]
+id = "cuisine-pizzas-partage"
+skill = "fractions"
+levels = [3, 4]
+vars = { p = "2..5", a = "3..6" }
+when = "p != a"
+text = "{p} pizzas identiques sont partagées équitablement entre {a} amis. Quelle quantité de pizza chacun mange-t-il ?"
+choices = ["{p}/{a} de pizza", "{a}/{p} de pizza", "1/{a} de pizza"]
+correct = 0
+hints = ["Imagine qu'on coupe chaque pizza en {a} parts : combien de parts chacun reçoit-il ?"]
+steps = ["On coupe chaque pizza en {a} parts : chacun reçoit 1 part de chaque pizza.", "Avec {p} pizzas, chacun reçoit {p} parts de 1/{a}, soit {p}/{a} de pizza."]
+
+[[q]]
+id = "cuisine-cuisson-heure"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { c = [25, 35, 40, 45, 50, 55], debut = "960..1075 step 5" }
+calc = { fin = "debut + c", r1 = "60 - debut % 60", mid = "debut + 60 - debut % 60", rest = "c - (60 - debut % 60)", a1 = "debut + c + 10", a2 = "debut + c - 15" }
+when = "debut % 60 != 0 and c > 60 - debut % 60"
+text = "Le gâteau doit cuire {c} minutes. Il est entré au four à {debut:h}. À quelle heure faut-il le sortir ?"
+choices = ["{fin:h}", "{a1:h}", "{a2:h}"]
+correct = 0
+hints = ["Avance d'abord jusqu'à l'heure pile.", "Puis ajoute les minutes qui restent."]
+steps = ["Jusqu'à l'heure pile : {debut:h} + {r1} min = {mid:h}.", "Il reste {c} − {r1} = {rest} min : {mid:h} + {rest} min = {fin:h}."]
+
+[[q]]
+id = "cuisine-brochettes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { f = { 1 = [2, 5, 10], 2 = "3..5", 3 = "6..9" }, b = "3..9", nom = "@prenom" }
+calc = { total = "f * b" }
+text = "Pour une fête, {nom} prépare {b} brochettes de fruits. Chaque brochette a {f} morceaux de mangue. Combien de morceaux de mangue faut-il ?"
+answer = "total"
+unit = "morceaux"
+hints = ["{b} brochettes de {f} morceaux : quelle table ?"]
+steps = ["{b} fois {f} morceaux : {b} × {f} = {total} morceaux."]
+
+[[q]]
+id = "cuisine-ingredients-prix"
+skill = "decimaux"
+levels = [3, 4]
+vars = { b = "1.5..3.5 step 0.05", o = "1.8..3.2 step 0.1", s = "0.9..1.6 step 0.05", nom = "@prenom" }
+calc = { bo = "b + o", t = "b + o + s" }
+text = "Pour un gâteau, {nom} achète du beurre à {b:€}, des œufs à {o:€} et du sucre à {s:€}. Combien dépense-t-{nom_il} en tout ?"
+answer = "t"
+decimals = 2
+unit = "€"
+hints = ["Additionne les prix deux par deux.", "Aligne bien les centimes."]
+steps = ["{b:€} + {o:€} = {bo:€}", "{bo:€} + {s:€} = {t:€}"]
+
+[[q]]
+id = "cuisine-soupe-cl"
+skill = "mesures"
+levels = [2, 3]
+vars = { cl = "15..95 step 5" }
+calc = { ml = "cl * 10" }
+text = "Une recette de soupe demande {cl} cL d'eau. Le verre doseur est gradué en millilitres. Combien de millilitres faut-il verser ?"
+answer = "ml"
+unit = "mL"
+hints = ["1 cL = 10 mL"]
+steps = ["1 centilitre = 10 millilitres.", "{cl} cL = {cl} × 10 = {ml} mL."]
+
+[[q]]
+id = "cuisine-baguettes-estimation"
+skill = "decimaux"
+levels = [2, 3]
+vars = { p = "0.95..1.45 step 0.05", n = [9, 10, 11, 19, 20, 21] }
+calc = { pr = "round(p)", exact = "p * n", est = "round(p) * n", e10 = "round(p) * n * 10", ediv = "plancher(round(p) * n / 2)" }
+text = "Une baguette coûte {p:€}. Sans poser l'opération, environ combien coûtent {n} baguettes ?"
+choices = ["environ {est} €", "environ {e10} €", "environ {ediv} €"]
+correct = 0
+hints = ["{p:€}, c'est presque combien d'euros ?"]
+steps = ["{p:€}, c'est environ {pr} €.", "{n} × {pr} € = {est} € (le prix exact est {exact:€})."]
+
+[[q]]
+id = "cuisine-pates-vraifaux"
+skill = "proportion"
+levels = [1, 2]
+vars = { pers = [2, 4, 5], g = [50, 100], k = [2, 3], erreur = [0, 1], nom = "@prenom" }
+calc = { base = "pers * g", juste = "pers * g * k", dit = "pers * g * k if erreur == 0 else pers * g + 100 * k" }
+when = "dit != juste or erreur == 0"
+text = "Une recette pour {pers} personnes demande {base} g de pâtes. {nom} dit : « Pour {k} fois plus de personnes, il faut {dit} g. » A-t-{nom_il} raison ?"
+choices = ["Oui", "Non"]
+ordered = true
+correct = "0 if dit == juste else 1"
+hints = ["Si on est {k} fois plus nombreux, il faut {k} fois plus de pâtes."]
+steps = ["{k} fois plus de personnes : {base} × {k} = {juste} g.", "{nom} annonce {dit} g."]
+
+[[q]]
+id = "cuisine-moules-muffins"
+skill = "problemes"
+levels = [3, 4]
+vars = { pate = "20..70", moule = [6, 12], nom = "@prenom" }
+calc = { pleins = "pate // moule", reste = "pate % moule", fournees = "plafond(pate / moule)" }
+when = "reste >= 2"
+text = "{nom} a assez de pâte pour {pate} muffins. Son moule contient {moule} muffins à la fois. Combien de fournées doit-{nom_il} faire ?"
+answer = "fournees"
+unit = "fournées"
+hints = ["Combien de moules pleins ? Et que faire des muffins qui restent ?"]
+steps = ["{pate} ÷ {moule} = {pleins}, il reste {reste} muffins.", "Il faut une fournée de plus pour ces {reste} muffins : {fournees} fournées."]
+
+[[q]]
+id = "cuisine-sucre-kg"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { paquet = [1, 2], recette = [125, 150, 200, 250, 400, 500] }
+calc = { total = "paquet * 1000", n = "paquet * 1000 // recette", reste = "paquet * 1000 % recette" }
+text = "Un paquet contient {paquet} kg de sucre. Une recette de confiture en utilise {recette} g. Combien de recettes complètes peut-on faire avec le paquet ?"
+answer = "n"
+unit = "recettes"
+hints = ["Convertis d'abord les kilogrammes en grammes : 1 kg = 1 000 g."]
+steps = ["{paquet} kg = {total} g.", "{total} ÷ {recette} = {n} (il reste {reste} g)."]
