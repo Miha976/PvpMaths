@@ -9,7 +9,8 @@ description = "Inventer et fabriquer les applications qu'on utilise sur les tabl
 [[mission]]
 id = "appli-ecole"
 titre = "Coder une application pour une école"
-decor = "lac"
+decor = "ville"
+ambiance = "jour"
 poursuivant = { nom = "Le studio Turbo-Code", icone = "🚤", texte = "Un studio concurrent veut livrer son application à l'école avant toi ! Réponds juste pour garder ton avance." }
 relance = ["dev-relance-lignes", "dev-relance-icones", "dev-relance-minutes", "dev-relance-autocollants"]
 
@@ -293,7 +294,8 @@ steps = ["{n} × {p} = {t} autocollants."]
 [[mission]]
 id = "jeu-musee"
 titre = "Créer un jeu pour le musée des sciences"
-decor = "lac"
+decor = "ville"
+ambiance = "soir"
 poursuivant = { nom = "Le virus Glouton", icone = "👾", texte = "Un virus informatique grignote ton code ! Réponds juste pour le tenir à distance." }
 relance = ["dev-relance-niveaux", "dev-relance-pixels", "dev-relance-joueurs"]
 

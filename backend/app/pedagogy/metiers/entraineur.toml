@@ -9,7 +9,8 @@ description = "Préparer les sportifs, organiser les entraînements et les mener
 [[mission]]
 id = "tournoi-aviron"
 titre = "Préparer l'équipe au tournoi d'aviron"
-decor = "lac"
+decor = "stade"
+ambiance = "jour"
 poursuivant = { nom = "L'équipe des Requins", icone = "🦈", texte = "L'équipe des Requins, championne l'an dernier, rame juste derrière toi ! Réponds juste pour rester devant." }
 relance = ["entr-relance-plots", "entr-relance-ballons", "entr-relance-gourdes"]
 
@@ -258,3 +259,258 @@ answer = "r"
 unit = "gourdes"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} gourdes."]
+
+# =========================================================================== #
+# Mission 2 : la course en montagne
+# =========================================================================== #
+[[mission]]
+id = "trail"
+titre = "Préparer la course en montagne"
+decor = "montagne"
+ambiance = "aube"
+poursuivant = { nom = "Le club des Chamois", icone = "🐐", texte = "Les coureurs du club des Chamois grimpent comme des cabris, et ils sont juste derrière toi ! Réponds juste pour rester devant." }
+relance = ["entr-relance-dossards", "entr-relance-barres", "entr-relance-cones"]
+
+[[mission.etape]]
+id = "parcours"
+titre = "Étudier le parcours"
+contexte = "Ton club participe à une course en montagne, entre le lac et le sommet ! Tu étudies la carte : les distances, les montées, les descentes. Il faut bien connaître le parcours pour préparer l'équipe."
+questions = ["entr-distance-totale", "entr-denivele", "entr-carte-echelle", "entr-temps-montee", "entr-portions"]
+
+[[mission.etape]]
+id = "ravitaillement"
+titre = "Prévoir le ravitaillement"
+contexte = "En montagne, il faut boire et manger souvent ! Tu prépares les sacs des coureurs : gourdes, barres de céréales, fruits secs. Rien ne doit manquer."
+questions = ["entr-barres", "entr-eau-coureurs", "entr-fruits-secs", "entr-sacs-poids", "entr-budget-ravito"]
+
+[[mission.etape]]
+id = "course"
+titre = "Le jour de la course"
+contexte = "Départ à l'aube ! Tu suis tes coureurs avec ton chronomètre, de poste en poste. Les Chamois sont là aussi… Garde ton calme !"
+questions = ["entr-depart-arrivee", "entr-vitesse-trail", "entr-ecart-chamois", "entr-points-equipe", "entr-classement-trail"]
+
+[[q]]
+id = "entr-distance-totale"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "3.5..6.5 step 0.5", b = "4.5..8.5 step 0.5" }
+calc = { t = "a + b" }
+when = "a != plancher(a) or b != plancher(b)"
+text = "La course comporte une montée de {a} km et une descente de {b} km. Quelle est la distance totale ?"
+answer = "t"
+unit = "km"
+decimals = 1
+hints = ["C'est une addition : {a} + {b}."]
+steps = ["{a} + {b} = {t} km."]
+
+[[q]]
+id = "entr-denivele"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { d = "1050..1400 step 10", s = "1850..2600 step 10" }
+calc = { r = "s - d" }
+text = "Le départ est au bord du lac, à {d} m d'altitude. Le sommet est à {s} m. Combien de mètres faut-il monter ?"
+answer = "r"
+unit = "m"
+hints = ["C'est une soustraction : {s} − {d}."]
+steps = ["{s} − {d} = {r} m."]
+
+[[q]]
+id = "entr-carte-echelle"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { c = "4..14" }
+calc = { m = "c * 500", km = "c * 500 / 1000" }
+text = "Sur la carte, 1 cm représente 500 m. Le chemin jusqu'au refuge mesure {c} cm sur la carte. Combien de kilomètres mesure-t-il en vrai ?"
+answer = "km"
+unit = "km"
+decimals = 1
+hints = ["Calcule d'abord la longueur en mètres.", "1 km = 1 000 m."]
+steps = ["{c} × 500 = {m} m.", "{m} m = {km} km."]
+
+[[q]]
+id = "entr-temps-montee"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { m = [12, 15, 20], k = "3..7" }
+calc = { t = "m * k", t2 = "m * k + 15", t3 = "m * k - 10" }
+when = "m * k > 60"
+text = "Dans la montée, un coureur met environ {m} minutes par kilomètre. La montée fait {k} km. Combien de temps lui faut-il ?"
+choices = ["{t:d}", "{t2:d}", "{t3:d}"]
+correct = 0
+hints = ["{m} minutes pour chacun des {k} kilomètres.", "60 minutes font 1 heure."]
+steps = ["{k} × {m} = {t} minutes.", "{t} minutes, c'est {t:d}."]
+
+[[q]]
+id = "entr-portions"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "12..24 step 4" }
+calc = { part = "n / 4", r = "3 * n / 4" }
+text = "La course mesure {n} km. Les 3/4 du parcours sont sur des sentiers de terre. Combien de kilomètres de sentiers de terre y a-t-il ?"
+answer = "r"
+unit = "km"
+hints = ["Cherche d'abord 1/4 de {n}.", "Puis multiplie par 3."]
+steps = ["1/4 de {n} : {n} ÷ 4 = {part} km.", "3/4, c'est 3 fois plus : {part} × 3 = {r} km."]
+
+[[q]]
+id = "entr-barres"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { c = "4..9", b = [3, 4, 5] }
+calc = { t = "c * b" }
+text = "Chacun des {c} coureurs emporte {b} barres de céréales. Combien de barres faut-il prévoir ?"
+answer = "t"
+unit = "barres"
+hints = ["{b} barres pour chacun des {c} coureurs."]
+steps = ["{c} × {b} = {t} barres."]
+
+[[q]]
+id = "entr-eau-coureurs"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { l = "1.5..2.5 step 0.5", c = "4..12" }
+calc = { t = "l * c" }
+when = "l != plancher(l)"
+text = "Chaque coureur doit boire {l} L d'eau pendant la course. L'équipe compte {c} coureurs. Combien de litres d'eau faut-il ?"
+answer = "t"
+unit = "L"
+decimals = 1
+hints = ["Calcule {l} × {c}."]
+steps = ["{l} × {c} = {t} L."]
+
+[[q]]
+id = "entr-fruits-secs"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { g = [50, 75, 100, 125], c = [4, 8, 12] }
+calc = { tg = "g * c", t = "g * c / 1000" }
+text = "Chaque coureur emporte un sachet de {g} g de fruits secs. Combien de kilos de fruits secs faut-il pour {c} coureurs ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["Calcule d'abord en grammes.", "1 kg = 1 000 g."]
+steps = ["{c} × {g} = {tg} g.", "{tg} g = {t} kg."]
+
+[[q]]
+id = "entr-sacs-poids"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { s = "0.4..0.8 step 0.1", e = "1.5..2.5 step 0.5", n = "0.3..0.6 step 0.1" }
+calc = { t = "s + e + n" }
+when = "s != plancher(s)"
+text = "Le sac vide pèse {s} kg. On y met {e} kg d'eau et {n} kg de nourriture. Combien pèse le sac rempli ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["Additionne les trois masses.", "Aligne bien les virgules."]
+steps = ["{s} + {e} + {n} = {t} kg."]
+
+[[q]]
+id = "entr-budget-ravito"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { c = "6..15", b = [3, 4, 5], f = [2, 3] }
+calc = { un = "b + f", t = "(b + f) * c" }
+text = "Pour chaque coureur, les barres coûtent {b:€} et les fruits secs {f:€}. Combien coûte le ravitaillement de {c} coureurs ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule d'abord le prix pour un coureur.", "Puis multiplie par {c}."]
+steps = ["Un coureur : {b} + {f} = {un:€}.", "{c} coureurs : {un} × {c} = {t:€}."]
+
+[[q]]
+id = "entr-depart-arrivee"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "360..420 step 15", f = "540..660 step 5" }
+calc = { d = "f - o", d2 = "f - o + 20", d3 = "f - o - 25" }
+text = "Ta coureuse part à {o:h} et franchit la ligne d'arrivée à {f:h}. Combien de temps a duré sa course ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Compte d'abord les heures pleines, puis les minutes."]
+steps = ["De {o:h} à {f:h}, il s'est passé {d:d}."]
+
+[[q]]
+id = "entr-vitesse-trail"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { v = [6, 8, 9, 10, 12], h = [2, 3] }
+calc = { t = "v * h" }
+text = "Sur le plat, au bord du lac, un coureur avance à {v} km/h. Quelle distance parcourt-il en {h} heures à cette vitesse ?"
+answer = "t"
+unit = "km"
+hints = ["{v} km chaque heure, pendant {h} heures."]
+steps = ["{v} × {h} = {t} km."]
+
+[[q]]
+id = "entr-ecart-chamois"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { a = "62..78", b = "2..9" }
+calc = { r = "a + b" }
+text = "Au premier poste, ton équipe passe {a} minutes après le départ. Les Chamois passent {b} minutes plus tard. Combien de minutes après le départ passent les Chamois ?"
+answer = "r"
+unit = "minutes"
+hints = ["C'est une addition : {a} + {b}."]
+steps = ["{a} + {b} = {r} minutes."]
+
+[[q]]
+id = "entr-points-equipe"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..40", b = "12..35", c = "8..30" }
+calc = { t = "a + b + c" }
+text = "Tes trois meilleurs coureurs marquent {a}, {b} et {c} points pour le classement par équipes. Combien de points l'équipe a-t-elle ?"
+answer = "t"
+unit = "points"
+hints = ["Additionne les trois nombres."]
+steps = ["{a} + {b} + {c} = {t} points."]
+
+[[q]]
+id = "entr-classement-trail"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "1.15..1.95 step 0.05", b = "1.15..1.95 step 0.05", c = "1.15..1.95 step 0.05" }
+calc = { m = "min(a, b, c)", mx = "max(a, b, c)", mid = "a + b + c - min(a, b, c) - max(a, b, c)" }
+when = "a != b and b != c and a != c and a * 100 % 5 == 0 and b * 100 % 5 == 0 and c * 100 % 5 == 0"
+text = "Au saut en longueur de l'échauffement, Mia saute {a:2} m, Sam {b:2} m et Léo {c:2} m. Quel est le saut le plus long ?"
+choices = ["{mx:2} m", "{mid:2} m", "{m:2} m"]
+correct = 0
+hints = ["Le saut le plus long, c'est le plus grand nombre.", "Compare d'abord les dixièmes, puis les centièmes."]
+steps = ["On compare : le plus grand des trois sauts est {mx:2} m."]
+
+[[q]]
+id = "entr-relance-dossards"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..45", b = "12..38" }
+calc = { s = "a + b" }
+text = "Vite, les Chamois approchent ! Tu distribues {a} dossards le matin et {b} l'après-midi. Combien de dossards en tout ?"
+answer = "s"
+unit = "dossards"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} dossards."]
+
+[[q]]
+id = "entr-relance-barres"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! Tu ouvres {n} boîtes de {k} barres. Combien de barres en tout ?"
+answer = "t"
+unit = "barres"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} barres."]
+
+[[q]]
+id = "entr-relance-cones"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..80", u = "12..34" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Tu avais {t} fanions. Tu en plantes {u} le long du chemin. Combien en reste-t-il ?"
+answer = "r"
+unit = "fanions"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} fanions."]

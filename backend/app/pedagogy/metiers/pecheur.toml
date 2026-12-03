@@ -1,0 +1,510 @@
+metier = "pecheur"
+titre = "Marin-pêcheur·se"
+icone = "🎣"
+description = "Partir en mer avant le jour, pêcher sans abîmer la nature et vendre sa pêche au port."
+
+# =========================================================================== #
+# Mission 1 : la pêche du matin
+# =========================================================================== #
+[[mission]]
+id = "peche-matin"
+titre = "Partir à la pêche au lever du jour"
+decor = "port"
+ambiance = "aube"
+poursuivant = { nom = "La tempête", icone = "⛈️", texte = "La météo annonce une tempête pour la fin de matinée ! Réponds juste pour rentrer au port avant elle." }
+relance = ["pech-relance-poissons", "pech-relance-cordes", "pech-relance-crabes"]
+
+[[mission.etape]]
+id = "preparer-bateau"
+titre = "Préparer le bateau"
+contexte = "Il est 4 heures du matin au petit port. Avant de partir, tu fais le plein de carburant, tu vérifies les filets et tu charges la glace qui gardera les poissons bien frais."
+questions = ["pech-carburant", "pech-filets", "pech-glace", "pech-equipage", "pech-depart"]
+
+[[mission.etape]]
+id = "en-mer"
+titre = "Pêcher en mer"
+contexte = "Le bateau a quitté le port. Tu relèves les casiers et les filets un par un. La pêche est bonne, mais il faut respecter les règles : les poissons trop petits retournent à l'eau !"
+questions = ["pech-casiers", "pech-poids-peche", "pech-petits-poissons", "pech-vitesse-bateau", "pech-cagettes"]
+
+[[mission.etape]]
+id = "criee"
+titre = "Vendre à la criée"
+contexte = "De retour au port, tu vends ta pêche à la criée, le marché aux poissons. Les acheteurs font leurs offres : à toi de compter ce que tu gagnes."
+questions = ["pech-prix-kilo", "pech-vente-totale", "pech-frais", "pech-partage", "pech-retour"]
+
+[[q]]
+id = "pech-carburant"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "1.5..2.0 step 0.1", l = [40, 50, 60, 80] }
+calc = { t = "p * l" }
+when = "p != plancher(p)"
+text = "Le carburant coûte {p:€} le litre. Tu en mets {l} litres dans le réservoir. Combien paies-tu ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {l}."]
+steps = ["{l} litres à {p:€} : on calcule {p} × {l}.", "{p} × {l} = {t:€}."]
+
+[[q]]
+id = "pech-filets"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { l = [25, 40, 50], n = "3..8" }
+calc = { t = "l * n" }
+text = "Tu attaches {n} filets de {l} m bout à bout. Quelle longueur de filet vas-tu déployer ?"
+answer = "t"
+unit = "m"
+hints = ["{n} filets de {l} m chacun."]
+steps = ["{n} × {l} = {t} m."]
+
+[[q]]
+id = "pech-glace"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { k = [20, 25], n = "6..14" }
+calc = { t = "k * n" }
+text = "Tu charges {n} sacs de glace de {k} kg pour garder les poissons au frais. Quelle masse de glace emportes-tu ?"
+answer = "t"
+unit = "kg"
+hints = ["{n} sacs de {k} kg."]
+steps = ["{n} × {k} = {t} kg."]
+
+[[q]]
+id = "pech-equipage"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..40", b = "12..35" }
+calc = { t = "a + b" }
+text = "Tu emportes {a} sandwichs et {b} fruits pour l'équipage. Combien d'aliments en tout ?"
+answer = "t"
+unit = "aliments"
+hints = ["Ajoute les deux nombres."]
+steps = ["{a} + {b} = {t} aliments."]
+
+[[q]]
+id = "pech-depart"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "240..285 step 5", d = [35, 45, 50, 55, 70] }
+calc = { f = "o + d", f2 = "o + d - 10", f3 = "o + d + 15" }
+text = "Tu quittes le port à {o:h}. Il faut {d} minutes pour atteindre la zone de pêche. À quelle heure y arrives-tu ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "pech-casiers"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { c = "4..9", h = [3, 4, 5, 6] }
+calc = { t = "c * h" }
+text = "Tu relèves {c} casiers, et chacun contient {h} homards. Combien de homards as-tu pêchés ?"
+answer = "t"
+unit = "homards"
+hints = ["{h} homards dans chacun des {c} casiers."]
+steps = ["{c} × {h} = {t} homards."]
+
+[[q]]
+id = "pech-poids-peche"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "45.5..90.5 step 0.5", b = "30.5..70.5 step 0.5" }
+calc = { t = "a + b" }
+when = "a != plancher(a) or b != plancher(b)"
+text = "Le premier filet remonte {a} kg de poissons, le second {b} kg. Combien de kilos de poissons as-tu pêchés ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["C'est une addition : {a} + {b}.", "Aligne bien les virgules."]
+steps = ["{a} + {b} = {t} kg."]
+
+[[q]]
+id = "pech-petits-poissons"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "40..120 step 8", d = [4, 8] }
+calc = { r = "n / d", g = "n - n / d" }
+text = "Sur les {n} bars pêchés, 1/{d} sont trop petits et retournent à la mer. Combien de bars peux-tu garder ?"
+answer = "g"
+unit = "bars"
+hints = ["Calcule d'abord 1/{d} de {n} : ce sont les trop petits.", "Puis enlève-les du total."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {r} petits bars.", "On garde : {n} − {r} = {g} bars."]
+
+[[q]]
+id = "pech-vitesse-bateau"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { v = [12, 15, 18, 20], m = [20, 40] }
+calc = { t = "v * m / 60" }
+when = "v * m % 60 == 0"
+text = "Le bateau avance à {v} km/h. Quelle distance parcourt-il en {m} minutes ?"
+answer = "t"
+unit = "km"
+hints = ["{v} km/h, c'est {v} km en 60 minutes.", "{m} minutes, c'est quelle part de 60 minutes ?"]
+steps = ["En {m} minutes, on fait {m}/60 de {v} km.", "{v} × {m} ÷ 60 = {t} km."]
+
+[[q]]
+id = "pech-cagettes"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { n = "90..250", c = [8, 10, 12, 15] }
+calc = { q = "n // c", r = "n % c", t = "plafond(n / c)" }
+when = "r != 0"
+text = "Tu as {n} kg de sardines. Une cagette contient {c} kg. Combien de cagettes faut-il au minimum ?"
+answer = "t"
+unit = "cagettes"
+hints = ["Divise {n} par {c}.", "Les kilos qui restent ont aussi besoin d'une cagette."]
+steps = ["{n} ÷ {c} = {q}, reste {r}.", "Ce qui reste demande une cagette de plus : {t} cagettes."]
+
+[[q]]
+id = "pech-prix-kilo"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "8.5..14.5 step 0.5", k = "3..9" }
+calc = { t = "p * k" }
+when = "p != plancher(p)"
+text = "Un poissonnier achète du cabillaud à {p:€} le kilo. Il en prend {k} kg. Combien doit-il payer ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {k}."]
+steps = ["{k} kg à {p:€} : on calcule {p} × {k}.", "{p} × {k} = {t:€}."]
+
+[[q]]
+id = "pech-vente-totale"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "180..650", b = "120..480", c = "90..350" }
+calc = { t = "a + b + c" }
+text = "À la criée, tu vends pour {a:€} de cabillaud, {b:€} de sardines et {c:€} de homards. Combien as-tu gagné ?"
+answer = "t"
+unit = "€"
+hints = ["Additionne les trois sommes."]
+steps = ["{a} + {b} + {c} = {t:€}."]
+
+[[q]]
+id = "pech-frais"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { v = "800..1500 step 50", c = [90, 110, 130], g = [40, 60, 80] }
+calc = { f = "c + g", r = "v - c - g" }
+text = "La vente a rapporté {v:€}. Mais il faut payer {c:€} de carburant et {g:€} de glace. Combien reste-t-il ?"
+answer = "r"
+unit = "€"
+hints = ["Calcule d'abord les frais.", "Puis enlève-les de la vente."]
+steps = ["Frais : {c} + {g} = {f:€}.", "Il reste : {v} − {f} = {r:€}."]
+
+[[q]]
+id = "pech-partage"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { m = [3, 4, 5], k = "120..250 step 10" }
+calc = { t = "m * k" }
+text = "Il reste {t:€} à partager équitablement entre les {m} marins de l'équipage. Combien reçoit chacun ?"
+answer = "k"
+unit = "€"
+hints = ["Partage {t} en {m} parts égales."]
+steps = ["{t} ÷ {m} = {k:€} chacun."]
+
+[[q]]
+id = "pech-retour"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "240..285 step 5", f = "600..690 step 5" }
+calc = { d = "f - o", d2 = "f - o - 30", d3 = "f - o + 20" }
+text = "Le bateau a quitté le port à {o:h} et y est revenu à {f:h}, juste avant la tempête. Combien de temps a duré la sortie en mer ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Compte d'abord les heures pleines, puis les minutes."]
+steps = ["De {o:h} à {f:h}, il s'est passé {d:d}."]
+
+[[q]]
+id = "pech-relance-poissons"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "18..46", b = "14..38" }
+calc = { s = "a + b" }
+text = "Vite, les nuages arrivent ! Tu remontes {a} maquereaux, puis {b}. Combien de maquereaux en tout ?"
+answer = "s"
+unit = "maquereaux"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} maquereaux."]
+
+[[q]]
+id = "pech-relance-cordes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! Tu enroules {n} cordes de {k} mètres. Quelle longueur de corde en tout ?"
+answer = "t"
+unit = "mètres"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} mètres."]
+
+[[q]]
+id = "pech-relance-crabes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} crabes dans le bac. Tu en relâches {u} trop petits. Combien en reste-t-il ?"
+answer = "r"
+unit = "crabes"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} crabes."]
+
+# =========================================================================== #
+# Mission 2 : nettoyer la baie
+# =========================================================================== #
+[[mission]]
+id = "baie-propre"
+titre = "Nettoyer la baie avec l'école"
+decor = "port"
+ambiance = "jour"
+poursuivant = { nom = "La marée montante", icone = "🌊", texte = "La mer remonte vite et va bientôt recouvrir la plage ! Réponds juste pour finir le ramassage avant elle." }
+relance = ["pech-relance-gants", "pech-relance-coquillages", "pech-relance-seaux"]
+
+[[mission.etape]]
+id = "ramassage"
+titre = "Ramasser les déchets"
+contexte = "Des déchets s'accumulent dans la baie et blessent les animaux marins. Avec une classe de CM2, tu organises une grande journée de nettoyage, à marée basse."
+questions = ["pech-groupes-eleves", "pech-sacs", "pech-plage-aire", "pech-bouteilles-plage", "pech-maree"]
+
+[[mission.etape]]
+id = "tri"
+titre = "Trier et peser"
+contexte = "Les sacs sont pleins ! Sur le quai, tout le monde trie : le plastique, le verre, le métal et les filets abandonnés. On pèse chaque tas pour les scientifiques."
+questions = ["pech-plastique", "pech-verre", "pech-tri-fraction", "pech-filets-perdus", "pech-masse-totale"]
+
+[[mission.etape]]
+id = "bilan"
+titre = "Faire le bilan"
+contexte = "La baie est propre ! Il reste à préparer l'affiche pour le journal de l'école, avec tous les chiffres de la journée."
+questions = ["pech-pourcentage-plastique", "pech-comparaison", "pech-recyclage", "pech-duree-journee", "pech-prochaine"]
+
+[[q]]
+id = "pech-groupes-eleves"
+skill = "problemes"
+levels = [1, 2, 3]
+vars = { g = [3, 4, 5, 6], k = "4..7" }
+calc = { n = "g * k" }
+text = "La classe compte {n} élèves. Tu fais des groupes de {g}. Combien de groupes y aura-t-il ?"
+answer = "k"
+unit = "groupes"
+hints = ["Combien de fois {g} rentre-t-il dans {n} ?"]
+steps = ["{n} ÷ {g} = {k} groupes."]
+
+[[q]]
+id = "pech-sacs"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { g = "4..8", s = [3, 4, 5] }
+calc = { t = "g * s" }
+text = "Chacun des {g} groupes remplit {s} sacs de déchets. Combien de sacs sont remplis ?"
+answer = "t"
+unit = "sacs"
+hints = ["{s} sacs pour chacun des {g} groupes."]
+steps = ["{g} × {s} = {t} sacs."]
+
+[[q]]
+id = "pech-plage-aire"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "80..200 step 10", w = "20..50 step 5" }
+calc = { a = "l * w" }
+text = "La zone à nettoyer est un rectangle de {l} m sur {w} m. Quelle est son aire ?"
+answer = "a"
+unit = "m²"
+hints = ["Aire d'un rectangle : longueur × largeur."]
+steps = ["{l} × {w} = {a} m²."]
+
+[[q]]
+id = "pech-bouteilles-plage"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "45..120", b = "30..95", c = "20..80" }
+calc = { t = "a + b + c" }
+text = "Trois groupes ont ramassé {a}, {b} et {c} bouteilles en plastique. Combien de bouteilles en tout ?"
+answer = "t"
+unit = "bouteilles"
+hints = ["Additionne les trois nombres."]
+steps = ["{a} + {b} + {c} = {t} bouteilles."]
+
+[[q]]
+id = "pech-maree"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { b = "540..660 step 5", m = [90, 120, 150] }
+calc = { f = "b + m", f2 = "b + m - 30", f3 = "b + m + 30" }
+text = "La marée est basse à {b:h}. La mer recouvre la plage {m} minutes plus tard. À quelle heure faut-il avoir fini ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {m} minutes à {b:h}.", "60 minutes font 1 heure."]
+steps = ["{m} minutes, c'est {m:d}.", "{b:h} + {m:d} = {f:h}."]
+
+[[q]]
+id = "pech-plastique"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { a = "12.5..28.5 step 0.5", b = "8.5..19.5 step 0.5" }
+calc = { t = "a + b" }
+when = "a != plancher(a) and b != plancher(b)"
+text = "Le premier tas de plastique pèse {a} kg, le second {b} kg. Quelle masse de plastique a-t-on ramassée ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["C'est une addition : {a} + {b}."]
+steps = ["{a} + {b} = {t} kg."]
+
+[[q]]
+id = "pech-verre"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "15.5..30.5 step 0.5", b = "3.5..9.5 step 0.5" }
+calc = { t = "a - b" }
+when = "a != plancher(a) or b != plancher(b)"
+text = "Le tas de verre pèse {a} kg. Les morceaux de bois, mis dedans par erreur, pèsent {b} kg. Une fois le bois retiré, combien pèse le verre ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["C'est une soustraction : {a} − {b}."]
+steps = ["{a} − {b} = {t} kg."]
+
+[[q]]
+id = "pech-tri-fraction"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "40..120 step 10", d = [5, 10], f = "2..9" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "On a ramassé {n} kg de déchets. Les {f}/{d} sont du plastique. Combien de kilos de plastique y a-t-il ?"
+answer = "r"
+unit = "kg"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part} kg.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} kg."]
+
+[[q]]
+id = "pech-filets-perdus"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { a = [250, 400, 650, 800], b = [350, 600, 750, 900] }
+calc = { cm = "a + b", t = "(a + b) / 100" }
+text = "On a retrouvé deux morceaux de filet abandonnés : l'un de {a} cm, l'autre de {b} cm. Combien de mètres de filet en tout ?"
+answer = "t"
+unit = "m"
+decimals = 1
+hints = ["Additionne d'abord en centimètres.", "100 cm = 1 m."]
+steps = ["{a} + {b} = {cm} cm.", "{cm} cm = {t} m."]
+
+[[q]]
+id = "pech-masse-totale"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { s = "12..30", k = [3, 4, 5] }
+calc = { t = "s * k" }
+text = "On a rempli {s} sacs, et un sac pèse en moyenne {k} kg. Quelle masse de déchets a-t-on ramassée ?"
+answer = "t"
+unit = "kg"
+hints = ["{s} sacs de {k} kg."]
+steps = ["{s} × {k} = {t} kg."]
+
+[[q]]
+id = "pech-pourcentage-plastique"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [50, 80, 100, 120, 150, 200], p = [20, 25, 40, 50, 60] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Sur {n} kg de déchets, {p} % sont du plastique. Combien de kilos de plastique a-t-on ramassés ?"
+answer = "r"
+unit = "kg"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} kg."]
+
+[[q]]
+id = "pech-comparaison"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "120..250", b = "60..180" }
+calc = { r = "a - b" }
+when = "a - b >= 15"
+text = "L'an dernier, on avait ramassé {b} kg de déchets. Cette année, {a} kg. Combien de kilos de plus cette année ?"
+answer = "r"
+unit = "kg"
+hints = ["C'est l'écart entre les deux nombres : une soustraction."]
+steps = ["{a} − {b} = {r} kg."]
+
+[[q]]
+id = "pech-recyclage"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { b = [25, 27, 30], k = "2..6" }
+calc = { n = "b * k" }
+text = "Il faut {b} bouteilles en plastique recyclées pour fabriquer un pull en polaire. Avec {n} bouteilles, combien de pulls peut-on fabriquer ?"
+answer = "k"
+unit = "pulls"
+hints = ["Combien de fois {b} rentre-t-il dans {n} ?"]
+steps = ["{n} ÷ {b} = {k} pulls."]
+
+[[q]]
+id = "pech-duree-journee"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "510..570 step 15", f = "930..1005 step 15" }
+calc = { d = "f - o", d2 = "f - o + 30", d3 = "f - o - 45" }
+text = "La journée de nettoyage a commencé à {o:h} et s'est terminée à {f:h}. Combien de temps a-t-elle duré ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Compte d'abord les heures pleines, puis les minutes."]
+steps = ["De {o:h} à {f:h}, il s'est passé {d:d}."]
+
+[[q]]
+id = "pech-prochaine"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { s = "3..8", j = "2..6" }
+calc = { sj = "7 * s", t = "7 * s + j" }
+text = "La prochaine journée de nettoyage aura lieu dans {s} semaines et {j} jours. Dans combien de jours est-ce ?"
+answer = "t"
+unit = "jours"
+hints = ["Une semaine, c'est 7 jours."]
+steps = ["{s} semaines : {s} × 7 = {sj} jours.", "{sj} + {j} = {t} jours."]
+
+[[q]]
+id = "pech-relance-gants"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9" }
+calc = { t = "2 * n" }
+text = "Vite, la mer remonte ! Tu distribues une paire de gants à {n} élèves. Combien de gants donnes-tu ?"
+answer = "t"
+unit = "gants"
+hints = ["Une paire, c'est 2 gants."]
+steps = ["{n} × 2 = {t} gants."]
+
+[[q]]
+id = "pech-relance-coquillages"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "18..46", b = "14..38" }
+calc = { s = "a + b" }
+text = "Repars vite ! Tu trouves {a} bouchons rouges et {b} bouchons bleus. Combien de bouchons en tout ?"
+answer = "s"
+unit = "bouchons"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} bouchons."]
+
+[[q]]
+id = "pech-relance-seaux"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} sacs vides. Les élèves en prennent {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "sacs"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} sacs."]

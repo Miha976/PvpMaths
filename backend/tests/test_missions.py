@@ -63,6 +63,7 @@ def test_valid_campaign_parses():
     (MINI.replace('poursuivant = { nom = "Orage", icone = "⛈️", texte = "Vite !" }',
                   'poursuivant = { nom = "Orage" }'), "icone"),
     (MINI.replace('titre = "Mission"', 'titre = "Mission"\ndecor = "volcan"'), "décor inconnu"),
+    (MINI.replace('titre = "Mission"', 'titre = "Mission"\nambiance = "tempete"'), "ambiance inconnue"),
     (MINI.replace('skill = "tables"', 'skill = "tables"\ntheme = "cuisine"'), "thème inconnu"),
 ])
 def test_broken_campaign_is_rejected(broken, message):

@@ -9,7 +9,8 @@ description = "Imaginer et dessiner les bâtiments, puis suivre leur constructio
 [[mission]]
 id = "cabane-loisirs"
 titre = "Construire une cabane pour le centre de loisirs"
-decor = "lac"
+decor = "chantier"
+ambiance = "orage"
 poursuivant = { nom = "L'orage", icone = "⛈️", texte = "Un gros orage approche ! La cabane doit être couverte avant la pluie. Réponds juste pour garder ton avance." }
 relance = ["archi-relance-planches", "archi-relance-vis", "archi-relance-pots", "archi-relance-clous"]
 
@@ -290,7 +291,8 @@ steps = ["{n} × {p} = {t} clous."]
 [[mission]]
 id = "bibliotheque"
 titre = "Rénover la bibliothèque du quartier"
-decor = "lac"
+decor = "ville"
+ambiance = "jour"
 poursuivant = { nom = "Le cabinet Béton & Cie", icone = "🛥️", texte = "Un cabinet d'architectes concurrent veut décrocher le chantier à ta place ! Réponds juste pour garder ton avance." }
 relance = ["archi-relance-livres", "archi-relance-chaises", "archi-relance-ampoules"]
 

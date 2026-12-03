@@ -10,6 +10,7 @@ description = "Inventer des recettes, diriger une cuisine et régaler des dizain
 id = "banquet"
 titre = "Préparer le banquet de la fête du village"
 decor = "lac"
+ambiance = "jour"
 poursuivant = { nom = "L'heure du repas", icone = "⏰", texte = "Les invités arrivent à midi pile, et rien ne doit être en retard ! Réponds juste pour garder de l'avance sur l'horloge." }
 relance = ["cuis-relance-assiettes", "cuis-relance-oeufs", "cuis-relance-fraises"]
 
@@ -254,3 +255,256 @@ answer = "r"
 unit = "fraises"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} fraises."]
+
+# =========================================================================== #
+# Mission 2 : le refuge de montagne
+# =========================================================================== #
+[[mission]]
+id = "refuge-montagne"
+titre = "Cuisiner au refuge de montagne"
+decor = "montagne"
+ambiance = "soir"
+poursuivant = { nom = "La tempête de neige", icone = "🌨️", texte = "Une tempête de neige arrive sur la montagne : les randonneurs doivent manger chaud avant qu'elle éclate ! Réponds juste pour la devancer." }
+relance = ["cuis-relance-bols", "cuis-relance-pains", "cuis-relance-carottes"]
+
+[[mission.etape]]
+id = "provisions"
+titre = "Monter les provisions"
+contexte = "Cet été, tu es cuisinier·ère dans un refuge, tout en haut de la montagne. Pas de route : les provisions montent à dos d'âne ou par hélicoptère ! Il faut tout calculer pour ne rien oublier."
+questions = ["cuis-randonneurs-nuit", "cuis-sacs-anes", "cuis-helico", "cuis-eau-refuge", "cuis-budget-semaine"]
+
+[[mission.etape]]
+id = "soupe"
+titre = "Préparer la soupe du soir"
+contexte = "Les randonneurs arrivent, fatigués et affamés. Ce soir, c'est soupe de légumes et gratin de pommes de terre ! Tu adaptes les recettes à tout le monde."
+questions = ["cuis-soupe-litres", "cuis-legumes", "cuis-gratin", "cuis-altitude-eau", "cuis-service-soir"]
+
+[[mission.etape]]
+id = "petit-dejeuner"
+titre = "Servir le petit-déjeuner"
+contexte = "Le lendemain, les randonneurs partent très tôt vers le sommet. Tu prépares le petit-déjeuner et les pique-niques pour la journée."
+questions = ["cuis-tartines", "cuis-chocolat-chaud", "cuis-pique-nique", "cuis-reveil", "cuis-fromage-parts"]
+
+[[q]]
+id = "cuis-randonneurs-nuit"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "12..28", b = "8..22", c = "5..18" }
+calc = { t = "a + b + c" }
+text = "Ce soir, {a} randonneurs ont réservé, {b} grimpeurs arrivent du glacier et {c} guides dorment aussi au refuge. Combien de repas faut-il ?"
+answer = "t"
+unit = "repas"
+hints = ["Additionne les trois nombres."]
+steps = ["{a} + {b} + {c} = {t} repas."]
+
+[[q]]
+id = "cuis-sacs-anes"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "90..220", k = [30, 40, 50] }
+calc = { q = "n // k", r = "n % k", t = "plafond(n / k)" }
+when = "r != 0"
+text = "Il faut monter {n} kg de provisions. Un âne peut porter {k} kg. Combien d'allers faut-il faire au minimum avec un seul âne ?"
+answer = "t"
+unit = "allers"
+hints = ["Divise {n} par {k}.", "Les kilos qui restent demandent un aller de plus."]
+steps = ["{n} ÷ {k} = {q}, reste {r}.", "Ce qui reste demande un aller de plus : {t} allers."]
+
+[[q]]
+id = "cuis-helico"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { c = [25, 40, 50], n = "12..30" }
+calc = { t = "c * n", tk = "c * n" }
+text = "L'hélicoptère dépose {n} caisses de {c} kg chacune. Quelle masse a-t-il transportée ?"
+answer = "t"
+unit = "kg"
+hints = ["{n} caisses de {c} kg."]
+steps = ["{n} × {c} = {t} kg."]
+
+[[q]]
+id = "cuis-eau-refuge"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { l = "2.5..4.5 step 0.5", n = "15..40" }
+calc = { t = "l * n" }
+when = "l != plancher(l)"
+text = "Au refuge, chaque personne utilise environ {l} litres d'eau par jour. Ce soir, {n} personnes dorment là. De combien de litres d'eau a-t-on besoin ?"
+answer = "t"
+unit = "litres"
+decimals = 1
+hints = ["Calcule {l} × {n}."]
+steps = ["{l} × {n} = {t} litres."]
+
+[[q]]
+id = "cuis-budget-semaine"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { j = [5, 6, 7], c = [180, 220, 250, 300] }
+calc = { t = "j * c" }
+text = "Les courses du refuge coûtent environ {c:€} par jour. Combien faut-il prévoir pour {j} jours ?"
+answer = "t"
+unit = "€"
+hints = ["{c:€} chaque jour, pendant {j} jours."]
+steps = ["{j} × {c} = {t:€}."]
+
+[[q]]
+id = "cuis-soupe-litres"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { b = [25, 30, 40, 50], n = [20, 30, 40] }
+calc = { tc = "b * n", t = "b * n / 100" }
+text = "Chaque randonneur reçoit un bol de {b} cL de soupe. Il y a {n} randonneurs. Combien de litres de soupe faut-il préparer ?"
+answer = "t"
+unit = "L"
+decimals = 1
+hints = ["Calcule d'abord en centilitres.", "100 cL = 1 L."]
+steps = ["{n} × {b} = {tc} cL.", "{tc} cL = {t} L."]
+
+[[q]]
+id = "cuis-legumes"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { g = [300, 400, 500], k = [4], m = [5, 6, 8, 10] }
+calc = { p = "4 * m", t = "g * m" }
+text = "Pour 4 personnes, la soupe demande {g} g de légumes. Combien de grammes de légumes faut-il pour {p} personnes ?"
+answer = "t"
+unit = "g"
+hints = ["{p} personnes, c'est combien de fois 4 personnes ?"]
+steps = ["{p} ÷ 4 = {m} : il faut {m} fois la recette.", "{g} × {m} = {t} g de légumes."]
+
+[[q]]
+id = "cuis-gratin"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "30..60", p = [6, 8] }
+calc = { q = "n // p", r = "n % p", t = "plafond(n / p)" }
+when = "r != 0"
+text = "Un plat de gratin nourrit {p} personnes. Il y a {n} personnes au refuge. Combien de plats faut-il préparer au minimum ?"
+answer = "t"
+unit = "plats"
+hints = ["Divise {n} par {p}.", "Les personnes qui restent ont aussi besoin d'un plat."]
+steps = ["{n} ÷ {p} = {q}, reste {r}.", "Ceux qui restent demandent un plat de plus : {t} plats."]
+
+[[q]]
+id = "cuis-altitude-eau"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "2100..2900 step 10" }
+calc = { r = "a - 1000" }
+text = "En bas, dans la vallée, le village est à 1 000 m d'altitude. Le refuge est à {a} m. Combien de mètres plus haut se trouve le refuge ?"
+answer = "r"
+unit = "m"
+hints = ["C'est une soustraction : {a} − 1 000."]
+steps = ["{a} − 1 000 = {r} m."]
+
+[[q]]
+id = "cuis-service-soir"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "1110..1170 step 5", d = [45, 50, 55, 65, 75] }
+calc = { f = "o + d", f2 = "o + d - 15", f3 = "o + d + 10" }
+text = "Le repas commence à {o:h} et dure {d} minutes. À quelle heure les randonneurs sortent-ils de table ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "cuis-tartines"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "5..9", k = [3, 4] }
+calc = { t = "n * k" }
+text = "Pour le petit-déjeuner, {n} randonneurs mangent chacun {k} tartines. Combien de tartines faut-il préparer ?"
+answer = "t"
+unit = "tartines"
+hints = ["{k} tartines pour chacun des {n} randonneurs."]
+steps = ["{n} × {k} = {t} tartines."]
+
+[[q]]
+id = "cuis-chocolat-chaud"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { c = "0.2..0.3 step 0.05", n = "12..30" }
+calc = { t = "c * n" }
+when = "c * n != plancher(c * n)"
+text = "Un bol de chocolat chaud contient {c} L de lait. Tu en sers {n}. Combien de litres de lait as-tu utilisés ?"
+answer = "t"
+unit = "L"
+decimals = 2
+hints = ["Calcule {c} × {n}."]
+steps = ["{c} × {n} = {t} L."]
+
+[[q]]
+id = "cuis-pique-nique"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { s = [3, 4, 5], f = [2, 3], p = [1, 2], n = "8..20" }
+calc = { un = "s + f + p", t = "(s + f + p) * n" }
+text = "Un pique-nique coûte {s:€} de sandwich, {f:€} de fruits et {p:€} de chocolat. Combien coûtent les pique-niques de {n} randonneurs ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule d'abord le prix d'un pique-nique.", "Puis multiplie par {n}."]
+steps = ["Un pique-nique : {s} + {f} + {p} = {un:€}.", "{n} pique-niques : {un} × {n} = {t:€}."]
+
+[[q]]
+id = "cuis-reveil"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { d = "300..360 step 15", p = [60, 75, 90] }
+calc = { r = "d - p", r2 = "d - p + 30", r3 = "d + p" }
+text = "Les randonneurs partent à {d:h}. Tu as besoin de {p} minutes pour préparer le petit-déjeuner. À quelle heure dois-tu te lever au plus tard ?"
+choices = ["{r:h}", "{r2:h}", "{r3:h}"]
+correct = 0
+hints = ["On remonte le temps : enlève {p} minutes à {d:h}."]
+steps = ["{d:h} − {p} min = {r:h}."]
+
+[[q]]
+id = "cuis-fromage-parts"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { d = [8, 10, 12], f = "3..9" }
+calc = { r = "d - f" }
+when = "f < d - 1 and r != f and pgcd(r, d) == 1"
+text = "Tu coupes une tomme de fromage en {d} parts égales. Les randonneurs en mangent {f}. Quelle fraction de la tomme reste-t-il ?"
+choices = ["{r}/{d}", "{f}/{d}", "{r}/{f}"]
+correct = 0
+hints = ["La tomme entière, ce sont {d} parts sur {d}.", "Combien de parts reste-t-il ?"]
+steps = ["Il reste {d} − {f} = {r} parts.", "Il reste donc {r}/{d} de la tomme."]
+
+[[q]]
+id = "cuis-relance-bols"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..42", b = "12..36" }
+calc = { s = "a + b" }
+text = "Vite, la neige arrive ! Tu sors {a} bols bleus et {b} bols rouges. Combien de bols en tout ?"
+answer = "s"
+unit = "bols"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} bols."]
+
+[[q]]
+id = "cuis-relance-pains"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..8" }
+calc = { t = "n * k" }
+text = "Repars vite ! Tu coupes {n} pains en {k} tranches. Combien de tranches en tout ?"
+answer = "t"
+unit = "tranches"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} tranches."]
+
+[[q]]
+id = "cuis-relance-carottes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Tu avais {t} carottes. Tu en mets {u} dans la soupe. Combien en reste-t-il ?"
+answer = "r"
+unit = "carottes"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} carottes."]

@@ -10,7 +10,8 @@ Un fichier `metiers/<metier>.toml` décrit tout un métier, sans code :
     [[mission]]
     id = "appli-ecole"
     titre = "Coder une application pour une école"
-    decor = "lac"                                   # décor de la traversée (lac, usine…)
+    decor = "ville"                                 # paysage autour du lac (voir DECORS)
+    ambiance = "soir"                               # moment de la journée, météo (voir AMBIANCES)
     poursuivant = { nom = "…", icone = "🚤", texte = "…" }   # concurrent, orage… adapté au métier
     relance = ["dev-relance-lignes", …]            # questions plus faciles quand on est rattrapé
 
@@ -39,7 +40,10 @@ from . import bank
 from .bank import BankError, Situation
 
 METIERS_DIR = Path(__file__).parent / "metiers"
-DECORS = ("lac", "usine")
+# Paysage des rives et de l'arrivée : il va avec le métier (ferme pour l'agriculteur, port pour le marin…).
+DECORS = ("lac", "usine", "ville", "chantier", "ferme", "foret", "port", "montagne", "stade", "observatoire")
+# Ciel et lumière : ils vont avec l'histoire de la mission et son poursuivant (la nuit, l'orage…).
+AMBIANCES = ("jour", "aube", "soir", "nuit", "orage")
 
 
 @dataclass
@@ -56,6 +60,7 @@ class Mission:
     id: str
     titre: str
     decor: str
+    ambiance: str
     poursuivant: dict[str, str]
     relance: list[str]
     etapes: list[Etape]
@@ -103,6 +108,9 @@ def parse_metier(data: dict[str, Any], source: str, seen_ids: set[str]) -> Metie
         decor = raw_m.get("decor", "lac")
         if decor not in DECORS:
             raise BankError(f"{where} : décor inconnu {decor}")
+        ambiance = raw_m.get("ambiance", "jour")
+        if ambiance not in AMBIANCES:
+            raise BankError(f"{where} : ambiance inconnue {ambiance}")
         poursuivant = _require(raw_m, "poursuivant", where)
         for champ in ("nom", "icone", "texte"):
             _require(poursuivant, champ, f"{where}.poursuivant")
@@ -115,7 +123,7 @@ def parse_metier(data: dict[str, Any], source: str, seen_ids: set[str]) -> Metie
             etapes.append(Etape(ewhere, eid, _require(raw_e, "titre", ewhere), _require(raw_e, "contexte", ewhere),
                                 check_refs(raw_e.get("questions", []), ewhere)))
         relance = check_refs(raw_m.get("relance", []), f"{where}.relance")
-        missions.append(Mission(mid, _require(raw_m, "titre", where), decor, dict(poursuivant), relance, etapes))
+        missions.append(Mission(mid, _require(raw_m, "titre", where), decor, ambiance, dict(poursuivant), relance, etapes))
 
     return Metier(key, _require(data, "titre", source), data.get("icone", "🧭"), data.get("description", ""),
                   missions, situations)
@@ -166,7 +174,7 @@ def catalog(stars: dict[str, int] | None = None) -> list[dict[str, Any]]:
             etapes = [{"key": e.key, "id": e.id, "titre": e.titre, "questions": len(e.questions),
                        "stars": stars.get(e.key, 0), "unlocked": is_unlocked(e.key, stars)} for e in m.etapes]
             missions.append({
-                "id": m.id, "titre": m.titre, "decor": m.decor, "poursuivant": m.poursuivant, "etapes": etapes,
+                "id": m.id, "titre": m.titre, "decor": m.decor, "ambiance": m.ambiance, "poursuivant": m.poursuivant, "etapes": etapes,
                 "unlocked": etapes[0]["unlocked"], "completed": all(e["stars"] > 0 for e in etapes),
                 "stars": sum(e["stars"] for e in etapes), "maxStars": 3 * len(etapes),
             })

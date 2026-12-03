@@ -1,0 +1,515 @@
+metier = "forestier"
+titre = "Garde forestier·ère"
+icone = "🦌"
+description = "Veiller sur la forêt et ses animaux, entretenir les chemins et accueillir les promeneurs."
+
+# =========================================================================== #
+# Mission 1 : compter les animaux de la forêt
+# =========================================================================== #
+[[mission]]
+id = "recensement"
+titre = "Compter les animaux de la forêt"
+decor = "foret"
+ambiance = "aube"
+poursuivant = { nom = "Le brouillard", icone = "🌫️", texte = "Un épais brouillard se lève sur le lac : bientôt, on n'y verra plus rien ! Réponds juste pour finir tes relevés avant lui." }
+relance = ["fore-relance-glands", "fore-relance-nichoirs", "fore-relance-pommes-pin"]
+
+[[mission.etape]]
+id = "pieges-photo"
+titre = "Relever les pièges photo"
+contexte = "Chaque année, tu comptes les animaux de la forêt. Des appareils photo cachés dans les arbres se déclenchent quand un animal passe. Ce matin, tu relèves les photos de la nuit."
+questions = ["fore-appareils", "fore-photos", "fore-cerfs-biches", "fore-batteries", "fore-heure-renard"]
+
+[[mission.etape]]
+id = "traces"
+titre = "Suivre les traces"
+contexte = "Dans la boue, au bord du lac, tu trouves des empreintes. Tu les mesures et tu les compares pour savoir quels animaux sont passés, et combien."
+questions = ["fore-empreintes", "fore-pas-sanglier", "fore-terriers", "fore-oiseaux-fraction", "fore-castors"]
+
+[[mission.etape]]
+id = "carte"
+titre = "Faire le bilan sur la carte"
+contexte = "De retour à la maison forestière, tu reportes tous tes relevés sur la carte de la forêt. Ces chiffres aideront à protéger les animaux."
+questions = ["fore-parcelles", "fore-echelle-carte", "fore-comparaison-cerfs", "fore-pourcentage-jeunes", "fore-rapport"]
+
+[[q]]
+id = "fore-appareils"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { z = "3..8", a = [3, 4, 5] }
+calc = { t = "z * a" }
+text = "La forêt est divisée en {z} zones, et chaque zone a {a} appareils photo cachés. Combien d'appareils dois-tu relever ?"
+answer = "t"
+unit = "appareils"
+hints = ["{a} appareils dans chacune des {z} zones."]
+steps = ["{z} × {a} = {t} appareils."]
+
+[[q]]
+id = "fore-photos"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = { 1 = "20..60", 3 = "120..380" }, b = { 1 = "15..45", 3 = "90..260" } }
+calc = { t = "a + b" }
+text = "Le premier appareil a pris {a} photos cette nuit, le second {b}. Combien de photos dois-tu regarder ?"
+answer = "t"
+unit = "photos"
+hints = ["Additionne les deux nombres."]
+steps = ["{a} + {b} = {t} photos."]
+
+[[q]]
+id = "fore-cerfs-biches"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { c = "6..18", b = "3..12" }
+calc = { bi = "c + b", t = "c + c + b" }
+text = "Sur les photos, tu comptes {c} cerfs, et {b} biches de plus que de cerfs. Combien de cerfs et de biches en tout ?"
+answer = "t"
+unit = "animaux"
+hints = ["Calcule d'abord le nombre de biches : {c} + {b}.", "Puis ajoute les cerfs."]
+steps = ["Biches : {c} + {b} = {bi}.", "En tout : {c} + {bi} = {t} animaux."]
+
+[[q]]
+id = "fore-batteries"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { a = "12..30", p = [3, 5, 6] }
+calc = { n = "a * p", q0 = "(a * p) // 4", r = "(a * p) % 4", q = "plafond(a * p / 4)" }
+when = "r != 0"
+text = "Chacun des {a} appareils a besoin de {p} piles neuves. Les piles sont vendues par paquets de 4. Combien de paquets faut-il ?"
+answer = "q"
+unit = "paquets"
+hints = ["Calcule d'abord le nombre de piles.", "Puis cherche combien de paquets de 4 il faut, sans oublier le reste."]
+steps = ["Piles : {a} × {p} = {n}.", "{n} ÷ 4 = {q0}, reste {r} : il faut un paquet de plus, soit {q} paquets."]
+
+[[q]]
+id = "fore-heure-renard"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "1350..1430 step 5", d = [25, 35, 45, 55, 65] }
+calc = { f = "o + d", f2 = "o + d + 10", f3 = "o + d - 20" }
+when = "o + d + 10 < 1440"
+text = "Un renard passe devant l'appareil à {o:h}. Il repasse {d} minutes plus tard. À quelle heure repasse-t-il ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "fore-empreintes"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "6.5..9.5 step 0.5", b = "3.5..5.5 step 0.5" }
+calc = { r = "a - b" }
+when = "a != plancher(a) or b != plancher(b)"
+text = "L'empreinte du cerf mesure {a} cm de long, celle du renard {b} cm. Combien de centimètres de plus mesure l'empreinte du cerf ?"
+answer = "r"
+unit = "cm"
+decimals = 1
+hints = ["C'est une soustraction : {a} − {b}."]
+steps = ["{a} − {b} = {r} cm."]
+
+[[q]]
+id = "fore-pas-sanglier"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { p = [40, 50, 60], n = [10, 20, 30, 40, 50] }
+calc = { cm = "p * n", t = "p * n / 100" }
+text = "Un sanglier fait des pas de {p} cm. Tu suis ses traces sur {n} pas. Quelle distance, en mètres, as-tu parcourue ?"
+answer = "t"
+unit = "m"
+hints = ["Calcule d'abord en centimètres.", "100 cm = 1 m."]
+steps = ["{n} × {p} = {cm} cm.", "{cm} cm = {t} m."]
+
+[[q]]
+id = "fore-terriers"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { t = "3..9", l = [4, 5, 6] }
+calc = { n = "t * l" }
+text = "Tu trouves {t} terriers, et dans chacun vivent environ {l} lapins. Combien de lapins vivent là ?"
+answer = "n"
+unit = "lapins"
+hints = ["{l} lapins dans chacun des {t} terriers."]
+steps = ["{t} × {l} = {n} lapins."]
+
+[[q]]
+id = "fore-oiseaux-fraction"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "40..120 step 8", d = [4, 8], f = "3..7" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Tu comptes {n} oiseaux au bord du lac. Les {f}/{d} sont des canards. Combien de canards y a-t-il ?"
+answer = "r"
+unit = "canards"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} canards."]
+
+[[q]]
+id = "fore-castors"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { a = [2, 3], k = [3, 4, 5, 6] }
+calc = { ak = "a * k" }
+text = "Une famille de castors abat {a} arbres par semaine pour construire son barrage. Combien d'arbres abat-elle en {k} semaines ?"
+answer = "ak"
+unit = "arbres"
+hints = ["{a} arbres chaque semaine, pendant {k} semaines."]
+steps = ["{a} × {k} = {ak} arbres."]
+
+[[q]]
+id = "fore-parcelles"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "200..500 step 50", w = "100..300 step 50" }
+calc = { a = "l * w" }
+when = "l > w"
+text = "La réserve des cerfs est un rectangle de {l} m sur {w} m. Quelle est son aire ?"
+answer = "a"
+unit = "m²"
+hints = ["Aire d'un rectangle : longueur × largeur."]
+steps = ["{l} × {w} = {a} m²."]
+
+[[q]]
+id = "fore-echelle-carte"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { c = "3..12" }
+calc = { m = "c * 250", km = "c * 250 / 1000" }
+text = "Sur la carte de la forêt, 1 cm représente 250 m. Le chemin du lac mesure {c} cm sur la carte. Combien de kilomètres mesure-t-il en vrai ?"
+answer = "km"
+unit = "km"
+decimals = 2
+hints = ["Calcule d'abord la longueur en mètres.", "1 km = 1 000 m."]
+steps = ["{c} × 250 = {m} m.", "{m} m = {km} km."]
+
+[[q]]
+id = "fore-comparaison-cerfs"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "85..160", b = "60..140" }
+calc = { r = "a - b" }
+when = "a - b >= 8"
+text = "L'an dernier, tu avais compté {b} cerfs. Cette année, tu en comptes {a}. Combien de cerfs de plus que l'an dernier ?"
+answer = "r"
+unit = "cerfs"
+hints = ["C'est l'écart entre les deux nombres : une soustraction."]
+steps = ["{a} − {b} = {r} cerfs."]
+
+[[q]]
+id = "fore-pourcentage-jeunes"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [80, 120, 150, 200, 240], p = [10, 20, 25, 30] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Sur les {n} cerfs et biches de la forêt, {p} % sont des faons nés cette année. Combien de faons y a-t-il ?"
+answer = "r"
+unit = "faons"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} faons."]
+
+[[q]]
+id = "fore-rapport"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "780..840 step 15", d = [75, 90, 105, 120] }
+calc = { f = "o + d", f2 = "o + d - 30", f3 = "o + d + 15" }
+text = "Tu commences à écrire ton rapport à {o:h}. Il te faut {d} minutes. À quelle heure auras-tu fini ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["{d} minutes, c'est {d:d}.", "Ajoute-les à {o:h}."]
+steps = ["{d} minutes, c'est {d:d}.", "{o:h} + {d:d} = {f:h}."]
+
+[[q]]
+id = "fore-relance-glands"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "18..46", b = "14..38" }
+calc = { s = "a + b" }
+text = "Vite, le brouillard arrive ! Un écureuil a caché {a} glands dans un arbre et {b} dans un autre. Combien de glands en tout ?"
+answer = "s"
+unit = "glands"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} glands."]
+
+[[q]]
+id = "fore-relance-nichoirs"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = [2, 3, 4, 5] }
+calc = { t = "n * k" }
+text = "Repars vite ! Tu vérifies {n} nichoirs, et chacun abrite {k} oisillons. Combien d'oisillons en tout ?"
+answer = "t"
+unit = "oisillons"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} oisillons."]
+
+[[q]]
+id = "fore-relance-pommes-pin"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} pommes de pin dans ton panier. Tu en donnes {u} à l'école. Combien en reste-t-il ?"
+answer = "r"
+unit = "pommes de pin"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} pommes de pin."]
+
+# =========================================================================== #
+# Mission 2 : préparer les sentiers de randonnée
+# =========================================================================== #
+[[mission]]
+id = "sentiers"
+titre = "Préparer les sentiers de randonnée"
+decor = "montagne"
+ambiance = "jour"
+poursuivant = { nom = "Les premiers randonneurs", icone = "🥾", texte = "La saison commence demain, et les premiers randonneurs sont déjà en route ! Réponds juste pour que les sentiers soient prêts avant eux." }
+relance = ["fore-relance-bornes", "fore-relance-planches", "fore-relance-cailloux"]
+
+[[mission.etape]]
+id = "baliser"
+titre = "Baliser les chemins"
+contexte = "Au printemps, il faut repeindre les marques sur les arbres et les rochers, pour que les promeneurs ne se perdent pas entre le lac et les sommets."
+questions = ["fore-balises", "fore-peinture", "fore-longueur-sentier", "fore-panneaux", "fore-temps-balisage"]
+
+[[mission.etape]]
+id = "passerelle"
+titre = "Réparer la passerelle"
+contexte = "L'hiver a abîmé la passerelle en bois qui traverse le torrent. Tu commandes des planches et des vis, puis tu la répares avec ton équipe."
+questions = ["fore-planches", "fore-vis", "fore-bois-prix", "fore-garde-corps", "fore-equipe-travail"]
+
+[[mission.etape]]
+id = "accueil"
+titre = "Accueillir les promeneurs"
+contexte = "Les sentiers sont prêts ! Tu prépares le chalet d'accueil : les cartes, les horaires de montée et les conseils de sécurité pour les familles."
+questions = ["fore-cartes", "fore-horaire-montee", "fore-groupes", "fore-promeneurs", "fore-eau-gourdes"]
+
+[[q]]
+id = "fore-balises"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { l = [600, 800, 900, 1200, 1500], e = [100, 150, 200] }
+calc = { es = "l / e", t = "l / e + 1" }
+when = "l % e == 0"
+text = "Un sentier mesure {l} m. Tu peins une marque au départ, puis une tous les {e} m, jusqu'à l'arrivée. Combien de marques faut-il peindre ?"
+answer = "t"
+unit = "marques"
+hints = ["Compte d'abord les espaces de {e} m.", "Il y a toujours une marque de plus que d'espaces."]
+steps = ["{l} ÷ {e} = {es} espaces.", "Avec celle du départ : {es} + 1 = {t} marques."]
+
+[[q]]
+id = "fore-peinture"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "0.2..0.6 step 0.1", n = "8..25" }
+calc = { t = "p * n" }
+when = "p * n != plancher(p * n)"
+text = "Il faut {p} L de peinture pour baliser un kilomètre de sentier. Combien de litres faut-il pour {n} km ?"
+answer = "t"
+unit = "L"
+decimals = 1
+hints = ["Calcule {p} × {n}.", "Tu peux calculer {n} × {p} comme si c'étaient des dixièmes."]
+steps = ["{p} × {n} = {t} L."]
+
+[[q]]
+id = "fore-longueur-sentier"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "1.5..4.5 step 0.5", b = "2.5..5.5 step 0.5", c = "0.5..2.5 step 0.5" }
+calc = { t = "a + b + c" }
+when = "a != plancher(a) or b != plancher(b) or c != plancher(c)"
+text = "Le sentier du lac va du parking à la cascade ({a} km), de la cascade au col ({b} km), puis du col au refuge ({c} km). Quelle est sa longueur totale ?"
+answer = "t"
+unit = "km"
+decimals = 1
+hints = ["Additionne les trois longueurs.", "Aligne bien les virgules."]
+steps = ["{a} + {b} + {c} = {t} km."]
+
+[[q]]
+id = "fore-panneaux"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { s = "4..9", p = [2, 3, 4] }
+calc = { t = "s * p" }
+text = "Tu installes {p} panneaux sur chacun des {s} sentiers. Combien de panneaux faut-il ?"
+answer = "t"
+unit = "panneaux"
+hints = ["{p} panneaux pour chacun des {s} sentiers."]
+steps = ["{s} × {p} = {t} panneaux."]
+
+[[q]]
+id = "fore-temps-balisage"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { m = [20, 25, 30, 40], k = "3..8" }
+calc = { t = "m * k", t2 = "m * k + 20", t3 = "m * k - 15" }
+when = "m * k > 60"
+text = "Il te faut {m} minutes pour baliser un kilomètre. Le sentier fait {k} km. Combien de temps te faut-il ?"
+choices = ["{t:d}", "{t2:d}", "{t3:d}"]
+correct = 0
+hints = ["Calcule d'abord en minutes.", "60 minutes font 1 heure."]
+steps = ["{k} × {m} = {t} minutes.", "{t} minutes, c'est {t:d}."]
+
+[[q]]
+id = "fore-planches"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = [6, 8, 9, 12], e = [15, 20, 25] }
+calc = { cm = "l * 100", t = "l * 100 / e" }
+when = "l * 100 % e == 0"
+text = "La passerelle mesure {l} m de long. Chaque planche fait {e} cm de large, et on les pose côte à côte sur toute la longueur. Combien de planches faut-il ?"
+answer = "t"
+unit = "planches"
+hints = ["Convertis d'abord la passerelle en centimètres : 1 m = 100 cm.", "Puis cherche combien de fois {e} rentre dedans."]
+steps = ["{l} m = {cm} cm.", "{cm} ÷ {e} = {t} planches."]
+
+[[q]]
+id = "fore-vis"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { p = "24..60", v = [4, 6] }
+calc = { t = "p * v" }
+text = "Chaque planche est fixée avec {v} vis. Il y a {p} planches. Combien de vis faut-il ?"
+answer = "t"
+unit = "vis"
+hints = ["{v} vis pour chacune des {p} planches."]
+steps = ["{p} × {v} = {t} vis."]
+
+[[q]]
+id = "fore-bois-prix"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "4.5..8.5 step 0.5", n = "12..40" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Une planche de mélèze coûte {p:€}. Tu en commandes {n}. Combien coûte la commande ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} planches à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "fore-garde-corps"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { l = [6, 8, 9, 12] }
+calc = { t = "2 * l" }
+text = "La passerelle mesure {l} m. Il faut une rampe de sécurité de chaque côté, sur toute la longueur. Quelle longueur de rampe faut-il ?"
+answer = "t"
+unit = "m"
+hints = ["Deux côtés de {l} m chacun."]
+steps = ["2 × {l} = {t} m."]
+
+[[q]]
+id = "fore-equipe-travail"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { o = [2, 3, 4], j = [6, 8, 12] }
+calc = { tj = "o * j" }
+text = "Une seule personne mettrait {tj} jours à réparer la passerelle. Si {o} personnes se partagent le travail, combien de jours faut-il ?"
+answer = "j"
+unit = "jours"
+hints = ["Le travail est partagé en {o} parts égales."]
+steps = ["{tj} ÷ {o} = {j} jours."]
+
+[[q]]
+id = "fore-cartes"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "80..220", p = [10, 20, 25] }
+calc = { q = "n // p", r = "n % p", t = "plafond(n / p)" }
+when = "r != 0"
+text = "Tu veux distribuer {n} cartes des sentiers. Elles arrivent en paquets de {p}. Combien de paquets faut-il commander au minimum ?"
+answer = "t"
+unit = "paquets"
+hints = ["Divise {n} par {p}.", "Les cartes qui manquent demandent un paquet de plus."]
+steps = ["{n} ÷ {p} = {q}, reste {r}.", "Ce qui reste demande un paquet de plus : {t} paquets."]
+
+[[q]]
+id = "fore-horaire-montee"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { d = "480..570 step 15", m = [105, 120, 135, 150] }
+calc = { f = "d + m", f2 = "d + m - 30", f3 = "d + m + 15" }
+text = "Une famille part du lac à {d:h}. La montée jusqu'au refuge dure {m:d}. À quelle heure arrivera-t-elle ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute d'abord les heures, puis les minutes."]
+steps = ["{d:h} + {m:d} = {f:h}."]
+
+[[q]]
+id = "fore-groupes"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { g = [8, 10, 12], k = "3..7" }
+calc = { n = "g * k" }
+text = "{n} élèves viennent découvrir la forêt. Un guide accompagne un groupe de {g} élèves. Combien de guides faut-il ?"
+answer = "k"
+unit = "guides"
+hints = ["Combien de groupes de {g} peut-on faire avec {n} élèves ?"]
+steps = ["{n} ÷ {g} = {k} guides."]
+
+[[q]]
+id = "fore-promeneurs"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "60..180 step 12", d = [3, 4, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Dimanche, {n} promeneurs sont passés au chalet. Les {f}/{d} ont choisi le sentier du lac. Combien de promeneurs ont pris ce sentier ?"
+answer = "r"
+unit = "promeneurs"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} promeneurs."]
+
+[[q]]
+id = "fore-eau-gourdes"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { c = [50, 75], n = [4, 6, 8] }
+calc = { tc = "c * n", t = "c * n / 100" }
+text = "Pour la montée, tu conseilles d'emporter une gourde de {c} cL par personne. Une famille de {n} personnes part. Combien de litres d'eau doit-elle emporter ?"
+answer = "t"
+unit = "L"
+decimals = 1
+hints = ["Calcule d'abord en centilitres.", "100 cL = 1 L."]
+steps = ["{n} × {c} = {tc} cL.", "{tc} cL = {t} L."]
+
+[[q]]
+id = "fore-relance-bornes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..9" }
+calc = { t = "n * k" }
+text = "Vite, les randonneurs arrivent ! Tu poses {n} rangées de {k} pierres pour faire des marches. Combien de pierres en tout ?"
+answer = "t"
+unit = "pierres"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} pierres."]
+
+[[q]]
+id = "fore-relance-planches"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..42", b = "12..36" }
+calc = { s = "a + b" }
+text = "Repars vite ! Tu as {a} planches dans le camion et {b} dans la remise. Combien de planches en tout ?"
+answer = "s"
+unit = "planches"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} planches."]
+
+[[q]]
+id = "fore-relance-cailloux"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} piquets de bois. Tu en plantes {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "piquets"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} piquets."]

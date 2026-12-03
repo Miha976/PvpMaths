@@ -1,0 +1,509 @@
+metier = "musicien"
+titre = "Musicien·ne"
+icone = "🎸"
+description = "Composer, répéter et jouer sa musique sur scène ou en studio, devant un public."
+
+# =========================================================================== #
+# Mission 1 : le concert au bord du lac
+# =========================================================================== #
+[[mission]]
+id = "concert-lac"
+titre = "Donner un concert au bord du lac"
+decor = "stade"
+ambiance = "soir"
+poursuivant = { nom = "L'averse", icone = "🌧️", texte = "De gros nuages de pluie arrivent sur le lac ! Réponds juste pour jouer tout le concert avant l'averse." }
+relance = ["musi-relance-mediators", "musi-relance-cordes", "musi-relance-affiches"]
+
+[[mission.etape]]
+id = "repetitions"
+titre = "Répéter avec le groupe"
+contexte = "Ton groupe est invité à jouer pour la fête du lac ! Avant le grand soir, vous répétez chaque jour. Il faut choisir les morceaux et caler leur durée."
+questions = ["musi-morceaux", "musi-duree-concert", "musi-repetitions", "musi-temps-mesure", "musi-tempo"]
+
+[[mission.etape]]
+id = "installation"
+titre = "Installer la scène"
+contexte = "Le jour du concert, tu installes la scène au bord de l'eau : les enceintes, les câbles, les lumières. Tout doit être prêt avant l'arrivée du public."
+questions = ["musi-cables", "musi-enceintes", "musi-scene-aire", "musi-projecteurs", "musi-balance"]
+
+[[mission.etape]]
+id = "concert"
+titre = "Jouer devant le public"
+contexte = "Les spectateurs s'installent sur la pelouse, le soleil se couche… À toi de jouer ! Tu surveilles l'horloge, et le ciel, entre deux chansons."
+questions = ["musi-spectateurs", "musi-billets", "musi-fin-concert", "musi-rappel", "musi-tee-shirts"]
+
+[[q]]
+id = "musi-morceaux"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "4..9", b = "3..8", c = "2..6" }
+calc = { t = "a + b + c" }
+text = "Le groupe joue {a} chansons rapides, {b} chansons lentes et {c} chansons de rappel. Combien de chansons en tout ?"
+answer = "t"
+unit = "chansons"
+hints = ["Additionne les trois nombres."]
+steps = ["{a} + {b} + {c} = {t} chansons."]
+
+[[q]]
+id = "musi-duree-concert"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { m = [3, 4, 5], n = "12..20" }
+calc = { t = "m * n", t2 = "m * n + 15", t3 = "m * n - 10" }
+when = "m * n > 60"
+text = "Chaque chanson dure environ {m} minutes. Le groupe en joue {n}. Combien de temps dure le concert ?"
+choices = ["{t:d}", "{t2:d}", "{t3:d}"]
+correct = 0
+hints = ["Calcule d'abord en minutes.", "60 minutes font 1 heure."]
+steps = ["{n} × {m} = {t} minutes.", "{t} minutes, c'est {t:d}."]
+
+[[q]]
+id = "musi-repetitions"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { j = [5, 6], h = [2, 3], s = [2, 3] }
+calc = { sem = "j * h", t = "j * h * s" }
+text = "Le groupe répète {h} heures par jour, {j} jours par semaine, pendant {s} semaines. Combien d'heures de répétition en tout ?"
+answer = "t"
+unit = "heures"
+hints = ["Calcule d'abord les heures d'une semaine."]
+steps = ["Une semaine : {j} × {h} = {sem} heures.", "{s} semaines : {sem} × {s} = {t} heures."]
+
+[[q]]
+id = "musi-temps-mesure"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { t = [3, 4], m = "6..16" }
+calc = { n = "t * m" }
+text = "En musique, une mesure compte {t} temps. Le refrain fait {m} mesures. Combien de temps le batteur doit-il compter ?"
+answer = "n"
+unit = "temps"
+hints = ["{t} temps dans chacune des {m} mesures."]
+steps = ["{m} × {t} = {n} temps."]
+
+[[q]]
+id = "musi-tempo"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { b = [60, 90, 120, 150], s = [20, 30, 40] }
+calc = { t = "b * s / 60" }
+when = "b * s % 60 == 0"
+text = "La chanson a un tempo de {b} battements par minute. Combien de battements y a-t-il en {s} secondes ?"
+answer = "t"
+unit = "battements"
+hints = ["{b} battements en 60 secondes.", "{s} secondes, c'est quelle part de 60 secondes ?"]
+steps = ["En {s} secondes, on a {s}/60 de {b} battements.", "{b} × {s} ÷ 60 = {t} battements."]
+
+[[q]]
+id = "musi-cables"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { c = [150, 250, 350, 500], n = [2, 4, 6] }
+calc = { tc = "c * n", t = "c * n / 100" }
+text = "Tu branches {n} câbles de {c} cm chacun. Quelle longueur de câble, en mètres, utilises-tu ?"
+answer = "t"
+unit = "m"
+hints = ["Calcule d'abord en centimètres.", "100 cm = 1 m."]
+steps = ["{n} × {c} = {tc} cm.", "{tc} cm = {t} m."]
+
+[[q]]
+id = "musi-enceintes"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "12.5..24.5 step 0.5", n = [2, 4, 6] }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Une enceinte pèse {p} kg. Tu en portes {n} sur la scène. Quelle masse as-tu portée ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["Calcule {p} × {n}."]
+steps = ["{p} × {n} = {t} kg."]
+
+[[q]]
+id = "musi-scene-aire"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "8..14", w = "5..8" }
+calc = { a = "l * w" }
+when = "l > w"
+text = "La scène est un rectangle de {l} m sur {w} m. Quelle est son aire ?"
+answer = "a"
+unit = "m²"
+hints = ["Aire d'un rectangle : longueur × largeur."]
+steps = ["{l} × {w} = {a} m²."]
+
+[[q]]
+id = "musi-projecteurs"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { r = [2, 3, 4], p = "4..9" }
+calc = { t = "r * p" }
+text = "Tu accroches {r} rangées de {p} projecteurs au-dessus de la scène. Combien de projecteurs en tout ?"
+answer = "t"
+unit = "projecteurs"
+hints = ["{p} projecteurs dans chacune des {r} rangées."]
+steps = ["{r} × {p} = {t} projecteurs."]
+
+[[q]]
+id = "musi-balance"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "1050..1110 step 5", d = [25, 35, 40, 45, 50] }
+calc = { f = "o + d", f2 = "o + d - 15", f3 = "o + d + 10" }
+text = "Les réglages du son commencent à {o:h} et durent {d} minutes. À quelle heure sont-ils terminés ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "musi-spectateurs"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "250..680", b = "120..450" }
+calc = { t = "a + b" }
+text = "{a} spectateurs sont assis sur la pelouse et {b} sont debout près de la scène. Combien de spectateurs en tout ?"
+answer = "t"
+unit = "spectateurs"
+hints = ["Ajoute les deux nombres."]
+steps = ["{a} + {b} = {t} spectateurs."]
+
+[[q]]
+id = "musi-billets"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { a = "80..200", e = "40..150", pa = [8, 10, 12], pe = [4, 5, 6] }
+calc = { ta = "a * pa", te = "e * pe", t = "a * pa + e * pe" }
+text = "{a} adultes ont payé {pa:€} leur place et {e} enfants {pe:€}. Combien le concert a-t-il rapporté ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule ce que paient les adultes, puis les enfants.", "Puis additionne."]
+steps = ["Adultes : {a} × {pa} = {ta:€}. Enfants : {e} × {pe} = {te:€}.", "En tout : {ta} + {te} = {t:€}."]
+
+[[q]]
+id = "musi-fin-concert"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "1200..1260 step 5", d = [75, 85, 95, 105] }
+calc = { f = "o + d", f2 = "o + d - 20", f3 = "o + d + 15" }
+text = "Le concert commence à {o:h} et dure {d} minutes. À quelle heure se termine-t-il ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["{d} minutes, c'est {d:d}.", "Ajoute-les à {o:h}."]
+steps = ["{d} minutes, c'est {d:d}.", "{o:h} + {d:d} = {f:h}."]
+
+[[q]]
+id = "musi-rappel"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "120..480 step 24", d = [3, 4, 6, 8], f = "2..7" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "À la fin, {n} spectateurs réclament une dernière chanson. Les {f}/{d} chantent le refrain avec toi. Combien de spectateurs chantent ?"
+answer = "r"
+unit = "spectateurs"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} spectateurs."]
+
+[[q]]
+id = "musi-tee-shirts"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "12.5..18.5 step 0.5", n = "8..30" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Après le concert, tu vends des tee-shirts du groupe à {p:€}. Tu en vends {n}. Combien as-tu gagné ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} tee-shirts à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "musi-relance-mediators"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..42", b = "12..36" }
+calc = { s = "a + b" }
+text = "Vite, la pluie approche ! Tu as {a} médiators rouges et {b} médiators bleus. Combien de médiators en tout ?"
+answer = "s"
+unit = "médiators"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} médiators."]
+
+[[q]]
+id = "musi-relance-cordes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9" }
+calc = { t = "6 * n" }
+text = "Repars vite ! Tu changes les cordes de {n} guitares, qui ont 6 cordes chacune. Combien de cordes en tout ?"
+answer = "t"
+unit = "cordes"
+hints = ["C'est la table de 6."]
+steps = ["{n} × 6 = {t} cordes."]
+
+[[q]]
+id = "musi-relance-affiches"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} affiches du concert. Tu en colles {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "affiches"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} affiches."]
+
+# =========================================================================== #
+# Mission 2 : enregistrer un album
+# =========================================================================== #
+[[mission]]
+id = "album"
+titre = "Enregistrer un album"
+decor = "ville"
+ambiance = "jour"
+poursuivant = { nom = "Le groupe des Tornades", icone = "🌪️", texte = "Le groupe des Tornades veut sortir son album le même jour que toi ! Réponds juste pour garder ton avance." }
+relance = ["musi-relance-micros", "musi-relance-notes", "musi-relance-disques"]
+
+[[mission.etape]]
+id = "composer"
+titre = "Composer les chansons"
+contexte = "Ton groupe va enregistrer son premier album ! D'abord, tu composes les chansons : les rythmes, les notes, les couplets et les refrains."
+questions = ["musi-noires", "musi-croches", "musi-couplets", "musi-chansons-album", "musi-paroles"]
+
+[[mission.etape]]
+id = "studio"
+titre = "Enregistrer en studio"
+contexte = "Le groupe entre en studio, en ville. Chaque heure coûte cher : il faut bien organiser les prises, les pauses et le mixage."
+questions = ["musi-prix-studio", "musi-prises", "musi-duree-album", "musi-pauses", "musi-fichiers"]
+
+[[mission.etape]]
+id = "sortie"
+titre = "Sortir l'album"
+contexte = "L'album est prêt ! Tu fais fabriquer les disques, tu prépares les ventes et tu suis les écoutes sur internet, jour après jour."
+questions = ["musi-disques", "musi-cartons-disques", "musi-ecoutes", "musi-pourcentage-ventes", "musi-benefice-album"]
+
+[[q]]
+id = "musi-noires"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { m = "4..12" }
+calc = { t = "4 * m" }
+text = "Une noire dure 1/4 de mesure. Combien de noires faut-il pour remplir {m} mesures ?"
+answer = "t"
+unit = "noires"
+hints = ["Il faut 4 noires pour remplir une mesure."]
+steps = ["1 mesure = 4 noires.", "{m} × 4 = {t} noires."]
+
+[[q]]
+id = "musi-croches"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = [3, 5, 7] }
+calc = { r = "n / 8" }
+text = "Une croche dure 1/8 de mesure. Le guitariste joue {n} croches à la suite. Quelle fraction de mesure cela fait-il ?"
+choices = ["{n}/8", "{n}/4", "1/{n}"]
+correct = 0
+hints = ["Chaque croche vaut 1/8.", "{n} croches, c'est {n} fois 1/8."]
+steps = ["{n} fois 1/8, c'est {n}/8 de mesure."]
+
+[[q]]
+id = "musi-couplets"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { c = [2, 3, 4], l = [4, 6, 8] }
+calc = { t = "c * l" }
+text = "La chanson a {c} couplets de {l} lignes. Combien de lignes de paroles faut-il écrire pour les couplets ?"
+answer = "t"
+unit = "lignes"
+hints = ["{l} lignes dans chacun des {c} couplets."]
+steps = ["{c} × {l} = {t} lignes."]
+
+[[q]]
+id = "musi-chansons-album"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { e = "15..30", g = "8..14" }
+calc = { r = "e - g" }
+when = "e - g >= 3"
+text = "Tu as écrit {e} chansons, mais l'album n'en contiendra que {g}. Combien de chansons ne seront pas sur l'album ?"
+answer = "r"
+unit = "chansons"
+hints = ["C'est une soustraction : {e} − {g}."]
+steps = ["{e} − {g} = {r} chansons."]
+
+[[q]]
+id = "musi-paroles"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "85..160", b = "60..140", c = "40..90" }
+calc = { t = "a + b + c" }
+text = "Les couplets comptent {a} mots, le refrain {b} mots et le pont {c} mots. Combien de mots compte la chanson ?"
+answer = "t"
+unit = "mots"
+hints = ["Additionne les trois nombres."]
+steps = ["{a} + {b} + {c} = {t} mots."]
+
+[[q]]
+id = "musi-prix-studio"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { p = [35, 40, 45, 50], h = [6, 8], j = [2, 3, 4] }
+calc = { jour = "p * h", t = "p * h * j" }
+text = "Le studio coûte {p:€} de l'heure. Le groupe enregistre {h} heures par jour, pendant {j} jours. Combien coûte l'enregistrement ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule d'abord le prix d'une journée."]
+steps = ["Un jour : {p} × {h} = {jour:€}.", "{j} jours : {jour} × {j} = {t:€}."]
+
+[[q]]
+id = "musi-prises"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { c = "4..9", p = [3, 4, 5] }
+calc = { t = "c * p" }
+text = "Pour chacune des {c} chansons, le chanteur fait {p} prises. Combien de prises en tout ?"
+answer = "t"
+unit = "prises"
+hints = ["{p} prises pour chacune des {c} chansons."]
+steps = ["{c} × {p} = {t} prises."]
+
+[[q]]
+id = "musi-duree-album"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { a = "3..4", b = "10..50 step 10", n = [10, 12] }
+calc = { s = "60 * a + b", t = "(60 * a + b) * n", tm = "(60 * a + b) * n / 60" }
+when = "(60 * a + b) * n % 60 == 0"
+text = "Chaque chanson dure {a} min {b} s. L'album compte {n} chansons. Combien de minutes dure l'album ?"
+answer = "tm"
+unit = "minutes"
+hints = ["Convertis d'abord une chanson en secondes.", "Puis multiplie par {n} et reconvertis en minutes."]
+steps = ["Une chanson : {a} × 60 + {b} = {s} secondes.", "{n} chansons : {s} × {n} = {t} secondes, soit {tm} minutes."]
+
+[[q]]
+id = "musi-pauses"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "570..630 step 15", f = "1050..1140 step 15", p = [45, 60, 75] }
+calc = { d = "f - o - p", d2 = "f - o", d3 = "f - o - p + 30" }
+text = "Le groupe arrive au studio à {o:h} et repart à {f:h}, avec {p} minutes de pause pour manger. Combien de temps le groupe a-t-il enregistré ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Calcule d'abord le temps entre {o:h} et {f:h}.", "Puis enlève la pause."]
+steps = ["De {o:h} à {f:h}, il se passe {d2:d}.", "Sans la pause de {p} min : {d:d}."]
+
+[[q]]
+id = "musi-fichiers"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "35.5..48.5 step 0.5", n = [10, 12] }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Chaque chanson enregistrée pèse {p} Mo sur l'ordinateur. L'album compte {n} chansons. Combien de mégaoctets (Mo) faut-il pour tout l'album ?"
+answer = "t"
+unit = "Mo"
+decimals = 1
+hints = ["Calcule {p} × {n}."]
+steps = ["{p} × {n} = {t} Mo."]
+
+[[q]]
+id = "musi-disques"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "2.5..4.5 step 0.5", n = [100, 200, 300, 500] }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Fabriquer un disque coûte {p:€}. Tu en commandes {n}. Combien coûte la fabrication ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule {p} × {n}.", "Multiplier par 100, c'est décaler la virgule de deux rangs."]
+steps = ["{n} disques à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "musi-cartons-disques"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "150..500", c = [20, 25, 30, 40] }
+calc = { q = "n // c", r = "n % c", t = "plafond(n / c)" }
+when = "r != 0"
+text = "Tu dois envoyer {n} disques aux magasins. Un carton en contient {c}. Combien de cartons faut-il au minimum ?"
+answer = "t"
+unit = "cartons"
+hints = ["Divise {n} par {c}.", "Les disques qui restent ont aussi besoin d'un carton."]
+steps = ["{n} ÷ {c} = {q}, reste {r}.", "Ce qui reste demande un carton de plus : {t} cartons."]
+
+[[q]]
+id = "musi-ecoutes"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "1200..4800 step 100", b = "800..3600 step 100", c = "500..2500 step 100" }
+calc = { t = "a + b + c" }
+text = "Sur internet, l'album a été écouté {a} fois lundi, {b} fois mardi et {c} fois mercredi. Combien d'écoutes en tout ?"
+answer = "t"
+unit = "écoutes"
+hints = ["Additionne les trois nombres.", "Commence par les centaines."]
+steps = ["{a} + {b} + {c} = {t} écoutes."]
+
+[[q]]
+id = "musi-pourcentage-ventes"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [200, 300, 400, 500], p = [10, 20, 25, 40, 50] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Sur les {n} disques fabriqués, {p} % ont été vendus pendant le premier concert. Combien de disques ont été vendus ?"
+answer = "r"
+unit = "disques"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} disques."]
+
+[[q]]
+id = "musi-benefice-album"
+skill = "problemes"
+levels = [4, 5]
+vars = { c = [3, 4], v = [10, 12, 15], n = "40..120" }
+calc = { m = "v - c", t = "(v - c) * n" }
+text = "Un disque coûte {c:€} à fabriquer et se vend {v:€}. Quel bénéfice fait le groupe en vendant {n} disques ?"
+answer = "t"
+unit = "€"
+hints = ["Cherche d'abord ce que le groupe gagne sur un seul disque.", "Puis multiplie par {n}."]
+steps = ["Sur un disque : {v} − {c} = {m:€}.", "Sur {n} disques : {m} × {n} = {t:€}."]
+
+[[q]]
+id = "musi-relance-micros"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..42", b = "12..36" }
+calc = { s = "a + b" }
+text = "Vite, les Tornades approchent ! Tu ranges {a} câbles noirs et {b} câbles rouges. Combien de câbles en tout ?"
+answer = "s"
+unit = "câbles"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} câbles."]
+
+[[q]]
+id = "musi-relance-notes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! La partition a {n} lignes de {k} notes. Combien de notes en tout ?"
+answer = "t"
+unit = "notes"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} notes."]
+
+[[q]]
+id = "musi-relance-disques"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} affiches de l'album. Tu en colles {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "affiches"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} affiches."]

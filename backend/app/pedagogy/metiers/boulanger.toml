@@ -9,7 +9,8 @@ description = "Pétrir, façonner et cuire le pain et les gâteaux, très tôt l
 [[mission]]
 id = "fournee"
 titre = "Réussir la grande fournée du dimanche"
-decor = "lac"
+decor = "port"
+ambiance = "aube"
 poursuivant = { nom = "Le lever du soleil", icone = "🌅", texte = "Tout doit être prêt avant que le soleil se lève et que les clients arrivent ! Réponds juste pour garder ton avance." }
 relance = ["boul-relance-croissants", "boul-relance-baguettes", "boul-relance-sachets"]
 
@@ -258,3 +259,257 @@ answer = "r"
 unit = "sachets"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} sachets."]
+
+# =========================================================================== #
+# Mission 2 : la pièce montée du mariage
+# =========================================================================== #
+[[mission]]
+id = "piece-montee"
+titre = "Préparer la pièce montée d'un mariage"
+decor = "ville"
+ambiance = "jour"
+poursuivant = { nom = "L'heure de la fête", icone = "💒", texte = "Les mariés attendent leur gâteau pour le dessert, et la fête a déjà commencé ! Réponds juste pour livrer à temps." }
+relance = ["boul-relance-choux", "boul-relance-rubans", "boul-relance-bougies"]
+
+[[mission.etape]]
+id = "commande"
+titre = "Prendre la commande"
+contexte = "Deux futurs mariés entrent dans ta boulangerie : ils veulent une pièce montée en choux pour leur mariage ! Tu notes le nombre d'invités et tu calcules ce qu'il faut préparer."
+questions = ["boul-choux-invites", "boul-devis", "boul-acompte", "boul-etages", "boul-choux-chocolat"]
+
+[[mission.etape]]
+id = "fabrication"
+titre = "Fabriquer les choux et la crème"
+contexte = "Au fournil, tu prépares des centaines de petits choux, puis la crème pour les garnir. Il faut multiplier la recette et surveiller la cuisson de chaque plaque."
+questions = ["boul-recette-choux", "boul-plaques-choux", "boul-creme", "boul-caramel", "boul-cuisson-choux"]
+
+[[mission.etape]]
+id = "livraison"
+titre = "Monter et livrer le gâteau"
+contexte = "Tous les choux sont prêts ! Tu montes la pièce sur son support, puis tu la livres à la salle des fêtes, de l'autre côté de la ville. Attention aux secousses !"
+questions = ["boul-hauteur-piece", "boul-trajet", "boul-depart-livraison", "boul-parts-invites", "boul-facture-finale"]
+
+[[q]]
+id = "boul-choux-invites"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { c = [3, 4], n = "20..30" }
+calc = { t = "c * n" }
+when = "n % 5 == 0 or n % 2 == 0"
+text = "Il y aura {n} invités au mariage. Il faut prévoir {c} choux par invité. Combien de choux faut-il préparer ?"
+answer = "t"
+unit = "choux"
+hints = ["{c} choux pour chacun des {n} invités."]
+steps = ["{n} × {c} = {t} choux."]
+
+[[q]]
+id = "boul-devis"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { n = "60..150 step 10", p = [3, 4, 5], l = [20, 30, 40] }
+calc = { g = "n * p", t = "n * p + l" }
+text = "La pièce montée coûte {p:€} par invité, et la livraison {l:€}. Il y a {n} invités. Quel est le prix total ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule d'abord le prix du gâteau pour tous les invités.", "Puis ajoute la livraison."]
+steps = ["Gâteau : {n} × {p} = {g:€}.", "Avec la livraison : {g} + {l} = {t:€}."]
+
+[[q]]
+id = "boul-acompte"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { t = "300..900 step 60", d = [3, 4] }
+calc = { a = "t / d", r = "t - t / d" }
+text = "La commande coûte {t:€}. Les mariés paient 1/{d} aujourd'hui, et le reste le jour du mariage. Combien paieront-ils le jour du mariage ?"
+answer = "r"
+unit = "€"
+hints = ["Calcule d'abord 1/{d} de {t} : c'est ce qu'ils paient aujourd'hui.", "Puis cherche ce qui reste."]
+steps = ["Aujourd'hui : {t} ÷ {d} = {a:€}.", "Le jour du mariage : {t} − {a} = {r:€}."]
+
+[[q]]
+id = "boul-etages"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "60..90", b = "40..58", c = "20..38" }
+calc = { t = "a + b + c" }
+text = "La pièce montée a trois étages : {a} choux en bas, {b} au milieu et {c} en haut. Combien de choux y a-t-il en tout ?"
+answer = "t"
+unit = "choux"
+hints = ["Additionne les choux des trois étages."]
+steps = ["{a} + {b} + {c} = {t} choux."]
+
+[[q]]
+id = "boul-choux-chocolat"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "120..240 step 12", d = [3, 4, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Sur les {n} choux, les mariés veulent que les {f}/{d} soient garnis au chocolat. Combien de choux au chocolat faut-il ?"
+answer = "r"
+unit = "choux"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} choux."]
+
+[[q]]
+id = "boul-recette-choux"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { o = [4, 5, 6], c = [20, 25, 30], k = "3..8" }
+calc = { tc = "c * k", t = "o * k" }
+text = "Avec {o} œufs, la pâte donne {c} choux. Tu dois faire {tc} choux. Combien d'œufs faut-il ?"
+answer = "t"
+unit = "œufs"
+hints = ["{tc} choux, c'est combien de fois {c} choux ?", "Il faut autant de fois plus d'œufs."]
+steps = ["{tc} ÷ {c} = {k} : il faut {k} fois la recette.", "{o} × {k} = {t} œufs."]
+
+[[q]]
+id = "boul-plaques-choux"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "150..320", p = [24, 30, 36] }
+calc = { q = "n // p", r = "n % p", t = "plafond(n / p)" }
+when = "r != 0"
+text = "Une plaque de four contient {p} choux. Tu dois en cuire {n}. Combien de plaques faut-il au minimum ?"
+answer = "t"
+unit = "plaques"
+hints = ["Divise {n} par {p}.", "Les choux qui restent demandent une plaque de plus."]
+steps = ["{n} ÷ {p} = {q}, reste {r}.", "Ce qui reste demande une plaque de plus : {t} plaques."]
+
+[[q]]
+id = "boul-creme"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { c = [15, 20, 25], n = [40, 60, 80, 100, 120] }
+calc = { tg = "c * n", t = "c * n / 1000" }
+text = "Chaque chou est garni de {c} g de crème. Combien de kilos de crème faut-il pour {n} choux ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["Calcule d'abord en grammes.", "1 kg = 1 000 g."]
+steps = ["{n} × {c} = {tg} g.", "{tg} g = {t} kg."]
+
+[[q]]
+id = "boul-caramel"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { s = "1.2..2.8 step 0.1", e = "0.3..0.9 step 0.1" }
+calc = { t = "s + e" }
+when = "s != plancher(s)"
+text = "Pour le caramel, tu mélanges {s} kg de sucre et {e} kg d'eau. Quelle est la masse du mélange ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["C'est une addition : {s} + {e}."]
+steps = ["{s} + {e} = {t} kg."]
+
+[[q]]
+id = "boul-cuisson-choux"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "420..540 step 5", d = [22, 25, 28, 35] }
+calc = { f = "o + d", f2 = "o + d + 10", f3 = "o + d - 5" }
+text = "Tu enfournes la première plaque de choux à {o:h}. Elle cuit {d} minutes. À quelle heure la sors-tu ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "boul-hauteur-piece"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { e = [3, 4, 5], h = [12, 15, 18], s = [5, 8, 10] }
+calc = { he = "e * h", t = "e * h + s" }
+text = "La pièce montée a {e} étages de {h} cm chacun, posés sur un support de {s} cm. Quelle est sa hauteur totale ?"
+answer = "t"
+unit = "cm"
+hints = ["Calcule d'abord la hauteur des étages.", "Puis ajoute le support."]
+steps = ["Étages : {e} × {h} = {he} cm.", "Avec le support : {he} + {s} = {t} cm."]
+
+[[q]]
+id = "boul-trajet"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { v = [30, 40], m = [15, 30, 45] }
+calc = { t = "v * m / 60" }
+when = "v * m % 60 == 0"
+text = "Pour ne pas abîmer le gâteau, ta camionnette roule doucement, à {v} km/h. Quelle distance parcourt-elle en {m} minutes ?"
+answer = "t"
+unit = "km"
+hints = ["{v} km/h, c'est {v} km en 60 minutes.", "{m} minutes, c'est quelle part de 60 minutes ?"]
+steps = ["En {m} minutes, on fait {m}/60 de {v} km.", "{v} × {m} ÷ 60 = {t} km."]
+
+[[q]]
+id = "boul-depart-livraison"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { a = "1170..1230 step 10", d = [25, 35, 40, 50] }
+calc = { p = "a - d", p2 = "a - d + 10", p3 = "a + d" }
+text = "Le gâteau doit arriver à la salle à {a:h}. Le trajet dure {d} minutes. À quelle heure dois-tu partir au plus tard ?"
+choices = ["{p:h}", "{p2:h}", "{p3:h}"]
+correct = 0
+hints = ["On remonte le temps : enlève {d} minutes à {a:h}."]
+steps = ["{a:h} − {d} min = {p:h}."]
+
+[[q]]
+id = "boul-parts-invites"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { t = "8..15", c = [6, 8, 10] }
+calc = { n = "t * c", ch = "t * c * 3" }
+text = "Au mariage, il y a {t} tables de {c} invités. Chaque invité reçoit 3 choux. Combien de choux faut-il servir ?"
+answer = "ch"
+unit = "choux"
+hints = ["Calcule d'abord le nombre d'invités.", "Puis multiplie par 3."]
+steps = ["Invités : {t} × {c} = {n}.", "Choux : {n} × 3 = {ch}."]
+
+[[q]]
+id = "boul-facture-finale"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "1.5..3.5 step 0.5", n = [24, 36, 48] }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Les mariés commandent aussi {n} macarons à {p:€} pièce. Combien coûtent les macarons ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} macarons à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "boul-relance-choux"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Vite, la fête a commencé ! Tu ranges {n} rangées de {k} choux. Combien de choux en tout ?"
+answer = "t"
+unit = "choux"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} choux."]
+
+[[q]]
+id = "boul-relance-rubans"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "18..46", b = "14..38" }
+calc = { s = "a + b" }
+text = "Repars vite ! Tu as {a} cm de ruban rose et {b} cm de ruban blanc. Combien de centimètres de ruban en tout ?"
+answer = "s"
+unit = "cm"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} cm."]
+
+[[q]]
+id = "boul-relance-bougies"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..80", u = "12..35" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} fleurs en sucre. Tu en poses {u} sur le gâteau. Combien en reste-t-il ?"
+answer = "r"
+unit = "fleurs"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} fleurs."]

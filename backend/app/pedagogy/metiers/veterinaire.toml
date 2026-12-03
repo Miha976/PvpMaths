@@ -9,7 +9,8 @@ description = "Soigner les animaux, de la petite souris au grand cheval, et cons
 [[mission]]
 id = "refuge"
 titre = "Soigner les animaux du refuge"
-decor = "lac"
+decor = "foret"
+ambiance = "soir"
 poursuivant = { nom = "La nuit", icone = "🌙", texte = "Le refuge est de l'autre côté du lac, et la nuit tombe vite ! Réponds juste pour arriver avant le noir." }
 relance = ["vet-relance-souris", "vet-relance-marche", "vet-relance-oiseaux", "vet-relance-compresses"]
 
@@ -292,7 +293,8 @@ steps = ["{n} × {p} = {t} compresses."]
 [[mission]]
 id = "ferme"
 titre = "Soigner les animaux de la ferme"
-decor = "lac"
+decor = "ferme"
+ambiance = "orage"
 poursuivant = { nom = "La rivière en crue", icone = "🌊", texte = "Il a beaucoup plu : la rivière monte et va bientôt couper le chemin de la ferme ! Réponds juste pour passer avant elle." }
 relance = ["vet-relance-poules", "vet-relance-sabots", "vet-relance-bottes"]
 

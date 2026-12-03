@@ -141,7 +141,10 @@ export interface SessionSummary extends SessionStats {
 
 // ---------------------------------------------------------- missions métiers
 export type Boat = 'barque' | 'voilier' | 'hors-bord';
-export type Decor = 'lac' | 'usine';
+/** Paysage autour du lac, selon le métier. */
+export type Decor = 'lac' | 'usine' | 'ville' | 'chantier' | 'ferme' | 'foret' | 'port' | 'montagne' | 'stade' | 'observatoire';
+/** Ciel et lumière, selon l'histoire de la mission. */
+export type Ambiance = 'jour' | 'aube' | 'soir' | 'nuit' | 'orage';
 
 export interface Poursuivant {
   nom: string;
@@ -178,6 +181,7 @@ export interface MissionCard {
   id: string;
   titre: string;
   decor: Decor;
+  ambiance: Ambiance;
   poursuivant: Poursuivant;
   etapes: EtapeCard[];
   unlocked: boolean;
@@ -204,6 +208,7 @@ export interface MissionInfo {
   etapeTitre: string;
   contexte: string;
   decor: Decor;
+  ambiance: Ambiance;
   poursuivant: Poursuivant;
 }
 

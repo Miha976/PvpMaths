@@ -80,23 +80,34 @@ L'enfant se met dans la peau d'un métier, par exemple développeur·se d'applic
 missions (« Coder une application pour une école »), découpées en étapes (« Répondre à la demande du client »).
 Chaque étape commence par un texte de contexte, puis enchaîne des questions liées au métier.
 
-10 métiers, 14 missions :
+15 métiers, 30 missions (2 par métier) :
 
-| Métier | Missions | Poursuivants | Notions surtout travaillées |
-|---|---|---|---|
-| 🚜 Agriculteur·rice | Cultiver les légumes du marché | la grêle | aires, périmètres, fractions, prix au kilo, pourcentages |
-| 📐 Architecte | Construire une cabane pour le centre de loisirs · Rénover la bibliothèque du quartier | l'orage · un cabinet concurrent | échelles, aires, périmètres, conversions, division avec reste |
-| 🥖 Boulanger·ère | Réussir la grande fournée du dimanche | le lever du soleil | recettes, conversions g/kg, monnaie, fractions d'un gâteau |
-| 👩‍🍳 Cuisinier·ère | Préparer le banquet de la fête du village | l'heure du repas | proportionnalité, budget, horaires de cuisson |
-| 💻 Développeur·se d'applications | Coder une application pour une école · Créer un jeu pour le musée des sciences | un studio concurrent · un virus | problèmes, pixels, fractions, mesures, pourcentages |
-| 🏅 Entraîneur·e sportif·ve | Préparer l'équipe au tournoi d'aviron | l'équipe des Requins | durées, chronos, comparaison de décimaux, moyenne |
-| 🏭 Ingénieur·e de production (décor usine) | Lancer la production des œufs de Pâques · Fabriquer des vélos pour la ville | une chocolaterie rivale · le camion de livraison | cadences, durées, division avec reste, bénéfice |
-| 🚒 Pompier·ère | Protéger la forêt du feu | le feu de forêt | débits, vitesses, grandes quantités, durées |
-| 🧵 Styliste (décor usine) | Créer les tenues de la chorale | le concert du soir | métrage de tissu, échelles, conversions cm/m |
-| 🩺 Vétérinaire | Soigner les animaux du refuge · Soigner les animaux de la ferme | la nuit · la rivière en crue | doses, masses, horaires, dates, décimaux |
+| Métier | Missions | Poursuivants | Paysages | Notions surtout travaillées |
+|---|---|---|---|---|
+| 🚜 Agriculteur·rice | Cultiver les légumes du marché · Récolter les pommes du verger | la grêle · les étourneaux | ferme (orage, soir) | aires, fractions, prix au kilo, pourcentages |
+| 📐 Architecte | Construire une cabane pour le centre de loisirs · Rénover la bibliothèque du quartier | l'orage · un cabinet concurrent | chantier (orage), ville | échelles, aires, périmètres, division avec reste |
+| 🔭 Astronome | Observer la pluie d'étoiles filantes · Organiser la soirée des planètes | les nuages · le lever de la Lune | observatoire (nuit, soir) | grands nombres, moyenne, échelles, durées |
+| 🥖 Boulanger·ère | Réussir la grande fournée du dimanche · Préparer la pièce montée d'un mariage | le lever du soleil · l'heure de la fête | port (aube), ville | recettes, conversions g/kg, horaires à rebours |
+| 🚆 Conducteur·rice de train | Conduire le train des montagnes · Conduire le train de nuit | un train de marchandises · le train express | montagne, ville (nuit) | horaires (même après minuit), vitesses, distances |
+| 👩‍🍳 Cuisinier·ère | Préparer le banquet de la fête du village · Cuisiner au refuge de montagne | l'heure du repas · la tempête de neige | lac, montagne (soir) | proportionnalité, budget, horaires de cuisson |
+| 💻 Développeur·se d'applications | Coder une application pour une école · Créer un jeu pour le musée des sciences | un studio concurrent · un virus | ville (jour, soir) | problèmes, pixels, fractions, pourcentages |
+| 🏅 Entraîneur·e sportif·ve | Préparer l'équipe au tournoi d'aviron · Préparer la course en montagne | l'équipe des Requins · le club des Chamois | stade, montagne (aube) | durées, chronos, comparaison de décimaux, moyenne |
+| 🦌 Garde forestier·ère | Compter les animaux de la forêt · Préparer les sentiers de randonnée | le brouillard · les premiers randonneurs | forêt (aube), montagne | échelles, fractions, intervalles, comparaisons |
+| 🏭 Ingénieur·e de production | Lancer la production des œufs de Pâques · Fabriquer des vélos pour la ville | une chocolaterie rivale · le camion de livraison | usine (jour, soir) | cadences, durées, division avec reste, bénéfice |
+| 🎣 Marin-pêcheur·se | Partir à la pêche au lever du jour · Nettoyer la baie avec l'école | la tempête · la marée montante | port (aube, jour) | masses décimales, partage, pourcentages |
+| 🎸 Musicien·ne | Donner un concert au bord du lac · Enregistrer un album | l'averse · le groupe des Tornades | stade (soir), ville | fractions (noires, croches), durées, recettes |
+| 🚒 Pompier·ère | Protéger la forêt du feu · Assurer la sécurité du festival | le feu de forêt · le feu d'artifice | forêt (soir), ville (nuit) | débits, vitesses, grandes quantités, durées |
+| 🧵 Styliste | Créer les tenues de la chorale · Organiser le défilé de mode | le concert du soir · une styliste rivale | usine (soir), ville (nuit) | métrage de tissu, périmètres, conversions |
+| 🩺 Vétérinaire | Soigner les animaux du refuge · Soigner les animaux de la ferme | la nuit · la rivière en crue | forêt (soir), ferme (orage) | doses, masses, horaires, dates, décimaux |
 
-Chaque mission compte 3 étapes de 5 questions, plus 3 ou 4 questions de relance, soit 256 situations en tout.
+Chaque mission compte 3 étapes de 5 questions, plus 3 ou 4 questions de relance, soit 544 situations en tout.
 Les missions d'un métier se débloquent l'une après l'autre.
+
+**Paysage et ambiance.** Chaque mission choisit un `decor` (lac, usine, ville, chantier, ferme, forêt, port, montagne,
+stade, observatoire) et une `ambiance` (jour, aube, soir, nuit, orage). Le paysage décide des rives, des objets posés
+dessus (arbres, immeubles, grue, moulin, phare, tribunes…), de ce qui attend à l'arrivée (maison, grange, chalet, phare,
+arche, coupole…) et des objets qui flottent et dérivent vers le bateau, plus vite quand le bateau va vite (canards,
+nénuphars, troncs, bouées, glaçons…). L'ambiance change le ciel : soleil levant ou couchant, nuit étoilée, pluie et éclairs.
 
 Chaque étape est une **traversée de lac**, calculée par le serveur (`pedagogy/race.py`) :
 
@@ -125,13 +136,17 @@ Sur téléphone, l'écran montre une chose à la fois. Pendant la question, le l
 (bateau, avance, progression) pour laisser la place à l'énoncé et au pavé. Après la réponse, la scène revient,
 avec le bouton « Continuer » fixé en bas. La carte des métiers devient une liste où un seul métier est ouvert à la fois.
 
+L'accueil, sur téléphone, tient sur un seul écran : « Changer de joueur » est dans l'en-tête du profil, et les modes de jeu
+puis les notions défilent de côté, chacun dans sa rangée, au lieu de s'empiler.
+
 ### Modes de jeu
 
 - **Entraînement du jour** : 10 questions tirées en priorité dans les notions les moins maîtrisées.
 - **Entraînement par notion** : 10 questions sur une seule notion.
 - **Défi chrono** : un maximum de calculs mentaux en 60 secondes, avec un record personnel.
 - **Cahier d'erreurs** : révision des questions ratées.
-- **Maths de la vraie vie** : 10 situations de la vie courante, de thèmes variés.
+- **Maths de la vraie vie** : 10 situations de la vie courante, de thèmes variés. Ce mode est masqué de l'accueil pour l'instant
+  (`SHOW_REAL_LIFE` dans `HomeScreen.tsx`), mais il existe toujours, ainsi que les duels à thème.
 - **Duel** (de 2 à 6 joueurs, par code de partie) : l'hôte choisit la notion ou un thème, la difficulté,
   le nombre de questions et le temps de réponse. Tout le monde reçoit la même question en même temps. Une bonne réponse rapporte 100 points,
   plus un bonus de vitesse et un bonus de série. Revanche en un clic.

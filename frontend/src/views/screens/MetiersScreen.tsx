@@ -1,12 +1,15 @@
 import { useNavigate } from 'react-router-dom';
-import type { Metier, MissionCard } from '../../models/types';
+import type { Decor, Metier, MissionCard } from '../../models/types';
 import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { useMetiersVM, type MetiersVM } from '../../viewmodels/useMetiersVM';
 import { ErrorNote, Screen } from '../components/Screen';
 import { Stars } from '../components/Stars';
 import { TopBar } from '../components/TopBar';
 
-const DECOR_ICONS = { lac: '🏞️', usine: '🏭' } as const;
+const DECOR_ICONS: Record<Decor, string> = {
+  lac: '🏞️', usine: '🏭', ville: '🏙️', chantier: '🏗️', ferme: '🌾',
+  foret: '🌲', port: '⚓', montagne: '🏔️', stade: '🏟️', observatoire: '🔭',
+};
 
 /**
  * Carte des missions : chaque métier, ses missions et leurs étapes, débloquées dans l'ordre.

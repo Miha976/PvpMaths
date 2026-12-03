@@ -1,0 +1,514 @@
+metier = "astronome"
+titre = "Astronome"
+icone = "🔭"
+description = "Observer le ciel, étudier les étoiles et les planètes, et partager ses découvertes avec le public."
+
+# =========================================================================== #
+# Mission 1 : la nuit des étoiles filantes
+# =========================================================================== #
+[[mission]]
+id = "etoiles-filantes"
+titre = "Observer la pluie d'étoiles filantes"
+decor = "observatoire"
+ambiance = "nuit"
+poursuivant = { nom = "Les nuages", icone = "☁️", texte = "Des nuages arrivent de l'ouest et vont bientôt cacher le ciel ! Réponds juste pour finir tes observations avant eux." }
+relance = ["astro-relance-etoiles", "astro-relance-lunettes", "astro-relance-biscuits"]
+
+[[mission.etape]]
+id = "telescope"
+titre = "Installer le télescope"
+contexte = "Cette nuit, une pluie d'étoiles filantes traverse le ciel ! Tu montes à l'observatoire, au-dessus du lac, pour installer le grand télescope et préparer tes cartes du ciel."
+questions = ["astro-grossissement", "astro-materiel", "astro-coupole", "astro-constellations", "astro-debut-nuit"]
+
+[[mission.etape]]
+id = "observation"
+titre = "Compter les étoiles filantes"
+contexte = "Le ciel est noir, les premières étoiles filantes apparaissent ! Avec ton équipe, tu les comptes heure par heure, en notant les plus brillantes."
+questions = ["astro-filantes-heure", "astro-filantes-total", "astro-brillantes", "astro-vitesse-filante", "astro-moyenne"]
+
+[[mission.etape]]
+id = "carnet"
+titre = "Remplir le carnet d'observation"
+contexte = "La nuit avance. Tu ranges les photos sur l'ordinateur et tu remplis ton carnet : chaque chiffre servira aux astronomes du monde entier."
+questions = ["astro-photos", "astro-pose", "astro-duree-nuit", "astro-record", "astro-pourcentage"]
+
+[[q]]
+id = "astro-grossissement"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { g = [20, 25, 30, 40, 50], k = [2, 3] }
+calc = { t = "g * k" }
+text = "Ton télescope grossit {g} fois. Tu ajoutes une lentille qui multiplie le grossissement par {k}. Combien de fois le télescope grossit-il maintenant ?"
+answer = "t"
+unit = "fois"
+hints = ["Multiplie {g} par {k}."]
+steps = ["{g} × {k} = {t}."]
+
+[[q]]
+id = "astro-materiel"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "8.5..14.5 step 0.5", b = "4.5..7.5 step 0.5" }
+calc = { t = "a + b" }
+when = "a != plancher(a) or b != plancher(b)"
+text = "Le tube du télescope pèse {a} kg et son pied {b} kg. Combien pèse le télescope complet ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["C'est une addition : {a} + {b}."]
+steps = ["{a} + {b} = {t} kg."]
+
+[[q]]
+id = "astro-coupole"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { m = [4, 5, 6, 10, 12], h = [1, 2, 3] }
+calc = { mn = "h * 60", t = "h * 60 / m" }
+text = "La coupole de l'observatoire fait un tour complet en {m} minutes. Combien de tours fait-elle en {mn} minutes ?"
+answer = "t"
+unit = "tours"
+hints = ["Combien de fois {m} rentre-t-il dans {mn} ?"]
+steps = ["{mn} ÷ {m} = {t} tours."]
+
+[[q]]
+id = "astro-constellations"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { c = "4..9", e = [5, 6, 7, 8] }
+calc = { t = "c * e" }
+text = "Ce soir, tu veux observer {c} constellations. Chacune compte environ {e} étoiles brillantes. Combien d'étoiles vas-tu repérer ?"
+answer = "t"
+unit = "étoiles"
+hints = ["{e} étoiles pour chacune des {c} constellations."]
+steps = ["{c} × {e} = {t} étoiles."]
+
+[[q]]
+id = "astro-debut-nuit"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "1260..1320 step 5", d = [35, 45, 50, 55] }
+calc = { f = "o + d", f2 = "o + d + 15", f3 = "o + d - 10" }
+when = "o + d + 15 < 1440"
+text = "Le Soleil se couche à {o:h}. Le ciel est vraiment noir {d} minutes plus tard. À quelle heure peux-tu commencer à observer ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "astro-filantes-heure"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = [6, 7, 8, 9], h = "3..6" }
+calc = { t = "n * h" }
+text = "Tu vois environ {n} étoiles filantes par heure. Tu observes pendant {h} heures. Combien d'étoiles filantes vas-tu voir ?"
+answer = "t"
+unit = "étoiles filantes"
+hints = ["{n} étoiles filantes chaque heure, pendant {h} heures."]
+steps = ["{h} × {n} = {t} étoiles filantes."]
+
+[[q]]
+id = "astro-filantes-total"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "12..35", b = "18..45", c = "10..30" }
+calc = { t = "a + b + c" }
+text = "Tu comptes {a} étoiles filantes la première heure, {b} la deuxième et {c} la troisième. Combien en as-tu vu en tout ?"
+answer = "t"
+unit = "étoiles filantes"
+hints = ["Additionne les trois nombres."]
+steps = ["{a} + {b} + {c} = {t} étoiles filantes."]
+
+[[q]]
+id = "astro-brillantes"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "40..120 step 8", d = [4, 8], f = "3..7" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Sur les {n} étoiles filantes observées, les {f}/{d} étaient très brillantes. Combien d'étoiles filantes très brillantes as-tu vues ?"
+answer = "r"
+unit = "étoiles filantes"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} étoiles filantes."]
+
+[[q]]
+id = "astro-vitesse-filante"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { v = [30, 40, 50, 60, 70], s = "2..6" }
+calc = { t = "v * s" }
+text = "Une étoile filante est un petit caillou qui file à {v} km par seconde. Quelle distance parcourt-il en {s} secondes ?"
+answer = "t"
+unit = "km"
+hints = ["{v} km chaque seconde, pendant {s} secondes."]
+steps = ["{v} × {s} = {t} km."]
+
+[[q]]
+id = "astro-moyenne"
+skill = "problemes"
+levels = [4, 5]
+vars = { a = "15..40", b = "15..40", c = "15..40" }
+calc = { s = "a + b + c", m = "(a + b + c) / 3" }
+when = "(a + b + c) % 3 == 0 and a != b and b != c"
+text = "En 3 heures, tu as compté {a}, {b} et {c} étoiles filantes. Combien en as-tu vu en moyenne par heure ?"
+answer = "m"
+unit = "étoiles filantes"
+hints = ["La moyenne : on additionne tout, puis on partage en 3."]
+steps = ["{a} + {b} + {c} = {s}.", "{s} ÷ 3 = {m} étoiles filantes par heure."]
+
+[[q]]
+id = "astro-photos"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "2.5..6.5 step 0.5", n = "6..20" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Chaque photo du ciel pèse {p} Mo sur l'ordinateur. Tu en as pris {n}. Combien de mégaoctets (Mo) occupent-elles ?"
+answer = "t"
+unit = "Mo"
+decimals = 1
+hints = ["Calcule {p} × {n}."]
+steps = ["{p} × {n} = {t} Mo."]
+
+[[q]]
+id = "astro-pose"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { s = [15, 20, 30, 45], n = "4..24" }
+calc = { t = "s * n", m = "s * n / 60" }
+when = "s * n % 60 == 0 and s * n >= 120"
+text = "Pour photographier les étoiles, l'appareil reste ouvert {s} secondes par photo. Tu prends {n} photos. Combien de minutes cela fait-il ?"
+answer = "m"
+unit = "minutes"
+hints = ["Calcule d'abord en secondes.", "60 secondes font 1 minute."]
+steps = ["{n} × {s} = {t} secondes.", "{t} ÷ 60 = {m} minutes."]
+
+[[q]]
+id = "astro-duree-nuit"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "1290..1350 step 5", f = "1395..1435 step 5" }
+calc = { d = "f - o", d2 = "f - o + 30", d3 = "f - o - 15" }
+when = "f - o >= 50"
+text = "Tu as observé de {o:h} à {f:h}, quand les nuages sont arrivés. Combien de temps a duré l'observation ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Compte d'abord les heures pleines, puis les minutes."]
+steps = ["De {o:h} à {f:h}, il s'est passé {d:d}."]
+
+[[q]]
+id = "astro-record"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "85..160", b = "45..120" }
+calc = { r = "a - b" }
+when = "a - b >= 8"
+text = "L'an dernier, tu avais vu {b} étoiles filantes pendant cette nuit. Cette année, tu en as vu {a}. Combien de plus cette année ?"
+answer = "r"
+unit = "étoiles filantes"
+hints = ["C'est l'écart entre les deux nombres : une soustraction."]
+steps = ["{a} − {b} = {r} étoiles filantes."]
+
+[[q]]
+id = "astro-pourcentage"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [40, 60, 80, 100, 120], p = [10, 25, 50, 75] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Sur {n} étoiles filantes, {p} % ont laissé une longue traînée. Combien d'étoiles filantes ont laissé une longue traînée ?"
+answer = "r"
+unit = "étoiles filantes"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r}."]
+
+[[q]]
+id = "astro-relance-etoiles"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..42", b = "12..36" }
+calc = { s = "a + b" }
+text = "Vite, les nuages approchent ! Tu repères {a} étoiles à l'est et {b} à l'ouest. Combien d'étoiles en tout ?"
+answer = "s"
+unit = "étoiles"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} étoiles."]
+
+[[q]]
+id = "astro-relance-lunettes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! Tu ranges {n} boîtes de {k} cartes du ciel. Combien de cartes en tout ?"
+answer = "t"
+unit = "cartes"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} cartes."]
+
+[[q]]
+id = "astro-relance-biscuits"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} gâteaux secs pour la nuit. L'équipe en mange {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "gâteaux"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} gâteaux."]
+
+# =========================================================================== #
+# Mission 2 : la soirée des planètes
+# =========================================================================== #
+[[mission]]
+id = "soiree-planetes"
+titre = "Organiser la soirée des planètes"
+decor = "observatoire"
+ambiance = "soir"
+poursuivant = { nom = "Le lever de la Lune", icone = "🌕", texte = "Ce soir, la pleine Lune se lève tôt et sa lumière va cacher les planètes ! Réponds juste pour tout montrer au public avant elle." }
+relance = ["astro-relance-planetes", "astro-relance-telescopes", "astro-relance-billets"]
+
+[[mission.etape]]
+id = "distances"
+titre = "Préparer l'exposé"
+contexte = "L'observatoire ouvre ses portes au public pour une soirée sur les planètes ! Tu prépares un exposé plein de chiffres étonnants : distances, tailles, durées."
+questions = ["astro-terre-lune", "astro-jours-heures", "astro-age-mars", "astro-satellite", "astro-lumiere"]
+
+[[mission.etape]]
+id = "maquette"
+titre = "Construire la maquette"
+contexte = "Pour que tout le monde comprenne, tu fabriques une maquette du système solaire avec des boules peintes, suspendues au plafond de l'observatoire."
+questions = ["astro-echelle-maquette", "astro-boules", "astro-fils", "astro-maquette-distance", "astro-pots-peinture"]
+
+[[mission.etape]]
+id = "public"
+titre = "Accueillir le public"
+contexte = "Les visiteurs arrivent au coucher du soleil ! Tu vends les billets, tu organises la file devant le télescope et tu surveilles le lever de la Lune."
+questions = ["astro-billets", "astro-file-telescope", "astro-chaises", "astro-enfants", "astro-fermeture"]
+
+[[q]]
+id = "astro-terre-lune"
+skill = "addition"
+levels = [3, 4, 5]
+vars = { a = "120000..300000 step 1000" }
+calc = { r = "384000 - a" }
+text = "La Lune est à environ 384 000 km de la Terre. Une fusée a déjà parcouru {a} km. Combien de kilomètres lui reste-t-il pour atteindre la Lune ?"
+answer = "r"
+unit = "km"
+hints = ["C'est une soustraction : 384 000 − {a}.", "Travaille avec les milliers."]
+steps = ["384 000 − {a} = {r} km."]
+
+[[q]]
+id = "astro-jours-heures"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { j = "2..9" }
+calc = { t = "24 * j" }
+text = "La Terre fait un tour sur elle-même en 24 heures : c'est un jour. Combien d'heures y a-t-il dans {j} jours ?"
+answer = "t"
+unit = "heures"
+hints = ["24 heures pour chacun des {j} jours.", "Tu peux calculer {j} × 20, puis {j} × 4."]
+steps = ["{j} × 24 = {t} heures."]
+
+[[q]]
+id = "astro-age-mars"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { a = "6..14 step 2" }
+calc = { m = "a / 2" }
+text = "Une année sur Mars dure environ deux années sur Terre. Un enfant a {a} ans sur Terre. Quel âge aurait-il, à peu près, en années martiennes ?"
+answer = "m"
+unit = "ans"
+hints = ["Une année martienne vaut 2 années terrestres.", "Partage {a} en 2."]
+steps = ["{a} ÷ 2 = {m} ans martiens."]
+
+[[q]]
+id = "astro-satellite"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { s = "1200..3000 step 100", k = [2, 3, 4, 5] }
+calc = { d = "s * k" }
+text = "Une planète a un diamètre de {d} km. Le diamètre de sa lune est {k} fois plus petit. Quel est le diamètre de la lune ?"
+answer = "s"
+unit = "km"
+hints = ["{k} fois plus petit : on divise par {k}."]
+steps = ["{d} ÷ {k} = {s} km."]
+
+[[q]]
+id = "astro-lumiere"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { m = "3..12", s = "10..50 step 10" }
+calc = { ms = "60 * m", t = "60 * m + s" }
+text = "La lumière d'une planète met {m} min {s} s pour arriver jusqu'à nous. Combien de secondes cela fait-il ?"
+answer = "t"
+unit = "secondes"
+hints = ["1 minute = 60 secondes.", "Convertis les minutes, puis ajoute les secondes."]
+steps = ["{m} min = {m} × 60 = {ms} s.", "{ms} + {s} = {t} secondes."]
+
+[[q]]
+id = "astro-echelle-maquette"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { k = [1000, 2000, 5000], c = "2..12" }
+calc = { t = "k * c" }
+text = "Sur ta maquette, 1 cm représente {k} km. La boule d'une planète mesure {c} cm de diamètre. Quel est le diamètre de la vraie planète ?"
+answer = "t"
+unit = "km"
+hints = ["Chaque centimètre vaut {k} km."]
+steps = ["{c} × {k} = {t} km."]
+
+[[q]]
+id = "astro-boules"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "1.5..4.5 step 0.5", n = [8, 9, 10, 12] }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Une boule de polystyrène coûte {p:€}. Tu en achètes {n} pour la maquette. Combien paies-tu ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} boules à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "astro-fils"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { c = [40, 50, 60, 75], n = [4, 8, 10] }
+calc = { tc = "c * n", t = "c * n / 100" }
+text = "Chaque planète est suspendue par un fil de {c} cm. Il y a {n} planètes. Combien de mètres de fil faut-il ?"
+answer = "t"
+unit = "m"
+decimals = 1
+hints = ["Calcule d'abord en centimètres.", "100 cm = 1 m."]
+steps = ["{n} × {c} = {tc} cm.", "{tc} cm = {t} m."]
+
+[[q]]
+id = "astro-maquette-distance"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "3.5..6.5 step 0.5", b = "2.5..5.5 step 0.5" }
+calc = { t = "a + b" }
+when = "a != plancher(a) or b != plancher(b)"
+text = "Sur la maquette, Mercure est à {a} cm du Soleil, et Vénus est {b} cm plus loin que Mercure. À combien de centimètres du Soleil est Vénus ?"
+answer = "t"
+unit = "cm"
+decimals = 1
+hints = ["C'est une addition : {a} + {b}."]
+steps = ["{a} + {b} = {t} cm."]
+
+[[q]]
+id = "astro-pots-peinture"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "10..30", k = [3, 4] }
+calc = { q = "n // k", r = "n % k", t = "plafond(n / k)" }
+when = "r != 0"
+text = "Un pot de peinture suffit pour peindre {k} boules. Tu dois peindre {n} boules (planètes et lunes). Combien de pots faut-il au minimum ?"
+answer = "t"
+unit = "pots"
+hints = ["Divise {n} par {k}.", "Les boules qui restent demandent un pot de plus."]
+steps = ["{n} ÷ {k} = {q}, reste {r}.", "Ce qui reste demande un pot de plus : {t} pots."]
+
+[[q]]
+id = "astro-billets"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { a = "15..40", e = "10..35", pa = [6, 8, 10], pe = [3, 4, 5] }
+calc = { ta = "a * pa", te = "e * pe", t = "a * pa + e * pe" }
+text = "Ce soir, {a} adultes paient {pa:€} et {e} enfants paient {pe:€}. Combien la soirée a-t-elle rapporté ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule ce que paient les adultes, puis les enfants.", "Puis additionne."]
+steps = ["Adultes : {a} × {pa} = {ta:€}. Enfants : {e} × {pe} = {te:€}.", "En tout : {ta} + {te} = {t:€}."]
+
+[[q]]
+id = "astro-file-telescope"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { m = [2, 3], n = "25..45" }
+calc = { t = "m * n", t2 = "m * n + 15", t3 = "m * n - 20" }
+when = "m * n > 60"
+text = "Chaque visiteur regarde Saturne pendant {m} minutes dans le télescope. {n} visiteurs font la queue. Combien de temps faut-il pour que tout le monde passe ?"
+choices = ["{t:d}", "{t2:d}", "{t3:d}"]
+correct = 0
+hints = ["Calcule d'abord en minutes.", "60 minutes font 1 heure."]
+steps = ["{n} × {m} = {t} minutes.", "{t} minutes, c'est {t:d}."]
+
+[[q]]
+id = "astro-chaises"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { r = "4..9", c = "5..9" }
+calc = { t = "r * c" }
+text = "Pour l'exposé, tu installes {r} rangées de {c} chaises. Combien de visiteurs peuvent s'asseoir ?"
+answer = "t"
+unit = "visiteurs"
+hints = ["{c} chaises dans chacune des {r} rangées."]
+steps = ["{r} × {c} = {t} visiteurs."]
+
+[[q]]
+id = "astro-enfants"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "36..96 step 12", d = [3, 4, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "{n} visiteurs sont venus ce soir. Les {f}/{d} sont des enfants. Combien d'enfants sont venus ?"
+answer = "r"
+unit = "enfants"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} enfants."]
+
+[[q]]
+id = "astro-fermeture"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "1290..1350 step 5", m = [15, 20, 25, 30, 40] }
+calc = { f = "l - m", f2 = "l - m + 10", f3 = "l + m" }
+when = "l + m < 1440"
+text = "La Lune se lève à {l:h}. Il faut fermer le télescope {m} minutes avant. À quelle heure dois-tu le fermer ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["On remonte le temps : enlève {m} minutes à {l:h}."]
+steps = ["{l:h} − {m} min = {f:h}."]
+
+[[q]]
+id = "astro-relance-planetes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..42", b = "12..36" }
+calc = { s = "a + b" }
+text = "Vite, la Lune se lève ! {a} visiteurs regardent Jupiter et {b} regardent Saturne. Combien de visiteurs en tout ?"
+answer = "s"
+unit = "visiteurs"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} visiteurs."]
+
+[[q]]
+id = "astro-relance-telescopes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! {n} groupes de {k} enfants attendent devant le télescope. Combien d'enfants en tout ?"
+answer = "t"
+unit = "enfants"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} enfants."]
+
+[[q]]
+id = "astro-relance-billets"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} billets à vendre. Tu en as vendu {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "billets"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} billets."]

@@ -1,0 +1,515 @@
+metier = "conducteur"
+titre = "Conducteur·rice de train"
+icone = "🚆"
+description = "Conduire les trains à l'heure, en toute sécurité, et emmener les voyageurs à bon port."
+
+# =========================================================================== #
+# Mission 1 : le train des montagnes
+# =========================================================================== #
+[[mission]]
+id = "train-montagne"
+titre = "Conduire le train des montagnes"
+decor = "montagne"
+ambiance = "jour"
+poursuivant = { nom = "Le train de marchandises", icone = "🚂", texte = "Un long train de marchandises roule sur la même voie, derrière toi ! Réponds juste pour garder ton avance jusqu'à la gare." }
+relance = ["train-relance-wagons", "train-relance-valises", "train-relance-tickets"]
+
+[[mission.etape]]
+id = "depart"
+titre = "Préparer le départ"
+contexte = "Ce matin, tu conduis le petit train qui longe le lac puis grimpe jusqu'au village de montagne. Avant de partir, tu vérifies l'horaire, les wagons et le nombre de voyageurs."
+questions = ["train-places", "train-voyageurs", "train-horaire", "train-wagons-poids", "train-billets"]
+
+[[mission.etape]]
+id = "trajet"
+titre = "Grimper dans la montagne"
+contexte = "Le train quitte le lac et attaque la montée ! Dans les virages et les tunnels, tu surveilles la vitesse et les distances entre les gares."
+questions = ["train-distance-gares", "train-vitesse", "train-tunnels", "train-duree-arret", "train-montee"]
+
+[[mission.etape]]
+id = "arrivee"
+titre = "Arriver au village"
+contexte = "Le village est en vue ! Tu ralentis, tu annonces l'arrivée et tu fais le bilan de la journée : voyageurs, retards, kilomètres parcourus."
+questions = ["train-descente", "train-arrivee-heure", "train-km-journee", "train-pourcentage-touristes", "train-retard"]
+
+[[q]]
+id = "train-places"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { w = "3..6", p = [24, 30, 36, 40] }
+calc = { t = "w * p" }
+text = "Le train a {w} wagons de {p} places. Combien de voyageurs peuvent s'asseoir ?"
+answer = "t"
+unit = "voyageurs"
+hints = ["{p} places dans chacun des {w} wagons."]
+steps = ["{w} × {p} = {t} places."]
+
+[[q]]
+id = "train-voyageurs"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "25..68", b = "18..55" }
+calc = { t = "a + b" }
+text = "{a} voyageurs montent à la première gare et {b} à la deuxième. Combien de voyageurs sont dans le train ?"
+answer = "t"
+unit = "voyageurs"
+hints = ["Ajoute les deux nombres."]
+steps = ["{a} + {b} = {t} voyageurs."]
+
+[[q]]
+id = "train-horaire"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "480..560 step 4", d = [18, 24, 32, 45, 52] }
+calc = { f = "o + d", f2 = "o + d + 10", f3 = "o + d - 6" }
+text = "Le train part de la gare du lac à {o:h}. Le trajet jusqu'à la gare suivante dure {d} minutes. À quelle heure arrive-t-il ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "train-wagons-poids"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "12.5..18.5 step 0.5", w = "3..6" }
+calc = { t = "p * w" }
+when = "p != plancher(p)"
+text = "Chaque wagon pèse {p} tonnes. Le train a {w} wagons. Combien de tonnes pèsent les wagons ?"
+answer = "t"
+unit = "tonnes"
+decimals = 1
+hints = ["Calcule {p} × {w}."]
+steps = ["{p} × {w} = {t} tonnes."]
+
+[[q]]
+id = "train-billets"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "4.5..9.5 step 0.5", n = "12..40" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Un billet pour le village coûte {p:€}. {n} voyageurs ont acheté leur billet au guichet. Combien le guichet a-t-il encaissé ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} billets à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "train-distance-gares"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "3.5..7.5 step 0.5", b = "4.5..9.5 step 0.5", c = "2.5..6.5 step 0.5" }
+calc = { t = "a + b + c" }
+when = "a != plancher(a) or b != plancher(b) or c != plancher(c)"
+text = "Entre les gares, il y a {a} km, puis {b} km, puis {c} km. Quelle est la longueur totale de la ligne ?"
+answer = "t"
+unit = "km"
+decimals = 1
+hints = ["Additionne les trois distances.", "Aligne bien les virgules."]
+steps = ["{a} + {b} + {c} = {t} km."]
+
+[[q]]
+id = "train-vitesse"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { v = [30, 36, 40, 45, 60], m = [10, 20, 30, 40] }
+calc = { t = "v * m / 60" }
+when = "v * m % 60 == 0"
+text = "Dans la montée, le train roule à {v} km/h. Quelle distance parcourt-il en {m} minutes ?"
+answer = "t"
+unit = "km"
+hints = ["{v} km/h, c'est {v} km en 60 minutes.", "{m} minutes, c'est quelle part de 60 minutes ?"]
+steps = ["En {m} minutes, on fait {m}/60 de {v} km.", "{v} × {m} ÷ 60 = {t} km."]
+
+[[q]]
+id = "train-tunnels"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { a = [350, 480, 650, 820], b = [270, 540, 760, 950] }
+calc = { m = "a + b", t = "(a + b) / 1000" }
+text = "La ligne traverse deux tunnels : l'un de {a} m, l'autre de {b} m. Combien de kilomètres de tunnel en tout ?"
+answer = "t"
+unit = "km"
+decimals = 2
+hints = ["Additionne d'abord en mètres.", "1 km = 1 000 m."]
+steps = ["{a} + {b} = {m} m.", "{m} m = {t} km."]
+
+[[q]]
+id = "train-duree-arret"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { a = [2, 3, 4], n = "4..9" }
+calc = { t = "a * n" }
+text = "Le train s'arrête {a} minutes à chacune des {n} gares. Combien de minutes d'arrêt en tout ?"
+answer = "t"
+unit = "minutes"
+hints = ["{a} minutes à chacune des {n} gares."]
+steps = ["{n} × {a} = {t} minutes."]
+
+[[q]]
+id = "train-montee"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { d = "380..520 step 5", a = "1150..1600 step 10" }
+calc = { r = "a - d" }
+text = "La gare du lac est à {d} m d'altitude. Le village est à {a} m. De combien de mètres le train monte-t-il ?"
+answer = "r"
+unit = "m"
+hints = ["C'est une soustraction : {a} − {d}."]
+steps = ["{a} − {d} = {r} m."]
+
+[[q]]
+id = "train-descente"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "24..96 step 12", d = [3, 4, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "{n} voyageurs sont dans le train. Les {f}/{d} descendent au village. Combien de voyageurs descendent ?"
+answer = "r"
+unit = "voyageurs"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} voyageurs."]
+
+[[q]]
+id = "train-arrivee-heure"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "480..540 step 5", d = [65, 75, 85, 95, 110] }
+calc = { f = "o + d", f2 = "o + d - 20", f3 = "o + d + 15" }
+text = "Le train a quitté le lac à {o:h}. Le voyage jusqu'au village dure {d} minutes. À quelle heure arrive-t-il ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["{d} minutes, c'est {d:d}.", "Ajoute-les à {o:h}."]
+steps = ["{d} minutes, c'est {d:d}.", "{o:h} + {d:d} = {f:h}."]
+
+[[q]]
+id = "train-km-journee"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { l = "12..28", n = [2, 3, 4] }
+calc = { ar = "2 * l", t = "2 * l * n" }
+text = "La ligne mesure {l} km. Aujourd'hui, tu fais {n} allers-retours. Combien de kilomètres parcours-tu ?"
+answer = "t"
+unit = "km"
+hints = ["Un aller-retour, c'est deux fois la longueur de la ligne."]
+steps = ["Un aller-retour : 2 × {l} = {ar} km.", "{n} allers-retours : {ar} × {n} = {t} km."]
+
+[[q]]
+id = "train-pourcentage-touristes"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [80, 120, 150, 200, 240], p = [25, 50, 60, 75] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Aujourd'hui, {n} voyageurs ont pris le train. {p} % étaient des touristes. Combien de touristes ont voyagé ?"
+answer = "r"
+unit = "touristes"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} touristes."]
+
+[[q]]
+id = "train-retard"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { p = "600..660 step 5", r = [4, 7, 9, 12, 15] }
+calc = { f = "p + r", f2 = "p - r", f3 = "p + r + 10" }
+text = "Le train devait arriver à {p:h}, mais un troupeau de vaches sur la voie l'a retardé de {r} minutes. À quelle heure est-il arrivé ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["En retard : on ajoute {r} minutes."]
+steps = ["{p:h} + {r} min = {f:h}."]
+
+[[q]]
+id = "train-relance-wagons"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Vite, le train de marchandises approche ! {n} wagons transportent chacun {k} caisses. Combien de caisses en tout ?"
+answer = "t"
+unit = "caisses"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} caisses."]
+
+[[q]]
+id = "train-relance-valises"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..42", b = "12..36" }
+calc = { s = "a + b" }
+text = "Repars vite ! Il y a {a} valises dans le premier wagon et {b} dans le second. Combien de valises en tout ?"
+answer = "s"
+unit = "valises"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} valises."]
+
+[[q]]
+id = "train-relance-tickets"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! {t} voyageurs étaient à bord. {u} descendent à la gare. Combien en reste-t-il dans le train ?"
+answer = "r"
+unit = "voyageurs"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} voyageurs."]
+
+# =========================================================================== #
+# Mission 2 : le train de nuit
+# =========================================================================== #
+[[mission]]
+id = "train-nuit"
+titre = "Conduire le train de nuit"
+decor = "ville"
+ambiance = "nuit"
+poursuivant = { nom = "Le train express", icone = "🚄", texte = "Un train express très rapide part juste après toi sur la même ligne ! Réponds juste pour ne pas le retarder." }
+relance = ["train-relance-oreillers", "train-relance-couchettes", "train-relance-cafes"]
+
+[[mission.etape]]
+id = "preparation"
+titre = "Préparer le train de nuit"
+contexte = "Ce soir, tu conduis le train de nuit qui traverse le pays jusqu'à la mer. Les voyageurs dormiront dans des couchettes. Tu prépares les voitures et tu vérifies le planning."
+questions = ["train-couchettes", "train-voitures", "train-draps", "train-repas-bord", "train-depart-soir"]
+
+[[mission.etape]]
+id = "voyage"
+titre = "Rouler toute la nuit"
+contexte = "Le train file dans la nuit. Tu surveilles la vitesse, les arrêts et les horaires de chaque gare. Pendant ce temps, les voyageurs dorment."
+questions = ["train-distance-nuit", "train-vitesse-nuit", "train-arrets-nuit", "train-carburant", "train-relais"]
+
+[[mission.etape]]
+id = "arrivee-mer"
+titre = "Arriver à la mer"
+contexte = "Le soleil se lève sur la mer ! Le train arrive en gare. Tu fais le bilan du voyage avant de rentrer te reposer."
+questions = ["train-duree-voyage", "train-petit-dejeuner", "train-voyageurs-mer", "train-bilan-km", "train-bagages"]
+
+[[q]]
+id = "train-couchettes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { c = "6..9", k = [4, 6] }
+calc = { t = "c * k" }
+text = "Une voiture-couchettes a {c} compartiments de {k} couchettes. Combien de voyageurs peuvent y dormir ?"
+answer = "t"
+unit = "voyageurs"
+hints = ["{k} couchettes dans chacun des {c} compartiments."]
+steps = ["{c} × {k} = {t} voyageurs."]
+
+[[q]]
+id = "train-voitures"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { n = "120..300", p = [36, 48, 54] }
+calc = { q = "n // p", r = "n % p", t = "plafond(n / p)" }
+when = "r != 0"
+text = "{n} voyageurs ont réservé une couchette. Une voiture contient {p} couchettes. Combien de voitures faut-il accrocher au minimum ?"
+answer = "t"
+unit = "voitures"
+hints = ["Divise {n} par {p}.", "Les voyageurs qui restent ont aussi besoin d'une voiture."]
+steps = ["{n} ÷ {p} = {q}, reste {r}.", "Ceux qui restent demandent une voiture de plus : {t} voitures."]
+
+[[q]]
+id = "train-draps"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "40..90" }
+calc = { t = "2 * n" }
+text = "Chaque couchette reçoit 2 draps. Il y a {n} couchettes. Combien de draps faut-il ?"
+answer = "t"
+unit = "draps"
+hints = ["2 draps pour chacune des {n} couchettes."]
+steps = ["{n} × 2 = {t} draps."]
+
+[[q]]
+id = "train-repas-bord"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "6.5..11.5 step 0.5", n = "12..35" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Au wagon-restaurant, un repas coûte {p:€}. {n} voyageurs dînent à bord. Combien le wagon-restaurant encaisse-t-il ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} repas à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "train-depart-soir"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { d = "1260..1320 step 5", v = [20, 25, 30, 40] }
+calc = { r = "d - v", r2 = "d - v + 10", r3 = "d + v" }
+when = "d + v < 1440"
+text = "Le train part à {d:h}. Tu dois être dans la cabine {v} minutes avant pour les vérifications. À quelle heure dois-tu y être ?"
+choices = ["{r:h}", "{r2:h}", "{r3:h}"]
+correct = 0
+hints = ["On remonte le temps : enlève {v} minutes à {d:h}."]
+steps = ["{d:h} − {v} min = {r:h}."]
+
+[[q]]
+id = "train-distance-nuit"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "180..320", b = "150..290", c = "120..260" }
+calc = { t = "a + b + c" }
+text = "Le trajet se fait en trois parties : {a} km, {b} km, puis {c} km. Combien de kilomètres le train parcourt-il cette nuit ?"
+answer = "t"
+unit = "km"
+hints = ["Additionne les trois distances."]
+steps = ["{a} + {b} + {c} = {t} km."]
+
+[[q]]
+id = "train-vitesse-nuit"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { v = [80, 90, 100, 120], h = [2, 3, 4] }
+calc = { t = "v * h" }
+text = "Le train roule à {v} km/h. Quelle distance parcourt-il en {h} heures ?"
+answer = "t"
+unit = "km"
+hints = ["{v} km chaque heure, pendant {h} heures."]
+steps = ["{v} × {h} = {t} km."]
+
+[[q]]
+id = "train-arrets-nuit"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "1380..1430 step 5", d = [35, 45, 55, 65, 80] }
+calc = { m1 = "1440 - o", f = "o + d - 1440", f2 = "o + d - 1430", f3 = "o + d - 1455" }
+when = "o + d >= 1460"
+text = "Le train passe dans une grande gare à {o:h}. Il arrive à la gare suivante {d} minutes plus tard, après minuit. À quelle heure arrive-t-il ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute d'abord les minutes jusqu'à minuit (0 h 00).", "Puis continue après minuit."]
+steps = ["De {o:h} à minuit : {m1} minutes.", "Il reste {d} − {m1} = {f} minutes après minuit : le train arrive à {f:h}."]
+
+[[q]]
+id = "train-carburant"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { c = "2.5..4.5 step 0.5", k = [100, 200, 300] }
+calc = { t = "c * k" }
+when = "c != plancher(c)"
+text = "Pour son chauffage et ses lumières, le train de nuit consomme {c} kWh d'électricité par kilomètre. Combien de kWh consomme-t-il sur {k} km ?"
+answer = "t"
+unit = "kWh"
+hints = ["Calcule {c} × {k}.", "Multiplier par 100, c'est décaler la virgule de deux rangs."]
+steps = ["{c} × {k} = {t} kWh."]
+
+[[q]]
+id = "train-relais"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { h = [8, 9, 10, 12], d = [2, 3] }
+calc = { r = "h / d" }
+when = "h % d == 0"
+text = "Le voyage dure {h} heures. Tu conduis pendant 1/{d} du voyage, puis une collègue te remplace. Combien d'heures conduis-tu ?"
+answer = "r"
+unit = "heures"
+hints = ["1/{d} de {h}, c'est {h} partagé en {d}."]
+steps = ["{h} ÷ {d} = {r} heures."]
+
+[[q]]
+id = "train-duree-voyage"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "1290..1350 step 15", a = "360..450 step 15" }
+calc = { avant = "1440 - o", d = "1440 - o + a", d2 = "1440 - o + a - 60", d3 = "a - o + 1440 + 45" }
+text = "Le train est parti à {o:h} et il est arrivé le lendemain à {a:h}. Combien de temps a duré le voyage ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Calcule d'abord le temps jusqu'à minuit.", "Puis ajoute le temps après minuit."]
+steps = ["De {o:h} à minuit : {avant:d}.", "Puis de minuit à {a:h} : {a:d}. En tout : {d:d}."]
+
+[[q]]
+id = "train-petit-dejeuner"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "30..80", c = [6, 8] }
+calc = { q = "n // c", r = "n % c", t = "plafond(n / c)" }
+when = "r != 0"
+text = "Au réveil, chaque voyageur reçoit un croissant. Il y a {n} voyageurs, et les croissants sont livrés par sachets de {c}. Combien de sachets faut-il au minimum ?"
+answer = "t"
+unit = "sachets"
+hints = ["Divise {n} par {c}.", "Les voyageurs qui restent ont aussi besoin d'un sachet."]
+steps = ["{n} ÷ {c} = {q}, reste {r}.", "Ceux qui restent demandent un sachet de plus : {t} sachets."]
+
+[[q]]
+id = "train-voyageurs-mer"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [120, 160, 200, 240], p = [25, 50, 75] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "{n} voyageurs arrivent à la mer. {p} % d'entre eux partent en vacances en famille. Combien de voyageurs partent en famille ?"
+answer = "r"
+unit = "voyageurs"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} voyageurs."]
+
+[[q]]
+id = "train-bilan-km"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { k = "650..900 step 10", n = [3, 4, 5] }
+calc = { t = "k * n" }
+text = "Le trajet du train de nuit mesure {k} km. Cette semaine, tu l'as conduit {n} fois. Combien de kilomètres as-tu parcourus ?"
+answer = "t"
+unit = "km"
+hints = ["{k} km, {n} fois."]
+steps = ["{k} × {n} = {t} km."]
+
+[[q]]
+id = "train-bagages"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "12.5..23.5 step 0.5", b = "6.5..15.5 step 0.5" }
+calc = { t = "a + b" }
+when = "a != plancher(a) or b != plancher(b)"
+text = "Une famille descend avec une valise de {a} kg et un sac de {b} kg. Quelle masse de bagages porte-t-elle ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["C'est une addition : {a} + {b}."]
+steps = ["{a} + {b} = {t} kg."]
+
+[[q]]
+id = "train-relance-oreillers"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..42", b = "12..36" }
+calc = { s = "a + b" }
+text = "Vite, l'express arrive ! Tu poses {a} oreillers dans une voiture et {b} dans une autre. Combien d'oreillers en tout ?"
+answer = "s"
+unit = "oreillers"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} oreillers."]
+
+[[q]]
+id = "train-relance-couchettes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! {n} compartiments ont chacun {k} voyageurs. Combien de voyageurs en tout ?"
+answer = "t"
+unit = "voyageurs"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} voyageurs."]
+
+[[q]]
+id = "train-relance-cafes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} jus d'orange au wagon-restaurant. Tu en sers {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "jus d'orange"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} jus d'orange."]

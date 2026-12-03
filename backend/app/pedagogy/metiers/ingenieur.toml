@@ -10,6 +10,7 @@ description = "Organiser une usine pour qu'elle fabrique vite, bien et sans gasp
 id = "oeufs-paques"
 titre = "Lancer la production des œufs de Pâques"
 decor = "usine"
+ambiance = "jour"
 poursuivant = { nom = "La chocolaterie rivale", icone = "🛥️", texte = "La chocolaterie Cacao-Express veut livrer ses œufs dans les magasins avant vous ! Réponds juste pour garder ton avance." }
 relance = ["ing-relance-oeufs", "ing-relance-rubans", "ing-relance-tapis", "ing-relance-palettes"]
 
@@ -292,6 +293,7 @@ steps = ["{n} × {p} = {t} boîtes."]
 id = "velos"
 titre = "Fabriquer des vélos pour la ville"
 decor = "usine"
+ambiance = "soir"
 poursuivant = { nom = "Le camion de livraison", icone = "🚚", texte = "Le camion vient chercher les vélos ce soir, et ils ne sont pas encore prêts ! Réponds juste pour finir avant son arrivée." }
 relance = ["ing-relance-tricycles", "ing-relance-vis", "ing-relance-sonnettes"]
 

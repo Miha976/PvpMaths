@@ -10,6 +10,7 @@ description = "Imaginer des vêtements, choisir les tissus et les faire fabrique
 id = "tenues-chorale"
 titre = "Créer les tenues de la chorale"
 decor = "usine"
+ambiance = "soir"
 poursuivant = { nom = "Le concert de ce soir", icone = "🎤", texte = "La chorale monte sur scène ce soir, et les tenues ne sont pas finies ! Réponds juste pour terminer à temps." }
 relance = ["styl-relance-boutons", "styl-relance-bobines", "styl-relance-epingles"]
 
@@ -256,3 +257,256 @@ answer = "r"
 unit = "épingles"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} épingles."]
+
+# =========================================================================== #
+# Mission 2 : le défilé de mode
+# =========================================================================== #
+[[mission]]
+id = "defile"
+titre = "Organiser le défilé de mode"
+decor = "ville"
+ambiance = "nuit"
+poursuivant = { nom = "La styliste rivale", icone = "👠", texte = "Une styliste concurrente présente sa collection le même soir, juste avant toi ! Réponds juste pour garder l'attention du public." }
+relance = ["styl-relance-perles", "styl-relance-cintres", "styl-relance-paillettes"]
+
+[[mission.etape]]
+id = "collection"
+titre = "Créer la collection"
+contexte = "Ta première collection va défiler au grand théâtre, au bord du lac ! Tu choisis les modèles, les couleurs et les tissus. Chaque tenue doit être parfaite."
+questions = ["styl-modeles", "styl-tissu-collection", "styl-paillettes", "styl-teinture", "styl-cout-collection"]
+
+[[mission.etape]]
+id = "podium"
+titre = "Installer le podium"
+contexte = "Le théâtre a prêté sa grande salle. Tu fais installer un long podium pour les mannequins, et des chaises pour le public. Il faut tout mesurer !"
+questions = ["styl-podium-aire", "styl-tapis", "styl-chaises", "styl-projecteurs", "styl-billets"]
+
+[[mission.etape]]
+id = "soir-defile"
+titre = "Le soir du défilé"
+contexte = "Les mannequins sont prêtes, la musique démarre ! Dans les coulisses, tu surveilles le chrono : chaque passage doit être réglé à la seconde près."
+questions = ["styl-passages", "styl-duree-defile", "styl-fin-defile", "styl-ventes-defile", "styl-applaudissements"]
+
+[[q]]
+id = "styl-modeles"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { t = "3..9", c = [3, 4, 5] }
+calc = { n = "t * c" }
+text = "Ta collection compte {t} modèles, et chaque modèle existe en {c} couleurs. Combien de tenues différentes faut-il coudre ?"
+answer = "n"
+unit = "tenues"
+hints = ["{c} couleurs pour chacun des {t} modèles."]
+steps = ["{t} × {c} = {n} tenues."]
+
+[[q]]
+id = "styl-tissu-collection"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { m = "2.5..4.5 step 0.5", n = "6..15" }
+calc = { t = "m * n" }
+when = "m != plancher(m)"
+text = "Une robe longue demande {m} m de soie. Tu en couds {n}. Combien de mètres de soie faut-il acheter ?"
+answer = "t"
+unit = "m"
+decimals = 1
+hints = ["Calcule {m} × {n}."]
+steps = ["{m} × {n} = {t} m."]
+
+[[q]]
+id = "styl-paillettes"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { p = [150, 200, 250, 300], r = "4..12" }
+calc = { t = "p * r" }
+text = "Tu couds {p} paillettes sur chaque robe. Il y a {r} robes à décorer. Combien de paillettes faut-il ?"
+answer = "t"
+unit = "paillettes"
+hints = ["{p} paillettes pour chacune des {r} robes."]
+steps = ["{r} × {p} = {t} paillettes."]
+
+[[q]]
+id = "styl-teinture"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { e = [2, 3], t = [10, 15, 20], k = "2..6" }
+calc = { m = "t * k", te = "e * k" }
+text = "Pour teindre {t} m de tissu, il faut {e} litres de teinture. Combien de litres faut-il pour {m} m de tissu ?"
+answer = "te"
+unit = "litres"
+hints = ["{m} m, c'est combien de fois {t} m ?", "Il faut autant de fois plus de teinture."]
+steps = ["{m} ÷ {t} = {k} : c'est {k} fois plus de tissu.", "{e} × {k} = {te} litres."]
+
+[[q]]
+id = "styl-cout-collection"
+skill = "problemes"
+levels = [4, 5]
+vars = { n = "8..16", t = [35, 40, 45, 50], c = [25, 30] }
+calc = { un = "t + c", tot = "(t + c) * n" }
+text = "Pour chaque tenue, le tissu coûte {t:€} et la couture {c:€}. Combien coûtent les {n} tenues de la collection ?"
+answer = "tot"
+unit = "€"
+hints = ["Calcule d'abord le prix d'une tenue.", "Puis multiplie par {n}."]
+steps = ["Une tenue : {t} + {c} = {un:€}.", "{n} tenues : {un} × {n} = {tot:€}."]
+
+[[q]]
+id = "styl-podium-aire"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "12..25", w = [2, 3] }
+calc = { a = "l * w" }
+text = "Le podium est un rectangle de {l} m de long et {w} m de large. Quelle est son aire ?"
+answer = "a"
+unit = "m²"
+hints = ["Aire d'un rectangle : longueur × largeur."]
+steps = ["{l} × {w} = {a} m²."]
+
+[[q]]
+id = "styl-tapis"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "12..25", w = [2, 3] }
+calc = { p = "2 * (l + w)", s = "l + w" }
+text = "Tu poses une bande lumineuse tout autour du podium, qui mesure {l} m sur {w} m. Quelle longueur de bande faut-il ?"
+answer = "p"
+unit = "m"
+hints = ["C'est le périmètre d'un rectangle.", "Périmètre = 2 × (longueur + largeur)."]
+steps = ["{l} + {w} = {s} m.", "2 × {s} = {p} m."]
+
+[[q]]
+id = "styl-chaises"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { r = "5..9", c = "6..9" }
+calc = { t = "r * c" }
+text = "De chaque côté du podium, tu installes {r} rangées de {c} chaises. Combien de chaises y a-t-il d'un côté ?"
+answer = "t"
+unit = "chaises"
+hints = ["{c} chaises dans chacune des {r} rangées."]
+steps = ["{r} × {c} = {t} chaises."]
+
+[[q]]
+id = "styl-projecteurs"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { l = [12, 15, 18, 20, 24], e = [3, 4] }
+calc = { t = "l / e + 1", es = "l / e" }
+when = "l % e == 0"
+text = "Le podium mesure {l} m. Tu places un projecteur au début, puis un tous les {e} m, jusqu'au bout. Combien de projecteurs faut-il ?"
+answer = "t"
+unit = "projecteurs"
+hints = ["Compte d'abord les espaces de {e} m.", "Il y a toujours un projecteur de plus que d'espaces."]
+steps = ["{l} ÷ {e} = {es} espaces.", "Avec celui du début : {es} + 1 = {t} projecteurs."]
+
+[[q]]
+id = "styl-billets"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "7.5..12.5 step 0.5", n = "20..60" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Une place pour le défilé coûte {p:€}. {n} places ont été vendues. Combien la vente a-t-elle rapporté ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} places à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "styl-passages"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { m = "4..9", p = [2, 3, 4] }
+calc = { t = "m * p" }
+text = "{m} mannequins défilent, et chacune passe {p} fois avec une tenue différente. Combien de passages y aura-t-il ?"
+answer = "t"
+unit = "passages"
+hints = ["{p} passages pour chacune des {m} mannequins."]
+steps = ["{m} × {p} = {t} passages."]
+
+[[q]]
+id = "styl-duree-defile"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { s = [30, 40, 45, 50], n = "12..30" }
+calc = { t = "s * n", tm = "s * n // 60", ts = "s * n % 60" }
+when = "s * n % 60 == 0"
+text = "Chaque passage dure {s} secondes. Il y a {n} passages. Combien de minutes dure le défilé ?"
+answer = "tm"
+unit = "minutes"
+hints = ["Calcule d'abord la durée en secondes.", "60 secondes font 1 minute."]
+steps = ["{n} × {s} = {t} secondes.", "{t} ÷ 60 = {tm} minutes."]
+
+[[q]]
+id = "styl-fin-defile"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "1230..1290 step 5", d = [25, 35, 40, 45, 55] }
+calc = { f = "o + d", f2 = "o + d + 10", f3 = "o + d - 20" }
+text = "Le défilé commence à {o:h} et dure {d} minutes. À quelle heure se termine-t-il ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "styl-ventes-defile"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "24..60 step 12", d = [3, 4, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Après le défilé, des boutiques commandent tes tenues. Sur les {n} tenues de la collection, les {f}/{d} sont commandées. Combien de tenues sont commandées ?"
+answer = "r"
+unit = "tenues"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} tenues."]
+
+[[q]]
+id = "styl-applaudissements"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [120, 150, 200, 240, 300], p = [10, 20, 25, 50] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "{n} personnes ont assisté au défilé. {p} % d'entre elles se sont levées pour applaudir à la fin. Combien de personnes se sont levées ?"
+answer = "r"
+unit = "personnes"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} personnes."]
+
+[[q]]
+id = "styl-relance-perles"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "18..46", b = "14..38" }
+calc = { s = "a + b" }
+text = "Vite, la rivale entre en scène ! Tu as {a} perles blanches et {b} perles dorées. Combien de perles en tout ?"
+answer = "s"
+unit = "perles"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} perles."]
+
+[[q]]
+id = "styl-relance-cintres"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! Tu ranges {n} portants de {k} cintres. Combien de cintres en tout ?"
+answer = "t"
+unit = "cintres"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} cintres."]
+
+[[q]]
+id = "styl-relance-paillettes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "45..90", u = "12..37" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Tu avais {t} boutons dorés. Tu en couds {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "boutons"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} boutons."]

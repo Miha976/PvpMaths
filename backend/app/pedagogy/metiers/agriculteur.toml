@@ -9,7 +9,8 @@ description = "Cultiver les champs, récolter les fruits et les légumes, et nou
 [[mission]]
 id = "potager"
 titre = "Cultiver les légumes du marché"
-decor = "lac"
+decor = "ferme"
+ambiance = "orage"
 poursuivant = { nom = "La grêle", icone = "🌨️", texte = "La météo annonce de la grêle : il faut récolter avant qu'elle abîme tout ! Réponds juste pour garder ton avance sur les nuages." }
 relance = ["agri-relance-carottes", "agri-relance-poules", "agri-relance-paniers"]
 
@@ -257,3 +258,258 @@ answer = "r"
 unit = "paniers"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} paniers."]
+
+# =========================================================================== #
+# Mission 2 : le verger de pommes
+# =========================================================================== #
+[[mission]]
+id = "verger"
+titre = "Récolter les pommes du verger"
+decor = "ferme"
+ambiance = "soir"
+poursuivant = { nom = "La nuée d'étourneaux", icone = "🐦", texte = "Des centaines d'oiseaux affamés arrivent pour picorer les pommes ! Réponds juste pour récolter avant eux." }
+relance = ["agri-relance-pommes", "agri-relance-cagettes", "agri-relance-bouteilles"]
+
+[[mission.etape]]
+id = "compter-arbres"
+titre = "Inspecter le verger"
+contexte = "L'automne arrive, et les pommes de ton verger sont presque mûres. Avant la récolte, tu fais le tour des rangées pour compter les arbres et estimer combien de pommes tu vas cueillir."
+questions = ["agri-pommiers", "agri-pommes-arbre", "agri-verger-aire", "agri-arbres-malades", "agri-poids-pomme"]
+
+[[mission.etape]]
+id = "cueillette"
+titre = "Organiser la cueillette"
+contexte = "C'est le moment ! Des cueilleurs viennent t'aider. Il faut répartir les rangées, remplir les caisses et payer chacun pour son travail."
+questions = ["agri-cueilleurs", "agri-caisses-pommes", "agri-salaire", "agri-journee-cueillette", "agri-tri-pommes"]
+
+[[mission.etape]]
+id = "pressoir"
+titre = "Faire du jus de pomme"
+contexte = "Les pommes abîmées ne seront pas perdues : elles vont au pressoir ! Tu fabriques du jus, tu remplis les bouteilles et tu prépares la vente à la ferme."
+questions = ["agri-jus-kilos", "agri-bouteilles-jus", "agri-prix-jus", "agri-pressoir-temps", "agri-cartons-jus"]
+
+[[q]]
+id = "agri-pommiers"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { r = "4..9", a = "5..9" }
+calc = { t = "r * a" }
+text = "Ton verger a {r} rangées de {a} pommiers. Combien de pommiers y a-t-il ?"
+answer = "t"
+unit = "pommiers"
+hints = ["{a} pommiers par rangée, et {r} rangées."]
+steps = ["{r} × {a} = {t} pommiers."]
+
+[[q]]
+id = "agri-pommes-arbre"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { p = [80, 100, 120, 150], n = "12..36" }
+calc = { t = "p * n" }
+text = "Un pommier donne environ {p} pommes. Tu as {n} pommiers. Combien de pommes peux-tu espérer récolter ?"
+answer = "t"
+unit = "pommes"
+hints = ["{p} pommes par arbre, et {n} arbres."]
+steps = ["{n} × {p} = {t} pommes."]
+
+[[q]]
+id = "agri-verger-aire"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "40..90 step 5", w = "20..45 step 5" }
+calc = { a = "l * w" }
+when = "l > w"
+text = "Le verger est un rectangle de {l} m sur {w} m. Quelle est son aire ?"
+answer = "a"
+unit = "m²"
+hints = ["Aire d'un rectangle : longueur × largeur."]
+steps = ["{l} × {w} = {a} m²."]
+
+[[q]]
+id = "agri-arbres-malades"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { n = "24..72 step 8", d = [4, 8] }
+calc = { r = "n / d", sains = "n - n / d" }
+text = "Sur les {n} pommiers du verger, 1/{d} sont malades et ne donneront pas de pommes. Combien de pommiers sont en bonne santé ?"
+answer = "sains"
+unit = "pommiers"
+hints = ["Calcule d'abord 1/{d} de {n} : ce sont les arbres malades.", "Puis enlève-les du total."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {r} arbres malades.", "En bonne santé : {n} − {r} = {sains} pommiers."]
+
+[[q]]
+id = "agri-poids-pomme"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { g = [150, 200, 250], n = [8, 12, 20, 40] }
+calc = { tg = "g * n", t = "g * n / 1000" }
+text = "Une pomme pèse environ {g} g. Combien de kilos pèsent {n} pommes ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["Calcule d'abord en grammes.", "1 kg = 1 000 g."]
+steps = ["{n} × {g} = {tg} g.", "{tg} g = {t} kg."]
+
+[[q]]
+id = "agri-cueilleurs"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { c = [3, 4, 5, 6], k = "4..8" }
+calc = { r = "c * k" }
+text = "Le verger compte {r} rangées. Tu les partages équitablement entre {c} cueilleurs. Combien de rangées chaque cueilleur doit-il récolter ?"
+answer = "k"
+unit = "rangées"
+hints = ["Partage {r} en {c} parts égales."]
+steps = ["{r} ÷ {c} = {k} rangées chacun."]
+
+[[q]]
+id = "agri-caisses-pommes"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { n = "250..900", c = [18, 20, 25, 30] }
+calc = { q = "n // c", r = "n % c" }
+when = "r != 0"
+text = "Tu as cueilli {n} kg de pommes. Une caisse contient {c} kg. Combien de caisses peux-tu remplir complètement ?"
+answer = "q"
+unit = "caisses"
+hints = ["Combien de fois {c} rentre-t-il dans {n} ?", "Ce qui reste ne suffit pas à remplir une caisse."]
+steps = ["{n} ÷ {c} = {q}, reste {r}.", "On remplit {q} caisses complètes."]
+
+[[q]]
+id = "agri-salaire"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "11.5..13.5 step 0.5", h = [5, 6, 7, 8] }
+calc = { t = "p * h" }
+when = "p != plancher(p)"
+text = "Un cueilleur est payé {p:€} de l'heure. Il travaille {h} heures aujourd'hui. Combien gagne-t-il ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {h}."]
+steps = ["{h} heures à {p:€} : on calcule {p} × {h}.", "{p} × {h} = {t:€}."]
+
+[[q]]
+id = "agri-journee-cueillette"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "450..510 step 15", f = "990..1080 step 15", p = [45, 60] }
+calc = { d = "f - o - p", d2 = "f - o", d3 = "f - o - p - 45" }
+text = "La cueillette commence à {o:h} et finit à {f:h}, avec une pause de {p} minutes pour le déjeuner. Combien de temps les cueilleurs travaillent-ils ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Calcule d'abord le temps entre {o:h} et {f:h}.", "Puis enlève la pause."]
+steps = ["De {o:h} à {f:h}, il se passe {d2:d}.", "Sans la pause de {p} min : {d:d}."]
+
+[[q]]
+id = "agri-tri-pommes"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [200, 300, 400, 500, 600], p = [10, 15, 20, 25] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Sur {n} kg de pommes cueillies, {p} % sont abîmées et iront au pressoir. Combien de kilos de pommes vont au pressoir ?"
+answer = "r"
+unit = "kg"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} kg."]
+
+[[q]]
+id = "agri-jus-kilos"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { k = [2], m = "15..60" }
+calc = { p = "k * m" }
+text = "Il faut 2 kg de pommes pour faire 1 litre de jus. Tu presses {p} kg de pommes. Combien de litres de jus obtiens-tu ?"
+answer = "m"
+unit = "litres"
+hints = ["Combien de fois 2 kg y a-t-il dans {p} kg ?"]
+steps = ["{p} ÷ 2 = {m} litres de jus."]
+
+[[q]]
+id = "agri-bouteilles-jus"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { l = "15..45" }
+calc = { t = "l * 2" }
+text = "Tu as {l} litres de jus. Tu le verses dans des bouteilles de 0,5 L. Combien de bouteilles remplis-tu ?"
+answer = "t"
+unit = "bouteilles"
+hints = ["Dans 1 litre, il y a 2 bouteilles de 0,5 L."]
+steps = ["1 L = 2 bouteilles de 0,5 L.", "{l} × 2 = {t} bouteilles."]
+
+[[q]]
+id = "agri-prix-jus"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "2.5..4.5 step 0.5", n = "3..9" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "À la ferme, tu vends une bouteille de jus {p:€}. Une famille en achète {n}. Combien paie-t-elle ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} bouteilles à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "agri-pressoir-temps"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { m = [15, 20, 25, 30], n = "4..9" }
+calc = { t = "m * n", t2 = "m * n + 20", t3 = "m * n - 10" }
+when = "m * n > 60"
+text = "Le pressoir met {m} minutes pour presser une cuve de pommes. Tu as {n} cuves à presser. Combien de temps faut-il ?"
+choices = ["{t:d}", "{t2:d}", "{t3:d}"]
+correct = 0
+hints = ["Calcule d'abord en minutes.", "60 minutes font 1 heure."]
+steps = ["{n} × {m} = {t} minutes.", "{t} minutes, c'est {t:d}."]
+
+[[q]]
+id = "agri-cartons-jus"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "40..150", c = [6, 12] }
+calc = { q = "n // c", r = "n % c", t = "plafond(n / c)" }
+when = "r != 0"
+text = "Tu as {n} bouteilles de jus à ranger dans des cartons de {c}. Combien de cartons faut-il au minimum ?"
+answer = "t"
+unit = "cartons"
+hints = ["Divise {n} par {c}.", "Les bouteilles qui restent ont aussi besoin d'un carton."]
+steps = ["{n} ÷ {c} = {q}, reste {r}.", "Ce qui reste demande un carton de plus : {t} cartons."]
+
+[[q]]
+id = "agri-relance-pommes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "24..58", b = "15..39" }
+calc = { s = "a + b" }
+text = "Vite, les oiseaux arrivent ! Tu cueilles {a} pommes rouges et {b} pommes jaunes. Combien de pommes en tout ?"
+answer = "s"
+unit = "pommes"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} pommes."]
+
+[[q]]
+id = "agri-relance-cagettes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! Tu remplis {n} cagettes de {k} poires. Combien de poires en tout ?"
+answer = "t"
+unit = "poires"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} poires."]
+
+[[q]]
+id = "agri-relance-bouteilles"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "45..90", u = "12..37" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Tu avais {t} bouteilles vides. Tu en remplis {u}. Combien en reste-t-il de vides ?"
+answer = "r"
+unit = "bouteilles"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} bouteilles."]

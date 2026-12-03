@@ -131,7 +131,7 @@ function Briefing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
   return (
     <div className="mt-2 grid gap-4 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-5">
       <div className="flex flex-col">
-        <LakeScene race={vm.race!} decor={info.decor} rival={info.poursuivant} compact={!wide} />
+        <LakeScene race={vm.race!} decor={info.decor} ambiance={info.ambiance} rival={info.poursuivant} compact={!wide} />
         <section className="panneau flex flex-col gap-2 p-4 sm:gap-3 sm:p-6">
           <p className="text-sm font-bold uppercase tracking-wide text-pen-dark">{info.missionTitre}</p>
           <h2 className="text-xl sm:text-2xl">{info.etapeTitre}</h2>
@@ -176,7 +176,7 @@ function Crossing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
         {!wide && answering && <RaceStrip vm={vm} />}
         {showScene && (
           <div className="relative">
-            <LakeScene race={vm.race!} decor={info.decor} rival={info.poursuivant} compact={!wide} />
+            <LakeScene race={vm.race!} decor={info.decor} ambiance={info.ambiance} rival={info.poursuivant} compact={!wide} />
             {vm.phase === 'feedback' && vm.announcement && (
               <p key={vm.announcement.id} className={`lake-announce pop-in tone-${vm.announcement.tone}`} role="status">
                 {vm.announcement.text}

@@ -9,7 +9,8 @@ description = "Éteindre les incendies, secourir les personnes et protéger la n
 [[mission]]
 id = "feu-foret"
 titre = "Protéger la forêt du feu"
-decor = "lac"
+decor = "foret"
+ambiance = "soir"
 poursuivant = { nom = "Le feu de forêt", icone = "🔥", texte = "Le vent pousse les flammes vers les maisons de l'autre rive ! Réponds juste pour garder ton avance sur le feu." }
 relance = ["pomp-relance-tuyaux", "pomp-relance-casques", "pomp-relance-seaux"]
 
@@ -255,3 +256,254 @@ answer = "r"
 unit = "seaux"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} seaux."]
+
+# =========================================================================== #
+# Mission 2 : la sécurité du festival
+# =========================================================================== #
+[[mission]]
+id = "festival"
+titre = "Assurer la sécurité du festival"
+decor = "ville"
+ambiance = "nuit"
+poursuivant = { nom = "Le feu d'artifice", icone = "🎆", texte = "Le feu d'artifice sera tiré à 23 heures, et tout doit être sécurisé avant ! Réponds juste pour que tout soit prêt à temps." }
+relance = ["pomp-relance-gilets", "pomp-relance-barrieres", "pomp-relance-lampes"]
+
+[[mission.etape]]
+id = "plan"
+titre = "Préparer le plan de sécurité"
+contexte = "La ville organise un grand festival de musique au bord du lac. Ton équipe de pompiers est chargée de la sécurité ! Tu commences par étudier le terrain et le nombre de spectateurs attendus."
+questions = ["pomp-spectateurs", "pomp-terrain", "pomp-extincteurs", "pomp-sorties", "pomp-barrieres"]
+
+[[mission.etape]]
+id = "poste-secours"
+titre = "Installer le poste de secours"
+contexte = "Tu installes le poste de secours près de la scène : les lits, les trousses, les bouteilles d'eau. Il faut aussi organiser les tours de garde de l'équipe pour toute la nuit."
+questions = ["pomp-trousses", "pomp-gardes", "pomp-eau-chaleur", "pomp-interventions", "pomp-relais"]
+
+[[mission.etape]]
+id = "feu-artifice"
+titre = "Surveiller le feu d'artifice"
+contexte = "La nuit tombe, le feu d'artifice approche ! Les fusées sont tirées depuis une barge sur le lac. Tu vérifies les distances de sécurité et tu surveilles la foule."
+questions = ["pomp-distance-barge", "pomp-fusees", "pomp-duree-feu", "pomp-depart-public", "pomp-bilan"]
+
+[[q]]
+id = "pomp-spectateurs"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "1200..3500 step 50", b = "800..2400 step 50" }
+calc = { t = "a + b" }
+text = "Le festival attend {a} spectateurs le vendredi et {b} le samedi. Combien de spectateurs en tout ?"
+answer = "t"
+unit = "spectateurs"
+hints = ["Additionne les deux nombres."]
+steps = ["{a} + {b} = {t} spectateurs."]
+
+[[q]]
+id = "pomp-terrain"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "80..150 step 10", w = "40..70 step 5" }
+calc = { p = "2 * (l + w)", s = "l + w" }
+when = "l > w"
+text = "Le terrain du festival est un rectangle de {l} m sur {w} m. Tu en fais le tour à pied pour vérifier les clôtures. Quelle distance parcours-tu ?"
+answer = "p"
+unit = "m"
+hints = ["C'est le périmètre d'un rectangle.", "Périmètre = 2 × (longueur + largeur)."]
+steps = ["{l} + {w} = {s} m.", "2 × {s} = {p} m."]
+
+[[q]]
+id = "pomp-extincteurs"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { s = [4, 5, 6], e = [2, 3], b = "3..6" }
+calc = { st = "s * e", t = "s * e + b" }
+text = "Tu places {e} extincteurs près de chacun des {s} stands de nourriture, et {b} près de la scène. Combien d'extincteurs faut-il ?"
+answer = "t"
+unit = "extincteurs"
+hints = ["Calcule d'abord les extincteurs des stands.", "Puis ajoute ceux de la scène."]
+steps = ["Stands : {s} × {e} = {st}.", "Avec la scène : {st} + {b} = {t} extincteurs."]
+
+[[q]]
+id = "pomp-sorties"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { p = [500, 600, 800, 1000], s = "3..8" }
+calc = { n = "p * s" }
+text = "Le règlement demande une sortie de secours pour {p} spectateurs. Le festival accueille {n} spectateurs. Combien de sorties de secours faut-il ?"
+answer = "s"
+unit = "sorties"
+hints = ["Combien de groupes de {p} peut-on faire avec {n} ?"]
+steps = ["{n} ÷ {p} = {s} sorties."]
+
+[[q]]
+id = "pomp-barrieres"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { l = [60, 80, 100, 120], b = [2, 3] }
+calc = { t = "l / b" }
+when = "l % b == 0"
+text = "Il faut une rangée de barrières de {l} m devant la scène. Une barrière mesure {b} m. Combien de barrières faut-il ?"
+answer = "t"
+unit = "barrières"
+hints = ["Combien de fois {b} rentre-t-il dans {l} ?"]
+steps = ["{l} ÷ {b} = {t} barrières."]
+
+[[q]]
+id = "pomp-trousses"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { s = "4..9", c = [6, 8] }
+calc = { t = "s * c" }
+text = "Chaque trousse de secours contient {c} pansements. Tu prépares {s} trousses. Combien de pansements faut-il ?"
+answer = "t"
+unit = "pansements"
+hints = ["{c} pansements dans chacune des {s} trousses."]
+steps = ["{s} × {c} = {t} pansements."]
+
+[[q]]
+id = "pomp-gardes"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "1140..1200 step 30", g = [90, 120, 150], n = [2, 3, 4] }
+calc = { d = "g * n", f = "o + g * n", f2 = "o + g * n - 30", f3 = "o + g * n + 60" }
+when = "o + g * n + 60 < 1440"
+text = "La garde commence à {o:h}. {n} équipes se relaient, et chacune reste {g} minutes. À quelle heure la dernière équipe finit-elle ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Calcule d'abord la durée totale des gardes.", "Puis ajoute-la à {o:h}."]
+steps = ["Durée : {n} × {g} = {d} minutes, c'est {d:d}.", "{o:h} + {d:d} = {f:h}."]
+
+[[q]]
+id = "pomp-eau-chaleur"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { n = "120..360 step 2" }
+calc = { t = "n / 2" }
+when = "n % 4 != 0"
+text = "Il fait chaud : tu distribues {n} petites bouteilles d'eau de 0,5 L aux spectateurs. Combien de litres d'eau as-tu distribués ?"
+answer = "t"
+unit = "L"
+hints = ["Deux bouteilles de 0,5 L font 1 litre.", "Calcule {n} × 0,5, c'est la moitié de {n}."]
+steps = ["{n} × 0,5 = {n} ÷ 2 = {t} L."]
+
+[[q]]
+id = "pomp-interventions"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "24..60 step 6", d = [3, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Cette nuit, ton équipe a fait {n} interventions. Les {f}/{d} étaient des petites blessures. Combien d'interventions pour des petites blessures ?"
+answer = "r"
+unit = "interventions"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} interventions."]
+
+[[q]]
+id = "pomp-relais"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { p = "12..30", e = [3, 4, 6] }
+calc = { t = "p * e" }
+text = "{t} pompiers sont présents au festival. Tu formes des équipes de {e}. Combien d'équipes peux-tu former ?"
+answer = "p"
+unit = "équipes"
+hints = ["Combien de fois {e} rentre-t-il dans {t} ?"]
+steps = ["{t} ÷ {e} = {p} équipes."]
+
+[[q]]
+id = "pomp-distance-barge"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { d = [150, 200, 250, 300], r = [20, 30, 40, 50] }
+calc = { t = "d + r" }
+text = "La barge des feux d'artifice est à {d} m du rivage. Par sécurité, les bateaux doivent rester {r} m plus loin que la barge. À quelle distance du rivage commence la zone permise aux bateaux ?"
+answer = "t"
+unit = "m"
+hints = ["C'est une addition : {d} + {r}."]
+steps = ["{d} + {r} = {t} m."]
+
+[[q]]
+id = "pomp-fusees"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { b = [12, 15, 20, 25], n = "6..14" }
+calc = { t = "b * n" }
+text = "Le feu d'artifice comporte {n} batteries de {b} fusées. Combien de fusées vont être tirées ?"
+answer = "t"
+unit = "fusées"
+hints = ["{b} fusées dans chacune des {n} batteries."]
+steps = ["{n} × {b} = {t} fusées."]
+
+[[q]]
+id = "pomp-duree-feu"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { m = "12..25", s = "10..50 step 5" }
+calc = { t = "60 * m + s", ms = "60 * m" }
+text = "Le feu d'artifice a duré {m} min {s} s. Combien de secondes cela fait-il ?"
+answer = "t"
+unit = "secondes"
+hints = ["1 minute = 60 secondes.", "Convertis les minutes, puis ajoute les secondes."]
+steps = ["{m} min = {m} × 60 = {ms} s.", "{ms} + {s} = {t} secondes."]
+
+[[q]]
+id = "pomp-depart-public"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { p = [10, 20, 25, 50], n = [800, 1200, 1600, 2000, 2400] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Après le feu d'artifice, {n} spectateurs rentrent chez eux. {p} % prennent la navette. Combien de spectateurs prennent la navette ?"
+answer = "r"
+unit = "spectateurs"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} spectateurs."]
+
+[[q]]
+id = "pomp-bilan"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { v = "12..35", s = "8..25" }
+calc = { t = "v + s" }
+text = "Bilan de la nuit : {v} interventions vendredi et {s} samedi. Combien d'interventions en tout ?"
+answer = "t"
+unit = "interventions"
+hints = ["Ajoute les deux nombres."]
+steps = ["{v} + {s} = {t} interventions."]
+
+[[q]]
+id = "pomp-relance-gilets"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..42", b = "12..36" }
+calc = { s = "a + b" }
+text = "Vite, le feu d'artifice approche ! Tu distribues {a} gilets jaunes et {b} gilets orange. Combien de gilets en tout ?"
+answer = "s"
+unit = "gilets"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} gilets."]
+
+[[q]]
+id = "pomp-relance-barrieres"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! Tu alignes {n} rangées de {k} barrières. Combien de barrières en tout ?"
+answer = "t"
+unit = "barrières"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} barrières."]
+
+[[q]]
+id = "pomp-relance-lampes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..34" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} lampes torches. Tu en distribues {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "lampes"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} lampes."]
