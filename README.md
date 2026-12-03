@@ -74,6 +74,29 @@ n'est pas remplie. Les tests génèrent 150 questions par situation et par nivea
 - que l'énoncé varie ;
 - l'accord de « 1 » avec un nom au pluriel, qui ne doit pas donner « 1 places ».
 
+### Missions métiers (en cours : serveur prêt, écran à venir)
+
+L'enfant se met dans la peau d'un métier, par exemple développeur·se d'applications. Chaque métier propose des
+missions (« Coder une application pour une école »), découpées en étapes (« Répondre à la demande du client »).
+Chaque étape commence par un texte de contexte, puis enchaîne des questions liées au métier.
+
+Chaque étape est une **traversée de lac**, calculée par le serveur (`pedagogy/race.py`) :
+
+- **Bateau** : la première réponse décide de l'embarquement (juste → hors-bord, faux → barque). Ensuite, une erreur
+  fait descendre d'un bateau, et 2 bonnes réponses d'affilée font monter d'un bateau. Seule la justesse compte, pas le temps.
+- **Poursuivant adapté au métier** (un studio concurrent, un orage…) : l'écart se creuse ou se réduit selon le bateau.
+- **Rattrapé** : 2 questions de relance, un niveau plus facile, puis on repart. Il n'y a jamais de fin de partie :
+  on arrive toujours au bout, avec 3 étoiles moins une par rattrapage (minimum 1).
+- Les étapes se débloquent dans l'ordre. Les réponses comptent pour la progression par notion et le cahier d'erreurs.
+
+**Ajouter un métier ne demande aucun code** : un fichier `backend/app/pedagogy/metiers/<metier>.toml` décrit les missions,
+les étapes, le poursuivant, les questions de relance et les situations elles-mêmes (même format que la banque).
+Ces situations ne sortent pas dans le mode « vraie vie », car leurs énoncés supposent le contexte de la mission.
+
+API : `GET /api/metiers`, `GET /api/profiles/<id>/metiers` (avec étoiles et déblocages), puis
+`POST /api/sessions` avec `{"mode": "mission", "etape": "developpeur/appli-ecole/demande-client"}`.
+Les réponses de `next` et `answer` contiennent l'état de la course (`race` : bateau, écart, phase, événements à animer).
+
 ### Modes de jeu
 
 - **Entraînement du jour** : 10 questions tirées en priorité dans les notions les moins maîtrisées.

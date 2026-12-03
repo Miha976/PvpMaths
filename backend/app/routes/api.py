@@ -1,10 +1,11 @@
-"""API REST : profils, compétences, sessions solo, infos serveur."""
+"""API REST : profils, compétences, métiers, sessions solo, infos serveur."""
 from __future__ import annotations
 
 import socket
 
 from flask import Blueprint, current_app, jsonify, request
 
+from ..pedagogy import campaigns
 from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
 from ..repositories import AVATARS, ValidationError
@@ -102,6 +103,12 @@ def themes():
     return jsonify(themes_catalog())
 
 
+@api.get("/metiers")
+def metiers():
+    """Catalogue des métiers, missions et étapes, sans progression."""
+    return jsonify(campaigns.catalog())
+
+
 @api.get("/avatars")
 def avatars():
     return jsonify(AVATARS)
@@ -158,6 +165,13 @@ def list_mistakes(pid: int):
     return jsonify(items)
 
 
+@api.get("/profiles/<int:pid>/metiers")
+def profile_metiers(pid: int):
+    """Métiers avec la progression du profil : étoiles par étape et étapes débloquées."""
+    require_profile(pid)
+    return jsonify(campaigns.catalog(_repo().mission_stars(pid)))
+
+
 # ----------------------------------------------------------------- sessions
 @api.post("/sessions")
 def start_session():
@@ -167,7 +181,7 @@ def start_session():
     except (TypeError, ValueError):
         raise SessionError("profileId manquant.")
     require_profile(pid)
-    return jsonify(_sessions().start(pid, data.get("mode", "training"), data.get("skill"))), 201
+    return jsonify(_sessions().start(pid, data.get("mode", "training"), data.get("skill"), data.get("etape"))), 201
 
 
 @api.post("/sessions/<sid>/next")

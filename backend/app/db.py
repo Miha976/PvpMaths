@@ -66,6 +66,14 @@ CREATE TABLE IF NOT EXISTS activity (
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_activity_profile ON activity(profile_id, created_at);
+CREATE TABLE IF NOT EXISTS mission_progress (
+    profile_id    INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    etape         TEXT NOT NULL,
+    stars         INTEGER NOT NULL DEFAULT 0,
+    plays         INTEGER NOT NULL DEFAULT 0,
+    completed_at  TEXT,
+    PRIMARY KEY (profile_id, etape)
+);
 """
 
 POSTGRES_SCHEMA = """
@@ -115,6 +123,14 @@ CREATE TABLE IF NOT EXISTS activity (
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_activity_profile ON activity(profile_id, created_at);
+CREATE TABLE IF NOT EXISTS mission_progress (
+    profile_id    INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    etape         TEXT NOT NULL,
+    stars         INTEGER NOT NULL DEFAULT 0,
+    plays         INTEGER NOT NULL DEFAULT 0,
+    completed_at  TEXT,
+    PRIMARY KEY (profile_id, etape)
+);
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;
 """

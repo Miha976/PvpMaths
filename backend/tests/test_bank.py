@@ -4,13 +4,14 @@ import re
 
 import pytest
 
-from app.pedagogy import bank
+from app.pedagogy import bank, campaigns
 from app.pedagogy.bank import BankError, evaluate, load_bank, render
 from app.pedagogy.generators import SKILLS, check_answer, fmt
 from app.pedagogy.questions import REAL_LIFE, pick_question
 from fractions import Fraction
 
-SITUATIONS = load_bank()
+# la banque « vraie vie » et les situations des métiers passent les mêmes contrôles
+SITUATIONS = load_bank() + [s for m in campaigns.METIERS.values() for s in m.situations.values()]
 
 
 @pytest.mark.parametrize("sit", SITUATIONS, ids=[s.id for s in SITUATIONS])
@@ -22,7 +23,7 @@ def test_situation_is_valid_at_every_level(sit):
             q = bank.instantiate(sit, level, rng)
             text = " ".join([q.prompt, *q.explanation, *q.hints, *(q.choices or []), q.unit or ""])
             assert "{" not in text and "}" not in text, text
-            assert not re.search(r"\b1 (?!000)[a-zé]+s\b(?! (?:de|d'))", text.replace("1 h", "")), text  # « 1 places »
+            assert not re.search(r"(?<!,)\b1 (?!000)[a-zé]+s\b(?! (?:de|d'))", text.replace("1 h", "")), text  # « 1 places »
             assert q.explanation, sit.id
             good = str(int(q.answer)) if q.choices else fmt(q.answer)
             assert check_answer(q, good)

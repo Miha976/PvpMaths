@@ -206,6 +206,23 @@ class Repository:
     def resolve_mistake(self, mistake_id: int) -> None:
         self.db.execute("UPDATE mistakes SET resolved_at = ? WHERE id = ?", (now_iso(), mistake_id))
 
+    # ------------------------------------------------------------ missions
+    def mission_stars(self, pid: int) -> dict[str, int]:
+        """Meilleur nombre d'étoiles par étape terminée ("metier/mission/etape" → 1 à 3)."""
+        rows = self.db.query("SELECT etape, stars FROM mission_progress WHERE profile_id = ?", (pid,))
+        return {r["etape"]: r["stars"] for r in rows}
+
+    def save_etape_result(self, pid: int, etape: str, stars: int) -> bool:
+        """Garde le meilleur score. Renvoie True si c'est un nouveau record pour cette étape."""
+        before = self.mission_stars(pid).get(etape, 0)
+        self.db.execute(
+            """INSERT INTO mission_progress (profile_id, etape, stars, plays, completed_at) VALUES (?, ?, ?, 1, ?)
+               ON CONFLICT(profile_id, etape) DO UPDATE SET
+                 stars = CASE WHEN excluded.stars > mission_progress.stars THEN excluded.stars ELSE mission_progress.stars END,
+                 plays = mission_progress.plays + 1, completed_at = excluded.completed_at""",
+            (pid, etape, stars, now_iso()))
+        return stars > before
+
     # ------------------------------------------------------------- historique
     def add_activity(self, pid: int, mode: str, skill: str | None, answered: int, correct: int, score: int = 0) -> None:
         if answered <= 0 and score <= 0:

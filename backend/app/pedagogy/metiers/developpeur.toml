@@ -1,0 +1,288 @@
+metier = "developpeur"
+titre = "Développeur·se d'applications"
+icone = "💻"
+description = "Inventer et fabriquer les applications qu'on utilise sur les tablettes et les téléphones."
+
+# =========================================================================== #
+# Mission 1 : une application pour l'école des Tilleuls
+# =========================================================================== #
+[[mission]]
+id = "appli-ecole"
+titre = "Coder une application pour une école"
+decor = "lac"
+poursuivant = { nom = "Le studio Turbo-Code", icone = "🚤", texte = "Un studio concurrent veut livrer son application à l'école avant toi ! Réponds juste pour garder ton avance." }
+relance = ["dev-relance-lignes", "dev-relance-icones", "dev-relance-minutes", "dev-relance-autocollants"]
+
+[[mission.etape]]
+id = "demande-client"
+titre = "Répondre à la demande du client"
+contexte = "Tu rencontres Mme Diallo, la directrice de l'école des Tilleuls. Elle veut une application pour que ses élèves s'entraînent à lire. Sa demande : « Elle doit être très simple à lire pour des enfants de 6 ans, et marcher sur les tablettes de l'école. » Avant de coder, il faut bien comprendre son besoin."
+questions = ["dev-comptes-eleves", "dev-taille-texte", "dev-boutons-ligne", "dev-testeurs-dessin", "dev-budget"]
+
+[[mission.etape]]
+id = "dessiner-ecrans"
+titre = "Dessiner les écrans"
+contexte = "Mme Diallo a validé ton idée ! Maintenant, tu dessines les écrans de l'application : la taille des boutons, la place des images, les marges. Un bon développeur mesure tout avant d'écrire la première ligne de code."
+questions = ["dev-aire-bouton", "dev-cadre-image", "dev-marges", "dev-poids-images", "dev-echelle-maquette"]
+
+[[mission.etape]]
+id = "tester-eleves"
+titre = "Tester avec les élèves"
+contexte = "L'application est prête ! Tu passes une journée à l'école pour la faire tester par les élèves. Tu chronomètres, tu notes les bugs et tu choisis la meilleure version avant la livraison."
+questions = ["dev-groupes-test", "dev-duree-test", "dev-comparer-chargement", "dev-reussite-pourcentage", "dev-bugs-heures"]
+
+# --------------------------------------------------------------------------- #
+# Étape 1 : répondre à la demande du client
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "dev-comptes-eleves"
+skill = "problemes"
+levels = [1, 2, 3]
+vars = { c = { 1 = "3..5", 3 = "6..9" }, e = "21..28" }
+calc = { total = "c * e" }
+text = "L'école a {c} classes de {e} élèves. Chaque élève aura son propre compte dans l'application. Combien de comptes dois-tu créer ?"
+answer = "total"
+unit = "comptes"
+hints = ["Il y a {c} classes, et autant de comptes que d'élèves dans chaque classe.", "Calcule {c} × {e}."]
+steps = ["Un compte par élève : il faut {e} comptes pour chaque classe.", "Pour {c} classes : {c} × {e} = {total} comptes."]
+
+[[q]]
+id = "dev-taille-texte"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { t = [12, 14, 16, 18], k = { 1 = [2, 3], 3 = [4, 5, 6] } }
+calc = { h = "t * k" }
+text = "Sur les tablettes, un texte normal mesure {t} pixels de haut. Pour des enfants de 6 ans, Mme Diallo veut des lettres {k} fois plus grandes. Quelle hauteur doivent faire les lettres ?"
+answer = "h"
+unit = "pixels"
+hints = ["« {k} fois plus grand », c'est une multiplication."]
+steps = ["{k} fois plus grand : on multiplie par {k}.", "{t} × {k} = {h} pixels."]
+
+[[q]]
+id = "dev-boutons-ligne"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { l = "20..28", b = [3, 4, 6] }
+calc = { n = "l // b", r = "l % b" }
+when = "r != 0"
+text = "L'écran de la tablette mesure {l} cm de large. Chaque bouton de l'application fait {b} cm de large, et aucun bouton ne doit être coupé. Combien de boutons peut-on aligner au maximum sur une ligne ?"
+answer = "n"
+unit = "boutons"
+hints = ["Combien de fois {b} cm rentrent-ils dans {l} cm ?", "Fais la division de {l} par {b}. Que fais-tu du reste ?"]
+steps = ["{l} ÷ {b} = {n}, reste {r}.", "Il reste {r} cm : pas assez pour un bouton de plus. On aligne donc {n} boutons."]
+
+[[q]]
+id = "dev-testeurs-dessin"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { d = [3, 4, 5], f = "2..4", n = "12..40" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and n % d == 0"
+text = "Pour vérifier ton idée, {n} élèves regardent un premier dessin de l'application. Parmi eux, {f}/{d} trouvent les boutons trop petits. Combien d'élèves trouvent les boutons trop petits ?"
+answer = "r"
+unit = "élèves"
+hints = ["Cherche d'abord combien font 1/{d} des {n} élèves.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} élèves : {n} ÷ {d} = {part} élèves.", "{f}/{d}, c'est {f} fois 1/{d} : {part} × {f} = {r} élèves."]
+
+[[q]]
+id = "dev-budget"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { j = "3..9", p = [150, 200, 250, 300], budget = "1000..2500 step 100" }
+calc = { cout = "j * p", ecart = "abs(budget - j * p)", verdict = "'Le budget suffit : il reste' if j * p <= budget else 'Le budget ne suffit pas : il manque'" }
+when = "j * p != budget"
+text = "Mme Diallo a un budget de {budget:€} pour l'application. Tu estimes le travail à {j} jours, payés {p:€} par jour. Son budget suffit-il ?"
+choices = ["Oui, le budget suffit", "Non, le budget ne suffit pas"]
+correct = "0 if j * p <= budget else 1"
+ordered = true
+hints = ["Calcule d'abord le prix total du travail.", "Compare ce prix avec le budget de {budget:€}."]
+steps = ["Prix du travail : {j} × {p:€} = {cout:€}.", "{verdict} {ecart:€}."]
+
+# --------------------------------------------------------------------------- #
+# Étape 2 : dessiner les écrans
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "dev-aire-bouton"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { l = "3..9", h = "2..5" }
+calc = { a = "l * h" }
+when = "l > h"
+text = "Le bouton « Lire une histoire » est un rectangle de {l} cm de long sur {h} cm de large. Quelle est son aire ?"
+answer = "a"
+unit = "cm²"
+hints = ["L'aire d'un rectangle : longueur × largeur."]
+steps = ["Aire du rectangle = longueur × largeur.", "{l} × {h} = {a} cm²."]
+
+[[q]]
+id = "dev-cadre-image"
+skill = "mesures"
+levels = [1, 2, 3]
+vars = { l = "6..15", h = "4..10" }
+calc = { p = "2 * (l + h)", demi = "l + h" }
+when = "l > h"
+text = "Autour de chaque image, tu traces un cadre rectangulaire de {l} cm de long et {h} cm de large. Quelle est la longueur totale du cadre (son périmètre) ?"
+answer = "p"
+unit = "cm"
+hints = ["Le cadre fait le tour : 2 longueurs et 2 largeurs."]
+steps = ["Une longueur et une largeur : {l} + {h} = {demi} cm.", "Le tour complet en compte deux fois plus : 2 × {demi} = {p} cm."]
+
+[[q]]
+id = "dev-marges"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { e = "20..26 step 0.5", m = "0.5..2 step 0.25" }
+calc = { deux = "2 * m", reste = "e - 2 * m" }
+when = "e != plancher(e) or m != plancher(m)"
+text = "L'écran de la tablette mesure {e} cm de large. Tu laisses une marge de {m} cm à gauche et une autre de {m} cm à droite. Quelle largeur reste-t-il pour le texte ?"
+answer = "reste"
+unit = "cm"
+decimals = 2
+hints = ["Il y a deux marges : calcule d'abord leur largeur totale.", "Puis enlève-la de la largeur de l'écran."]
+steps = ["Les deux marges : 2 × {m} = {deux} cm.", "Il reste {e} − {deux} = {reste} cm pour le texte."]
+
+[[q]]
+id = "dev-poids-images"
+skill = "mult10"
+levels = [1, 2, 4]
+vars = { n = [10, 100], k = { 1 = "2..9", 2 = "12..48", 4 = "1.2..9.8 step 0.1" } }
+calc = { total = "k * n" }
+when = "k != plancher(k) or niveau < 4"
+text = "Chaque image de l'application pèse {k} Ko. L'application contient {n} images. Combien pèsent toutes les images ensemble ?"
+answer = "total"
+unit = "Ko"
+decimals = 1
+hints = ["Multiplier par {n} : chaque chiffre prend une valeur {n} fois plus grande."]
+steps = ["{n} images de {k} Ko : on calcule {k} × {n}.", "{k} × {n} = {total} Ko."]
+
+[[q]]
+id = "dev-echelle-maquette"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { k = [20, 40, 50], c = { 2 = "2..9", 4 = "1.5..8.5 step 0.5" } }
+calc = { px = "k * c" }
+when = "c != plancher(c) or niveau < 4"
+text = "Sur ta maquette en papier, 1 cm représente {k} pixels sur l'écran. Le titre mesure {c} cm sur la maquette. Combien de pixels mesurera-t-il sur l'écran ?"
+answer = "px"
+unit = "pixels"
+hints = ["Pour 1 cm, c'est {k} pixels. Et pour {c} cm ?"]
+steps = ["Chaque centimètre de la maquette vaut {k} pixels.", "{c} × {k} = {px} pixels."]
+
+# --------------------------------------------------------------------------- #
+# Étape 3 : tester avec les élèves
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "dev-groupes-test"
+skill = "problemes"
+levels = [1, 2]
+vars = { g = "3..8", m = [12, 15, 18, 20, 25] }
+calc = { tot = "g * m" }
+text = "{g} groupes d'élèves testent l'application, l'un après l'autre. Chaque groupe joue {m} minutes. Combien de minutes dure le test en tout ?"
+answer = "tot"
+unit = "minutes"
+hints = ["Chaque groupe joue {m} minutes, et il y a {g} groupes."]
+steps = ["{g} groupes de {m} minutes : {g} × {m} = {tot} minutes.", "C'est-à-dire {tot:d}."]
+
+[[q]]
+id = "dev-duree-test"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { debut = "540..680 step 5", d = "25..55 step 5" }
+calc = { fin = "debut + d", r1 = "60 - debut % 60", mid = "debut + 60 - debut % 60", rest = "d - (60 - debut % 60)" }
+when = "debut % 60 != 0 and d > 60 - debut % 60"
+text = "Le premier groupe commence le test à {debut:h} et le termine à {fin:h}. Combien de minutes le test a-t-il duré ?"
+answer = "d"
+unit = "minutes"
+hints = ["Compte d'abord les minutes jusqu'à l'heure pile.", "Puis ajoute les minutes après l'heure pile."]
+steps = ["De {debut:h} à {mid:h} : {r1} minutes.", "De {mid:h} à {fin:h} : {rest} minutes. En tout : {r1} + {rest} = {d} minutes."]
+
+[[q]]
+id = "dev-comparer-chargement"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "1.1..2.9 step 0.1", b = "1.05..2.95 step 0.05" }
+calc = { petit = "min(a, b)", grand = "max(a, b)", lettre = "'A' if a < b else 'B'" }
+when = "a != b and abs(a - b) < 0.5 and b != arrondi(b, 1)"
+text = "La version A de l'application se lance en {a} secondes. La version B se lance en {b} secondes. Les enfants n'aiment pas attendre : quelle version choisis-tu ?"
+choices = ["La version A", "La version B"]
+correct = "0 if a < b else 1"
+ordered = true
+hints = ["La plus rapide est celle qui met le moins de temps.", "Compare d'abord les unités, puis les dixièmes, puis les centièmes."]
+steps = ["On compare {a} et {b} chiffre par chiffre.", "{petit} < {grand} : la version {lettre} se lance plus vite."]
+
+[[q]]
+id = "dev-reussite-pourcentage"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [20, 40, 50, 60, 80, 100], p = [10, 20, 25, 50, 75] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "{n} élèves ont testé le jeu de lecture. {p} % d'entre eux l'ont réussi du premier coup. Combien d'élèves l'ont réussi du premier coup ?"
+answer = "r"
+unit = "élèves"
+hints = ["{p} %, c'est {p} élèves sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} élèves."]
+
+[[q]]
+id = "dev-bugs-heures"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { b = "11..40", r = [3, 4, 5, 6] }
+calc = { q = "b // r", reste = "b % r", h = "plafond(b / r)", bugs = "'bug' if b % r == 1 else 'bugs'" }
+when = "reste != 0"
+text = "Pendant le test, les élèves ont trouvé {b} bugs. Tu peux en corriger {r} par heure. Combien d'heures te faut-il au minimum pour tous les corriger ?"
+answer = "h"
+unit = "heures"
+hints = ["Divise {b} par {r}.", "Attention au reste : les derniers bugs demandent aussi une heure."]
+steps = ["{b} ÷ {r} = {q}, reste {reste}.", "En {q} heures, il reste encore {reste} {bugs} : il faut une heure de plus, soit {h} heures."]
+
+# --------------------------------------------------------------------------- #
+# Relance : questions plus faciles quand le studio concurrent te rattrape
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "dev-relance-lignes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = { 1 = "35..95", 3 = "120..480" }, b = { 1 = "25..85", 3 = "110..390" } }
+calc = { s = "a + b" }
+text = "Vite, il faut repartir ! Ce matin, ton équipe a écrit {a} lignes de code, et cet après-midi {b}. Combien de lignes en tout ?"
+answer = "s"
+unit = "lignes"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} lignes."]
+
+[[q]]
+id = "dev-relance-icones"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Pour repartir, termine les dessins ! L'application a {n} écrans, avec {k} icônes sur chaque écran. Combien d'icônes faut-il dessiner ?"
+answer = "t"
+unit = "icônes"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} icônes."]
+
+[[q]]
+id = "dev-relance-minutes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..90", u = "12..35" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il reste {t} minutes avant le rendez-vous avec Mme Diallo. Tu passes {u} minutes à corriger un bug. Combien de minutes reste-t-il ?"
+answer = "r"
+unit = "minutes"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} minutes."]
+
+[[q]]
+id = "dev-relance-autocollants"
+skill = "mult10"
+levels = [1, 2, 3]
+vars = { n = "3..12", p = [10, 100] }
+calc = { t = "n * p" }
+text = "Un dernier effort ! Pour remercier les élèves testeurs, tu commandes {n} paquets de {p} autocollants. Combien d'autocollants en tout ?"
+answer = "t"
+unit = "autocollants"
+hints = ["Multiplier par {p}, c'est décaler les chiffres."]
+steps = ["{n} × {p} = {t} autocollants."]

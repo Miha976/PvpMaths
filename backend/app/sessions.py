@@ -1,4 +1,4 @@
-"""Sessions de jeu solo (entraînement adaptatif, défi chrono, cahier d'erreurs).
+"""Sessions de jeu solo (entraînement adaptatif, défi chrono, cahier d'erreurs, missions métiers).
 
 Le serveur reste l'arbitre : la réponse attendue n'est jamais envoyée avant la correction
 et le temps de réponse est mesuré côté serveur.
@@ -12,15 +12,17 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+from .pedagogy import campaigns
 from .pedagogy.adaptive import apply_answer, xp_for
-from .pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer
-from .pedagogy.questions import REAL_LIFE, pick_question
+from .pedagogy.generators import MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer
+from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
+from .pedagogy.race import Race
 from .repositories import Repository
 
 TRAINING_LENGTH = 10
 CHRONO_DURATION_MS = 60_000
 SESSION_TTL_S = 2 * 3600
-MODES = ("training", "chrono", "review")
+MODES = ("training", "chrono", "review", "mission")
 
 
 class SessionError(Exception):
@@ -47,6 +49,11 @@ class Session:
     xp: int = 0
     finished: bool = False
     summary: dict[str, Any] | None = None
+    # mode mission
+    etape: str | None = None
+    race: Race | None = None
+    is_relance: bool = False
+    relance_used: set[str] = field(default_factory=set)
 
 
 class SessionService:
@@ -84,13 +91,21 @@ class SessionService:
         return max(0, int((s.deadline - time.monotonic()) * 1000))
 
     # --------------------------------------------------------------- lifecycle
-    def start(self, profile_id: int, mode: str, skill: str | None) -> dict[str, Any]:
+    def start(self, profile_id: int, mode: str, skill: str | None, etape: str | None = None) -> dict[str, Any]:
         self._purge()
         if mode not in MODES:
             raise SessionError("Mode inconnu.")
         if not self.repo.profile_exists(profile_id):
             raise SessionError("Profil introuvable.", 404)
-        if mode == "training":
+        found = None
+        if mode == "mission":
+            found = campaigns.find_etape(etape or "")
+            if not found:
+                raise SessionError("Étape de mission inconnue.", 404)
+            if not campaigns.is_unlocked(found[2].key, self.repo.mission_stars(profile_id)):
+                raise SessionError("Cette étape n'est pas encore débloquée.", 409)
+            skill = "mission"
+        elif mode == "training":
             skill = skill or "auto"
             if skill not in ("auto", REAL_LIFE) and skill not in SKILLS:
                 raise SessionError("Compétence inconnue.")
@@ -100,13 +115,40 @@ class SessionService:
             raise SessionError("Ton cahier d'erreurs est vide, bravo !", 409)
 
         s = Session(uuid.uuid4().hex, profile_id, mode, skill)
+        info: dict[str, Any] = {}
+        if found:
+            metier, mission, et = found
+            s.etape, s.race = et.key, Race(len(et.questions))
+            info = {"mission": {
+                "metier": metier.key, "metierTitre": metier.titre, "metierIcone": metier.icone,
+                "mission": mission.id, "missionTitre": mission.titre, "etape": et.key, "etapeTitre": et.titre,
+                "contexte": et.contexte, "decor": mission.decor, "poursuivant": mission.poursuivant,
+            }, "race": s.race.public()}
         with self._lock:
             self._sessions[s.id] = s
         return {
             "sessionId": s.id, "mode": mode, "skill": skill,
-            "total": TRAINING_LENGTH if mode == "training" else None,
+            "total": TRAINING_LENGTH if mode == "training" else (s.race.length if s.race else None),
             "durationMs": CHRONO_DURATION_MS if mode == "chrono" else None,
+            **info,
         }
+
+    def _mission_question(self, s: Session) -> Question | None:
+        """Question principale suivante de l'étape, ou question de relance (un niveau plus facile)."""
+        assert s.race is not None and s.etape is not None
+        metier, mission, etape = campaigns.find_etape(s.etape)  # type: ignore[misc]
+        s.is_relance = s.race.in_relance
+        if s.is_relance:
+            pool = [q for q in mission.relance if q not in s.relance_used] or mission.relance
+            sit = metier.situations[self.rng.choice(pool)]
+            s.relance_used.add(sit.id)
+            level = max(MIN_LEVEL, self.repo.get_skill_state(s.profile_id, sit.skill).level - 1)
+        elif s.race.position < s.race.length:
+            sit = metier.situations[etape.questions[s.race.position]]
+            level = self.repo.get_skill_state(s.profile_id, sit.skill).level
+        else:
+            return None
+        return instantiate_near(sit, level, self.rng)
 
     def next_question(self, sid: str) -> dict[str, Any]:
         s = self._get(sid)
@@ -135,6 +177,11 @@ class SessionService:
                 s.question = pick_question(skill, level, self.rng, recent)
             if s.question.template:
                 self.repo.remember_template(s.profile_id, s.question.template)
+        elif s.mode == "mission":
+            q = self._mission_question(s)
+            if q is None:
+                return {"done": True, "summary": self.finish(sid)}
+            s.question = q
         else:  # review
             pending = self.repo.open_mistakes(s.profile_id, 50)
             # on ne repose pas tout de suite une question ratée dans cette session
@@ -144,13 +191,16 @@ class SessionService:
             s.mistake_id, s.question = pending[0]
 
         s.question_started = time.monotonic()
-        return {
+        out = {
             "done": False,
             "question": s.question.public(with_hints=s.mode != "chrono"),
             "index": s.answered + 1,
             "remainingMs": self._remaining_ms(s),
             "stats": self._stats(s),
         }
+        if s.race:
+            out.update(relance=s.is_relance, race=s.race.public())
+        return out
 
     def answer(self, sid: str, question_id: str, raw_answer: Any, hints_used: int = 0) -> dict[str, Any]:
         s = self._get(sid)
@@ -173,7 +223,8 @@ class SessionService:
         else:
             s.streak = 0
 
-        if s.mode == "training":
+        if s.mode in ("training", "mission"):
+            # en mission aussi, chaque réponse fait progresser la notion et alimente le cahier d'erreurs
             state = self.repo.get_skill_state(s.profile_id, q.skill)
             t = apply_answer(state, correct)
             self.repo.save_skill_state(s.profile_id, q.skill, state)
@@ -198,6 +249,9 @@ class SessionService:
             expected=q.expected_label(), unit=None if q.choices else q.unit, explanation=q.explanation,
             xpGained=gained, elapsedMs=elapsed_ms, remainingMs=self._remaining_ms(s), stats=self._stats(s),
         )
+        if s.race:
+            s.race.answer(correct)  # la course ne dépend que de la justesse, jamais du temps
+            result.update(relance=s.is_relance, race=s.race.public())
         return result
 
     def finish(self, sid: str) -> dict[str, Any]:
@@ -209,9 +263,30 @@ class SessionService:
         if s.mode == "chrono":
             new_record = self.repo.update_chrono_best(s.profile_id, s.correct)
         self.repo.update_best_streak(s.profile_id, s.best_streak)
-        self.repo.add_activity(s.profile_id, s.mode, s.skill, s.answered, s.correct, s.correct)
+        self.repo.add_activity(s.profile_id, s.mode, s.etape or s.skill, s.answered, s.correct, s.correct)
         s.summary = {**self._stats(s), "mode": s.mode, "newRecord": new_record}
+        if s.race and s.etape:
+            # une étape abandonnée en route n'est pas enregistrée et ne débloque rien
+            arrived = s.race.arrived
+            if arrived:
+                new_record = self.repo.save_etape_result(s.profile_id, s.etape, s.race.stars())
+            s.summary.update(
+                newRecord=arrived and new_record, etape=s.etape, arrived=arrived,
+                stars=s.race.stars() if arrived else 0, penalties=s.race.penalties,
+                next=self._next_etape(s.profile_id, s.etape) if arrived else None,
+            )
         return s.summary
+
+    def _next_etape(self, pid: int, key: str) -> str | None:
+        """Étape suivante du métier si elle est maintenant ouverte (pour enchaîner directement)."""
+        found = campaigns.find_etape(key)
+        if not found:
+            return None
+        order = [e.key for _, e in found[0].etapes()]
+        i = order.index(key)
+        if i + 1 < len(order) and campaigns.is_unlocked(order[i + 1], self.repo.mission_stars(pid)):
+            return order[i + 1]
+        return None
 
     @staticmethod
     def _stats(s: Session) -> dict[str, Any]:

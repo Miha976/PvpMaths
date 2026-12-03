@@ -37,6 +37,7 @@ import operator
 import random
 import string
 import tomllib
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
@@ -290,28 +291,40 @@ def instantiate(sit: Situation, level: int, rng: random.Random, max_tries: int =
 # --------------------------------------------------------------------------- #
 # Chargement
 # --------------------------------------------------------------------------- #
+def parse_situations(entries: list[dict[str, Any]], default_theme: str, source: str,
+                     themes: Iterable[str], seen: set[str] | None = None) -> list[Situation]:
+    """Valide des blocs `[[q]]`. Sert à la banque « vraie vie » et aux fichiers des métiers."""
+    seen = set() if seen is None else seen
+    themes = set(themes)
+    situations: list[Situation] = []
+    for raw in entries:
+        raw = dict(raw)
+        raw.setdefault("theme", default_theme)
+        try:
+            sit = Situation(**raw)
+        except TypeError as e:
+            raise BankError(f"{raw.get('id', '?')} ({source}) : {e}") from None
+        if sit.id in seen:
+            raise BankError(f"identifiant en double : {sit.id} ({source})")
+        if sit.skill not in SKILLS:
+            raise BankError(f"{sit.id} : notion inconnue {sit.skill}")
+        if sit.theme not in themes:
+            raise BankError(f"{sit.id} : thème inconnu {sit.theme}")
+        if (sit.answer is None) == (sit.choices is None):
+            raise BankError(f"{sit.id} : il faut soit `answer`, soit `choices`")
+        if not sit.levels or not all(MIN_LEVEL <= lv <= MAX_LEVEL for lv in sit.levels):
+            raise BankError(f"{sit.id} : niveaux invalides")
+        seen.add(sit.id)
+        situations.append(sit)
+    return situations
+
+
 def load_bank(directory: Path = SITUATIONS_DIR) -> list[Situation]:
     situations: list[Situation] = []
     seen: set[str] = set()
     for path in sorted(directory.glob("*.toml")):
         data = tomllib.loads(path.read_text(encoding="utf-8"))
-        default_theme = data.get("theme", path.stem)
-        for raw in data.get("q", []):
-            raw = dict(raw)
-            raw.setdefault("theme", default_theme)
-            sit = Situation(**raw)
-            if sit.id in seen:
-                raise BankError(f"identifiant en double : {sit.id} ({path.name})")
-            if sit.skill not in SKILLS:
-                raise BankError(f"{sit.id} : notion inconnue {sit.skill}")
-            if sit.theme not in THEMES:
-                raise BankError(f"{sit.id} : thème inconnu {sit.theme}")
-            if (sit.answer is None) == (sit.choices is None):
-                raise BankError(f"{sit.id} : il faut soit `answer`, soit `choices`")
-            if not all(MIN_LEVEL <= lv <= MAX_LEVEL for lv in sit.levels):
-                raise BankError(f"{sit.id} : niveaux invalides")
-            seen.add(sit.id)
-            situations.append(sit)
+        situations += parse_situations(data.get("q", []), data.get("theme", path.stem), path.name, THEMES, seen)
     return situations
 
 

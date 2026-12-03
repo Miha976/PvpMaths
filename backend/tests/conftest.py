@@ -22,7 +22,7 @@ def _reset_postgres(url):
     import psycopg
 
     with psycopg.connect(url, autocommit=True) as conn:
-        conn.execute("DROP TABLE IF EXISTS activity, mistakes, skill_progress, profiles CASCADE")
+        conn.execute("DROP TABLE IF EXISTS mission_progress, activity, mistakes, skill_progress, profiles CASCADE")
 
 
 @pytest.fixture(params=CONFIGS)

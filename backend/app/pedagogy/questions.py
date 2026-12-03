@@ -16,7 +16,7 @@ def _fresh(candidates: list[bank.Situation], recent: set[str]) -> list[bank.Situ
     return [s for s in candidates if s.id not in recent]
 
 
-def _instantiate_near(sit: bank.Situation, level: int, rng: random.Random) -> Question:
+def instantiate_near(sit: bank.Situation, level: int, rng: random.Random) -> Question:
     lv = level if level in sit.levels else min(sit.levels, key=lambda x: abs(x - level))
     return bank.instantiate(sit, lv, rng)
 
@@ -69,11 +69,11 @@ def pick_question(skill: str, level: int, rng: random.Random, recent: Iterable[s
         sit = _choose_situation(skill_filter, level, recent, theme, rng, level_of, last_theme)
         if sit is not None:
             target = level_of(sit.skill) if level_of else level
-            return _instantiate_near(sit, target, rng)
+            return instantiate_near(sit, target, rng)
     if has_classic:
         q = generate_classic(skill_filter, level, rng)
         assert q is not None
         return q
     sit = _choose_situation(skill_filter, level, recent, None, rng)
     assert sit is not None, f"aucune question pour {skill}"
-    return _instantiate_near(sit, level, rng)
+    return instantiate_near(sit, level, rng)
