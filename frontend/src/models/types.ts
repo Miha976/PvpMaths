@@ -103,6 +103,9 @@ export interface NextResponse {
   remainingMs?: number | null;
   stats?: SessionStats;
   summary?: SessionSummary;
+  /** Mode mission : état de la traversée, et question de relance (quand on a été rattrapé). */
+  race?: RaceState;
+  relance?: boolean;
 }
 
 export interface AnswerResult {
@@ -120,11 +123,95 @@ export interface AnswerResult {
   starGained?: boolean;
   level?: number;
   mastered?: number;
+  race?: RaceState;
+  relance?: boolean;
 }
 
 export interface SessionSummary extends SessionStats {
-  mode: PracticeMode;
+  mode: PracticeMode | 'mission';
   newRecord: boolean;
+  // mode mission
+  etape?: string;
+  arrived?: boolean;
+  stars?: number;
+  penalties?: number;
+  /** Étape suivante du métier, si elle vient d'être débloquée. */
+  next?: string | null;
+}
+
+// ---------------------------------------------------------- missions métiers
+export type Boat = 'barque' | 'voilier' | 'hors-bord';
+export type Decor = 'lac' | 'usine';
+
+export interface Poursuivant {
+  nom: string;
+  icone: string;
+  texte: string;
+}
+
+/** Traversée calculée par le serveur ; le client ne fait que l'animer. */
+export interface RaceState {
+  length: number;
+  position: number;
+  /** null : encore sur le quai, la première réponse décide du bateau. */
+  boat: Boat | null;
+  gap: number;
+  maxGap: number;
+  phase: 'traversee' | 'relance' | 'arrivee';
+  relanceLeft: number;
+  penalties: number;
+  stars: number;
+  /** "embarque:hors-bord", "bateau:voilier", "rattrape", "echappe", "arrivee" */
+  events: string[];
+}
+
+export interface EtapeCard {
+  key: string;
+  id: string;
+  titre: string;
+  questions: number;
+  stars: number;
+  unlocked: boolean;
+}
+
+export interface MissionCard {
+  id: string;
+  titre: string;
+  decor: Decor;
+  poursuivant: Poursuivant;
+  etapes: EtapeCard[];
+  unlocked: boolean;
+  completed: boolean;
+  stars: number;
+  maxStars: number;
+}
+
+export interface Metier {
+  key: string;
+  titre: string;
+  icone: string;
+  description: string;
+  missions: MissionCard[];
+}
+
+export interface MissionInfo {
+  metier: string;
+  metierTitre: string;
+  metierIcone: string;
+  mission: string;
+  missionTitre: string;
+  etape: string;
+  etapeTitre: string;
+  contexte: string;
+  decor: Decor;
+  poursuivant: Poursuivant;
+}
+
+export interface MissionStart {
+  sessionId: string;
+  total: number;
+  mission: MissionInfo;
+  race: RaceState;
 }
 
 export interface Mistake {

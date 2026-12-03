@@ -74,7 +74,7 @@ n'est pas remplie. Les tests génèrent 150 questions par situation et par nivea
 - que l'énoncé varie ;
 - l'accord de « 1 » avec un nom au pluriel, qui ne doit pas donner « 1 places ».
 
-### Missions métiers (en cours : serveur prêt, écran à venir)
+### Missions métiers
 
 L'enfant se met dans la peau d'un métier, par exemple développeur·se d'applications. Chaque métier propose des
 missions (« Coder une application pour une école »), découpées en étapes (« Répondre à la demande du client »).
@@ -96,6 +96,12 @@ Ces situations ne sortent pas dans le mode « vraie vie », car leurs énoncés 
 API : `GET /api/metiers`, `GET /api/profiles/<id>/metiers` (avec étoiles et déblocages), puis
 `POST /api/sessions` avec `{"mode": "mission", "etape": "developpeur/appli-ecole/demande-client"}`.
 Les réponses de `next` et `answer` contiennent l'état de la course (`race` : bateau, écart, phase, événements à animer).
+
+À l'écran (`MetiersScreen`, `MissionScreen`, `LakeScene`), le lac est dessiné en SVG, sans bibliothèque 3D : on le voit
+depuis l'avant du bateau, avec la rive d'arrivée à l'horizon, une porte de bouées par question qui se rapproche à chaque
+réponse, et un rétroviseur où le poursuivant grossit quand il se rapproche. La question s'affiche sur un panneau flottant,
+en gros caractères, au-dessus du pavé numérique. Les animations sont coupées si l'appareil demande moins de mouvements,
+et chaque événement de la course est aussi annoncé en texte.
 
 ### Modes de jeu
 
@@ -126,6 +132,8 @@ pvpmaths/
 │   │   │   ├── bank.py          moteur de la banque de situations (TOML, calcul exact)
 │   │   │   ├── situations/      154 situations de la vie courante, 12 thèmes
 │   │   │   ├── questions.py     choix de la question suivante, sans répétition
+│   │   │   ├── campaigns.py     missions métiers (metiers/*.toml), déblocage des étapes
+│   │   │   ├── race.py          traversée du lac : bateau, poursuivant, relance
 │   │   │   └── adaptive.py      règles de montée et de descente de niveau, XP
 │   │   ├── realtime/
 │   │   │   ├── rooms.py         état des duels en mémoire (salles, scores, chrono)

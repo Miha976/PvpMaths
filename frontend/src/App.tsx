@@ -2,6 +2,8 @@ import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from './viewmodels/AppViewModel';
 import { DuelScreen } from './views/screens/DuelScreen';
 import { HomeScreen } from './views/screens/HomeScreen';
+import { MetiersScreen } from './views/screens/MetiersScreen';
+import { MissionScreen } from './views/screens/MissionScreen';
 import { PracticeScreen } from './views/screens/PracticeScreen';
 import { ProfilesScreen } from './views/screens/ProfilesScreen';
 import { ProgressScreen } from './views/screens/ProgressScreen';
@@ -52,6 +54,8 @@ function Router() {
           <Route path="/" element={<HomeScreen />} />
           <Route path="/practice/:mode/:skill?" element={<PracticeScreen />} />
           <Route path="/duel/:code?" element={<DuelScreen />} />
+          <Route path="/metiers" element={<MetiersScreen />} />
+          <Route path="/mission/:metier/:mission/:etape" element={<MissionScreen />} />
           <Route path="/progress" element={<ProgressScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </>

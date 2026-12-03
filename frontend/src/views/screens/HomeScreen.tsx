@@ -48,6 +48,18 @@ export function HomeScreen() {
         <section className="flex flex-col gap-4">
           <button
             type="button"
+            onClick={() => navigate('/metiers')}
+            className="sheet flex items-center gap-4 bg-ok-light p-5 text-left active:translate-y-1"
+          >
+            <span className="text-4xl" aria-hidden>🚤</span>
+            <span className="flex flex-col">
+              <span className="font-display text-2xl font-extrabold leading-tight">Missions métiers</span>
+              <span className="text-base">Glisse-toi dans la peau d’un métier et traverse le lac sans te faire rattraper !</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => navigate('/practice/training/auto')}
             className="sheet flex flex-col items-start gap-2 bg-pen p-6 text-left text-white active:translate-y-1"
           >

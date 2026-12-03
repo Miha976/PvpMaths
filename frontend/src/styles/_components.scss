@@ -134,3 +134,53 @@
   from { opacity: 0; transform: translateY(6px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
+
+// ------------------------------------------------------------ missions : le lac
+// Seul endroit animé en continu de l'app : c'est le décor du jeu d'aventure.
+.lake {
+  @apply relative w-full overflow-hidden rounded-note border-2 border-ink bg-pen-light;
+  box-shadow: 0 4px 0 0 $ink;
+  height: clamp(160px, 30vh, 340px);
+
+  svg { @apply block h-full w-full; }
+
+  .lake-buoy, .lake-destination {
+    transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .lake-gate { transition: opacity 0.6s ease; }
+  .lake-waves { animation: lake-waves var(--wave-speed, 2s) ease-in-out infinite alternate; }
+  .lake-clouds { animation: lake-clouds 18s ease-in-out infinite alternate; }
+  .lake-bow { animation: lake-bob 1.6s ease-in-out infinite alternate; }
+  .lake-spray { animation: lake-spray var(--wave-speed, 2s) ease-in-out infinite alternate; }
+  .lake-rival-side { animation: lake-rival-in 0.6s ease-out both; }
+  .lake-mirror-alert { animation: lake-blink 0.8s steps(2) infinite; }
+
+  &.is-caught { border-color: $redpen; }
+}
+
+@keyframes lake-waves { to { transform: translate(-8px, 5px); } }
+@keyframes lake-clouds { to { transform: translateX(24px); } }
+@keyframes lake-bob { to { transform: translateY(3px) rotate(0.4deg); } }
+@keyframes lake-spray { to { opacity: 0.3; transform: translateY(2px); } }
+@keyframes lake-rival-in { from { transform: translateX(120px); } }
+@keyframes lake-blink { 50% { opacity: 0.4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lake * { animation: none !important; transition: none !important; }
+}
+
+// panneau flottant : la question posée sur l'eau, au bas de la scène
+.panneau {
+  @apply relative z-10 mx-2 -mt-3 rounded-note border-2 border-ink bg-white sm:mx-6;
+  box-shadow: 0 4px 0 0 $ink;
+  border-top: 10px solid #B9773A;
+}
+
+// annonce d'un événement de course (bateau, rattrapage…)
+.lake-announce {
+  @apply absolute inset-x-3 top-[21%] z-10 rounded-xl border-2 border-ink px-3 py-2 text-center font-bold;
+  box-shadow: 0 3px 0 0 $ink;
+  &.tone-good { @apply bg-ok-light; }
+  &.tone-bad { @apply bg-redpen-light; }
+  &.tone-info { @apply bg-marker-soft; }
+}
