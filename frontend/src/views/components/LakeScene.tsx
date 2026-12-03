@@ -21,7 +21,7 @@ function project(d: number) {
 
 const SPEED_S: Record<Boat, number> = { barque: 2.4, voilier: 1.4, 'hors-bord': 0.7 };
 
-export function LakeScene({ race, decor, rival }: { race: RaceState; decor: Decor; rival: Poursuivant }) {
+export function LakeScene({ race, decor, rival, compact = false }: { race: RaceState; decor: Decor; rival: Poursuivant; compact?: boolean }) {
   const caught = race.phase === 'relance';
   const arrived = race.phase === 'arrivee';
   const closeness = 1 - Math.min(race.gap, race.maxGap) / race.maxGap; // 0 : loin, 1 : collé
@@ -29,7 +29,7 @@ export function LakeScene({ race, decor, rival }: { race: RaceState; decor: Deco
   const gates = Array.from({ length: race.length }, (_, i) => i + 1);
 
   return (
-    <div className={`lake ${caught ? 'is-caught' : ''}`} style={{ ['--wave-speed' as string]: `${waveSpeed}s` }}>
+    <div className={`lake ${caught ? 'is-caught' : ''} ${compact ? 'is-compact' : ''}`} style={{ ['--wave-speed' as string]: `${waveSpeed}s` }}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label={sceneLabel(race, rival)}>
         <defs>
           <linearGradient id="lake-sky" x1="0" y1="0" x2="0" y2="1">

@@ -1,0 +1,260 @@
+metier = "entraineur"
+titre = "Entraîneur·e sportif·ve"
+icone = "🏅"
+description = "Préparer les sportifs, organiser les entraînements et les mener jusqu'à la victoire."
+
+# =========================================================================== #
+# Mission 1 : le tournoi d'aviron du lac
+# =========================================================================== #
+[[mission]]
+id = "tournoi-aviron"
+titre = "Préparer l'équipe au tournoi d'aviron"
+decor = "lac"
+poursuivant = { nom = "L'équipe des Requins", icone = "🦈", texte = "L'équipe des Requins, championne l'an dernier, rame juste derrière toi ! Réponds juste pour rester devant." }
+relance = ["entr-relance-plots", "entr-relance-ballons", "entr-relance-gourdes"]
+
+[[mission.etape]]
+id = "programme"
+titre = "Organiser les entraînements"
+contexte = "Ton club d'aviron participe au grand tournoi du lac dans un mois ! Tu prépares le programme : combien de séances, combien de temps, combien de kilomètres à ramer."
+questions = ["entr-seances", "entr-duree-seance", "entr-distance-semaine", "entr-echauffement", "entr-planning"]
+
+[[mission.etape]]
+id = "performances"
+titre = "Mesurer les progrès"
+contexte = "Les rameurs s'entraînent dur ! Tu chronomètres, tu mesures et tu compares leurs résultats pour savoir qui progresse et qui doit encore travailler."
+questions = ["entr-chrono", "entr-progres", "entr-moyenne", "entr-classement", "entr-vitesse"]
+
+[[mission.etape]]
+id = "jour-j"
+titre = "Le jour du tournoi"
+contexte = "C'est le grand jour ! Tu prépares le matériel, les repas des rameurs et les inscriptions. Les Requins sont là aussi… Garde ton calme et calcule juste !"
+questions = ["entr-bateaux", "entr-gourdes-eau", "entr-inscription", "entr-points-tournoi", "entr-podium"]
+
+[[q]]
+id = "entr-seances"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { s = [3, 4, 5], n = [4, 5] }
+calc = { t = "s * n" }
+text = "Ton équipe s'entraîne {s} fois par semaine pendant {n} semaines. Combien de séances d'entraînement y aura-t-il ?"
+answer = "t"
+unit = "séances"
+hints = ["{s} séances chaque semaine, pendant {n} semaines."]
+steps = ["{n} × {s} = {t} séances."]
+
+[[q]]
+id = "entr-duree-seance"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { e = [10, 15, 20], r = [45, 50, 60, 70], s = [10, 15] }
+calc = { t = "e + r + s", t2 = "e + r + s + 15", t3 = "e + r" }
+text = "Une séance commence par {e} minutes d'échauffement, puis {r} minutes d'aviron, et finit par {s} minutes d'étirements. Combien de temps dure la séance ?"
+choices = ["{t:d}", "{t2:d}", "{t3:d}"]
+correct = 0
+hints = ["Additionne les trois durées.", "60 minutes font 1 heure."]
+steps = ["{e} + {r} + {s} = {t} minutes.", "{t} minutes, c'est {t:d}."]
+
+[[q]]
+id = "entr-distance-semaine"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { d = "2.5..6.5 step 0.5", s = [3, 4, 5] }
+calc = { t = "d * s" }
+when = "d != plancher(d)"
+text = "À chaque séance, les rameurs parcourent {d} km sur le lac. Ils font {s} séances cette semaine. Combien de kilomètres rament-ils en tout ?"
+answer = "t"
+unit = "km"
+decimals = 1
+hints = ["Calcule {d} × {s}."]
+steps = ["{d} × {s} = {t} km."]
+
+[[q]]
+id = "entr-echauffement"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { t = "3..6", k = [6, 7, 8, 9] }
+calc = { n = "t * k" }
+text = "Pour l'échauffement, chaque rameur fait {t} tours du ponton, et il y a {k} rameurs. Combien de tours sont faits en tout ?"
+answer = "n"
+unit = "tours"
+hints = ["{t} tours pour chacun des {k} rameurs."]
+steps = ["{k} × {t} = {n} tours."]
+
+[[q]]
+id = "entr-planning"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { s = "3..6", j = "2..6" }
+calc = { sj = "7 * s", t = "7 * s + j" }
+text = "Le tournoi a lieu dans {s} semaines et {j} jours. Dans combien de jours est-ce ?"
+answer = "t"
+unit = "jours"
+hints = ["Une semaine, c'est 7 jours."]
+steps = ["{s} semaines : {s} × 7 = {sj} jours.", "{sj} + {j} = {t} jours."]
+
+[[q]]
+id = "entr-chrono"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { m = "3..6", s = "5..55 step 5" }
+calc = { t = "60 * m + s", ms = "60 * m" }
+text = "Léna a ramé 1 000 m en {m} min {s} s. Combien de secondes cela fait-il en tout ?"
+answer = "t"
+unit = "secondes"
+hints = ["1 minute = 60 secondes.", "Convertis les minutes, puis ajoute les secondes."]
+steps = ["{m} min = {m} × 60 = {ms} s.", "{ms} + {s} = {t} secondes."]
+
+[[q]]
+id = "entr-progres"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "4.2..5.8 step 0.1", g = "0.2..0.9 step 0.1" }
+calc = { b = "a - g" }
+when = "a != plancher(a)"
+text = "Le mois dernier, Malik ramait 500 m en {a} minutes. Aujourd'hui, il met {g} minute de moins. Quel est son nouveau temps ?"
+answer = "b"
+unit = "minutes"
+decimals = 1
+hints = ["C'est une soustraction : {a} − {g}."]
+steps = ["{a} − {g} = {b} minutes."]
+
+[[q]]
+id = "entr-moyenne"
+skill = "problemes"
+levels = [4, 5]
+vars = { a = "8..16", b = "8..16", c = "8..16" }
+calc = { s = "a + b + c", m = "(a + b + c) / 3" }
+when = "(a + b + c) % 3 == 0 and a != b and b != c"
+text = "Sur 3 jours, l'équipe a ramé {a} km, {b} km et {c} km. Combien de kilomètres a-t-elle ramés en moyenne par jour ?"
+answer = "m"
+unit = "km"
+hints = ["La moyenne : on additionne tout, puis on partage en 3.", "Calcule d'abord {a} + {b} + {c}."]
+steps = ["{a} + {b} + {c} = {s} km.", "{s} ÷ 3 = {m} km par jour."]
+
+[[q]]
+id = "entr-classement"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "38.15..39.95 step 0.05", b = "38.15..39.95 step 0.05", c = "38.15..39.95 step 0.05" }
+calc = { m = "min(a, b, c)", mx = "max(a, b, c)", mid = "a + b + c - min(a, b, c) - max(a, b, c)" }
+when = "a != b and b != c and a != c and a * 100 % 5 == 0 and b * 100 % 5 == 0 and c * 100 % 5 == 0"
+text = "Trois rameuses font un sprint de 200 m. Lou met {a:2} s, Ana {b:2} s et Zoé {c:2} s. Quel est le meilleur temps ?"
+choices = ["{m:2} s", "{mid:2} s", "{mx:2} s"]
+correct = 0
+hints = ["Le meilleur temps, c'est le plus petit.", "Compare d'abord les parties entières, puis les dixièmes, puis les centièmes."]
+steps = ["On compare : le plus petit des trois temps est {m:2} s."]
+
+[[q]]
+id = "entr-vitesse"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { d = [2, 3, 4], m = [10, 12, 15], k = [2, 3, 4] }
+calc = { dd = "d * k", t = "m * k" }
+text = "Le bateau parcourt {d} km en {m} minutes. À la même vitesse, combien de minutes lui faut-il pour {dd} km ?"
+answer = "t"
+unit = "minutes"
+hints = ["{dd} km, c'est combien de fois {d} km ?", "Il faut autant de fois plus de temps."]
+steps = ["{dd} ÷ {d} = {k} : c'est {k} fois plus loin.", "{m} × {k} = {t} minutes."]
+
+[[q]]
+id = "entr-bateaux"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "18..60", p = [4, 8] }
+calc = { q = "n // p", r = "n % p", t = "plafond(n / p)" }
+when = "r != 0"
+text = "{n} rameurs du club participent au tournoi. Un bateau accueille {p} rameurs. Combien de bateaux faut-il au minimum ?"
+answer = "t"
+unit = "bateaux"
+hints = ["Divise {n} par {p}.", "Les rameurs qui restent ont aussi besoin d'un bateau."]
+steps = ["{n} ÷ {p} = {q}, reste {r}.", "Ceux qui restent ont besoin d'un bateau de plus : {t} bateaux."]
+
+[[q]]
+id = "entr-gourdes-eau"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { c = [50, 75], n = [8, 12, 16, 20] }
+calc = { tc = "c * n", t = "c * n / 100" }
+text = "Chaque rameur boit une gourde de {c} cL pendant la course. Il y a {n} rameurs. Combien de litres d'eau faut-il prévoir ?"
+answer = "t"
+unit = "L"
+decimals = 1
+hints = ["Calcule d'abord en centilitres.", "100 cL = 1 L."]
+steps = ["{c} × {n} = {tc} cL.", "{tc} cL = {t} L."]
+
+[[q]]
+id = "entr-inscription"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "4.5..8.5 step 0.5", n = "6..15" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "L'inscription au tournoi coûte {p:€} par rameur. Tu inscris {n} rameurs. Combien le club doit-il payer ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} inscriptions à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "entr-points-tournoi"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { v = "3..7", n = "1..4" }
+calc = { pv = "3 * v", t = "3 * v + n" }
+when = "n >= 2"
+text = "Au tournoi, une victoire rapporte 3 points et un match nul 1 point. Ton équipe a {v} victoires et {n} matchs nuls. Combien de points a-t-elle ?"
+answer = "t"
+unit = "points"
+hints = ["Calcule d'abord les points des victoires.", "Puis ajoute les points des matchs nuls."]
+steps = ["Victoires : {v} × 3 = {pv} points.", "Avec les matchs nuls : {pv} + {n} = {t} points."]
+
+[[q]]
+id = "entr-podium"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { a = "380..420", e = "2..9" }
+calc = { b = "a + e", am = "a // 60", asec = "a % 60", bm = "(a + e) // 60", bs = "(a + e) % 60" }
+when = "asec >= 10 and bs >= 10 and am == bm"
+text = "En finale, ton équipe termine en {am} min {asec} s, et les Requins en {bm} min {bs} s. Avec combien de secondes d'avance ton équipe a-t-elle gagné ?"
+answer = "e"
+unit = "secondes"
+hints = ["Les minutes sont les mêmes : compare seulement les secondes."]
+steps = ["{bs} − {asec} = {e} secondes d'avance."]
+
+[[q]]
+id = "entr-relance-plots"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..9" }
+calc = { t = "n * k" }
+text = "Vite, les Requins approchent ! Tu poses {n} rangées de {k} plots. Combien de plots en tout ?"
+answer = "t"
+unit = "plots"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} plots."]
+
+[[q]]
+id = "entr-relance-ballons"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "14..45", b = "12..38" }
+calc = { s = "a + b" }
+text = "Repars vite ! Il y a {a} ballons dans le filet et {b} dans le sac. Combien de ballons en tout ?"
+answer = "s"
+unit = "ballons"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} ballons."]
+
+[[q]]
+id = "entr-relance-gourdes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..85", u = "12..33" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Tu avais {t} gourdes. Les rameurs en prennent {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "gourdes"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} gourdes."]

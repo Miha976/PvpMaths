@@ -12,7 +12,7 @@ export function AnswerDisplay({ value, unit, state = 'idle' }: Props) {
     state === 'correct' ? 'text-ok' : state === 'wrong' ? 'text-redpen line-through decoration-4' : 'text-ink';
   return (
     <div
-      className="flex min-h-[4.5rem] items-end justify-center gap-3 border-b-4 border-ink/80 px-2 pb-1"
+      className="flex min-h-[3.5rem] items-end justify-center gap-3 border-b-4 border-ink/80 px-2 pb-1 sm:min-h-[4.5rem]"
       aria-live="polite"
       aria-label={`Ta réponse : ${value || 'vide'}`}
     >

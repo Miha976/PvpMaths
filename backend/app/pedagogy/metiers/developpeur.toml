@@ -286,3 +286,256 @@ answer = "t"
 unit = "autocollants"
 hints = ["Multiplier par {p}, c'est décaler les chiffres."]
 steps = ["{n} × {p} = {t} autocollants."]
+
+# =========================================================================== #
+# Mission 2 : un jeu vidéo pour le musée des sciences
+# =========================================================================== #
+[[mission]]
+id = "jeu-musee"
+titre = "Créer un jeu pour le musée des sciences"
+decor = "lac"
+poursuivant = { nom = "Le virus Glouton", icone = "👾", texte = "Un virus informatique grignote ton code ! Réponds juste pour le tenir à distance." }
+relance = ["dev-relance-niveaux", "dev-relance-pixels", "dev-relance-joueurs"]
+
+[[mission.etape]]
+id = "inventer-niveaux"
+titre = "Inventer les niveaux"
+contexte = "Le musée des sciences te commande un jeu vidéo pour faire découvrir les planètes aux visiteurs. Tu commences par inventer les niveaux : combien de pièces à ramasser, combien de temps pour jouer, combien de questions à poser."
+questions = ["dev-pieces-niveaux", "dev-temps-jeu", "dev-score-bonus", "dev-vitesse-fusee", "dev-questions-salles"]
+
+[[mission.etape]]
+id = "graphismes"
+titre = "Dessiner les graphismes"
+contexte = "Les niveaux sont prêts ! Place aux dessins : la fusée, les planètes et les étoiles sont faites de petits carrés de couleur, les pixels. Il faut compter, agrandir… et faire tenir le tout dans la mémoire des tablettes."
+questions = ["dev-pixels-fusee", "dev-zoom-planete", "dev-pixels-couleur", "dev-cadre-ecran", "dev-memoire-images"]
+
+[[mission.etape]]
+id = "lancement"
+titre = "Lancer le jeu au musée"
+contexte = "C'est le grand jour : le jeu est installé sur les tablettes du musée ! Tu surveilles les téléchargements, les scores des joueurs et la mise à jour du soir."
+questions = ["dev-telechargements", "dev-ecart-scores", "dev-tablettes-visiteurs", "dev-mise-a-jour", "dev-ventes-jeu"]
+
+[[q]]
+id = "dev-pieces-niveaux"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "4..9", p = "3..9" }
+calc = { t = "n * p" }
+text = "Ton jeu compte {n} niveaux. Dans chaque niveau, le joueur doit ramasser {p} pièces d'or. Combien de pièces y a-t-il dans tout le jeu ?"
+answer = "t"
+unit = "pièces"
+hints = ["{p} pièces par niveau, et {n} niveaux."]
+steps = ["{n} × {p} = {t} pièces."]
+
+[[q]]
+id = "dev-temps-jeu"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { n = "4..8", m = [8, 10, 12, 15, 20] }
+calc = { t = "n * m", t2 = "n * m + 10", t3 = "n * m - 20" }
+when = "n * m > 60"
+text = "Le jeu a {n} niveaux, et chaque niveau dure environ {m} minutes. Combien de temps faut-il pour finir le jeu ?"
+choices = ["{t:d}", "{t2:d}", "{t3:d}"]
+correct = 0
+hints = ["Calcule d'abord le total en minutes.", "60 minutes font 1 heure."]
+steps = ["{n} × {m} = {t} minutes.", "{t} minutes, c'est {t:d}."]
+
+[[q]]
+id = "dev-score-bonus"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { a = "6..15", v = [10, 20, 25, 50], b = [100, 150, 200] }
+calc = { pts = "a * v", t = "a * v + b" }
+text = "Une joueuse ramasse {a} étoiles qui valent {v} points chacune, puis gagne un bonus de {b} points à la fin du niveau. Quel est son score ?"
+answer = "t"
+unit = "points"
+hints = ["Calcule d'abord les points des étoiles.", "Puis ajoute le bonus."]
+steps = ["Étoiles : {a} × {v} = {pts} points.", "Avec le bonus : {pts} + {b} = {t} points."]
+
+[[q]]
+id = "dev-vitesse-fusee"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { v = "1.5..4.5 step 0.5", s = "2..9" }
+calc = { d = "v * s" }
+when = "v != plancher(v)"
+text = "Dans le jeu, la fusée avance de {v} cases par seconde. De combien de cases avance-t-elle en {s} secondes ?"
+answer = "d"
+unit = "cases"
+decimals = 1
+hints = ["C'est une multiplication : {v} × {s}.", "Tu peux calculer {s} fois la partie entière, puis {s} fois 0,5."]
+steps = ["{v} × {s} = {d} cases."]
+
+[[q]]
+id = "dev-questions-salles"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { q = "4..8", s = "5..9", e = "10..25" }
+calc = { t = "q * s", r = "q * s - e" }
+when = "q * s - e >= 5"
+text = "Le jeu pose {q} questions sur les planètes dans chacune des {s} salles du musée. Tu as déjà écrit {e} questions. Combien t'en reste-t-il à écrire ?"
+answer = "r"
+unit = "questions"
+hints = ["Calcule d'abord le nombre total de questions.", "Puis enlève celles qui sont déjà écrites."]
+steps = ["En tout : {q} × {s} = {t} questions.", "Il en reste : {t} − {e} = {r} questions."]
+
+[[q]]
+id = "dev-pixels-fusee"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { l = "6..12", h = "5..9" }
+calc = { t = "l * h" }
+text = "Tu dessines la fusée sur une grille de {l} pixels de large et {h} pixels de haut. Combien de pixels contient la grille ?"
+answer = "t"
+unit = "pixels"
+hints = ["C'est comme l'aire d'un rectangle : largeur × hauteur."]
+steps = ["{l} × {h} = {t} pixels."]
+
+[[q]]
+id = "dev-zoom-planete"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { c = "12..40", k = [2, 3, 4, 5] }
+calc = { t = "c * k" }
+text = "La planète mesure {c} pixels de large. Pour l'écran d'accueil, tu l'agrandis {k} fois. Combien de pixels de large mesure-t-elle maintenant ?"
+answer = "t"
+unit = "pixels"
+hints = ["Agrandir {k} fois, c'est multiplier par {k}."]
+steps = ["{c} × {k} = {t} pixels."]
+
+[[q]]
+id = "dev-pixels-couleur"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "60..240 step 12", d = [3, 4, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Le dessin d'une étoile compte {n} pixels. Les {f}/{d} des pixels sont jaunes. Combien de pixels jaunes y a-t-il ?"
+answer = "r"
+unit = "pixels"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} pixels."]
+
+[[q]]
+id = "dev-cadre-ecran"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { l = "18..30", w = "12..20" }
+calc = { s = "l + w", t = "2 * (l + w)" }
+when = "l > w"
+text = "L'écran de la tablette mesure {l} cm de long et {w} cm de large. Tu dessines un cadre lumineux tout autour. Quelle est la longueur du cadre ?"
+answer = "t"
+unit = "cm"
+hints = ["C'est le périmètre d'un rectangle.", "Périmètre = 2 × (longueur + largeur)."]
+steps = ["{l} + {w} = {s} cm.", "2 × {s} = {t} cm."]
+
+[[q]]
+id = "dev-memoire-images"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "0.5..3.5 step 0.5", n = "4..12" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Chaque image du jeu pèse {p} Mo dans la mémoire de la tablette. Le jeu contient {n} images. Combien de mégaoctets (Mo) occupent-elles en tout ?"
+answer = "t"
+unit = "Mo"
+decimals = 1
+hints = ["C'est une multiplication : {p} × {n}."]
+steps = ["{p} × {n} = {t} Mo."]
+
+[[q]]
+id = "dev-telechargements"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = { 1 = "20..60", 3 = "120..480" }, b = { 1 = "20..60", 3 = "120..480" }, c = { 1 = "10..40", 3 = "100..300" } }
+calc = { t = "a + b + c" }
+text = "Le jeu a été téléchargé {a} fois lundi, {b} fois mardi et {c} fois mercredi. Combien de téléchargements en tout ?"
+answer = "t"
+unit = "téléchargements"
+hints = ["Additionne les trois nombres, deux par deux."]
+steps = ["{a} + {b} + {c} = {t} téléchargements."]
+
+[[q]]
+id = "dev-ecart-scores"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "1200..4800 step 50", b = "600..3000 step 25" }
+calc = { r = "a - b" }
+when = "a - b >= 150"
+text = "Au tableau des records, Inès a {a} points et Noé {b} points. Combien de points Noé doit-il encore gagner pour rattraper Inès ?"
+answer = "r"
+unit = "points"
+hints = ["C'est l'écart entre les deux scores : une soustraction."]
+steps = ["{a} − {b} = {r} points."]
+
+[[q]]
+id = "dev-tablettes-visiteurs"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { r = [3, 4, 5, 6], t = "4..12" }
+calc = { n = "r * t" }
+text = "Le musée prévoit une tablette pour {r} visiteurs. Ce matin, {n} visiteurs veulent jouer en même temps. Combien de tablettes faut-il ?"
+answer = "t"
+unit = "tablettes"
+hints = ["Combien de groupes de {r} peut-on faire avec {n} visiteurs ?"]
+steps = ["{n} ÷ {r} = {t} tablettes."]
+
+[[q]]
+id = "dev-mise-a-jour"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "1080..1260 step 15", d = [25, 35, 40, 45, 50, 55] }
+calc = { f = "o + d", f2 = "o + d + 10", f3 = "o + d - 15" }
+text = "La mise à jour du jeu commence à {o:h} et dure {d} minutes. À quelle heure sera-t-elle finie ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "Attention : 60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "dev-ventes-jeu"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { p = [2, 3, 4, 5, 6], n = "15..60" }
+calc = { t = "p * n" }
+text = "La boutique du musée vend le jeu {p:€} pour la maison. Aujourd'hui, {n} familles l'ont acheté. Combien la boutique a-t-elle gagné ?"
+answer = "t"
+unit = "€"
+hints = ["{n} familles, et {p:€} chacune."]
+steps = ["{n} × {p} = {t:€}."]
+
+[[q]]
+id = "dev-relance-niveaux"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..9" }
+calc = { t = "n * k" }
+text = "Vite, chasse le virus ! Tu répares {n} niveaux, et chaque niveau a {k} portes. Combien de portes en tout ?"
+answer = "t"
+unit = "portes"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} portes."]
+
+[[q]]
+id = "dev-relance-pixels"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..95", u = "12..35" }
+calc = { r = "t - u" }
+text = "Le virus a mangé {u} pixels sur les {t} de ton dessin. Combien de pixels reste-t-il ?"
+answer = "r"
+unit = "pixels"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} pixels."]
+
+[[q]]
+id = "dev-relance-joueurs"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "25..70", b = "15..60" }
+calc = { s = "a + b" }
+text = "Repars vite ! {a} enfants et {b} adultes ont essayé le jeu. Combien de joueurs en tout ?"
+answer = "s"
+unit = "joueurs"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} joueurs."]

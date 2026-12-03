@@ -68,7 +68,8 @@
   .key {
     @apply flex items-center justify-center rounded-[0.9rem] border-2 border-ink bg-white font-display text-2xl font-bold text-ink select-none;
     box-shadow: 0 3px 0 0 $ink;
-    height: clamp(3.4rem, 8.5vh, 4.4rem);
+    // 48 px minimum (au-dessus des 44 px conseillés au toucher) : le pavé tient sur un petit téléphone
+    height: clamp(3rem, 7.2vh, 4.4rem);
     touch-action: manipulation;
     &:active:not(:disabled) {
       transform: translateY(3px);
@@ -156,6 +157,8 @@
   .lake-mirror-alert { animation: lake-blink 0.8s steps(2) infinite; }
 
   &.is-caught { border-color: $redpen; }
+  // téléphone : scène plus basse, pour garder la question et le bouton à l'écran
+  &.is-compact { height: clamp(130px, 21vh, 190px); }
 }
 
 @keyframes lake-waves { to { transform: translate(-8px, 5px); } }
@@ -178,9 +181,34 @@
 
 // annonce d'un événement de course (bateau, rattrapage…)
 .lake-announce {
-  @apply absolute inset-x-3 top-[21%] z-10 rounded-xl border-2 border-ink px-3 py-2 text-center font-bold;
+  @apply absolute inset-x-3 top-[21%] z-10 rounded-xl border-2 border-ink px-3 py-1.5 text-center text-sm font-bold sm:py-2 sm:text-base;
   box-shadow: 0 3px 0 0 $ink;
   &.tone-good { @apply bg-ok-light; }
   &.tone-bad { @apply bg-redpen-light; }
   &.tone-info { @apply bg-marker-soft; }
+}
+
+// barre d'action : sur téléphone, le bouton principal reste visible en bas de l'écran
+// (fixée en bas de l'écran ; `.action-dock-space` réserve sa place à la fin du contenu)
+.action-dock {
+  @apply fixed inset-x-0 bottom-0 z-20 px-4 pt-6 sm:px-6 lg:static lg:p-0;
+  background: linear-gradient(to bottom, rgba($paper, 0), $paper 35%);
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  @media (min-width: 1024px) {
+    background: none;
+    padding-bottom: 0;
+  }
+}
+
+// bande de course compacte (téléphone, pendant la question)
+.race-strip {
+  @apply flex items-center gap-3 rounded-note border-2 border-ink bg-pen-light px-3 py-2 text-sm font-bold;
+  .track {
+    @apply relative h-2.5 flex-1 overflow-hidden rounded-full border-2 border-ink bg-white;
+    > span { @apply absolute inset-y-0 left-0 bg-pen; transition: width 0.6s ease; }
+  }
+  &.is-caught { @apply border-redpen bg-redpen-light text-redpen; }
+}
+.action-dock-space {
+  @apply h-24 lg:hidden;
 }

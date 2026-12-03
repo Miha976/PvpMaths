@@ -80,14 +80,23 @@ L'enfant se met dans la peau d'un métier, par exemple développeur·se d'applic
 missions (« Coder une application pour une école »), découpées en étapes (« Répondre à la demande du client »).
 Chaque étape commence par un texte de contexte, puis enchaîne des questions liées au métier.
 
-| Métier | Mission | Poursuivant | Notions surtout travaillées |
-|---|---|---|---|
-| 📐 Architecte | Construire une cabane pour le centre de loisirs | l'orage | échelles, aires, périmètres, conversions, prix |
-| 💻 Développeur·se d'applications | Coder une application pour une école | un studio concurrent | problèmes, fractions, mesures, pourcentages |
-| 🏭 Ingénieur·e de production (décor usine) | Lancer la production des œufs de Pâques | une chocolaterie rivale | proportionnalité, cadences, durées, division avec reste |
-| 🩺 Vétérinaire | Soigner les animaux du refuge | la nuit qui tombe | doses selon le poids, masses, horaires, décimaux |
+10 métiers, 14 missions :
 
-Chaque mission compte 3 étapes de 5 questions, plus 4 questions de relance, soit 76 situations en tout.
+| Métier | Missions | Poursuivants | Notions surtout travaillées |
+|---|---|---|---|
+| 🚜 Agriculteur·rice | Cultiver les légumes du marché | la grêle | aires, périmètres, fractions, prix au kilo, pourcentages |
+| 📐 Architecte | Construire une cabane pour le centre de loisirs · Rénover la bibliothèque du quartier | l'orage · un cabinet concurrent | échelles, aires, périmètres, conversions, division avec reste |
+| 🥖 Boulanger·ère | Réussir la grande fournée du dimanche | le lever du soleil | recettes, conversions g/kg, monnaie, fractions d'un gâteau |
+| 👩‍🍳 Cuisinier·ère | Préparer le banquet de la fête du village | l'heure du repas | proportionnalité, budget, horaires de cuisson |
+| 💻 Développeur·se d'applications | Coder une application pour une école · Créer un jeu pour le musée des sciences | un studio concurrent · un virus | problèmes, pixels, fractions, mesures, pourcentages |
+| 🏅 Entraîneur·e sportif·ve | Préparer l'équipe au tournoi d'aviron | l'équipe des Requins | durées, chronos, comparaison de décimaux, moyenne |
+| 🏭 Ingénieur·e de production (décor usine) | Lancer la production des œufs de Pâques · Fabriquer des vélos pour la ville | une chocolaterie rivale · le camion de livraison | cadences, durées, division avec reste, bénéfice |
+| 🚒 Pompier·ère | Protéger la forêt du feu | le feu de forêt | débits, vitesses, grandes quantités, durées |
+| 🧵 Styliste (décor usine) | Créer les tenues de la chorale | le concert du soir | métrage de tissu, échelles, conversions cm/m |
+| 🩺 Vétérinaire | Soigner les animaux du refuge · Soigner les animaux de la ferme | la nuit · la rivière en crue | doses, masses, horaires, dates, décimaux |
+
+Chaque mission compte 3 étapes de 5 questions, plus 3 ou 4 questions de relance, soit 256 situations en tout.
+Les missions d'un métier se débloquent l'une après l'autre.
 
 Chaque étape est une **traversée de lac**, calculée par le serveur (`pedagogy/race.py`) :
 
@@ -111,6 +120,10 @@ depuis l'avant du bateau, avec la rive d'arrivée à l'horizon, une porte de bou
 réponse, et un rétroviseur où le poursuivant grossit quand il se rapproche. La question s'affiche sur un panneau flottant,
 en gros caractères, au-dessus du pavé numérique. Les animations sont coupées si l'appareil demande moins de mouvements,
 et chaque événement de la course est aussi annoncé en texte.
+
+Sur téléphone, l'écran montre une chose à la fois. Pendant la question, le lac se réduit à une bande d'état
+(bateau, avance, progression) pour laisser la place à l'énoncé et au pavé. Après la réponse, la scène revient,
+avec le bouton « Continuer » fixé en bas. La carte des métiers devient une liste où un seul métier est ouvert à la fois.
 
 ### Modes de jeu
 

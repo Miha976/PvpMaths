@@ -59,19 +59,25 @@ function VisualView({ visual }: { visual: Visual }) {
 }
 
 /** Énoncé : les calculs courts en très grand et surlignés, les problèmes en texte lisible. */
-export function QuestionView({ question }: { question: Question }) {
+export function QuestionView({ question, size = 'normal' }: { question: Question; size?: 'normal' | 'compact' | 'muted' }) {
   // énoncé en phrase (problème, consigne) ou calcul pur (affiché en grand)
   const isWordy = /[a-zà-ÿ]{3,}/i.test(question.prompt);
   const theme = question.theme ? THEMES[question.theme] : null;
+  // compact : téléphone, pour laisser la place au pavé ; muted : rappel discret pendant la correction
+  const wordy = {
+    normal: 'text-xl font-bold text-ink sm:text-2xl',
+    compact: 'text-lg font-bold text-ink sm:text-xl',
+    muted: 'text-base text-ink-soft',
+  }[size];
   return (
-    <div className="flex flex-col items-center gap-5 text-center">
-      {theme && (
+    <div className={`flex flex-col items-center text-center ${size === 'normal' ? 'gap-5' : 'gap-3'}`}>
+      {theme && size === 'normal' && (
         <span className="tag bg-marker-soft text-ink">
           <span aria-hidden>{theme.icon}</span> {theme.label}
         </span>
       )}
       {isWordy ? (
-        <p className="max-w-[34ch] font-body text-xl font-bold leading-snug text-ink sm:text-2xl">{question.prompt}</p>
+        <p className={`max-w-[34ch] font-body leading-snug ${wordy}`}>{question.prompt}</p>
       ) : (
         <p className="font-display text-4xl font-extrabold tabular-nums sm:text-5xl">
           <span className="marker">{question.prompt}</span>

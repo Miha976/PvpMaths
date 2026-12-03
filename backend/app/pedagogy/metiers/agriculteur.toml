@@ -1,0 +1,259 @@
+metier = "agriculteur"
+titre = "Agriculteur·rice"
+icone = "🚜"
+description = "Cultiver les champs, récolter les fruits et les légumes, et nourrir toute la région."
+
+# =========================================================================== #
+# Mission 1 : les légumes du marché
+# =========================================================================== #
+[[mission]]
+id = "potager"
+titre = "Cultiver les légumes du marché"
+decor = "lac"
+poursuivant = { nom = "La grêle", icone = "🌨️", texte = "La météo annonce de la grêle : il faut récolter avant qu'elle abîme tout ! Réponds juste pour garder ton avance sur les nuages." }
+relance = ["agri-relance-carottes", "agri-relance-poules", "agri-relance-paniers"]
+
+[[mission.etape]]
+id = "semer"
+titre = "Préparer et semer"
+contexte = "Le printemps arrive à la ferme du Lac ! Tu prépares tes champs : mesurer les parcelles, tracer les rangs, compter les graines… Tout doit être prêt pour les semis."
+questions = ["agri-parcelle-aire", "agri-cloture", "agri-rangs-graines", "agri-sachets", "agri-parcelle-fraction"]
+
+[[mission.etape]]
+id = "arroser"
+titre = "Arroser et faire pousser"
+contexte = "Les graines ont germé ! Maintenant, il faut arroser au bon moment, surveiller la croissance des plants et protéger les cultures pendant tout l'été."
+questions = ["agri-arrosage", "agri-citerne", "agri-croissance", "agri-jours-recolte", "agri-pluie"]
+
+[[mission.etape]]
+id = "marche"
+titre = "Vendre au marché"
+contexte = "C'est la récolte ! Tu remplis les cagettes et tu pars vendre tes légumes au marché du samedi. Il faut fixer les prix, rendre la monnaie et compter la recette de la journée."
+questions = ["agri-cagettes", "agri-prix-kilo", "agri-recette", "agri-panier-client", "agri-invendus"]
+
+[[q]]
+id = "agri-parcelle-aire"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { l = "15..40", w = "8..20" }
+calc = { a = "l * w" }
+when = "l > w"
+text = "La parcelle de tomates est un rectangle de {l} m sur {w} m. Quelle est son aire ?"
+answer = "a"
+unit = "m²"
+hints = ["Aire d'un rectangle : longueur × largeur."]
+steps = ["{l} × {w} = {a} m²."]
+
+[[q]]
+id = "agri-cloture"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "15..40", w = "8..20", p = [2, 3, 4] }
+calc = { tour = "2 * (l + w)", t = "2 * (l + w) - p" }
+when = "l > w"
+text = "Tu poses un grillage autour du potager, qui mesure {l} m sur {w} m, en laissant un portail de {p} m. Quelle longueur de grillage faut-il ?"
+answer = "t"
+unit = "m"
+hints = ["Calcule d'abord le tour complet du potager.", "Puis enlève la largeur du portail."]
+steps = ["Tour du potager : 2 × ({l} + {w}) = {tour} m.", "Sans le portail : {tour} − {p} = {t} m."]
+
+[[q]]
+id = "agri-rangs-graines"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { r = "4..9", g = "5..9" }
+calc = { t = "r * g" }
+text = "Tu traces {r} rangs de salades, et tu plantes {g} graines dans chaque rang. Combien de graines plantes-tu ?"
+answer = "t"
+unit = "graines"
+hints = ["{g} graines par rang, et {r} rangs."]
+steps = ["{r} × {g} = {t} graines."]
+
+[[q]]
+id = "agri-sachets"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "120..480", s = [25, 50, 100] }
+calc = { q = "n // s", r = "n % s", t = "plafond(n / s)" }
+when = "r != 0"
+text = "Tu veux semer {n} graines de carottes. Un sachet en contient {s}. Combien de sachets dois-tu acheter au minimum ?"
+answer = "t"
+unit = "sachets"
+hints = ["Divise {n} par {s}.", "Les graines qui manquent demandent un sachet de plus."]
+steps = ["{n} ÷ {s} = {q}, reste {r}.", "Ce qui reste demande un sachet de plus : {t} sachets."]
+
+[[q]]
+id = "agri-parcelle-fraction"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "120..480 step 24", d = [3, 4, 6, 8], f = "2..7" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Ton champ mesure {n} m². Tu plantes des pommes de terre sur les {f}/{d} du champ. Quelle surface est plantée de pommes de terre ?"
+answer = "r"
+unit = "m²"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part} m².", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} m²."]
+
+[[q]]
+id = "agri-arrosage"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { l = [2, 3, 4, 5], p = "20..60", j = "5..7" }
+calc = { jour = "l * p", t = "l * p * j" }
+text = "Chaque plant de tomate a besoin de {l} litres d'eau par jour. Tu as {p} plants. Combien de litres d'eau faut-il pour {j} jours ?"
+answer = "t"
+unit = "litres"
+hints = ["Calcule d'abord l'eau nécessaire pour un jour."]
+steps = ["Un jour : {l} × {p} = {jour} litres.", "{j} jours : {jour} × {j} = {t} litres."]
+
+[[q]]
+id = "agri-citerne"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { c = [500, 750, 1000], u = "120.5..380.5 step 0.5" }
+calc = { r = "c - u" }
+when = "u != plancher(u)"
+text = "La citerne de pluie contenait {c} litres. Aujourd'hui, tu en as utilisé {u} litres pour arroser. Combien de litres reste-t-il ?"
+answer = "r"
+unit = "litres"
+decimals = 1
+hints = ["C'est une soustraction : {c} − {u}."]
+steps = ["{c} − {u} = {r} litres."]
+
+[[q]]
+id = "agri-croissance"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "12.5..35.5 step 0.5", g = "5.5..15.5 step 0.5" }
+calc = { t = "a + g" }
+when = "a != plancher(a) or g != plancher(g)"
+text = "Lundi, le plant de maïs mesurait {a} cm. En une semaine, il a grandi de {g} cm. Combien mesure-t-il maintenant ?"
+answer = "t"
+unit = "cm"
+decimals = 1
+hints = ["C'est une addition : {a} + {g}.", "Aligne bien les virgules."]
+steps = ["{a} + {g} = {t} cm."]
+
+[[q]]
+id = "agri-jours-recolte"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { s = "6..12", j = "2..6" }
+calc = { sj = "7 * s", t = "7 * s + j" }
+text = "Les courgettes sont prêtes {s} semaines et {j} jours après les semis. Combien de jours faut-il attendre en tout ?"
+answer = "t"
+unit = "jours"
+hints = ["Une semaine, c'est 7 jours."]
+steps = ["{s} semaines : {s} × 7 = {sj} jours.", "{sj} + {j} = {t} jours."]
+
+[[q]]
+id = "agri-pluie"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "12..45", b = "8..38", c = "5..30" }
+calc = { t = "a + b + c" }
+text = "Ton pluviomètre a mesuré {a} mm de pluie en juin, {b} mm en juillet et {c} mm en août. Combien de millimètres de pluie en tout cet été ?"
+answer = "t"
+unit = "mm"
+hints = ["Additionne les trois nombres, deux par deux."]
+steps = ["{a} + {b} + {c} = {t} mm."]
+
+[[q]]
+id = "agri-cagettes"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { k = [5, 6, 8, 10], n = "12..40" }
+calc = { t = "k * n" }
+text = "Tu as récolté {t} kg de tomates. Tu les ranges dans des cagettes de {k} kg. Combien de cagettes remplis-tu ?"
+answer = "n"
+unit = "cagettes"
+hints = ["Combien de fois {k} rentre-t-il dans {t} ?"]
+steps = ["{t} ÷ {k} = {n} cagettes."]
+
+[[q]]
+id = "agri-prix-kilo"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "1.5..4.5 step 0.5", k = "3..9" }
+calc = { t = "p * k" }
+when = "p != plancher(p)"
+text = "Au marché, tu vends les courgettes {p:€} le kilo. Une cliente en achète {k} kg. Combien doit-elle payer ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {k}."]
+steps = ["{k} kg à {p:€} : on calcule {p} × {k}.", "{p} × {k} = {t:€}."]
+
+[[q]]
+id = "agri-recette"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "85..240", b = "60..190", c = "40..150" }
+calc = { t = "a + b + c" }
+text = "Au marché, tu as vendu pour {a:€} de tomates, {b:€} de courgettes et {c:€} de salades. Combien as-tu gagné dans la journée ?"
+answer = "t"
+unit = "€"
+hints = ["Additionne les trois sommes."]
+steps = ["{a} + {b} + {c} = {t:€}."]
+
+[[q]]
+id = "agri-panier-client"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { s = [2, 3], ps = [1, 2], t = [2, 3, 4], pt = [3, 4], b = [20, 50] }
+calc = { cs = "s * ps", ct = "t * pt", tot = "s * ps + t * pt", r = "b - s * ps - t * pt" }
+text = "Un client achète {s} salades à {ps:€} pièce et {t} kg de tomates à {pt:€} le kilo. Il paie avec un billet de {b:€}. Combien lui rends-tu ?"
+answer = "r"
+unit = "€"
+hints = ["Calcule d'abord le prix total des courses.", "Puis enlève-le du billet."]
+steps = ["Salades : {s} × {ps} = {cs:€}. Tomates : {t} × {pt} = {ct:€}.", "Total : {tot:€}. Monnaie : {b} − {tot} = {r:€}."]
+
+[[q]]
+id = "agri-invendus"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [40, 60, 80, 120, 150, 200], p = [10, 20, 25, 50] }
+calc = { np = "n * p", r = "n * p / 100", v = "n - n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Tu as apporté {n} salades au marché. À la fin de la journée, {p} % n'ont pas été vendues. Combien de salades as-tu vendues ?"
+answer = "v"
+unit = "salades"
+hints = ["Calcule d'abord {p} % de {n} : ce sont les invendues.", "Puis enlève-les du total."]
+steps = ["Invendues : {n} × {p} ÷ 100 = {r} salades.", "Vendues : {n} − {r} = {v} salades."]
+
+[[q]]
+id = "agri-relance-carottes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "23..58", b = "14..39" }
+calc = { s = "a + b" }
+text = "Vite, avant la grêle ! Tu arraches {a} carottes, puis encore {b}. Combien de carottes as-tu récoltées ?"
+answer = "s"
+unit = "carottes"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} carottes."]
+
+[[q]]
+id = "agri-relance-poules"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..8" }
+calc = { t = "n * k" }
+text = "Repars vite ! {n} poules pondent chacune {k} œufs cette semaine. Combien d'œufs en tout ?"
+answer = "t"
+unit = "œufs"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} œufs."]
+
+[[q]]
+id = "agri-relance-paniers"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "45..90", u = "12..37" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Tu avais {t} paniers de cerises. Tu en vends {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "paniers"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} paniers."]

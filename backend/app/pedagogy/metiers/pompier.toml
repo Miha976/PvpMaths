@@ -1,0 +1,257 @@
+metier = "pompier"
+titre = "Pompier·ère"
+icone = "🚒"
+description = "Éteindre les incendies, secourir les personnes et protéger la nature."
+
+# =========================================================================== #
+# Mission 1 : le feu de forêt de l'autre rive
+# =========================================================================== #
+[[mission]]
+id = "feu-foret"
+titre = "Protéger la forêt du feu"
+decor = "lac"
+poursuivant = { nom = "Le feu de forêt", icone = "🔥", texte = "Le vent pousse les flammes vers les maisons de l'autre rive ! Réponds juste pour garder ton avance sur le feu." }
+relance = ["pomp-relance-tuyaux", "pomp-relance-casques", "pomp-relance-seaux"]
+
+[[mission.etape]]
+id = "alerte"
+titre = "Partir en intervention"
+contexte = "L'alarme sonne à la caserne : un feu s'est déclaré dans la forêt, de l'autre côté du lac ! Tu prépares l'équipe et les camions. Chaque minute compte."
+questions = ["pomp-equipes", "pomp-camions", "pomp-distance", "pomp-depart", "pomp-reservoir"]
+
+[[mission.etape]]
+id = "eteindre"
+titre = "Combattre le feu"
+contexte = "Sur place, la fumée est épaisse. Tu installes les tuyaux, tu pompes l'eau du lac et tu calcules combien il en faut pour arrêter les flammes."
+questions = ["pomp-tuyaux", "pomp-debit", "pomp-surface-brulee", "pomp-avion", "pomp-pompes"]
+
+[[mission.etape]]
+id = "secours"
+titre = "Mettre les habitants à l'abri"
+contexte = "Le feu recule, mais les habitants doivent s'éloigner le temps de tout vérifier. Tu organises les navettes, les lits du gymnase et les repas."
+questions = ["pomp-navettes", "pomp-lits", "pomp-bouteilles-eau", "pomp-fraction-maisons", "pomp-retour-caserne"]
+
+[[q]]
+id = "pomp-equipes"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { e = "3..9", p = [4, 5, 6] }
+calc = { t = "e * p" }
+text = "Tu envoies {e} équipes de {p} pompiers. Combien de pompiers partent combattre le feu ?"
+answer = "t"
+unit = "pompiers"
+hints = ["{p} pompiers par équipe, et {e} équipes."]
+steps = ["{e} × {p} = {t} pompiers."]
+
+[[q]]
+id = "pomp-camions"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "25..70", c = [6, 8] }
+calc = { q = "n // c", r = "n % c", t = "plafond(n / c)" }
+when = "r != 0"
+text = "{n} pompiers doivent partir. Un camion peut emmener {c} pompiers. Combien de camions faut-il au minimum ?"
+answer = "t"
+unit = "camions"
+hints = ["Divise {n} par {c}.", "Les pompiers qui restent ont aussi besoin d'un camion."]
+steps = ["{n} ÷ {c} = {q}, reste {r}.", "Ceux qui restent ont besoin d'un camion de plus : {t} camions."]
+
+[[q]]
+id = "pomp-distance"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { v = [60, 80, 90], m = [10, 15, 20, 30] }
+calc = { t = "v * m / 60" }
+text = "Le camion roule à {v} km/h, c'est-à-dire {v} km en 60 minutes. Quelle distance parcourt-il en {m} minutes ?"
+answer = "t"
+unit = "km"
+hints = ["{m} minutes, c'est quelle fraction de 60 minutes ?", "Calcule {v} × {m} ÷ 60."]
+steps = ["En {m} minutes, il fait {m}/60 de {v} km.", "{v} × {m} ÷ 60 = {t} km."]
+
+[[q]]
+id = "pomp-depart"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "800..1000 step 1", d = [12, 18, 25, 35, 45] }
+calc = { f = "o + d", f2 = "o + d + 10", f3 = "o + d - 5" }
+when = "o % 5 != 0"
+text = "L'alerte est donnée à {o:h}. Les camions arrivent sur le feu {d} minutes plus tard. À quelle heure arrivent-ils ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "pomp-reservoir"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { c = [3000, 4000, 6000], u = "850..2950 step 50" }
+calc = { r = "c - u" }
+text = "Le réservoir du camion contient {c} litres d'eau. Sur le premier feu, tu en utilises {u}. Combien de litres reste-t-il ?"
+answer = "r"
+unit = "litres"
+hints = ["C'est une soustraction : {c} − {u}."]
+steps = ["{c} − {u} = {r} litres."]
+
+[[q]]
+id = "pomp-tuyaux"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { l = [20, 25, 40], n = "4..12" }
+calc = { t = "l * n" }
+text = "Un tuyau mesure {l} m. Tu en raccordes {n} bout à bout pour atteindre le feu. Quelle longueur fait le grand tuyau ?"
+answer = "t"
+unit = "m"
+hints = ["{n} tuyaux de {l} m chacun."]
+steps = ["{n} × {l} = {t} m."]
+
+[[q]]
+id = "pomp-debit"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { d = [250, 400, 500, 750], m = "4..15" }
+calc = { t = "d * m" }
+text = "La lance à incendie projette {d} litres d'eau par minute. Combien de litres projette-t-elle en {m} minutes ?"
+answer = "t"
+unit = "litres"
+hints = ["{d} litres chaque minute, pendant {m} minutes."]
+steps = ["{d} × {m} = {t} litres."]
+
+[[q]]
+id = "pomp-surface-brulee"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "40..90 step 5", w = "20..45 step 5" }
+calc = { a = "l * w" }
+when = "l > w"
+text = "Vu d'hélicoptère, la zone brûlée a la forme d'un rectangle de {l} m sur {w} m. Quelle est son aire ?"
+answer = "a"
+unit = "m²"
+hints = ["Aire d'un rectangle : longueur × largeur."]
+steps = ["{l} × {w} = {a} m²."]
+
+[[q]]
+id = "pomp-avion"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { c = "5.5..6.5 step 0.5", n = "3..9" }
+calc = { t = "c * n" }
+when = "c != plancher(c)"
+text = "Un avion bombardier d'eau écope {c} tonnes d'eau dans le lac à chaque passage. Il fait {n} passages. Combien de tonnes d'eau a-t-il lâchées sur le feu ?"
+answer = "t"
+unit = "tonnes"
+decimals = 1
+hints = ["Calcule {c} × {n}."]
+steps = ["{c} × {n} = {t} tonnes."]
+
+[[q]]
+id = "pomp-pompes"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { p = [2, 3, 4], d = [300, 400, 500], m = [5, 10, 15] }
+calc = { une = "d * m", t = "p * d * m" }
+text = "{p} pompes aspirent l'eau du lac. Chacune pompe {d} litres par minute. Combien de litres pompent-elles ensemble en {m} minutes ?"
+answer = "t"
+unit = "litres"
+hints = ["Calcule d'abord ce que pompe une seule pompe en {m} minutes."]
+steps = ["Une pompe : {d} × {m} = {une} litres.", "{p} pompes : {une} × {p} = {t} litres."]
+
+[[q]]
+id = "pomp-navettes"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "60..180", b = [40, 50] }
+calc = { q = "n // b", r = "n % b", t = "plafond(n / b)" }
+when = "r != 0"
+text = "Il faut emmener {n} habitants au gymnase. Un car peut transporter {b} personnes. Combien de voyages de car faut-il au minimum ?"
+answer = "t"
+unit = "voyages"
+hints = ["Divise {n} par {b}.", "Les habitants qui restent ont aussi besoin d'un voyage."]
+steps = ["{n} ÷ {b} = {q}, reste {r}.", "Ceux qui restent demandent un voyage de plus : {t} voyages."]
+
+[[q]]
+id = "pomp-lits"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { r = "4..9", l = "5..9" }
+calc = { t = "r * l" }
+text = "Dans le gymnase, tu installes {r} rangées de {l} lits de camp. Combien de personnes peuvent dormir ?"
+answer = "t"
+unit = "personnes"
+hints = ["{l} lits par rangée, et {r} rangées."]
+steps = ["{r} × {l} = {t} personnes."]
+
+[[q]]
+id = "pomp-bouteilles-eau"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { n = "12..48" }
+calc = { t = "3 * n / 2" }
+when = "n % 2 == 1"
+text = "Tu distribues {n} bouteilles d'eau de 1,5 L aux habitants. Combien de litres d'eau cela fait-il ?"
+answer = "t"
+unit = "L"
+decimals = 1
+hints = ["Calcule 1,5 × {n}.", "1,5 × {n}, c'est {n} + la moitié de {n}."]
+steps = ["1,5 × {n} = {t} L."]
+
+[[q]]
+id = "pomp-fraction-maisons"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "40..120 step 8", d = [4, 8], f = "3..7" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Le hameau compte {n} maisons. Les pompiers en ont déjà vérifié les {f}/{d}. Combien de maisons ont été vérifiées ?"
+answer = "r"
+unit = "maisons"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} maisons."]
+
+[[q]]
+id = "pomp-retour-caserne"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "540..660 step 5", f = "1020..1200 step 5" }
+calc = { d = "f - o", d2 = "f - o - 60", d3 = "f - o + 30" }
+text = "Les pompiers sont partis de la caserne à {o:h} et y sont revenus à {f:h}. Combien de temps a duré l'intervention ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Compte d'abord les heures pleines, puis les minutes."]
+steps = ["De {o:h} à {f:h}, il s'est passé {d:d}."]
+
+[[q]]
+id = "pomp-relance-tuyaux"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "3..9" }
+calc = { t = "n * k" }
+text = "Vite, le feu avance ! Tu déroules {n} tuyaux de {k} mètres. Quelle longueur en tout ?"
+answer = "t"
+unit = "mètres"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} mètres."]
+
+[[q]]
+id = "pomp-relance-casques"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "18..46", b = "12..37" }
+calc = { s = "a + b" }
+text = "Repars vite ! Il y a {a} casques dans le premier camion et {b} dans le second. Combien de casques en tout ?"
+answer = "s"
+unit = "casques"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} casques."]
+
+[[q]]
+id = "pomp-relance-seaux"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "45..90", u = "13..38" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} seaux de sable. Tu en vides {u} sur les braises. Combien en reste-t-il ?"
+answer = "r"
+unit = "seaux"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} seaux."]

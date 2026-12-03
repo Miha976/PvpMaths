@@ -285,3 +285,258 @@ answer = "t"
 unit = "compresses"
 hints = ["Multiplier par {p}, c'est décaler les chiffres."]
 steps = ["{n} × {p} = {t} compresses."]
+
+# =========================================================================== #
+# Mission 2 : la ferme des Collines
+# =========================================================================== #
+[[mission]]
+id = "ferme"
+titre = "Soigner les animaux de la ferme"
+decor = "lac"
+poursuivant = { nom = "La rivière en crue", icone = "🌊", texte = "Il a beaucoup plu : la rivière monte et va bientôt couper le chemin de la ferme ! Réponds juste pour passer avant elle." }
+relance = ["vet-relance-poules", "vet-relance-sabots", "vet-relance-bottes"]
+
+[[mission.etape]]
+id = "visite-ferme"
+titre = "Examiner le troupeau"
+contexte = "M. et Mme Martin t'appellent depuis la ferme des Collines : plusieurs bêtes ont l'air fatiguées. Tu fais le tour de la ferme pour examiner les moutons, les vaches et les chevaux."
+questions = ["vet-moutons-enclos", "vet-vache-veau", "vet-lait", "vet-cheval-fievre", "vet-tournee"]
+
+[[mission.etape]]
+id = "vaccins"
+titre = "Vacciner les animaux"
+contexte = "Rien de grave, mais il est temps de vacciner tout le troupeau ! Il faut prévoir assez de vaccins, calculer leur prix… et noter la date du rappel."
+questions = ["vet-flacon-vaccin", "vet-boites-vaccins", "vet-prix-vaccins", "vet-troupeau-vaccine", "vet-date-rappel"]
+
+[[mission.etape]]
+id = "naissance"
+titre = "Aider à la naissance du poulain"
+contexte = "Surprise : cette nuit, la jument Caramel a eu un poulain ! Tu veilles sur lui pendant ses premières semaines : son poids, son lait, son box et son foin."
+questions = ["vet-poulain-poids", "vet-biberons", "vet-paille-box", "vet-age-poulain", "vet-foin-jument"]
+
+[[q]]
+id = "vet-moutons-enclos"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { e = "3..9", m = "4..9" }
+calc = { t = "e * m" }
+text = "La ferme a {e} enclos, et chaque enclos contient {m} moutons. Combien de moutons dois-tu examiner ?"
+answer = "t"
+unit = "moutons"
+hints = ["{m} moutons par enclos, et {e} enclos."]
+steps = ["{e} × {m} = {t} moutons."]
+
+[[q]]
+id = "vet-vache-veau"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { p = "480..720", v = "35..65" }
+calc = { t = "p + v" }
+text = "Tu poses la vache Marguerite et son veau sur la grande balance. La vache pèse {p} kg et le veau {v} kg. Que montre la balance ?"
+answer = "t"
+unit = "kg"
+hints = ["Ajoute les deux poids."]
+steps = ["{p} + {v} = {t} kg."]
+
+[[q]]
+id = "vet-lait"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { l = "18.5..26.5 step 0.5", n = "3..8" }
+calc = { t = "l * n" }
+when = "l != plancher(l)"
+text = "Une vache en bonne santé donne {l} litres de lait par jour. La ferme a {n} vaches. Combien de litres de lait la ferme produit-elle chaque jour ?"
+answer = "t"
+unit = "L"
+decimals = 1
+hints = ["Calcule {l} × {n}.", "Multiplie d'abord la partie entière, puis 0,5."]
+steps = ["{l} × {n} = {t} L."]
+
+[[q]]
+id = "vet-cheval-fievre"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { t = "38.3..40.2 step 0.1" }
+calc = { r = "t - 37.8" }
+when = "t != plancher(t)"
+text = "La température normale d'un cheval est de 37,8 °C. Le thermomètre de Tonnerre indique {t} °C. De combien de degrés sa température est-elle trop haute ?"
+answer = "r"
+unit = "°C"
+decimals = 1
+hints = ["C'est une soustraction : {t} − 37,8."]
+steps = ["{t} − 37,8 = {r} °C."]
+
+[[q]]
+id = "vet-tournee"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "480..600 step 15", n = "3..6", m = [10, 15, 20] }
+calc = { d = "n * m", f = "o + n * m", f2 = "o + n * m + 15", f3 = "o + n * m - 10" }
+text = "Tu commences la visite à {o:h}. Tu examines {n} chevaux, et chaque examen dure {m} minutes. À quelle heure as-tu fini ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Calcule d'abord la durée totale de la visite.", "Puis ajoute-la à {o:h}."]
+steps = ["Durée : {n} × {m} = {d} minutes.", "{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "vet-flacon-vaccin"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { d = [2, 3, 4, 5], n = "8..25" }
+calc = { f = "d * n" }
+text = "Un flacon contient {f} mL de vaccin. Chaque mouton reçoit une dose de {d} mL. Combien de moutons peux-tu vacciner avec ce flacon ?"
+answer = "n"
+unit = "moutons"
+hints = ["Combien de fois {d} rentre-t-il dans {f} ?"]
+steps = ["{f} ÷ {d} = {n} moutons."]
+
+[[q]]
+id = "vet-boites-vaccins"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { n = "40..150", b = [6, 8, 10, 12] }
+calc = { q = "n // b", r = "n % b", t = "plafond(n / b)" }
+when = "r != 0"
+text = "Il faut vacciner {n} animaux. Les vaccins sont vendus par boîtes de {b}. Combien de boîtes faut-il commander au minimum ?"
+answer = "t"
+unit = "boîtes"
+hints = ["Divise {n} par {b}.", "Les animaux qui restent ont aussi besoin d'un vaccin."]
+steps = ["{n} ÷ {b} = {q}, reste {r}.", "Ce qui reste demande une boîte de plus : {t} boîtes."]
+
+[[q]]
+id = "vet-prix-vaccins"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "2.5..7.5 step 0.5", n = "6..15" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Un vaccin pour vache coûte {p:€}. Tu vaccines {n} vaches. Combien coûtent les vaccins ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} vaccins à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "vet-troupeau-vaccine"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "24..96 step 12", d = [3, 4, 6], f = "2..5" }
+calc = { part = "n / d", fait = "n * f / d", r = "n - n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Le troupeau compte {n} moutons. Ce matin, tu en as vacciné les {f}/{d}. Combien de moutons reste-t-il à vacciner ?"
+answer = "r"
+unit = "moutons"
+hints = ["Cherche d'abord combien font les {f}/{d} de {n}.", "Puis enlève-les du troupeau."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}, donc les {f}/{d} font {fait} moutons.", "Il en reste : {n} − {fait} = {r} moutons."]
+
+[[q]]
+id = "vet-date-rappel"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { d = "13..28" }
+calc = { jm = "31 - d", a = "d - 10", b = "d - 9", c = "d - 11" }
+text = "Tu vaccines les vaches le {d} mars. Le rappel doit être fait 21 jours plus tard. Quelle sera la date du rappel ? (Le mois de mars a 31 jours.)"
+choices = ["{a} avril", "{b} avril", "{c} avril"]
+correct = 0
+hints = ["Compte d'abord les jours jusqu'à la fin de mars.", "Puis continue en avril."]
+steps = ["Du {d} au 31 mars, il y a {jm} jours.", "Il reste 21 − {jm} = {a} jours en avril : le rappel a lieu le {a} avril."]
+
+[[q]]
+id = "vet-poulain-poids"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { p = "45..60", g = [1, 2], j = "5..12" }
+calc = { pris = "g * j", t = "p + g * j" }
+text = "À sa naissance, le poulain pèse {p} kg. Chaque jour, il grossit de {g} kg. Combien pèsera-t-il dans {j} jours ?"
+answer = "t"
+unit = "kg"
+hints = ["Calcule d'abord combien de kilos il va prendre en {j} jours.", "Puis ajoute son poids de naissance."]
+steps = ["En {j} jours, il prend {j} × {g} = {pris} kg.", "{p} + {pris} = {t} kg."]
+
+[[q]]
+id = "vet-biberons"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { v = [25, 50, 75], n = [4, 6, 8] }
+calc = { cl = "v * n", t = "v * n / 100" }
+text = "Le poulain boit {n} biberons de {v} cL de lait par jour. Combien de litres de lait boit-il par jour ?"
+answer = "t"
+unit = "L"
+decimals = 2
+hints = ["Calcule d'abord le total en centilitres.", "100 cL = 1 L."]
+steps = ["{n} × {v} = {cl} cL.", "{cl} cL = {t} L."]
+
+[[q]]
+id = "vet-paille-box"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { l = "3..6", w = "3..5", c = [4, 5, 6] }
+calc = { a = "l * w", q = "(l * w) // c", r = "(l * w) % c", t = "plafond(l * w / c)" }
+when = "r != 0"
+text = "Le box du poulain mesure {l} m sur {w} m. Une botte de paille couvre {c} m² de sol. Combien de bottes faut-il au minimum pour couvrir tout le box ?"
+answer = "t"
+unit = "bottes"
+hints = ["Calcule d'abord l'aire du box.", "Puis cherche combien de fois {c} m² rentre dedans, sans oublier le reste."]
+steps = ["Aire du box : {l} × {w} = {a} m².", "{a} ÷ {c} = {q}, reste {r} : il faut une botte de plus, soit {t} bottes."]
+
+[[q]]
+id = "vet-age-poulain"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { j = "17..62" }
+calc = { s = "j // 7", r = "j % 7", s2 = "j // 7 + 1", r2 = "j % 7 - 1" }
+when = "r >= 3"
+text = "Aujourd'hui, le poulain a {j} jours. Quel âge a-t-il en semaines et en jours ?"
+choices = ["{s} semaines et {r} jours", "{s2} semaines et {r} jours", "{s} semaines et {r2} jours"]
+correct = 0
+hints = ["Une semaine, c'est 7 jours.", "Combien de fois 7 rentre-t-il dans {j} ?"]
+steps = ["{j} ÷ 7 = {s}, reste {r}.", "Le poulain a {s} semaines et {r} jours."]
+
+[[q]]
+id = "vet-foin-jument"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { k = [6, 7, 8, 9], j1 = [2, 3, 4], j2 = "5..10" }
+calc = { a = "k * j1", t = "k * j2" }
+text = "En {j1} jours, la jument Caramel mange {a} kg de foin. Combien en mange-t-elle en {j2} jours ?"
+answer = "t"
+unit = "kg"
+hints = ["Cherche d'abord combien elle mange en 1 jour.", "Puis multiplie par {j2}."]
+steps = ["En 1 jour : {a} ÷ {j1} = {k} kg.", "En {j2} jours : {k} × {j2} = {t} kg."]
+
+[[q]]
+id = "vet-relance-poules"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "15..48", b = "12..39" }
+calc = { s = "a + b" }
+text = "Vite, avant l'eau ! Il y a {a} poules dans le poulailler et {b} dans la cour. Combien de poules en tout ?"
+answer = "s"
+unit = "poules"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} poules."]
+
+[[q]]
+id = "vet-relance-sabots"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9" }
+calc = { t = "4 * n" }
+text = "Repars vite ! Tu vérifies les sabots de {n} chevaux. Chaque cheval a 4 sabots. Combien de sabots en tout ?"
+answer = "t"
+unit = "sabots"
+hints = ["C'est la table de 4."]
+steps = ["{n} × 4 = {t} sabots."]
+
+[[q]]
+id = "vet-relance-bottes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..90", u = "11..35" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! La grange contenait {t} bottes de paille. On en a utilisé {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "bottes"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} bottes."]

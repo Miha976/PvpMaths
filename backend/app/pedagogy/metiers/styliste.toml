@@ -1,0 +1,258 @@
+metier = "styliste"
+titre = "Styliste"
+icone = "🧵"
+description = "Imaginer des vêtements, choisir les tissus et les faire fabriquer en atelier."
+
+# =========================================================================== #
+# Mission 1 : les tenues de la chorale
+# =========================================================================== #
+[[mission]]
+id = "tenues-chorale"
+titre = "Créer les tenues de la chorale"
+decor = "usine"
+poursuivant = { nom = "Le concert de ce soir", icone = "🎤", texte = "La chorale monte sur scène ce soir, et les tenues ne sont pas finies ! Réponds juste pour terminer à temps." }
+relance = ["styl-relance-boutons", "styl-relance-bobines", "styl-relance-epingles"]
+
+[[mission.etape]]
+id = "croquis"
+titre = "Dessiner les tenues"
+contexte = "La chorale de la ville te commande des tenues pour son grand concert. Tu prends les mesures des chanteurs et tu dessines les modèles, à l'échelle, sur ton carnet."
+questions = ["styl-chanteurs", "styl-tour-taille", "styl-echelle-croquis", "styl-couleurs", "styl-motif"]
+
+[[mission.etape]]
+id = "tissus"
+titre = "Choisir et couper les tissus"
+contexte = "Les dessins sont validés ! Tu pars à l'atelier choisir les tissus. Il faut calculer les longueurs, les prix et découper sans gaspiller."
+questions = ["styl-metres-tissu", "styl-prix-tissu", "styl-rouleau", "styl-ruban", "styl-chutes"]
+
+[[mission.etape]]
+id = "atelier"
+titre = "Coudre à l'atelier"
+contexte = "Dans l'atelier, les machines à coudre tournent à plein régime ! Tu organises le travail des couturières et couturiers pour que tout soit prêt avant le concert."
+questions = ["styl-boutons", "styl-machines", "styl-temps-couture", "styl-fin-couture", "styl-cout-tenue"]
+
+[[q]]
+id = "styl-chanteurs"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { f = "12..35", g = "8..28" }
+calc = { t = "f + g" }
+text = "La chorale compte {f} filles et {g} garçons. Combien de tenues faut-il créer ?"
+answer = "t"
+unit = "tenues"
+hints = ["Ajoute le nombre de filles et le nombre de garçons."]
+steps = ["{f} + {g} = {t} tenues."]
+
+[[q]]
+id = "styl-tour-taille"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { t = "58.5..72.5 step 0.5", a = [2, 3, 4] }
+calc = { r = "t + a" }
+when = "t != plancher(t)"
+text = "Le tour de taille d'une chanteuse mesure {t} cm. Pour qu'elle soit à l'aise, tu ajoutes {a} cm. Quelle longueur dois-tu prévoir ?"
+answer = "r"
+unit = "cm"
+decimals = 1
+hints = ["C'est une addition : {t} + {a}."]
+steps = ["{t} + {a} = {r} cm."]
+
+[[q]]
+id = "styl-echelle-croquis"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { k = [5, 10], c = "8..16" }
+calc = { t = "c * k" }
+text = "Sur ton croquis, 1 cm représente {k} cm en vrai. La robe mesure {c} cm sur le dessin. Combien mesure-t-elle en vrai ?"
+answer = "t"
+unit = "cm"
+hints = ["Chaque centimètre du dessin vaut {k} cm en vrai."]
+steps = ["{c} × {k} = {t} cm."]
+
+[[q]]
+id = "styl-couleurs"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { n = "24..60 step 6", d = [3, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Sur les {n} tenues, les {f}/{d} seront bleues et les autres dorées. Combien de tenues seront bleues ?"
+answer = "r"
+unit = "tenues"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} tenues."]
+
+[[q]]
+id = "styl-motif"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { r = "4..9", e = "5..9" }
+calc = { t = "r * e" }
+text = "Sur la cape du soliste, tu brodes {r} rangées de {e} étoiles. Combien d'étoiles faut-il broder ?"
+answer = "t"
+unit = "étoiles"
+hints = ["{e} étoiles par rangée, et {r} rangées."]
+steps = ["{r} × {e} = {t} étoiles."]
+
+[[q]]
+id = "styl-metres-tissu"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { m = "1.5..2.5 step 0.5", n = "8..24" }
+calc = { t = "m * n" }
+when = "m != plancher(m)"
+text = "Il faut {m} m de tissu pour une tenue. Combien de mètres faut-il pour {n} tenues ?"
+answer = "t"
+unit = "m"
+decimals = 1
+hints = ["Calcule {m} × {n}."]
+steps = ["{m} × {n} = {t} m."]
+
+[[q]]
+id = "styl-prix-tissu"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { p = [6, 8, 9, 12, 15], m = "10..30" }
+calc = { t = "p * m" }
+text = "Le tissu doré coûte {p:€} le mètre. Tu en achètes {m} mètres. Combien dois-tu payer ?"
+answer = "t"
+unit = "€"
+hints = ["{m} mètres à {p:€} chacun."]
+steps = ["{m} × {p} = {t:€}."]
+
+[[q]]
+id = "styl-rouleau"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { l = [20, 25, 30, 40, 50], m = [3, 4, 6, 7] }
+calc = { q = "l // m", r = "l % m" }
+when = "r != 0"
+text = "Un rouleau contient {l} m de tissu. Une cape demande {m} m. Combien de capes entières peux-tu couper dans le rouleau ?"
+answer = "q"
+unit = "capes"
+hints = ["Combien de fois {m} rentre-t-il dans {l} ?", "Le morceau qui reste est trop court pour une cape."]
+steps = ["{l} ÷ {m} = {q}, reste {r}.", "On peut couper {q} capes entières."]
+
+[[q]]
+id = "styl-ruban"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { c = [40, 50, 60, 75], n = [4, 6, 8, 10, 12] }
+calc = { tc = "c * n", t = "c * n / 100" }
+text = "Chaque tenue a un ruban de {c} cm à la taille. Combien de mètres de ruban faut-il pour {n} tenues ?"
+answer = "t"
+unit = "m"
+decimals = 1
+hints = ["Calcule d'abord en centimètres.", "100 cm = 1 m."]
+steps = ["{c} × {n} = {tc} cm.", "{tc} cm = {t} m."]
+
+[[q]]
+id = "styl-chutes"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { l = [5, 6, 8, 10], a = "1.2..2.8 step 0.1", b = "0.8..2.2 step 0.1" }
+calc = { u = "a + b", r = "l - a - b" }
+when = "a != plancher(a) and b != plancher(b) and l - a - b >= 1"
+text = "Tu as un coupon de {l} m de tissu. Tu en coupes {a} m pour une jupe et {b} m pour un gilet. Combien de mètres de tissu reste-t-il ?"
+answer = "r"
+unit = "m"
+decimals = 1
+hints = ["Calcule d'abord ce que tu as coupé.", "Puis enlève-le du coupon."]
+steps = ["Coupé : {a} + {b} = {u} m.", "Il reste : {l} − {u} = {r} m."]
+
+[[q]]
+id = "styl-boutons"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "4..9", b = [5, 6, 7, 8] }
+calc = { t = "n * b" }
+text = "Chaque veste a {b} boutons. Tu couds {n} vestes aujourd'hui. Combien de boutons faut-il ?"
+answer = "t"
+unit = "boutons"
+hints = ["{b} boutons par veste, et {n} vestes."]
+steps = ["{n} × {b} = {t} boutons."]
+
+[[q]]
+id = "styl-machines"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { m = [3, 4, 5], k = [2, 3], h = [3, 4, 5] }
+calc = { heure = "m * k", t = "m * k * h" }
+text = "L'atelier a {m} machines à coudre. Chaque machine termine {k} tenues par heure. Combien de tenues sont cousues en {h} heures ?"
+answer = "t"
+unit = "tenues"
+hints = ["Calcule d'abord combien de tenues sont faites en une heure."]
+steps = ["En une heure : {m} × {k} = {heure} tenues.", "En {h} heures : {heure} × {h} = {t} tenues."]
+
+[[q]]
+id = "styl-temps-couture"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { m = [15, 20, 25, 30, 40], n = "4..9" }
+calc = { t = "m * n", t2 = "m * n + 30", t3 = "m * n - 10" }
+when = "m * n > 60"
+text = "Coudre une tenue prend {m} minutes. Combien de temps faut-il pour coudre {n} tenues ?"
+choices = ["{t:d}", "{t2:d}", "{t3:d}"]
+correct = 0
+hints = ["Calcule d'abord en minutes.", "60 minutes font 1 heure."]
+steps = ["{n} × {m} = {t} minutes.", "{t} minutes, c'est {t:d}."]
+
+[[q]]
+id = "styl-fin-couture"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "780..900 step 10", d = [50, 70, 85, 95, 110] }
+calc = { f = "o + d", f2 = "o + d - 20", f3 = "o + d + 10" }
+text = "Les dernières retouches commencent à {o:h} et durent {d} minutes. À quelle heure seront-elles finies ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "styl-cout-tenue"
+skill = "problemes"
+levels = [4, 5]
+vars = { t = [12, 15, 18, 24], b = [2, 3, 4], f = [10, 15, 20], n = "8..20" }
+calc = { une = "t + b + f", tot = "(t + b + f) * n" }
+text = "Pour une tenue, le tissu coûte {t:€}, les boutons {b:€} et la couture {f:€}. Combien coûtent les {n} tenues de la chorale ?"
+answer = "tot"
+unit = "€"
+hints = ["Calcule d'abord le prix d'une seule tenue.", "Puis multiplie par {n}."]
+steps = ["Une tenue : {t} + {b} + {f} = {une:€}.", "{n} tenues : {une} × {n} = {tot:€}."]
+
+[[q]]
+id = "styl-relance-boutons"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "24..58", b = "15..39" }
+calc = { s = "a + b" }
+text = "Vite, le concert approche ! Tu as {a} boutons dorés et {b} boutons noirs. Combien de boutons en tout ?"
+answer = "s"
+unit = "boutons"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} boutons."]
+
+[[q]]
+id = "styl-relance-bobines"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Repars vite ! Tu ranges {n} boîtes de {k} bobines de fil. Combien de bobines en tout ?"
+answer = "t"
+unit = "bobines"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} bobines."]
+
+[[q]]
+id = "styl-relance-epingles"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "50..95", u = "13..38" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! La boîte contenait {t} épingles. Tu en utilises {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "épingles"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} épingles."]

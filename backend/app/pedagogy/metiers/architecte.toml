@@ -283,3 +283,256 @@ answer = "t"
 unit = "clous"
 hints = ["Multiplier par {p}, c'est décaler les chiffres."]
 steps = ["{n} × {p} = {t} clous."]
+
+# =========================================================================== #
+# Mission 2 : rénover la bibliothèque du quartier
+# =========================================================================== #
+[[mission]]
+id = "bibliotheque"
+titre = "Rénover la bibliothèque du quartier"
+decor = "lac"
+poursuivant = { nom = "Le cabinet Béton & Cie", icone = "🛥️", texte = "Un cabinet d'architectes concurrent veut décrocher le chantier à ta place ! Réponds juste pour garder ton avance." }
+relance = ["archi-relance-livres", "archi-relance-chaises", "archi-relance-ampoules"]
+
+[[mission.etape]]
+id = "mesurer-salle"
+titre = "Mesurer la salle de lecture"
+contexte = "La mairie te confie la rénovation de la vieille bibliothèque du quartier. Premier travail : mesurer la grande salle de lecture, pour savoir ce qu'on pourra y installer."
+questions = ["archi-salle-aire", "archi-plinthe", "archi-carrelage", "archi-hauteur-plafond", "archi-plan-bibli"]
+
+[[mission.etape]]
+id = "mobilier"
+titre = "Choisir le mobilier"
+contexte = "La salle est mesurée ! Maintenant, tu choisis les étagères, les tables et les fauteuils. Il faut assez de place pour tous les livres… et pour tous les lecteurs."
+questions = ["archi-capacite-etageres", "archi-nombre-etageres", "archi-tables-chaises", "archi-fauteuils-budget", "archi-bandes-dessinees"]
+
+[[mission.etape]]
+id = "travaux"
+titre = "Organiser les travaux"
+contexte = "Le grand jour approche : les ouvriers repeignent, les livres sont mis en cartons, et la bibliothèque doit rouvrir à la date prévue. À toi de tout organiser."
+questions = ["archi-cartons-livres", "archi-peinture-mur", "archi-duree-travaux", "archi-horaires-bibli", "archi-visiteurs"]
+
+[[q]]
+id = "archi-salle-aire"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { l = "8..15", w = "5..9" }
+calc = { a = "l * w" }
+when = "l > w"
+text = "La salle de lecture est un rectangle de {l} m de long sur {w} m de large. Quelle est son aire ?"
+answer = "a"
+unit = "m²"
+hints = ["L'aire d'un rectangle : longueur × largeur."]
+steps = ["Aire = longueur × largeur.", "{l} × {w} = {a} m²."]
+
+[[q]]
+id = "archi-plinthe"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "8..15", w = "5..9", p = [1, 2] }
+calc = { tour = "2 * (l + w)", t = "2 * (l + w) - p" }
+when = "l > w"
+text = "La salle mesure {l} m sur {w} m. Tu poses une plinthe le long de tous les murs, sauf devant la porte, large de {p} m. Quelle longueur de plinthe faut-il ?"
+answer = "t"
+unit = "m"
+hints = ["Calcule d'abord le tour complet de la salle.", "Puis enlève la largeur de la porte."]
+steps = ["Tour de la salle : 2 × ({l} + {w}) = {tour} m.", "Sans la porte : {tour} − {p} = {t} m."]
+
+[[q]]
+id = "archi-carrelage"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { c = "3..6", b = [4, 5, 6] }
+calc = { a = "c * c", q = "(c * c) // b", r = "(c * c) % b", t = "plafond(c * c / b)" }
+when = "r != 0"
+text = "Le coin des petits lecteurs est un carré de {c} m de côté. Il faut un carreau par mètre carré, et les carreaux sont vendus par boîtes de {b}. Combien de boîtes faut-il au minimum ?"
+answer = "t"
+unit = "boîtes"
+hints = ["Calcule d'abord l'aire du carré : c'est le nombre de carreaux.", "Puis divise par {b}, sans oublier le reste."]
+steps = ["Aire : {c} × {c} = {a} m², donc {a} carreaux.", "{a} ÷ {b} = {q}, reste {r} : il faut une boîte de plus, soit {t} boîtes."]
+
+[[q]]
+id = "archi-hauteur-plafond"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { h = "2.8..3.6 step 0.1", e = "1.8..2.4 step 0.1" }
+calc = { r = "h - e" }
+when = "h - e >= 0.5 and (h != plancher(h) or e != plancher(e))"
+text = "Le plafond de la salle est à {h} m de haut. Les nouvelles étagères mesurent {e} m. Quelle hauteur reste-t-il au-dessus des étagères ?"
+answer = "r"
+unit = "m"
+decimals = 1
+hints = ["C'est une soustraction : hauteur du plafond moins hauteur des étagères."]
+steps = ["{h} − {e} = {r} m."]
+
+[[q]]
+id = "archi-plan-bibli"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { k = [100, 200], p = "4..12" }
+calc = { cm = "p * k", m = "p * k / 100" }
+text = "Sur ton plan, chaque centimètre représente {k} cm en vrai. La salle mesure {p} cm de long sur le plan. Combien de mètres mesure-t-elle en vrai ?"
+answer = "m"
+unit = "m"
+hints = ["Calcule d'abord la longueur réelle en centimètres.", "Puis convertis : 100 cm = 1 m."]
+steps = ["En vrai : {p} × {k} = {cm} cm.", "{cm} cm = {m} m."]
+
+[[q]]
+id = "archi-capacite-etageres"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { r = "3..6", l = [20, 25, 30, 40], e = "4..9" }
+calc = { une = "r * l", t = "r * l * e" }
+text = "Une étagère a {r} rayons, et chaque rayon porte {l} livres. La bibliothèque aura {e} étagères. Combien de livres pourra-t-elle ranger ?"
+answer = "t"
+unit = "livres"
+hints = ["Calcule d'abord ce que contient une étagère."]
+steps = ["Une étagère : {r} × {l} = {une} livres.", "{e} étagères : {une} × {e} = {t} livres."]
+
+[[q]]
+id = "archi-nombre-etageres"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { n = "1200..4800 step 100", c = [150, 200, 250] }
+calc = { q = "n // c", r = "n % c", t = "plafond(n / c)" }
+when = "r != 0"
+text = "La bibliothèque possède {n} livres. Une étagère peut en contenir {c}. Combien d'étagères faut-il au minimum ?"
+answer = "t"
+unit = "étagères"
+hints = ["Divise {n} par {c}.", "Les livres qui restent ont aussi besoin d'une étagère."]
+steps = ["{n} ÷ {c} = {q}, reste {r}.", "Il faut une étagère de plus pour les {r} derniers livres : {t} étagères."]
+
+[[q]]
+id = "archi-tables-chaises"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { t = "4..9", c = [4, 6, 8] }
+calc = { n = "t * c" }
+text = "Tu installes {t} tables de lecture, avec {c} chaises autour de chacune. Combien de lecteurs pourront s'asseoir ?"
+answer = "n"
+unit = "lecteurs"
+hints = ["{c} chaises par table, et {t} tables."]
+steps = ["{t} × {c} = {n} lecteurs."]
+
+[[q]]
+id = "archi-fauteuils-budget"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { b = "500..1500 step 50", p = [45, 55, 65, 75, 85, 95] }
+calc = { q = "b // p", r = "b % p" }
+when = "r != 0"
+text = "Il reste {b:€} pour les fauteuils du coin lecture. Un fauteuil coûte {p:€}. Combien de fauteuils peux-tu acheter au maximum ?"
+answer = "q"
+unit = "fauteuils"
+hints = ["Combien de fois {p} rentre-t-il dans {b} ?"]
+steps = ["{b} ÷ {p} = {q}, reste {r}.", "Avec les {r:€} qui restent, on ne peut pas acheter un fauteuil de plus : {q} fauteuils."]
+
+[[q]]
+id = "archi-bandes-dessinees"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { n = "120..600 step 60", d = [3, 4, 5, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Le coin jeunesse compte {n} livres. Les {f}/{d} sont des bandes dessinées. Combien y a-t-il de bandes dessinées ?"
+answer = "r"
+unit = "bandes dessinées"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} bandes dessinées."]
+
+[[q]]
+id = "archi-cartons-livres"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { c = [12, 15, 20, 25], k = "15..40" }
+calc = { n = "c * k" }
+text = "Pendant les travaux, il faut mettre {n} livres en cartons. Chaque carton contient {c} livres. Combien de cartons vas-tu remplir ?"
+answer = "k"
+unit = "cartons"
+hints = ["Combien de fois {c} rentre-t-il dans {n} ?"]
+steps = ["{n} ÷ {c} = {k} cartons."]
+
+[[q]]
+id = "archi-peinture-mur"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = "5..12", h = [3, 4], a = [2, 3, 4] }
+calc = { mur = "l * h", t = "l * h - a" }
+text = "Un mur de la salle mesure {l} m de long et {h} m de haut. Une fenêtre de {a} m² ne sera pas peinte. Quelle surface faut-il peindre ?"
+answer = "t"
+unit = "m²"
+hints = ["Calcule d'abord l'aire du mur entier.", "Puis enlève celle de la fenêtre."]
+steps = ["Mur entier : {l} × {h} = {mur} m².", "Sans la fenêtre : {mur} − {a} = {t} m²."]
+
+[[q]]
+id = "archi-duree-travaux"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { s = "2..6", j = "2..6" }
+calc = { sj = "7 * s", t = "7 * s + j" }
+text = "Les travaux de la bibliothèque durent {s} semaines et {j} jours. Combien de jours cela fait-il en tout ?"
+answer = "t"
+unit = "jours"
+hints = ["Une semaine, c'est 7 jours."]
+steps = ["{s} semaines : {s} × 7 = {sj} jours.", "{sj} + {j} = {t} jours."]
+
+[[q]]
+id = "archi-horaires-bibli"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "540..600 step 30", f = "1080..1140 step 15" }
+calc = { d = "f - o", d2 = "f - o + 30", d3 = "f - o - 60" }
+text = "Après les travaux, la bibliothèque ouvrira à {o:h} et fermera à {f:h}. Combien de temps sera-t-elle ouverte chaque jour ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Compte d'abord les heures pleines, puis les minutes."]
+steps = ["De {o:h} à {f:h}, on compte les heures, puis les minutes.", "La bibliothèque est ouverte {d:d}."]
+
+[[q]]
+id = "archi-visiteurs"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [80, 120, 150, 200, 240, 300], p = [10, 20, 25, 50, 75] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Le jour de la réouverture, {n} personnes sont venues visiter la bibliothèque. {p} % d'entre elles étaient des enfants. Combien d'enfants sont venus ?"
+answer = "r"
+unit = "enfants"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} enfants."]
+
+[[q]]
+id = "archi-relance-livres"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = { 1 = "25..75", 3 = "120..480" }, b = { 1 = "25..75", 3 = "110..390" } }
+calc = { s = "a + b" }
+text = "Vite, il faut repartir ! Tu ranges {a} livres le matin et {b} l'après-midi. Combien de livres as-tu rangés ?"
+answer = "s"
+unit = "livres"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} livres."]
+
+[[q]]
+id = "archi-relance-chaises"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Pour repartir, installe la salle ! Tu alignes {n} rangées de {k} chaises. Combien de chaises en tout ?"
+answer = "t"
+unit = "chaises"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} chaises."]
+
+[[q]]
+id = "archi-relance-ampoules"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "30..80", u = "8..25" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} ampoules dans le carton. Tu en installes {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "ampoules"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} ampoules."]

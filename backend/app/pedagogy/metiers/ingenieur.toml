@@ -284,3 +284,256 @@ answer = "t"
 unit = "boîtes"
 hints = ["Multiplier par {p}, c'est décaler les chiffres."]
 steps = ["{n} × {p} = {t} boîtes."]
+
+# =========================================================================== #
+# Mission 2 : l'usine de vélos
+# =========================================================================== #
+[[mission]]
+id = "velos"
+titre = "Fabriquer des vélos pour la ville"
+decor = "usine"
+poursuivant = { nom = "Le camion de livraison", icone = "🚚", texte = "Le camion vient chercher les vélos ce soir, et ils ne sont pas encore prêts ! Réponds juste pour finir avant son arrivée." }
+relance = ["ing-relance-tricycles", "ing-relance-vis", "ing-relance-sonnettes"]
+
+[[mission.etape]]
+id = "pieces"
+titre = "Commander les pièces"
+contexte = "La ville veut des vélos en libre-service pour ses habitants, et c'est ton usine qui les fabrique ! Avant de lancer les machines, il faut commander toutes les pièces : roues, rayons, câbles, peinture…"
+questions = ["ing-roues", "ing-rayons", "ing-cables-freins", "ing-peinture-cadres", "ing-selles-guidons"]
+
+[[mission.etape]]
+id = "assemblage"
+titre = "Organiser l'assemblage"
+contexte = "Les pièces sont arrivées ! Sur la chaîne d'assemblage, chaque ouvrier a son poste. Ton travail : régler le rythme pour que les vélos sortent vite, mais bien montés."
+questions = ["ing-velos-heure", "ing-temps-montage", "ing-velos-adultes", "ing-journee-chaine", "ing-soudure"]
+
+[[mission.etape]]
+id = "controle"
+titre = "Contrôler et livrer"
+contexte = "Les vélos sont montés ! Avant la livraison, chaque vélo est testé. Ensuite, il faut charger les camions et calculer ce que l'usine a gagné."
+questions = ["ing-defauts", "ing-poids-velos", "ing-camions-velos", "ing-allers-retours", "ing-benefice-velos"]
+
+[[q]]
+id = "ing-roues"
+skill = "problemes"
+levels = [1, 2, 3]
+vars = { n = "12..45", r = "4..9" }
+calc = { rr = "2 * n", t = "2 * n + r" }
+text = "L'usine doit fabriquer {n} vélos. Chaque vélo a 2 roues, et tu commandes aussi {r} roues de rechange. Combien de roues faut-il commander ?"
+answer = "t"
+unit = "roues"
+hints = ["Calcule d'abord les roues des vélos.", "Puis ajoute les roues de rechange."]
+steps = ["Roues des vélos : {n} × 2 = {rr}.", "Avec la rechange : {rr} + {r} = {t} roues."]
+
+[[q]]
+id = "ing-rayons"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { r = [28, 32, 36], n = "12..40" }
+calc = { t = "r * n" }
+text = "Chaque roue a {r} rayons. L'usine fabrique {n} roues aujourd'hui. Combien de rayons faut-il ?"
+answer = "t"
+unit = "rayons"
+hints = ["{r} rayons par roue, et {n} roues.", "Tu peux calculer {n} × {r} en deux fois : les dizaines, puis les unités."]
+steps = ["{n} × {r} = {t} rayons."]
+
+[[q]]
+id = "ing-cables-freins"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { l = [10, 12, 15, 20, 25], c = [25, 50] }
+calc = { cm = "l * 100", t = "l * 100 / c" }
+text = "Un rouleau contient {l} m de câble. Chaque frein utilise {c} cm de câble. Combien de freins peux-tu équiper avec ce rouleau ?"
+answer = "t"
+unit = "freins"
+hints = ["Convertis d'abord le rouleau en centimètres : 1 m = 100 cm.", "Puis cherche combien de fois {c} rentre dedans."]
+steps = ["{l} m = {cm} cm.", "{cm} ÷ {c} = {t} freins."]
+
+[[q]]
+id = "ing-peinture-cadres"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { c = "0.2..0.6 step 0.1", n = "6..25" }
+calc = { t = "c * n" }
+when = "c * n != plancher(c * n)"
+text = "Il faut {c} L de peinture pour peindre un cadre de vélo. Combien de litres faut-il pour {n} cadres ?"
+answer = "t"
+unit = "L"
+decimals = 1
+hints = ["Calcule {c} × {n}.", "Tu peux calculer {n} × {c} comme si c'étaient des dixièmes."]
+steps = ["{c} × {n} = {t} L."]
+
+[[q]]
+id = "ing-selles-guidons"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { n = "10..30", p = [8, 9, 12, 15], q = [11, 14, 18, 22] }
+calc = { s = "n * p", g = "n * q", t = "n * (p + q)" }
+text = "Tu commandes {n} selles à {p:€} pièce et {n} guidons à {q:€} pièce. Combien coûte la commande ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule le prix des selles, puis celui des guidons.", "Puis additionne les deux."]
+steps = ["Selles : {n} × {p} = {s:€}. Guidons : {n} × {q} = {g:€}.", "En tout : {s} + {g} = {t:€}."]
+
+[[q]]
+id = "ing-velos-heure"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { k = "4..9", h = "3..8" }
+calc = { t = "k * h" }
+text = "La chaîne d'assemblage monte {k} vélos par heure. Combien de vélos sortent de l'usine en {h} heures ?"
+answer = "t"
+unit = "vélos"
+hints = ["{k} vélos chaque heure, pendant {h} heures."]
+steps = ["{h} × {k} = {t} vélos."]
+
+[[q]]
+id = "ing-temps-montage"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { m = [12, 15, 20, 30], h = "2..7" }
+calc = { mn = "h * 60", t = "h * 60 / m" }
+text = "Un ouvrier met {m} minutes pour monter un vélo. Combien de vélos peut-il monter en {h} heures ?"
+answer = "t"
+unit = "vélos"
+hints = ["Convertis d'abord les heures en minutes : 1 h = 60 min.", "Puis cherche combien de fois {m} rentre dedans."]
+steps = ["{h} h = {mn} minutes.", "{mn} ÷ {m} = {t} vélos."]
+
+[[q]]
+id = "ing-velos-adultes"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { n = "60..240 step 12", d = [3, 4, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "La ville a commandé {n} vélos. Les {f}/{d} sont des vélos pour adultes. Combien de vélos pour adultes faut-il fabriquer ?"
+answer = "r"
+unit = "vélos"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} vélos."]
+
+[[q]]
+id = "ing-journee-chaine"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "420..510 step 15", f = "960..1050 step 15", p = [30, 45, 60] }
+calc = { d = "f - o - p", d2 = "f - o", d3 = "f - o - p - 30" }
+text = "La chaîne démarre à {o:h} et s'arrête à {f:h}. À midi, elle fait une pause de {p} minutes. Combien de temps fonctionne-t-elle dans la journée ?"
+choices = ["{d:d}", "{d2:d}", "{d3:d}"]
+correct = 0
+hints = ["Calcule d'abord le temps entre {o:h} et {f:h}.", "Puis enlève la pause."]
+steps = ["De {o:h} à {f:h}, il se passe {d2:d}.", "Sans la pause de {p} min : {d:d}."]
+
+[[q]]
+id = "ing-soudure"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "4.2..6.8 step 0.1", b = "2.1..3.9 step 0.1" }
+calc = { r = "a - b" }
+when = "a != plancher(a) and b != plancher(b)"
+text = "L'ancienne machine soude un cadre en {a} minutes. La nouvelle machine le fait en {b} minutes. Combien de minutes gagne-t-on pour chaque cadre ?"
+answer = "r"
+unit = "min"
+decimals = 1
+hints = ["C'est une soustraction : {a} − {b}."]
+steps = ["{a} − {b} = {r} min."]
+
+[[q]]
+id = "ing-defauts"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [100, 120, 150, 200, 250, 300], p = [2, 4, 5, 10] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0"
+text = "Le contrôle qualité teste {n} vélos. {p} % d'entre eux ont un frein mal réglé. Combien de vélos faut-il régler à nouveau ?"
+answer = "r"
+unit = "vélos"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} vélos."]
+
+[[q]]
+id = "ing-poids-velos"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "11.5..15.5 step 0.5", n = "6..20" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Un vélo pèse {p} kg. Le premier camion emporte {n} vélos. Quel poids de vélos transporte-t-il ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["Calcule {p} × {n}."]
+steps = ["{p} × {n} = {t} kg."]
+
+[[q]]
+id = "ing-camions-velos"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { n = "90..300", c = [24, 30, 36, 40] }
+calc = { q = "n // c", r = "n % c", t = "plafond(n / c)" }
+when = "r != 0"
+text = "Il faut livrer {n} vélos. Un camion peut en transporter {c}. Combien de voyages de camion faut-il au minimum ?"
+answer = "t"
+unit = "voyages"
+hints = ["Divise {n} par {c}.", "Les vélos qui restent ont aussi besoin d'un voyage."]
+steps = ["{n} ÷ {c} = {q}, reste {r}.", "Les vélos qui restent ont besoin d'un voyage de plus : {t} voyages."]
+
+[[q]]
+id = "ing-allers-retours"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { d = "8..35", n = "2..5" }
+calc = { ar = "2 * d", t = "2 * d * n" }
+text = "Le dépôt de la ville est à {d} km de l'usine. Le camion fait {n} allers-retours dans la journée. Combien de kilomètres parcourt-il ?"
+answer = "t"
+unit = "km"
+hints = ["Un aller-retour, c'est deux fois la distance.", "Puis multiplie par le nombre d'allers-retours."]
+steps = ["Un aller-retour : 2 × {d} = {ar} km.", "{n} allers-retours : {ar} × {n} = {t} km."]
+
+[[q]]
+id = "ing-benefice-velos"
+skill = "problemes"
+levels = [4, 5]
+vars = { c = [120, 140, 150, 180], m = [40, 50, 60, 80], n = "10..40" }
+calc = { v = "c + m", t = "m * n", recette = "(c + m) * n", cout = "c * n" }
+text = "Fabriquer un vélo coûte {c:€} à l'usine. Elle le vend {v:€} à la ville. Quel bénéfice fait-elle sur {n} vélos ?"
+answer = "t"
+unit = "€"
+hints = ["Cherche d'abord ce que l'usine gagne sur un seul vélo.", "Puis multiplie par {n}."]
+steps = ["Sur un vélo : {v} − {c} = {m:€}.", "Sur {n} vélos : {m} × {n} = {t:€}."]
+
+[[q]]
+id = "ing-relance-tricycles"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9" }
+calc = { t = "3 * n" }
+text = "Vite, le camion approche ! Tu prépares {n} tricycles, qui ont 3 roues chacun. Combien de roues en tout ?"
+answer = "t"
+unit = "roues"
+hints = ["C'est la table de 3."]
+steps = ["{n} × 3 = {t} roues."]
+
+[[q]]
+id = "ing-relance-vis"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "25..68", b = "18..49" }
+calc = { s = "a + b" }
+text = "Repars vite ! Tu as serré {a} vis ce matin et {b} cet après-midi. Combien de vis as-tu serrées ?"
+answer = "s"
+unit = "vis"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} vis."]
+
+[[q]]
+id = "ing-relance-sonnettes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "45..95", u = "12..38" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} sonnettes dans le stock. Tu en poses {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "sonnettes"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} sonnettes."]

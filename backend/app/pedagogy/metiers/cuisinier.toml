@@ -1,0 +1,256 @@
+metier = "cuisinier"
+titre = "Cuisinier·ère"
+icone = "👩‍🍳"
+description = "Inventer des recettes, diriger une cuisine et régaler des dizaines de convives en même temps."
+
+# =========================================================================== #
+# Mission 1 : le banquet de la fête du village
+# =========================================================================== #
+[[mission]]
+id = "banquet"
+titre = "Préparer le banquet de la fête du village"
+decor = "lac"
+poursuivant = { nom = "L'heure du repas", icone = "⏰", texte = "Les invités arrivent à midi pile, et rien ne doit être en retard ! Réponds juste pour garder de l'avance sur l'horloge." }
+relance = ["cuis-relance-assiettes", "cuis-relance-oeufs", "cuis-relance-fraises"]
+
+[[mission.etape]]
+id = "menu"
+titre = "Composer le menu"
+contexte = "Le village au bord du lac fait sa grande fête, et c'est toi qui cuisines le banquet ! Il faut d'abord choisir le menu et compter les invités, pour ne manquer de rien."
+questions = ["cuis-invites", "cuis-tables-banquet", "cuis-budget-menu", "cuis-vegetariens", "cuis-prix-repas"]
+
+[[mission.etape]]
+id = "courses"
+titre = "Faire les courses"
+contexte = "Le menu est prêt : salade, lasagnes et tarte aux pommes ! Tu pars au marché avec ta liste. Il faut acheter les bonnes quantités… sans dépasser le budget."
+questions = ["cuis-recette-lasagnes", "cuis-pommes-kilos", "cuis-farine", "cuis-monnaie-marche", "cuis-bouteilles"]
+
+[[mission.etape]]
+id = "service"
+titre = "Cuisiner et servir"
+contexte = "Le jour J, la cuisine est en pleine effervescence ! Tu règles les fours, tu découpes les tartes et tu organises le service pour que tout le monde mange chaud."
+questions = ["cuis-cuisson", "cuis-parts-tarte", "cuis-plats-four", "cuis-temperature", "cuis-serveurs"]
+
+[[q]]
+id = "cuis-invites"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = { 1 = "25..48", 3 = "120..260" }, e = { 1 = "12..35", 3 = "45..140" } }
+calc = { t = "a + e" }
+text = "{a} adultes et {e} enfants se sont inscrits au banquet. Combien de repas faut-il préparer ?"
+answer = "t"
+unit = "repas"
+hints = ["Ajoute le nombre d'adultes et le nombre d'enfants."]
+steps = ["{a} + {e} = {t} repas."]
+
+[[q]]
+id = "cuis-tables-banquet"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "60..180", c = [6, 8, 10] }
+calc = { q = "n // c", r = "n % c", t = "plafond(n / c)" }
+when = "r != 0"
+text = "Il y a {n} invités. Chaque table accueille {c} personnes. Combien de tables faut-il installer au minimum ?"
+answer = "t"
+unit = "tables"
+hints = ["Divise {n} par {c}.", "Les invités qui restent ont aussi besoin d'une table."]
+steps = ["{n} ÷ {c} = {q}, reste {r}.", "Ceux qui restent ont besoin d'une table de plus : {t} tables."]
+
+[[q]]
+id = "cuis-budget-menu"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { b = [600, 800, 900, 1000, 1200], e = [150, 180, 200, 240], p = [180, 220, 250, 300] }
+calc = { dep = "e + p", r = "b - e - p" }
+when = "b - e - p >= 100"
+text = "La mairie te donne {b:€} pour le banquet. Les entrées coûtent {e:€} et le plat principal {p:€}. Combien reste-t-il pour les desserts ?"
+answer = "r"
+unit = "€"
+hints = ["Calcule d'abord ce que tu as déjà dépensé.", "Puis enlève-le du budget."]
+steps = ["Dépenses : {e} + {p} = {dep:€}.", "Il reste : {b} − {dep} = {r:€}."]
+
+[[q]]
+id = "cuis-vegetariens"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { n = "60..180 step 12", d = [3, 4, 6] }
+calc = { r = "n / d" }
+text = "Sur les {n} invités, 1/{d} ne mangent pas de viande. Combien d'assiettes végétariennes faut-il prévoir ?"
+answer = "r"
+unit = "assiettes"
+hints = ["1/{d} de {n}, c'est {n} partagé en {d} parts égales."]
+steps = ["{n} ÷ {d} = {r} assiettes végétariennes."]
+
+[[q]]
+id = "cuis-prix-repas"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { p = [5, 6, 7, 8, 9], n = "6..15" }
+calc = { t = "p * n" }
+text = "Un repas du banquet revient à {p:€}. Une famille de la ville voisine réserve pour un groupe de {n} personnes. Combien doit-elle payer ?"
+answer = "t"
+unit = "€"
+hints = ["{n} repas à {p:€} chacun."]
+steps = ["{n} × {p} = {t:€}."]
+
+[[q]]
+id = "cuis-recette-lasagnes"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { g = [150, 200, 250], k = [4, 6], m = [5, 6, 8, 10] }
+calc = { p = "k * m", une = "g / k", t = "g * m" }
+text = "Pour {k} personnes, la recette des lasagnes demande {g} g de fromage râpé. Tu cuisines pour {p} personnes. Combien de grammes de fromage faut-il ?"
+answer = "t"
+unit = "g"
+hints = ["Combien de fois plus de personnes y a-t-il ?", "{p} personnes, c'est {m} fois {k} personnes."]
+steps = ["{p} ÷ {k} = {m} : il y a {m} fois plus de personnes.", "{g} × {m} = {t} g de fromage."]
+
+[[q]]
+id = "cuis-pommes-kilos"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "1.5..3.5 step 0.5", n = "4..12" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Une tarte aux pommes demande {p} kg de pommes. Tu prépares {n} tartes. Combien de kilos de pommes faut-il acheter ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["Calcule {p} × {n}."]
+steps = ["{p} × {n} = {t} kg."]
+
+[[q]]
+id = "cuis-farine"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { g = [250, 500, 750], n = [4, 6, 8, 12] }
+calc = { tg = "g * n", t = "g * n / 1000" }
+text = "Chaque pâte à tarte demande {g} g de farine. Il faut {n} pâtes. Combien de kilos de farine faut-il ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["Calcule d'abord en grammes.", "1 kg = 1 000 g."]
+steps = ["{n} × {g} = {tg} g.", "{tg} g = {t} kg."]
+
+[[q]]
+id = "cuis-monnaie-marche"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "12.5..38.5 step 0.5", b = [50, 100] }
+calc = { r = "b - a" }
+when = "a != plancher(a) and b > a"
+text = "Au marché, les légumes coûtent {a:€}. Tu paies avec un billet de {b:€}. Combien le marchand doit-il te rendre ?"
+answer = "r"
+unit = "€"
+decimals = 2
+hints = ["C'est une soustraction : {b} − {a}."]
+steps = ["{b} − {a} = {r:€}."]
+
+[[q]]
+id = "cuis-bouteilles"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "60..150", v = [4, 5, 6] }
+calc = { q = "n // v", r = "n % v", t = "plafond(n / v)" }
+when = "r != 0"
+text = "Une bouteille de jus remplit {v} verres. Il faut un verre pour chacun des {n} invités. Combien de bouteilles faut-il acheter au minimum ?"
+answer = "t"
+unit = "bouteilles"
+hints = ["Divise {n} par {v}.", "Pour les verres qui restent, il faut une bouteille de plus."]
+steps = ["{n} ÷ {v} = {q}, reste {r}.", "Les verres qui restent demandent une bouteille de plus : {t} bouteilles."]
+
+[[q]]
+id = "cuis-cuisson"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "600..675 step 5", d = [35, 40, 45, 50, 55] }
+calc = { f = "o + d", f2 = "o + d - 10", f3 = "o + d + 15" }
+text = "Tu enfournes les lasagnes à {o:h}. Elles doivent cuire {d} minutes. À quelle heure faut-il les sortir du four ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "cuis-parts-tarte"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "4..9", p = [6, 8] }
+calc = { t = "n * p" }
+text = "Tu coupes chacune des {n} tartes en {p} parts. Combien de parts de tarte peux-tu servir ?"
+answer = "t"
+unit = "parts"
+hints = ["{p} parts par tarte, et {n} tartes."]
+steps = ["{n} × {p} = {t} parts."]
+
+[[q]]
+id = "cuis-plats-four"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { f = [2, 3], p = [3, 4], n = "2..4" }
+calc = { tour = "f * p", t = "f * p * n" }
+text = "La cuisine a {f} fours, et chaque four contient {p} plats. Tu fais {n} fournées. Combien de plats de lasagnes cuisent en tout ?"
+answer = "t"
+unit = "plats"
+hints = ["Calcule d'abord combien de plats cuisent en une fournée."]
+steps = ["Une fournée : {f} × {p} = {tour} plats.", "{n} fournées : {tour} × {n} = {t} plats."]
+
+[[q]]
+id = "cuis-temperature"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "20..25", t = [180, 200, 210, 220] }
+calc = { r = "t - a" }
+text = "Le four est à {a} °C. Pour la tarte, il doit atteindre {t} °C. De combien de degrés doit-il encore chauffer ?"
+answer = "r"
+unit = "°C"
+hints = ["C'est une soustraction : {t} − {a}."]
+steps = ["{t} − {a} = {r} °C."]
+
+[[q]]
+id = "cuis-serveurs"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { k = [8, 10, 12, 15], s = "4..10" }
+calc = { n = "k * s" }
+text = "Un serveur peut s'occuper de {k} invités. Le banquet compte {n} invités. Combien de serveurs faut-il ?"
+answer = "s"
+unit = "serveurs"
+hints = ["Combien de groupes de {k} peut-on faire avec {n} invités ?"]
+steps = ["{n} ÷ {k} = {s} serveurs."]
+
+[[q]]
+id = "cuis-relance-assiettes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "24..58", b = "15..42" }
+calc = { s = "a + b" }
+text = "Vite, l'horloge tourne ! Tu sors {a} assiettes plates et {b} assiettes creuses. Combien d'assiettes en tout ?"
+answer = "s"
+unit = "assiettes"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} assiettes."]
+
+[[q]]
+id = "cuis-relance-oeufs"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9" }
+calc = { t = "6 * n" }
+text = "Repars vite ! Tu prends {n} boîtes de 6 œufs. Combien d'œufs as-tu ?"
+answer = "t"
+unit = "œufs"
+hints = ["C'est la table de 6."]
+steps = ["{n} × 6 = {t} œufs."]
+
+[[q]]
+id = "cuis-relance-fraises"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "50..95", u = "13..38" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Tu avais {t} fraises. Tu en mets {u} sur les tartes. Combien en reste-t-il ?"
+answer = "r"
+unit = "fraises"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} fraises."]

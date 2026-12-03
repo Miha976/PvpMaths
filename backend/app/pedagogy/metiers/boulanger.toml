@@ -1,0 +1,260 @@
+metier = "boulanger"
+titre = "Boulanger·ère"
+icone = "🥖"
+description = "Pétrir, façonner et cuire le pain et les gâteaux, très tôt le matin."
+
+# =========================================================================== #
+# Mission 1 : la boulangerie du port
+# =========================================================================== #
+[[mission]]
+id = "fournee"
+titre = "Réussir la grande fournée du dimanche"
+decor = "lac"
+poursuivant = { nom = "Le lever du soleil", icone = "🌅", texte = "Tout doit être prêt avant que le soleil se lève et que les clients arrivent ! Réponds juste pour garder ton avance." }
+relance = ["boul-relance-croissants", "boul-relance-baguettes", "boul-relance-sachets"]
+
+[[mission.etape]]
+id = "petrir"
+titre = "Préparer la pâte"
+contexte = "Il est 3 heures du matin à la boulangerie du port. Les clients du dimanche seront nombreux ! Tu pèses la farine, l'eau et le sel pour préparer des kilos de pâte."
+questions = ["boul-farine-sacs", "boul-eau-pate", "boul-sel", "boul-levure", "boul-pate-baguettes"]
+
+[[mission.etape]]
+id = "cuire"
+titre = "Façonner et cuire"
+contexte = "La pâte a bien levé ! Tu façonnes les baguettes et les croissants, puis tu enfournes plaque après plaque. Attention au temps de cuisson !"
+questions = ["boul-plaques", "boul-fournees", "boul-cuisson-pain", "boul-croissants-beurre", "boul-four-temps"]
+
+[[mission.etape]]
+id = "vendre"
+titre = "Vendre à la boutique"
+contexte = "La boutique ouvre ! Les clients font la queue jusque sur le quai. Tu rends la monnaie, tu prépares les commandes et tu comptes ce qui reste en fin de matinée."
+questions = ["boul-monnaie", "boul-commande", "boul-gateau-parts", "boul-vendus", "boul-caisse"]
+
+[[q]]
+id = "boul-farine-sacs"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { s = "3..9", k = [5, 10, 25] }
+calc = { t = "s * k" }
+text = "Tu ouvres {s} sacs de farine de {k} kg. Combien de kilos de farine as-tu ?"
+answer = "t"
+unit = "kg"
+hints = ["{k} kg par sac, et {s} sacs."]
+steps = ["{s} × {k} = {t} kg."]
+
+[[q]]
+id = "boul-eau-pate"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { f = [5, 10], e = [3, 6], m = "2..6" }
+calc = { ff = "f * m", t = "e * m" }
+when = "e < f"
+text = "Pour {f} kg de farine, la recette demande {e} litres d'eau. Tu utilises {ff} kg de farine. Combien de litres d'eau faut-il ?"
+answer = "t"
+unit = "litres"
+hints = ["Combien de fois plus de farine y a-t-il ?", "Il faut autant de fois plus d'eau."]
+steps = ["{ff} ÷ {f} = {m} : il y a {m} fois plus de farine.", "{e} × {m} = {t} litres d'eau."]
+
+[[q]]
+id = "boul-sel"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { g = [18, 20, 22], k = [10, 20, 25, 50] }
+calc = { tg = "g * k", t = "g * k / 1000" }
+text = "Il faut {g} g de sel pour chaque kilo de farine. Tu utilises {k} kg de farine. Combien de kilos de sel faut-il ?"
+answer = "t"
+unit = "kg"
+decimals = 2
+hints = ["Calcule d'abord en grammes.", "1 kg = 1 000 g."]
+steps = ["{g} × {k} = {tg} g.", "{tg} g = {t} kg."]
+
+[[q]]
+id = "boul-levure"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "1.5..4.5 step 0.5", b = "0.5..2.5 step 0.5" }
+calc = { t = "a + b" }
+when = "a != plancher(a) or b != plancher(b)"
+text = "Tu as {a} kg de levure dans le frigo, et le livreur en apporte {b} kg. Combien de kilos de levure as-tu maintenant ?"
+answer = "t"
+unit = "kg"
+decimals = 1
+hints = ["C'est une addition : {a} + {b}."]
+steps = ["{a} + {b} = {t} kg."]
+
+[[q]]
+id = "boul-pate-baguettes"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { k = "5..15", p = [250, 500] }
+calc = { g = "k * 1000", t = "k * 1000 / p" }
+text = "Tu as préparé {k} kg de pâte. Une baguette demande {p} g de pâte. Combien de baguettes peux-tu façonner ?"
+answer = "t"
+unit = "baguettes"
+hints = ["Convertis d'abord en grammes : 1 kg = 1 000 g.", "Puis cherche combien de fois {p} rentre dedans."]
+steps = ["{k} kg = {g} g.", "{g} ÷ {p} = {t} baguettes."]
+
+[[q]]
+id = "boul-plaques"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { r = [3, 4, 5], c = [4, 5, 6] }
+calc = { t = "r * c" }
+text = "Sur une plaque, tu disposes les croissants en {r} rangées de {c}. Combien de croissants tiennent sur une plaque ?"
+answer = "t"
+unit = "croissants"
+hints = ["{c} croissants par rangée, et {r} rangées."]
+steps = ["{r} × {c} = {t} croissants."]
+
+[[q]]
+id = "boul-fournees"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "120..300", f = [24, 30, 36, 40] }
+calc = { q = "n // f", r = "n % f", t = "plafond(n / f)" }
+when = "r != 0"
+text = "Tu dois cuire {n} baguettes. Le four en contient {f} à la fois. Combien de fournées faut-il au minimum ?"
+answer = "t"
+unit = "fournées"
+hints = ["Divise {n} par {f}.", "Les baguettes qui restent demandent une fournée de plus."]
+steps = ["{n} ÷ {f} = {q}, reste {r}.", "Ce qui reste demande une fournée de plus : {t} fournées."]
+
+[[q]]
+id = "boul-cuisson-pain"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { o = "240..330 step 5", d = [20, 25, 35, 45] }
+calc = { f = "o + d", f2 = "o + d + 10", f3 = "o + d - 5" }
+text = "Tu enfournes les pains de campagne à {o:h}. Ils cuisent {d} minutes. À quelle heure les sors-tu ?"
+choices = ["{f:h}", "{f2:h}", "{f3:h}"]
+correct = 0
+hints = ["Ajoute {d} minutes à {o:h}.", "60 minutes font une heure de plus."]
+steps = ["{o:h} + {d} min = {f:h}."]
+
+[[q]]
+id = "boul-croissants-beurre"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { g = [25, 30, 35, 40], n = "20..60" }
+calc = { tg = "g * n", t = "g * n / 1000" }
+when = "g * n % 1000 != 0"
+text = "Un croissant demande {g} g de beurre. Tu en prépares {n}. Combien de kilos de beurre faut-il ?"
+answer = "t"
+unit = "kg"
+decimals = 3
+hints = ["Calcule d'abord en grammes.", "1 kg = 1 000 g."]
+steps = ["{g} × {n} = {tg} g.", "{tg} g = {t} kg."]
+
+[[q]]
+id = "boul-four-temps"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { f = "3..7", m = [20, 25, 30, 40] }
+calc = { t = "f * m", t2 = "f * m + 20", t3 = "f * m - 15" }
+when = "f * m > 60"
+text = "Tu fais {f} fournées de suite, et chacune dure {m} minutes. Combien de temps le four va-t-il chauffer ?"
+choices = ["{t:d}", "{t2:d}", "{t3:d}"]
+correct = 0
+hints = ["Calcule d'abord en minutes.", "60 minutes font 1 heure."]
+steps = ["{f} × {m} = {t} minutes.", "{t} minutes, c'est {t:d}."]
+
+[[q]]
+id = "boul-monnaie"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { p = "1.1..1.4 step 0.05", n = [2, 3, 4], b = [5, 10] }
+calc = { tot = "p * n", r = "b - p * n" }
+when = "p * 100 % 5 == 0 and b > p * n"
+text = "Une baguette coûte {p:€}. Une cliente en achète {n} et paie avec un billet de {b:€}. Combien lui rends-tu ?"
+answer = "r"
+unit = "€"
+decimals = 2
+hints = ["Calcule d'abord le prix des {n} baguettes.", "Puis enlève-le du billet."]
+steps = ["{n} × {p:€} = {tot:€}.", "{b} − {tot:2} = {r:€}."]
+
+[[q]]
+id = "boul-commande"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { c = [12, 15, 20, 24], pc = [1, 2], g = [2, 3], pg = [18, 22, 25] }
+calc = { cc = "c * pc", cg = "g * pg", t = "c * pc + g * pg" }
+text = "L'école commande {c} croissants à {pc:€} pièce et {g} gâteaux à {pg:€} pièce pour sa fête. Combien coûte la commande ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule le prix des croissants, puis celui des gâteaux.", "Puis additionne les deux."]
+steps = ["Croissants : {c} × {pc} = {cc:€}. Gâteaux : {g} × {pg} = {cg:€}.", "Total : {cc} + {cg} = {t:€}."]
+
+[[q]]
+id = "boul-gateau-parts"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { d = [6, 8, 10, 12], f = "2..9" }
+calc = { r = "d - f" }
+when = "f < d - 1 and r != f and pgcd(r, d) == 1"
+text = "Tu coupes un fraisier en {d} parts égales. À midi, tu en as vendu {f}. Quelle fraction du gâteau reste-t-il ?"
+choices = ["{r}/{d}", "{f}/{d}", "{r}/{f}"]
+correct = 0
+hints = ["Le gâteau entier, ce sont {d} parts sur {d}.", "Combien de parts reste-t-il ?"]
+steps = ["Il reste {d} − {f} = {r} parts.", "Il reste donc {r}/{d} du gâteau."]
+
+[[q]]
+id = "boul-vendus"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { n = "60..240 step 12", d = [3, 4, 6], f = "2..5" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1"
+text = "Tu as cuit {n} croissants ce matin. À 10 heures, les {f}/{d} sont déjà vendus. Combien de croissants as-tu vendus ?"
+answer = "r"
+unit = "croissants"
+hints = ["Cherche d'abord combien font 1/{d} de {n}.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} : {n} ÷ {d} = {part}.", "{f}/{d}, c'est {f} fois plus : {part} × {f} = {r} croissants."]
+
+[[q]]
+id = "boul-caisse"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { a = "180..450", b = "120..380", c = "60..240" }
+calc = { t = "a + b + c" }
+text = "Ce dimanche, tu as vendu pour {a:€} de pain, {b:€} de viennoiseries et {c:€} de gâteaux. Combien y a-t-il dans la caisse ?"
+answer = "t"
+unit = "€"
+hints = ["Additionne les trois sommes."]
+steps = ["{a} + {b} + {c} = {t:€}."]
+
+[[q]]
+id = "boul-relance-croissants"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Vite, le soleil se lève ! Tu remplis {n} plateaux de {k} croissants. Combien de croissants en tout ?"
+answer = "t"
+unit = "croissants"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} croissants."]
+
+[[q]]
+id = "boul-relance-baguettes"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = "25..68", b = "16..45" }
+calc = { s = "a + b" }
+text = "Repars vite ! {a} baguettes sont dans la vitrine et {b} dans le panier. Combien de baguettes en tout ?"
+answer = "s"
+unit = "baguettes"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} baguettes."]
+
+[[q]]
+id = "boul-relance-sachets"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "50..95", u = "14..39" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Tu avais {t} sachets en papier. Tu en utilises {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "sachets"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} sachets."]
