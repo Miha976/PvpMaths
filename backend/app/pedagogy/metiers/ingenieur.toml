@@ -1,0 +1,286 @@
+metier = "ingenieur"
+titre = "Ingénieur·e de production"
+icone = "🏭"
+description = "Organiser une usine pour qu'elle fabrique vite, bien et sans gaspiller."
+
+# =========================================================================== #
+# Mission 1 : les œufs de Pâques de la chocolaterie
+# =========================================================================== #
+[[mission]]
+id = "oeufs-paques"
+titre = "Lancer la production des œufs de Pâques"
+decor = "usine"
+poursuivant = { nom = "La chocolaterie rivale", icone = "🛥️", texte = "La chocolaterie Cacao-Express veut livrer ses œufs dans les magasins avant vous ! Réponds juste pour garder ton avance." }
+relance = ["ing-relance-oeufs", "ing-relance-rubans", "ing-relance-tapis", "ing-relance-palettes"]
+
+[[mission.etape]]
+id = "recette"
+titre = "Adapter la recette"
+contexte = "Tu arrives à la chocolaterie Bonbec, de l'autre côté du lac. Le directeur te confie une mission : produire des milliers d'œufs de Pâques. Tout commence par la recette, qu'il faut adapter aux énormes cuves de l'usine."
+questions = ["ing-chocolat-recette", "ing-cuve-cacao", "ing-refroidir", "ing-moules", "ing-noisettes"]
+
+[[mission.etape]]
+id = "chaine"
+titre = "Régler la chaîne de fabrication"
+contexte = "La recette est prête ! Maintenant, il faut régler les machines : leur vitesse, le nombre d'œufs fabriqués, et le temps nécessaire pour remplir chaque commande."
+questions = ["ing-cadence", "ing-duree-commande", "ing-fin-fabrication", "ing-oeufs-abimes", "ing-equipes"]
+
+[[mission.etape]]
+id = "emballage"
+titre = "Emballer et expédier"
+contexte = "Les œufs sont prêts ! Dernière étape : les ranger dans des boîtes, remplir les cartons, charger le camion et calculer ce que la chocolaterie va gagner."
+questions = ["ing-boites", "ing-cartons", "ing-prix-magasin", "ing-benefice", "ing-camion"]
+
+# --------------------------------------------------------------------------- #
+# Étape 1 : adapter la recette
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "ing-chocolat-recette"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { o = [10, 20, 25], u = "8..15", k = "3..9" }
+calc = { c = "u * o", t = "o * k", total = "u * o * k" }
+text = "Pour fabriquer {o} œufs, la recette demande {c} g de chocolat. Combien de grammes de chocolat faut-il pour {t} œufs ?"
+answer = "total"
+unit = "g"
+hints = ["{t} œufs, c'est combien de fois {o} œufs ?"]
+steps = ["{t} œufs, c'est {k} fois {o} œufs.", "Il faut donc {k} fois plus de chocolat : {c} × {k} = {total} g."]
+
+[[q]]
+id = "ing-cuve-cacao"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { d = [3, 4, 5], f = "2..4", m = "60..300 step 30" }
+calc = { part = "m / d", r = "m * f / d" }
+when = "f < d and pgcd(f, d) == 1 and m % d == 0"
+text = "Une cuve contient {m} kg de mélange au chocolat. Les {f}/{d} de ce mélange sont du cacao. Combien de kilos de cacao y a-t-il dans la cuve ?"
+answer = "r"
+unit = "kg"
+hints = ["Cherche d'abord combien font 1/{d} de {m} kg.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {m} kg : {m} ÷ {d} = {part} kg.", "{f}/{d}, c'est {f} fois 1/{d} : {part} × {f} = {r} kg."]
+
+[[q]]
+id = "ing-refroidir"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "45..55 step 0.5", b = "14..22 step 0.5" }
+calc = { t = "a - b" }
+when = "a != plancher(a) or b != plancher(b)"
+text = "Le chocolat fond à {a} °C. Pour qu'il devienne brillant, il doit ensuite refroidir de {b} °C. Quelle température doit-il atteindre ?"
+answer = "t"
+unit = "°C"
+decimals = 1
+hints = ["Refroidir, c'est perdre des degrés : c'est une soustraction."]
+steps = ["La température baisse de {b} °C.", "{a} − {b} = {t} °C."]
+
+[[q]]
+id = "ing-moules"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { k = [6, 8, 12], m = "4..9" }
+calc = { t = "k * m" }
+text = "Chaque moule fabrique {k} œufs à la fois. La machine contient {m} moules. Combien d'œufs sort-elle à chaque tournée ?"
+answer = "t"
+unit = "œufs"
+hints = ["{k} œufs par moule, et il y a {m} moules."]
+steps = ["{m} moules de {k} œufs : {m} × {k} = {t} œufs."]
+
+[[q]]
+id = "ing-noisettes"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { g = "1250..4750 step 250" }
+calc = { kg = "g / 1000" }
+when = "g % 1000 != 0"
+text = "La recette du jour demande {g} g de noisettes. Le fournisseur vend les noisettes au kilo. Combien de kilogrammes cela fait-il ?"
+answer = "kg"
+unit = "kg"
+decimals = 2
+hints = ["1 kg = 1 000 g.", "Pour passer des grammes aux kilogrammes, on divise par 1 000."]
+steps = ["1 kg = 1 000 g, donc on divise par 1 000.", "{g} ÷ 1 000 = {kg} kg."]
+
+# --------------------------------------------------------------------------- #
+# Étape 2 : régler la chaîne de fabrication
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "ing-cadence"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { c = [6, 7, 8, 9, 12, 15], m = { 1 = "3..9", 3 = [10, 20, 30] } }
+calc = { t = "c * m" }
+text = "La machine fabrique {c} œufs par minute. Combien d'œufs fabrique-t-elle en {m} minutes ?"
+answer = "t"
+unit = "œufs"
+hints = ["{c} œufs chaque minute, pendant {m} minutes."]
+steps = ["{c} œufs par minute pendant {m} minutes : {c} × {m}.", "{c} × {m} = {t} œufs."]
+
+[[q]]
+id = "ing-duree-commande"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { c = [6, 8, 12, 15], k = "15..60" }
+calc = { n = "c * k" }
+when = "k % 5 == 0 or niveau < 4"
+text = "Un magasin commande {n} œufs. La machine en fabrique {c} par minute. Combien de minutes faut-il pour remplir la commande ?"
+answer = "k"
+unit = "minutes"
+hints = ["Combien de fois {c} œufs rentrent-ils dans {n} œufs ?"]
+steps = ["Chaque minute, la machine fait {c} œufs : on calcule {n} ÷ {c}.", "{n} ÷ {c} = {k} minutes."]
+
+[[q]]
+id = "ing-fin-fabrication"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { d = "40..95 step 5", debut = "480..700 step 5" }
+calc = { fin = "debut + d", r1 = "60 - debut % 60", mid = "debut + 60 - debut % 60", rest = "d - (60 - debut % 60)", a1 = "debut + d + 10", a2 = "debut + d - 15" }
+when = "debut % 60 != 0 and d > 60 - debut % 60 and d - (60 - debut % 60) < 60"
+text = "La fabrication d'une série d'œufs commence à {debut:h} et dure {d} minutes. À quelle heure se termine-t-elle ?"
+choices = ["{fin:h}", "{a1:h}", "{a2:h}"]
+correct = 0
+hints = ["Avance d'abord jusqu'à l'heure pile.", "Puis ajoute les minutes qui restent."]
+steps = ["Jusqu'à l'heure pile : {debut:h} + {r1} min = {mid:h}.", "Il reste {d} − {r1} = {rest} min : {mid:h} + {rest} min = {fin:h}."]
+
+[[q]]
+id = "ing-oeufs-abimes"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [200, 300, 400, 500, 1000], p = [2, 5, 10] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0 and n * p / 100 >= 2"
+text = "Sur {n} œufs fabriqués, {p} % sont abîmés et retirés de la chaîne. Combien d'œufs sont abîmés ?"
+answer = "r"
+unit = "œufs"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} œufs."]
+
+[[q]]
+id = "ing-equipes"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { h = [12, 16, 18, 20, 24], e = [4, 6, 8], o = "5..12" }
+calc = { eq = "h / e", t = "h / e * o" }
+when = "h % e == 0"
+text = "Avant Pâques, l'usine tourne {h} heures par jour, avec des équipes qui travaillent {e} heures chacune. Chaque équipe compte {o} ouvriers. Combien d'ouvriers travaillent chaque jour ?"
+answer = "t"
+unit = "ouvriers"
+hints = ["Cherche d'abord combien d'équipes se relaient dans la journée.", "Puis multiplie par le nombre d'ouvriers par équipe."]
+steps = ["Nombre d'équipes : {h} ÷ {e} = {eq} équipes.", "Ouvriers : {eq} × {o} = {t} ouvriers."]
+
+# --------------------------------------------------------------------------- #
+# Étape 3 : emballer et expédier
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "ing-boites"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "50..200", b = [6, 8, 12] }
+calc = { q = "n // b", r = "n % b", oeufs = "'œuf' if n % b == 1 else 'œufs'" }
+when = "r != 0"
+text = "Sur le tapis, il y a {n} œufs. Une boîte en contient {b}. Combien de boîtes peux-tu remplir complètement ?"
+answer = "q"
+unit = "boîtes"
+hints = ["Combien de fois {b} rentre-t-il dans {n} ?", "Une boîte incomplète ne compte pas."]
+steps = ["{n} ÷ {b} = {q}, reste {r}.", "On remplit {q} boîtes, et il reste {r} {oeufs} pour la boîte suivante."]
+
+[[q]]
+id = "ing-cartons"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { r = "3..6", c = "4..8", k = "2..5" }
+calc = { parcarton = "r * c", t = "r * c * k" }
+text = "Dans un carton, on range {r} rangées de {c} boîtes. Le camion emporte {k} cartons. Combien de boîtes emporte-t-il ?"
+answer = "t"
+unit = "boîtes"
+hints = ["Calcule d'abord le nombre de boîtes dans un carton."]
+steps = ["Un carton : {r} × {c} = {parcarton} boîtes.", "{k} cartons : {parcarton} × {k} = {t} boîtes."]
+
+[[q]]
+id = "ing-prix-magasin"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "2.5..6.5 step 0.5", n = [10, 20, 30, 100] }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "La chocolaterie vend une boîte d'œufs {p:€} aux magasins. Un magasin en achète {n}. Combien doit-il payer ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Calcule {p} × {n}."]
+steps = ["{n} boîtes à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "ing-benefice"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { c = "2..5", v = "6..12", n = "20..90 step 10" }
+calc = { gain = "v - c", t = "(v - c) * n" }
+text = "Fabriquer une boîte d'œufs coûte {c:€} à la chocolaterie. Elle la vend {v:€}. Combien gagne-t-elle en vendant {n} boîtes ?"
+answer = "t"
+unit = "€"
+hints = ["Combien gagne-t-elle sur une seule boîte ?", "Puis multiplie par {n}."]
+steps = ["Sur une boîte : {v:€} − {c:€} = {gain:€}.", "Sur {n} boîtes : {gain} × {n} = {t:€}."]
+
+[[q]]
+id = "ing-camion"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { n = "40..120", m = [8, 12, 15, 20, 25], max = "1000..2000 step 100" }
+calc = { tot = "n * m", ecart = "abs(max - n * m)", verdict = "'tout rentre, avec une marge de' if n * m <= max else 'c\\'est trop lourd, de'" }
+when = "n * m != max and abs(max - n * m) <= 400"
+text = "Le camion peut transporter {max} kg. Tu dois charger {n} cartons de {m} kg chacun. Le camion peut-il tout emporter en un seul voyage ?"
+choices = ["Oui, en un seul voyage", "Non, c'est trop lourd"]
+correct = "0 if n * m <= max else 1"
+ordered = true
+hints = ["Calcule d'abord la masse de tous les cartons.", "Compare-la avec {max} kg."]
+steps = ["Masse des cartons : {n} × {m} = {tot} kg.", "{tot} kg comparés aux {max} kg permis : {verdict} {ecart} kg."]
+
+# --------------------------------------------------------------------------- #
+# Relance : questions plus faciles quand la chocolaterie rivale te rattrape
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "ing-relance-oeufs"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = { 1 = "35..95", 3 = "120..480" }, b = { 1 = "25..85", 3 = "110..390" } }
+calc = { s = "a + b" }
+text = "Vite, la chocolaterie rivale approche ! Ce matin, la machine a fabriqué {a} œufs, et cet après-midi {b}. Combien d'œufs en tout ?"
+answer = "s"
+unit = "œufs"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} œufs."]
+
+[[q]]
+id = "ing-relance-rubans"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "2..9" }
+calc = { t = "n * k" }
+text = "Pour repartir, décore les boîtes ! Tu décores {n} boîtes avec {k} rubans chacune. Combien de rubans faut-il ?"
+answer = "t"
+unit = "rubans"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} rubans."]
+
+[[q]]
+id = "ing-relance-tapis"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "40..90", u = "12..35" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} œufs sur le tapis roulant. {u} sont partis à l'emballage. Combien en reste-t-il sur le tapis ?"
+answer = "r"
+unit = "œufs"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} œufs."]
+
+[[q]]
+id = "ing-relance-palettes"
+skill = "mult10"
+levels = [1, 2, 3]
+vars = { n = "3..12", p = [10, 100] }
+calc = { t = "n * p" }
+text = "Un dernier effort ! Le camion charge {n} palettes de {p} boîtes. Combien de boîtes en tout ?"
+answer = "t"
+unit = "boîtes"
+hints = ["Multiplier par {p}, c'est décaler les chiffres."]
+steps = ["{n} × {p} = {t} boîtes."]

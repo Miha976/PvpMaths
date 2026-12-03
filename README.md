@@ -80,6 +80,15 @@ L'enfant se met dans la peau d'un métier, par exemple développeur·se d'applic
 missions (« Coder une application pour une école »), découpées en étapes (« Répondre à la demande du client »).
 Chaque étape commence par un texte de contexte, puis enchaîne des questions liées au métier.
 
+| Métier | Mission | Poursuivant | Notions surtout travaillées |
+|---|---|---|---|
+| 📐 Architecte | Construire une cabane pour le centre de loisirs | l'orage | échelles, aires, périmètres, conversions, prix |
+| 💻 Développeur·se d'applications | Coder une application pour une école | un studio concurrent | problèmes, fractions, mesures, pourcentages |
+| 🏭 Ingénieur·e de production (décor usine) | Lancer la production des œufs de Pâques | une chocolaterie rivale | proportionnalité, cadences, durées, division avec reste |
+| 🩺 Vétérinaire | Soigner les animaux du refuge | la nuit qui tombe | doses selon le poids, masses, horaires, décimaux |
+
+Chaque mission compte 3 étapes de 5 questions, plus 4 questions de relance, soit 76 situations en tout.
+
 Chaque étape est une **traversée de lac**, calculée par le serveur (`pedagogy/race.py`) :
 
 - **Bateau** : la première réponse décide de l'embarquement (juste → hors-bord, faux → barque). Ensuite, une erreur

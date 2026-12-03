@@ -1,0 +1,287 @@
+metier = "veterinaire"
+titre = "Vétérinaire"
+icone = "🩺"
+description = "Soigner les animaux, de la petite souris au grand cheval, et conseiller leurs familles."
+
+# =========================================================================== #
+# Mission 1 : les animaux du refuge
+# =========================================================================== #
+[[mission]]
+id = "refuge"
+titre = "Soigner les animaux du refuge"
+decor = "lac"
+poursuivant = { nom = "La nuit", icone = "🌙", texte = "Le refuge est de l'autre côté du lac, et la nuit tombe vite ! Réponds juste pour arriver avant le noir." }
+relance = ["vet-relance-souris", "vet-relance-marche", "vet-relance-oiseaux", "vet-relance-compresses"]
+
+[[mission.etape]]
+id = "accueil"
+titre = "Accueillir les animaux"
+contexte = "Ce matin, le refuge des Saules t'appelle : de nouveaux animaux sont arrivés. Avant de les soigner, tu les pèses, tu les comptes et tu remplis leurs fiches."
+questions = ["vet-pesee-chat", "vet-chats-chiens", "vet-pattes", "vet-lapin-grammes", "vet-chaton-jours"]
+
+[[mission.etape]]
+id = "soins"
+titre = "Préparer les soins"
+contexte = "Plusieurs animaux sont malades. Le bon médicament ne suffit pas : il faut la bonne dose, qui dépend du poids de l'animal. Une erreur de calcul, et le remède ne marche pas !"
+questions = ["vet-dose", "vet-flacon", "vet-horaires-doses", "vet-croquettes", "vet-fievre"]
+
+[[mission.etape]]
+id = "sortie"
+titre = "Préparer la sortie des animaux guéris"
+contexte = "Bonne nouvelle : les animaux vont mieux, et des familles viennent les adopter ! Il reste à préparer les factures, à fabriquer les colliers et à expliquer comment bien les nourrir."
+questions = ["vet-facture", "vet-monnaie", "vet-colliers", "vet-patee", "vet-adoptions"]
+
+# --------------------------------------------------------------------------- #
+# Étape 1 : accueillir les animaux
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "vet-pesee-chat"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { caisse = "0.8..1.6 step 0.1", chat = "2.5..6.5 step 0.1" }
+calc = { total = "caisse + chat" }
+when = "chat != plancher(chat) and caisse != plancher(caisse)"
+text = "Tu poses le chat dans sa caisse sur la balance : elle affiche {total} kg. La caisse vide pèse {caisse} kg. Combien pèse le chat ?"
+answer = "chat"
+unit = "kg"
+decimals = 1
+hints = ["La balance pèse le chat et la caisse ensemble.", "Enlève le poids de la caisse."]
+steps = ["Chat + caisse = {total} kg, et la caisse pèse {caisse} kg.", "Le chat pèse {total} − {caisse} = {chat} kg."]
+
+[[q]]
+id = "vet-chats-chiens"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { c = "3..9", g = { 1 = [2, 3], 3 = [4, 5, 6] } }
+calc = { t = "c * g" }
+text = "Le refuge accueille {c} chiens, et {g} fois plus de chats. Combien de chats y a-t-il au refuge ?"
+answer = "t"
+unit = "chats"
+hints = ["« {g} fois plus », c'est une multiplication."]
+steps = ["{g} fois plus que {c} : on calcule {c} × {g}.", "{c} × {g} = {t} chats."]
+
+[[q]]
+id = "vet-pattes"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { p = "3..12", l = "2..9" }
+calc = { pp = "2 * p", pl = "4 * l", t = "2 * p + 4 * l" }
+text = "Dans l'enclos, il y a {p} poules et {l} lapins. Pour vérifier qu'ils vont bien, tu regardes toutes leurs pattes. Combien de pattes en tout ?"
+answer = "t"
+unit = "pattes"
+hints = ["Une poule a 2 pattes, un lapin en a 4.", "Compte les pattes des poules, puis celles des lapins."]
+steps = ["Poules : {p} × 2 = {pp} pattes. Lapins : {l} × 4 = {pl} pattes.", "En tout : {pp} + {pl} = {t} pattes."]
+
+[[q]]
+id = "vet-lapin-grammes"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { k = "1.2..3.8 step 0.1" }
+calc = { g = "k * 1000" }
+when = "k != plancher(k)"
+text = "Le lapin Caramel pèse {k} kg. Sur sa fiche, il faut écrire son poids en grammes. Combien de grammes pèse-t-il ?"
+answer = "g"
+unit = "g"
+hints = ["1 kg = 1 000 g.", "Multiplie par 1 000."]
+steps = ["1 kg = 1 000 g, donc on multiplie par 1 000.", "{k} × 1 000 = {g} g."]
+
+[[q]]
+id = "vet-chaton-jours"
+skill = "mesures"
+levels = [1, 2, 3]
+vars = { s = "3..12" }
+calc = { j = "s * 7" }
+text = "Le chaton trouvé ce matin a environ {s} semaines. Combien de jours cela fait-il ?"
+answer = "j"
+unit = "jours"
+hints = ["Une semaine, c'est 7 jours."]
+steps = ["Une semaine = 7 jours.", "{s} × 7 = {j} jours."]
+
+# --------------------------------------------------------------------------- #
+# Étape 2 : préparer les soins
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "vet-dose"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { d = [2, 3, 5], k = { 2 = "4..15", 4 = "2.5..12.5 step 0.5" } }
+calc = { dose = "d * k" }
+when = "k != plancher(k) or niveau < 4"
+text = "Pour ce médicament, il faut {d} mL par kilo de l'animal. Le chien Pistache pèse {k} kg. Quelle dose dois-tu préparer ?"
+answer = "dose"
+unit = "mL"
+decimals = 1
+hints = ["Pour 1 kg, c'est {d} mL. Et pour {k} kg ?"]
+steps = ["{d} mL pour chaque kilo.", "{k} × {d} = {dose} mL."]
+
+[[q]]
+id = "vet-flacon"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { d = [3, 4, 5], f = "2..4", v = "60..300 step 30" }
+calc = { part = "v / d", r = "v * f / d" }
+when = "f < d and pgcd(f, d) == 1 and v % d == 0"
+text = "Le chat doit recevoir les {f}/{d} d'un flacon de {v} mL. Combien de millilitres dois-tu lui donner ?"
+answer = "r"
+unit = "mL"
+hints = ["Cherche d'abord combien font 1/{d} de {v} mL.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {v} mL : {v} ÷ {d} = {part} mL.", "{f}/{d}, c'est {f} fois 1/{d} : {part} × {f} = {r} mL."]
+
+[[q]]
+id = "vet-horaires-doses"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { e = [2, 3, 4], debut = "420..600 step 30" }
+calc = { d2 = "debut + 60 * e", fin = "debut + 120 * e", a1 = "debut + 60 * e", a2 = "debut + 180 * e" }
+text = "Le lapin doit prendre son médicament toutes les {e} heures. Il a eu la première dose à {debut:h}. À quelle heure aura-t-il la troisième dose ?"
+choices = ["{fin:h}", "{a1:h}", "{a2:h}"]
+correct = 0
+hints = ["Trouve d'abord l'heure de la deuxième dose."]
+steps = ["Deuxième dose : {debut:h} + {e} h = {d2:h}.", "Troisième dose : {d2:h} + {e} h = {fin:h}."]
+
+[[q]]
+id = "vet-croquettes"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { s = "1500..4000 step 100", r = [150, 200, 250, 300, 350] }
+calc = { q = "s // r", re = "s % r" }
+when = "re != 0"
+text = "Un sac contient {s} g de croquettes. Le chien Moka en mange {r} g par jour. Pendant combien de jours entiers le sac va-t-il durer ?"
+answer = "q"
+unit = "jours"
+hints = ["Combien de fois {r} g rentrent-ils dans {s} g ?", "Que fais-tu du reste ?"]
+steps = ["{s} ÷ {r} = {q}, reste {re}.", "Les {re} g qui restent ne suffisent pas pour un jour de plus : le sac dure {q} jours."]
+
+[[q]]
+id = "vet-fievre"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { max = 39.2, t = "38.1..40.3 step 0.1" }
+calc = { cmp = "'>' if t > max else '<'", verdict = "'il a de la fièvre' if t > max else 'sa température est normale'" }
+when = "t != max and t != plancher(t)"
+text = "Chez le chien, une température normale va jusqu'à {max} °C. Ton thermomètre affiche {t} °C. Le chien a-t-il de la fièvre ?"
+choices = ["Oui, il a de la fièvre", "Non, sa température est normale"]
+correct = "0 if t > max else 1"
+ordered = true
+hints = ["Compare {t} et {max} : d'abord les unités, puis les dixièmes."]
+steps = ["On compare {t} °C et {max} °C.", "{t} {cmp} {max} : {verdict}."]
+
+# --------------------------------------------------------------------------- #
+# Étape 3 : préparer la sortie des animaux guéris
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "vet-facture"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { v = "25..60 step 0.5", p = "39.9..69.9 step 1" }
+calc = { t = "v + p" }
+when = "v != plancher(v)"
+text = "Une famille adopte un chat. Le vaccin coûte {v:€} et la puce d'identification {p:€}. Combien la famille doit-elle payer en tout ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Ajoute les euros, puis les centimes."]
+steps = ["{v:€} + {p:€} = {t:€}."]
+
+[[q]]
+id = "vet-monnaie"
+skill = "problemes"
+levels = [1, 2, 3]
+vars = { a = "35..95", b = [50, 100] }
+calc = { r = "b - a" }
+when = "b > a and b - a >= 2"
+text = "Une famille paie la visite de son chien, qui coûte {a:€}, avec un billet de {b:€}. Combien d'argent dois-tu lui rendre ?"
+answer = "r"
+unit = "€"
+hints = ["Combien faut-il ajouter à {a} pour arriver à {b} ?"]
+steps = ["On cherche ce qu'il faut ajouter à {a:€} pour arriver à {b:€}.", "{b} − {a} = {r} : tu rends {r:€}."]
+
+[[q]]
+id = "vet-colliers"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { m = [2, 3, 4, 5], c = [30, 35, 40, 45] }
+calc = { cm = "m * 100", q = "(m * 100) // c", re = "(m * 100) % c" }
+when = "re != 0"
+text = "Un rouleau de cuir mesure {m} m. Pour fabriquer un collier, il faut {c} cm de cuir. Combien de colliers peux-tu fabriquer au maximum ?"
+answer = "q"
+unit = "colliers"
+hints = ["Convertis d'abord {m} m en centimètres.", "Puis cherche combien de fois {c} cm rentrent dedans."]
+steps = ["{m} m = {cm} cm.", "{cm} ÷ {c} = {q}, reste {re} : on fabrique {q} colliers."]
+
+[[q]]
+id = "vet-patee"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { g = "35..85 step 5", j1 = [2, 3, 4, 5], j2 = [6, 7, 10, 14] }
+calc = { t1 = "g * j1", t2 = "g * j2" }
+when = "j2 % j1 != 0"
+text = "Tu expliques à la famille : « Pour {j1} jours, votre chaton mange {t1} g de pâtée. » Combien de grammes lui faut-il pour {j2} jours ?"
+answer = "t2"
+unit = "g"
+hints = ["Cherche d'abord combien il mange en 1 jour."]
+steps = ["En 1 jour : {t1} ÷ {j1} = {g} g.", "En {j2} jours : {g} × {j2} = {t2} g."]
+
+[[q]]
+id = "vet-adoptions"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { n = [20, 40, 50, 60, 80, 120, 200], p = [10, 20, 25, 50, 75] }
+calc = { np = "n * p", r = "n * p / 100" }
+when = "n * p % 100 == 0 and n * p / 100 >= 2"
+text = "Le refuge accueillait {n} animaux. Ce mois-ci, {p} % d'entre eux ont été adoptés. Combien d'animaux ont trouvé une famille ?"
+answer = "r"
+unit = "animaux"
+hints = ["{p} %, c'est {p} sur 100.", "Calcule {n} × {p} ÷ 100."]
+steps = ["{p} % de {n}, c'est {n} × {p} ÷ 100.", "{n} × {p} = {np}, et {np} ÷ 100 = {r} animaux."]
+
+# --------------------------------------------------------------------------- #
+# Relance : questions plus faciles quand la nuit te rattrape
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "vet-relance-souris"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "2..9" }
+calc = { t = "n * k" }
+text = "Vite, avant la nuit ! Il y a {n} cages, avec {k} souris dans chaque cage. Combien de souris faut-il nourrir ?"
+answer = "t"
+unit = "souris"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} souris."]
+
+[[q]]
+id = "vet-relance-marche"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = { 1 = "25..75", 3 = "120..480" }, b = { 1 = "25..75", 3 = "110..390" } }
+calc = { s = "a + b" }
+text = "Pour repartir, fais le compte ! Tu as marché {a} m jusqu'à l'écurie, puis {b} m jusqu'au poulailler. Combien de mètres en tout ?"
+answer = "s"
+unit = "m"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} m."]
+
+[[q]]
+id = "vet-relance-oiseaux"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "30..80", u = "8..25" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} oiseaux dans la volière. Ce matin, {u} ont été relâchés. Combien en reste-t-il ?"
+answer = "r"
+unit = "oiseaux"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} oiseaux."]
+
+[[q]]
+id = "vet-relance-compresses"
+skill = "mult10"
+levels = [1, 2, 3]
+vars = { n = "3..12", p = [10, 100] }
+calc = { t = "n * p" }
+text = "Un dernier effort ! Tu reçois {n} paquets de {p} compresses. Combien de compresses en tout ?"
+answer = "t"
+unit = "compresses"
+hints = ["Multiplier par {p}, c'est décaler les chiffres."]
+steps = ["{n} × {p} = {t} compresses."]

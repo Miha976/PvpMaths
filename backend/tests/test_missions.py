@@ -162,14 +162,21 @@ def _play_etape(app, client, p, etape, wrong=()):
     raise AssertionError("l'étape ne se termine pas")
 
 
+def _dev(catalog):
+    return next(m for m in catalog if m["key"] == DEV)
+
+
 def test_mission_catalog_and_locks(client, make_profile, public):
-    assert client.get("/api/metiers").json[0]["key"] == DEV
+    catalog = client.get("/api/metiers").json
+    assert [m["key"] for m in catalog] == list(campaigns.METIERS)
     p = make_profile("Nora")
     if public:
         assert client.get(f"/api/profiles/{p['id']}/metiers").status_code == 403
     cat = client.get(f"/api/profiles/{p['id']}/metiers", headers=auth(p)).json
-    etapes = cat[0]["missions"][0]["etapes"]
-    assert [e["unlocked"] for e in etapes] == [True, False, False]
+    # chaque métier a sa propre progression : sa première étape est ouverte, les suivantes non
+    for metier in cat:
+        etapes = [e for m in metier["missions"] for e in m["etapes"]]
+        assert [e["unlocked"] for e in etapes] == [True] + [False] * (len(etapes) - 1), metier["key"]
     assert _start(client, p, ETAPES[1]).status_code == 409
     assert _start(client, p, "developpeur/nulle-part/x").status_code == 404
 
@@ -182,7 +189,7 @@ def test_perfect_etape_gives_three_stars_and_unlocks_next(app, client, make_prof
     assert summary["arrived"] and summary["stars"] == 3 and relances == 0
     assert summary["next"] == ETAPES[1] and summary["newRecord"]
     cat = client.get(f"/api/profiles/{p['id']}/metiers", headers=auth(p)).json
-    etapes = cat[0]["missions"][0]["etapes"]
+    etapes = _dev(cat)["missions"][0]["etapes"]
     assert [e["stars"] for e in etapes] == [3, 0, 0] and etapes[1]["unlocked"]
     prof = client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json
     assert prof["total_answered"] == 5 and prof["xp"] > 0
@@ -199,7 +206,7 @@ def test_mistakes_trigger_relance_and_are_recorded(app, client, make_profile):
     _, summary, _ = _play_etape(app, client, p, ETAPES[0], wrong={0, 1})
     assert not summary["newRecord"]
     cat = client.get(f"/api/profiles/{p['id']}/metiers", headers=auth(p)).json
-    assert cat[0]["missions"][0]["etapes"][0]["stars"] == 3
+    assert _dev(cat)["missions"][0]["etapes"][0]["stars"] == 3
 
 
 def test_abandoned_etape_is_not_saved(app, client, make_profile):
@@ -210,4 +217,4 @@ def test_abandoned_etape_is_not_saved(app, client, make_profile):
     summary = client.post(f"/api/sessions/{sid}/finish").json
     assert not summary["arrived"] and summary["stars"] == 0 and summary["next"] is None
     cat = client.get(f"/api/profiles/{p['id']}/metiers", headers=auth(p)).json
-    assert not cat[0]["missions"][0]["etapes"][1]["unlocked"]
+    assert not _dev(cat)["missions"][0]["etapes"][1]["unlocked"]

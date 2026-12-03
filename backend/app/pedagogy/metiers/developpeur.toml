@@ -77,7 +77,7 @@ skill = "fractions"
 levels = [2, 3, 4]
 vars = { d = [3, 4, 5], f = "2..4", n = "12..40" }
 calc = { part = "n / d", r = "n * f / d" }
-when = "f < d and n % d == 0"
+when = "f < d and pgcd(f, d) == 1 and n % d == 0"
 text = "Pour vérifier ton idée, {n} élèves regardent un premier dessin de l'application. Parmi eux, {f}/{d} trouvent les boutons trop petits. Combien d'élèves trouvent les boutons trop petits ?"
 answer = "r"
 unit = "élèves"

@@ -1,0 +1,285 @@
+metier = "architecte"
+titre = "Architecte"
+icone = "📐"
+description = "Imaginer et dessiner les bâtiments, puis suivre leur construction sur le chantier."
+
+# =========================================================================== #
+# Mission 1 : une cabane pour le centre de loisirs
+# =========================================================================== #
+[[mission]]
+id = "cabane-loisirs"
+titre = "Construire une cabane pour le centre de loisirs"
+decor = "lac"
+poursuivant = { nom = "L'orage", icone = "⛈️", texte = "Un gros orage approche ! La cabane doit être couverte avant la pluie. Réponds juste pour garder ton avance." }
+relance = ["archi-relance-planches", "archi-relance-vis", "archi-relance-pots", "archi-relance-clous"]
+
+[[mission.etape]]
+id = "plans"
+titre = "Dessiner les plans"
+contexte = "Le centre de loisirs du Grand Chêne veut une cabane au bord du lac, pour ranger les kayaks et accueillir les enfants. Tu es l'architecte : avant de construire quoi que ce soit, tu dessines les plans, au centimètre près."
+questions = ["archi-echelle", "archi-aire-sol", "archi-barriere", "archi-fenetres", "archi-debord-toit"]
+
+[[mission.etape]]
+id = "materiaux"
+titre = "Commander les matériaux"
+contexte = "Les plans sont acceptés ! Il faut maintenant commander le bois, les vis et la peinture. Une commande trop petite, et le chantier s'arrête. Trop grande, et on gaspille l'argent du centre de loisirs."
+questions = ["archi-paquets-planches", "archi-prix-planches", "archi-pots-peinture", "archi-reste-budget", "archi-boite-vis"]
+
+[[mission.etape]]
+id = "chantier"
+titre = "Suivre le chantier"
+contexte = "Les ouvriers sont au travail ! Toi, tu vérifies que tout avance comme prévu : les horaires, les mesures, et le temps qui reste avant l'inauguration."
+questions = ["archi-journee", "archi-jours-restants", "archi-tuiles", "archi-plancher-equipe", "archi-largeur-porte"]
+
+# --------------------------------------------------------------------------- #
+# Étape 1 : dessiner les plans
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "archi-echelle"
+skill = "proportion"
+levels = [2, 3, 4]
+vars = { e = [20, 50, 100], p = { 2 = "3..9", 4 = "2.5..8.5 step 0.5" } }
+calc = { v = "e * p" }
+when = "p != plancher(p) or niveau < 4"
+text = "Sur ton plan, 1 cm représente {e} cm en vrai. Le mur de la cabane mesure {p} cm sur le plan. Combien de centimètres mesure-t-il en vrai ?"
+answer = "v"
+unit = "cm"
+hints = ["Chaque centimètre du plan vaut {e} cm en vrai.", "Calcule {p} × {e}."]
+steps = ["1 cm sur le plan, c'est {e} cm en vrai.", "{p} × {e} = {v} cm."]
+
+[[q]]
+id = "archi-aire-sol"
+skill = "mesures"
+levels = [2, 3, 4]
+vars = { l = "4..9", w = "3..6" }
+calc = { a = "l * w" }
+when = "l > w"
+text = "Le sol de la cabane est un rectangle de {l} m de long sur {w} m de large. Quelle est son aire ?"
+answer = "a"
+unit = "m²"
+hints = ["L'aire d'un rectangle : longueur × largeur."]
+steps = ["Aire du rectangle = longueur × largeur.", "{l} × {w} = {a} m²."]
+
+[[q]]
+id = "archi-barriere"
+skill = "mesures"
+levels = [1, 2, 3]
+vars = { l = "5..12", w = "3..8" }
+calc = { p = "2 * (l + w)", demi = "l + w" }
+when = "l > w"
+text = "Tout autour de la terrasse, un rectangle de {l} m sur {w} m, tu prévois une barrière. Quelle longueur de barrière faut-il ?"
+answer = "p"
+unit = "m"
+hints = ["La barrière fait tout le tour : 2 longueurs et 2 largeurs."]
+steps = ["Une longueur et une largeur : {l} + {w} = {demi} m.", "Le tour complet en compte deux fois plus : 2 × {demi} = {p} m."]
+
+[[q]]
+id = "archi-fenetres"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { f = "3..8", c = [4, 6, 8, 9] }
+calc = { t = "f * c" }
+text = "La cabane aura {f} fenêtres. Chaque fenêtre a {c} carreaux. Combien de carreaux faut-il commander ?"
+answer = "t"
+unit = "carreaux"
+hints = ["{c} carreaux par fenêtre, et il y a {f} fenêtres."]
+steps = ["{f} fenêtres de {c} carreaux : {f} × {c} = {t} carreaux."]
+
+[[q]]
+id = "archi-debord-toit"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { cm = { 3 = "15..95 step 5", 5 = "105..195 step 5" } }
+calc = { m = "cm / 100" }
+when = "cm % 10 != 0 or niveau < 5"
+text = "Pour protéger les murs de la pluie, le toit doit dépasser de {cm} cm. Combien cela fait-il en mètres ?"
+answer = "m"
+unit = "m"
+decimals = 2
+hints = ["1 m = 100 cm.", "Pour passer des centimètres aux mètres, on divise par 100."]
+steps = ["1 m = 100 cm, donc on divise par 100.", "{cm} ÷ 100 = {m} m."]
+
+# --------------------------------------------------------------------------- #
+# Étape 2 : commander les matériaux
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "archi-paquets-planches"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { n = "23..70", p = [4, 5, 6, 8] }
+calc = { q = "n // p", r = "n % p", total = "plafond(n / p)", planches = "'planche' if n % p == 1 else 'planches'" }
+when = "r != 0"
+text = "Il faut {n} planches pour le plancher. Le magasin les vend par paquets de {p}. Combien de paquets faut-il acheter au minimum ?"
+answer = "total"
+unit = "paquets"
+hints = ["Divise {n} par {p}.", "Attention au reste : il faut aussi ces planches-là."]
+steps = ["{n} ÷ {p} = {q}, reste {r}.", "Avec {q} paquets, il manque encore {r} {planches} : il faut un paquet de plus, soit {total} paquets."]
+
+[[q]]
+id = "archi-prix-planches"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { p = "3.5..9.5 step 0.5", n = "4..9" }
+calc = { t = "p * n" }
+when = "p != plancher(p)"
+text = "Une planche coûte {p:€}. Combien coûtent {n} planches ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Multiplie d'abord les euros, puis les centimes.", "Calcule {p} × {n}."]
+steps = ["{n} planches à {p:€} : on calcule {p} × {n}.", "{p} × {n} = {t:€}."]
+
+[[q]]
+id = "archi-pots-peinture"
+skill = "proportion"
+levels = [2, 3]
+vars = { s = [5, 6, 8, 10, 12], k = "2..9" }
+calc = { t = "s * k" }
+text = "Un pot de peinture couvre {s} m² de mur. Les murs de la cabane font {t} m² en tout. Combien de pots faut-il ?"
+answer = "k"
+unit = "pots"
+hints = ["Combien de fois {s} m² rentrent-ils dans {t} m² ?"]
+steps = ["Chaque pot couvre {s} m² : on cherche combien de fois {s} dans {t}.", "{t} ÷ {s} = {k} pots."]
+
+[[q]]
+id = "archi-reste-budget"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { b = "300..900 step 50", p = [12, 15, 18, 24, 25, 35], n = "6..20" }
+calc = { cout = "n * p", r = "b - n * p" }
+when = "n * p < b and b - n * p >= 5"
+text = "Le centre de loisirs a un budget de {b:€} pour le bois. Tu achètes {n} poutres à {p:€} pièce. Combien d'argent reste-t-il ?"
+answer = "r"
+unit = "€"
+hints = ["Calcule d'abord le prix des {n} poutres.", "Puis enlève-le du budget."]
+steps = ["Prix des poutres : {n} × {p:€} = {cout:€}.", "Il reste {b:€} − {cout:€} = {r:€}."]
+
+[[q]]
+id = "archi-boite-vis"
+skill = "mult10"
+levels = [2, 3, 4]
+vars = { g = { 2 = "2..9", 4 = "1.5..4.5 step 0.5" }, n = [100, 1000] }
+calc = { t = "g * n" }
+when = "g != plancher(g) or niveau < 4"
+text = "Une vis pèse {g} g. Tu commandes une boîte de {n} vis. Combien de grammes pèsent toutes les vis de la boîte ?"
+answer = "t"
+unit = "g"
+hints = ["Multiplier par {n} : chaque chiffre prend une valeur {n} fois plus grande."]
+steps = ["{n} vis de {g} g : on calcule {g} × {n}.", "{g} × {n} = {t} g."]
+
+# --------------------------------------------------------------------------- #
+# Étape 3 : suivre le chantier
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "archi-journee"
+skill = "mesures"
+levels = [1, 2, 3]
+vars = { debut = "420..540 step 30", h = "6..9" }
+calc = { fin = "debut + 60 * h" }
+text = "Les ouvriers commencent le travail à {debut:h} et s'arrêtent à {fin:h}. Combien d'heures dure leur journée sur le chantier ?"
+answer = "h"
+unit = "heures"
+hints = ["Compte les heures une par une à partir de {debut:h}."]
+steps = ["De {debut:h} à {fin:h}, on avance de {h} heures.", "La journée dure {h} heures."]
+
+[[q]]
+id = "archi-jours-restants"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "20..45", f = "8..19" }
+calc = { r = "t - f" }
+when = "t - f >= 2"
+text = "Le chantier doit durer {t} jours. Les ouvriers ont déjà travaillé {f} jours. Combien de jours reste-t-il avant l'inauguration ?"
+answer = "r"
+unit = "jours"
+hints = ["Enlève les jours déjà faits du nombre total de jours."]
+steps = ["{t} − {f} = {r} jours."]
+
+[[q]]
+id = "archi-tuiles"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { d = [3, 4, 6], f = "2..5", n = "60..240 step 12" }
+calc = { part = "n / d", r = "n * f / d" }
+when = "f < d and pgcd(f, d) == 1 and n % d == 0"
+text = "Le toit de la cabane compte {n} tuiles. Les ouvriers en ont déjà posé les {f}/{d}. Combien de tuiles ont-ils posées ?"
+answer = "r"
+unit = "tuiles"
+hints = ["Cherche d'abord combien font 1/{d} des {n} tuiles.", "Puis multiplie par {f}."]
+steps = ["1/{d} de {n} tuiles : {n} ÷ {d} = {part} tuiles.", "{f}/{d}, c'est {f} fois 1/{d} : {part} × {f} = {r} tuiles."]
+
+[[q]]
+id = "archi-plancher-equipe"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { m = [2, 3, 4, 5], o = "2..5", h = "2..6" }
+calc = { parheure = "m * o", t = "m * o * h" }
+text = "Un ouvrier pose {m} m² de plancher par heure. Combien de mètres carrés posent {o} ouvriers en {h} heures ?"
+answer = "t"
+unit = "m²"
+hints = ["Calcule d'abord ce que posent les {o} ouvriers en une heure.", "Puis multiplie par le nombre d'heures."]
+steps = ["En une heure, les {o} ouvriers posent {o} × {m} = {parheure} m².", "En {h} heures : {parheure} × {h} = {t} m²."]
+
+[[q]]
+id = "archi-largeur-porte"
+skill = "decimaux"
+levels = [2, 3, 4]
+vars = { a = "0.8..1.2 step 0.05", e = [-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15] }
+calc = { b = "a + e", verdict = "'elle est trop large' if a + e > a else ('elle est trop étroite' if a + e < a else 'elle est parfaite')", cmp = "'>' if a + e > a else ('<' if a + e < a else '=')" }
+text = "Sur le plan, la porte de la cabane mesure {a} m de large. L'ouvrier a mesuré la vraie porte : {b} m. Que dis-tu à l'ouvrier ?"
+choices = ["Elle est trop large", "Elle est trop étroite", "Elle est parfaite"]
+correct = "0 if a + e > a else (1 if a + e < a else 2)"
+ordered = true
+hints = ["Compare {b} et {a} : d'abord les unités, puis les dixièmes, puis les centièmes."]
+steps = ["On compare la vraie porte ({b} m) et le plan ({a} m).", "{b} {cmp} {a} : {verdict}."]
+
+# --------------------------------------------------------------------------- #
+# Relance : questions plus faciles quand l'orage te rattrape
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "archi-relance-planches"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { a = { 1 = "12..48", 3 = "120..380" }, b = { 1 = "15..45", 3 = "110..290" } }
+calc = { s = "a + b" }
+text = "L'orage gronde, vite ! Tu portes {a} planches à l'abri, ton équipe en porte {b}. Combien de planches sont à l'abri ?"
+answer = "s"
+unit = "planches"
+hints = ["Ajoute d'abord les dizaines, puis les unités."]
+steps = ["{a} + {b} = {s} planches."]
+
+[[q]]
+id = "archi-relance-vis"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { n = "3..9", k = "4..9" }
+calc = { t = "n * k" }
+text = "Pour repartir, fixe les étagères ! Il y a {n} étagères, et chacune tient avec {k} vis. Combien de vis faut-il ?"
+answer = "t"
+unit = "vis"
+hints = ["C'est la table de {k}."]
+steps = ["{n} × {k} = {t} vis."]
+
+[[q]]
+id = "archi-relance-pots"
+skill = "addition"
+levels = [1, 2, 3]
+vars = { t = "20..60", u = "5..18" }
+calc = { r = "t - u" }
+text = "Plus de temps à perdre ! Il y avait {t} pots de peinture dans la réserve. Tu en utilises {u}. Combien en reste-t-il ?"
+answer = "r"
+unit = "pots"
+hints = ["Enlève d'abord les dizaines, puis les unités."]
+steps = ["{t} − {u} = {r} pots."]
+
+[[q]]
+id = "archi-relance-clous"
+skill = "mult10"
+levels = [1, 2, 3]
+vars = { n = "3..12", p = [10, 100] }
+calc = { t = "n * p" }
+text = "Un dernier effort ! Tu achètes {n} boîtes de {p} clous. Combien de clous en tout ?"
+answer = "t"
+unit = "clous"
+hints = ["Multiplier par {p}, c'est décaler les chiffres."]
+steps = ["{n} × {p} = {t} clous."]
