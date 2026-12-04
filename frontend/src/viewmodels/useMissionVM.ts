@@ -37,7 +37,7 @@ export function describeEvents(events: string[], before: Boat | null, rival: str
     } else if (kind === 'echappe') {
       parts.push({ text: `Tu repars ! ${rival} est derrière toi.`, tone: 'good' });
     } else if (kind === 'arrivee') {
-      parts.push({ text: 'Tu as traversé le lac !', tone: 'good' });
+      parts.push({ text: 'Tu accostes au ponton de l’île !', tone: 'good' });
     }
   }
   if (!parts.length) return null;
@@ -46,7 +46,7 @@ export function describeEvents(events: string[], before: Boat | null, rival: str
 }
 
 /**
- * Vue-modèle d'une étape de mission : présentation du contexte, puis traversée du lac question par question.
+ * Vue-modèle d'une étape de mission : présentation du contexte, puis course en mer question par question.
  * Le serveur arbitre tout (justesse, bateau, poursuivant) ; ici on enchaîne les appels et on prépare l'affichage.
  */
 export function useMissionVM(etapeKey: string) {

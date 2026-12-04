@@ -6,7 +6,7 @@ import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
 import { Keypad } from '../components/Keypad';
-import { LakeScene } from '../components/LakeScene';
+import { SeaRace } from '../components/SeaRace';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { Stars } from '../components/Stars';
@@ -16,7 +16,7 @@ const BOAT_LABELS = { barque: '🛶 Barque', voilier: '⛵ Voilier', 'hors-bord'
 const BOAT_ICONS = { barque: '🛶', voilier: '⛵', 'hors-bord': '🚤' } as const;
 
 /**
- * Une étape de mission : le contexte du métier, puis la traversée du lac question par question.
+ * Une étape de mission : le contexte du métier, puis la course en mer vers l'île, question par question.
  *
  * Grand écran : la scène, la question et le pavé sont visibles ensemble, sur deux colonnes.
  * Téléphone : une chose à la fois. Pendant la question, une bande de course d'une ligne remplace
@@ -131,7 +131,7 @@ function Briefing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
   return (
     <div className="mt-2 grid gap-4 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-5">
       <div className="flex flex-col">
-        <LakeScene race={vm.race!} decor={info.decor} ambiance={info.ambiance} rival={info.poursuivant} compact={!wide} />
+        <SeaRace race={vm.race!} info={info} compact={!wide} />
         <section className="panneau flex flex-col gap-2 p-4 sm:gap-3 sm:p-6">
           <p className="text-sm font-bold uppercase tracking-wide text-pen-dark">{info.missionTitre}</p>
           <h2 className="text-xl sm:text-2xl">{info.etapeTitre}</h2>
@@ -174,16 +174,15 @@ function Crossing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
     <div className="mt-2 grid gap-4 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-8">
       <div className="flex flex-col gap-3 lg:gap-0">
         {!wide && answering && <RaceStrip vm={vm} />}
-        {showScene && (
-          <div className="relative">
-            <LakeScene race={vm.race!} decor={info.decor} ambiance={info.ambiance} rival={info.poursuivant} compact={!wide} />
-            {vm.phase === 'feedback' && vm.announcement && (
-              <p key={vm.announcement.id} className={`lake-announce pop-in tone-${vm.announcement.tone}`} role="status">
-                {vm.announcement.text}
-              </p>
-            )}
-          </div>
-        )}
+        {/* la scène reste montée sur téléphone pendant la question (cachée) : la course s'anime à la réponse */}
+        <div className={showScene ? 'relative' : 'hidden'}>
+          <SeaRace race={vm.race!} info={info} compact={!wide} visible={showScene} />
+          {vm.phase === 'feedback' && vm.announcement && (
+            <p key={vm.announcement.id} className={`lake-announce pop-in tone-${vm.announcement.tone}`} role="status">
+              {vm.announcement.text}
+            </p>
+          )}
+        </div>
         <section className={`${showScene ? 'panneau' : 'sheet'} flex flex-col gap-4 p-4 sm:gap-5 sm:p-7`} aria-live="polite">
           {vm.relance && answering && (
             <p className="self-center rounded-full bg-redpen-light px-4 py-1 text-sm font-bold text-redpen">

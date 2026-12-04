@@ -221,6 +221,7 @@ def test_perfect_etape_gives_three_stars_and_unlocks_next(app, client, make_prof
     p = make_profile("Malo")
     start, summary, relances = _play_etape(app, client, p, ETAPES[0])
     assert start["mission"]["contexte"] and start["mission"]["poursuivant"]["nom"]
+    assert start["mission"]["ile"] == campaigns.METIERS[DEV].ile.as_dict()
     assert start["total"] == 5 and start["race"]["boat"] is None
     assert summary["arrived"] and summary["stars"] == 3 and relances == 0
     assert summary["next"] == ETAPES[1] and summary["newRecord"]

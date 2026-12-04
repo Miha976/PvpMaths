@@ -231,6 +231,8 @@ export interface MissionInfo {
   decor: Decor;
   ambiance: Ambiance;
   poursuivant: Poursuivant;
+  /** Île du métier : c'est vers elle qu'on fait la course en mer. */
+  ile: Omit<Ile, 'unlocked'>;
 }
 
 export interface MissionStart {

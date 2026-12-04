@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { ART_HALF, paintIsland } from './islandArt';
 import { NavGrid } from './navigation';
+import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createSeaTexture, islandTexture } from './textures';
 import { addClimate, CLIMATE_RADIUS, createWeatherTextures, type Climate } from './weather';
 import { dockOf, ISLAND_RADIUS, WORLD, type Point, type WorldBridge, type WorldInit, type WorldIsland } from './world';
 
@@ -56,8 +56,8 @@ export class WorldScene extends Phaser.Scene {
 
   create(): void {
     createWeatherTextures(this);
-    this.createSeaTexture();
-    this.createBoatTexture();
+    createSeaTexture(this);
+    createBoatTextures(this);
 
     this.cameras.main.setBackgroundColor('#1f7fbf');
     this.sea = this.add.tileSprite(WORLD.width / 2, WORLD.height / 2, WORLD.width, WORLD.height, 'waves').setDepth(DEPTH.sea);
@@ -115,96 +115,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------------ dessin
-  private createSeaTexture(): void {
-    if (this.textures.exists('waves')) return;
-    const tex = this.textures.createCanvas('waves', 256, 256);
-    if (!tex) return;
-    const ctx = tex.getContext();
-    ctx.fillStyle = '#2189c9';
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-    const rng = Phaser.Math.RND;
-    rng.sow(['vagues']);
-    for (let k = 0; k < 22; k++) {
-      const x = rng.between(0, 256);
-      const y = rng.between(0, 256);
-      for (const dx of [0, -256, 256]) {
-        for (const dy of [0, -256, 256]) {
-          ctx.beginPath();
-          ctx.arc(x + dx, y + dy, 9, Math.PI * 1.15, Math.PI * 1.85);
-          ctx.stroke();
-        }
-      }
-    }
-    tex.refresh();
-  }
-
-  private createBoatTexture(): void {
-    if (this.textures.exists('boat')) return;
-    const k = 2;
-    const tex = this.textures.createCanvas('boat', 44 * k, 76 * k);
-    if (!tex) return;
-    const ctx = tex.getContext();
-    ctx.scale(k, k);
-    // coque vue de dessus, la proue vers le haut
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.beginPath();
-    ctx.ellipse(24, 42, 15, 30, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#a0522d';
-    ctx.strokeStyle = '#5b2e14';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(22, 4);
-    ctx.quadraticCurveTo(38, 26, 35, 62);
-    ctx.lineTo(9, 62);
-    ctx.quadraticCurveTo(6, 26, 22, 4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#d9a066';
-    ctx.beginPath();
-    ctx.moveTo(22, 10);
-    ctx.quadraticCurveTo(33, 28, 31, 58);
-    ctx.lineTo(13, 58);
-    ctx.quadraticCurveTo(11, 28, 22, 10);
-    ctx.closePath();
-    ctx.fill();
-    // voile gonflée et mât
-    ctx.fillStyle = '#fffdf6';
-    ctx.strokeStyle = '#1e2a3a';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(6, 30);
-    ctx.quadraticCurveTo(22, 18, 38, 30);
-    ctx.lineTo(38, 34);
-    ctx.quadraticCurveTo(22, 26, 6, 34);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#e63946';
-    ctx.fillRect(20, 14, 4, 6);
-    ctx.fillStyle = '#5b2e14';
-    ctx.beginPath();
-    ctx.arc(22, 32, 3, 0, Math.PI * 2);
-    ctx.fill();
-    tex.refresh();
-  }
-
   private createIsland(island: WorldIsland): void {
-    // texture à la résolution d'affichage probable (net sur écran haute densité, sans gaspiller la mémoire)
-    const k = Math.min(2, Math.max(1, window.devicePixelRatio || 1)) >= 1.5 ? 1.5 : 1;
-    const key = `ile-${island.key}`;
-    if (!this.textures.exists(key)) {
-      const tex = this.textures.createCanvas(key, Math.ceil(ART_HALF * 2 * k), Math.ceil(ART_HALF * 2 * k));
-      if (tex) {
-        paintIsland(tex.getContext(), island, k);
-        tex.refresh();
-      }
-    }
-    const img = this.add.image(island.x, island.y, key).setScale(1 / k).setDepth(DEPTH.island);
+    const tex = islandTexture(this, island);
+    const img = this.add.image(island.x, island.y, tex.key).setScale(tex.scale).setDepth(DEPTH.island);
 
     if (island.unlocked) {
       this.climates.push({ island, climate: addClimate(this, island, this.init_.reducedMotion, { halo: DEPTH.halo, weather: DEPTH.weather }) });
@@ -239,7 +152,7 @@ export class WorldScene extends Phaser.Scene {
 
   private createBoat(): void {
     const start = this.startPoint();
-    this.hull = this.add.image(0, 0, 'boat').setScale(0.5);
+    this.hull = this.add.image(0, 0, BOAT_KEYS.voilier).setScale(BOAT_SCALE);
     this.boat = this.add.container(start.x, start.y, [this.hull]).setDepth(DEPTH.boat);
     this.boat.rotation = this.heading + Math.PI / 2;
     this.wake = this.add.particles(0, 0, 'p-dot', {

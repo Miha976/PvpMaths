@@ -19,7 +19,7 @@ personnages sont entièrement les nôtres.
 | Moteur | **Phaser 4** pour le monde (mer, îles, bateau, météo). Les questions, le pavé et les menus restent en **React** (MVVM conservé). |
 | Lien jeu ↔ React | Un bus d'événements typé (`WorldBridge`). Le jeu ne fait aucun appel réseau. |
 | Navigation | **On touche ou on clique une destination.** Le bateau y va seul en contournant les îles (A* sur une grille, puis lissage). Sur ordinateur, on peut aussi barrer au clavier : flèches, ZQSD ou WASD. |
-| Course du lac | Elle deviendra **la traversée en mer vers l'île**, et le poursuivant apparaîtra sur la carte (lot 5). En attendant, chaque étape garde sa traversée de lac actuelle. |
+| Course | ✅ **La course en mer vers l'île** remplace la traversée du lac. Le poursuivant apparaît sur la mer derrière le bateau. Les règles de `race.py` n'ont pas changé. |
 | Sur l'île | **Lot 2 : un menu des missions**, dans un panneau. Plus tard, un petit personnage qui marche jusqu'à des personnages ou des bâtiments, un par étape. |
 | Ouverture du monde | **Les îles se débloquent avec les étoiles.** On compte le total des étoiles gagnées, tous métiers confondus (`ile.etoiles` dans le TOML). Trois îles sont ouvertes dès le départ. Le test vérifie qu'on atteint toutes les îles même avec une seule étoile par étape. |
 | Graphismes | **Pas encore de style imposé.** Les îles, le bateau et la météo sont dessinés par le code (Canvas 2D), donc il n'y a aucune image à télécharger. On pourra remplacer ce dessin par des images plus tard. |
@@ -52,7 +52,11 @@ ile = { nom = "Île du Volcan", biome = "volcan", climat = "cendres", x = 3950, 
 3. Graphismes : choisir un style (images CC0 ou dessins à nous), animer l'eau autour des côtes, ajouter des sons.
 4. La progression du monde côté serveur : position du bateau et îles découvertes, pour la retrouver sur un autre appareil.
    Ajouter un « brouillard » sur les zones jamais explorées.
-5. La course en mer : la traversée vers l'île, avec le poursuivant sur la carte, remplace la course du lac.
+5. ✅ La course en mer (`RaceScene`) : départ d'un ponton, une porte de bouées par question, arrivée au ponton de l'île du
+   métier, dessinée avec son climat. Le bateau change selon les réponses (barque, voilier, hors-bord). La forme du
+   poursuivant dépend de son icône (`chaserKind`) : nuage d'orage, vague, lueur ou bateau rival. Il est placé à `gap`
+   crans derrière le bateau, et la caméra zoome quand il se rapproche. Sur téléphone, la scène reste chargée mais
+   cachée pendant la question, puis réapparaît animée après la réponse. Le serveur envoie l'île dans `mission.ile`.
 6. Sur l'île : un personnage qui marche jusqu'à des personnages ou des bâtiments, un par étape.
 
 ## Fichiers
@@ -63,8 +67,12 @@ frontend/src/game/
 ├── navigation.ts     grille, A*, lissage du chemin, glissement le long des côtes (sans Phaser)
 ├── islandArt.ts      dessin Canvas 2D des îles, selon leur biome
 ├── weather.ts        halo et particules de chaque climat
+├── textures.ts       textures communes (mer, bateaux, îles)
 ├── WorldScene.ts     la scène Phaser : mer, îles, bateau, commandes, caméra, accostage
-└── createWorld.ts    monte et démonte le jeu (chargé à la demande)
+├── createWorld.ts    monte et démonte la carte (chargé à la demande)
+├── RaceScene.ts      la course en mer d'une étape : bouées, bateau, poursuivant, caméra
+└── createRace.ts     monte la course et lui transmet chaque nouvel état
+frontend/src/views/components/SeaRace.tsx   la course dans l'écran de mission
 frontend/src/viewmodels/useWorldVM.ts   îles, étoiles, île où l'on est amarré, messages
 frontend/src/views/screens/WorldScreen.tsx   carte et interface par-dessus (bandeau, liste, panneau de l'île)
 ```

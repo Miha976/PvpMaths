@@ -119,13 +119,11 @@ Chaque étape commence par un texte de contexte, puis enchaîne des questions li
 Chaque mission compte 3 étapes de 5 questions, plus 3 ou 4 questions de relance, soit 544 situations en tout.
 Les missions d'un métier se débloquent l'une après l'autre.
 
-**Paysage et ambiance.** Chaque mission choisit un `decor` (lac, usine, ville, chantier, ferme, forêt, port, montagne,
-stade, observatoire) et une `ambiance` (jour, aube, soir, nuit, orage). Le paysage décide des rives, des objets posés
-dessus (arbres, immeubles, grue, moulin, phare, tribunes…), de ce qui attend à l'arrivée (maison, grange, chalet, phare,
-arche, coupole…) et des objets qui flottent et dérivent vers le bateau, plus vite quand le bateau va vite (canards,
-nénuphars, troncs, bouées, glaçons…). L'ambiance change le ciel : soleil levant ou couchant, nuit étoilée, pluie et éclairs.
+**Paysage et ambiance.** Chaque mission garde un `decor` (lac, usine, ville, chantier, ferme, forêt, port, montagne,
+stade, observatoire) et une `ambiance` (jour, aube, soir, nuit, orage). Depuis la course en mer, ils ne servent plus
+qu'à l'icône de la mission dans la liste : le paysage de la course est celui de l'île du métier (son biome et son climat).
 
-Chaque étape est une **traversée de lac**, calculée par le serveur (`pedagogy/race.py`) :
+Chaque étape est une **course en mer vers l'île du métier**, calculée par le serveur (`pedagogy/race.py`) :
 
 - **Bateau** : la première réponse décide de l'embarquement (juste → hors-bord, faux → barque). Ensuite, une erreur
   fait descendre d'un bateau, et 2 bonnes réponses d'affilée font monter d'un bateau. Seule la justesse compte, pas le temps.
@@ -142,13 +140,16 @@ API : `GET /api/metiers`, `GET /api/profiles/<id>/metiers` (avec étoiles et dé
 `POST /api/sessions` avec `{"mode": "mission", "etape": "developpeur/appli-ecole/demande-client"}`.
 Les réponses de `next` et `answer` contiennent l'état de la course (`race` : bateau, écart, phase, événements à animer).
 
-À l'écran (`MetiersScreen`, `MissionScreen`, `LakeScene`), le lac est dessiné en SVG, sans bibliothèque 3D : on le voit
-depuis l'avant du bateau, avec la rive d'arrivée à l'horizon, une porte de bouées par question qui se rapproche à chaque
-réponse, et un rétroviseur où le poursuivant grossit quand il se rapproche. La question s'affiche sur un panneau flottant,
-en gros caractères, au-dessus du pavé numérique. Les animations sont coupées si l'appareil demande moins de mouvements,
-et chaque événement de la course est aussi annoncé en texte.
+À l'écran (`MissionScreen`, `SeaRace`, `game/RaceScene.ts`), la course est une scène Phaser vue de dessus. Elle part
+d'un ponton de départ, passe une porte de bouées par question (verte une fois franchie, jaune pour la suivante) et
+arrive au ponton de l'île du métier, dessinée avec son climat. Le poursuivant suit le bateau, à autant de crans que
+l'avance (`gap`) : un nuage d'orage pour la météo, une vague, une lueur pour le soleil, la lune ou le feu, ou un bateau
+rival pour un concurrent. Quand il se rapproche, la caméra zoome ; quand il rattrape le bateau, il se met à sa hauteur
+et l'écran tremble. On voit aussi le bateau changer : barque, voilier, hors-bord. La question s'affiche sur un panneau
+flottant, en gros caractères, au-dessus du pavé numérique. Si l'appareil demande moins de mouvements, il n'y a plus
+d'animations, et chaque événement de la course est aussi annoncé en texte.
 
-Sur téléphone, l'écran montre une chose à la fois. Pendant la question, le lac se réduit à une bande d'état
+Sur téléphone, l'écran montre une chose à la fois. Pendant la question, la course se réduit à une bande d'état
 (bateau, avance, progression) pour laisser la place à l'énoncé et au pavé. Après la réponse, la scène revient,
 avec le bouton « Continuer » fixé en bas. La carte des métiers devient une liste où un seul métier est ouvert à la fois.
 
@@ -187,7 +188,7 @@ pvpmaths/
 │   │   │   ├── situations/      154 situations de la vie courante, 12 thèmes
 │   │   │   ├── questions.py     choix de la question suivante, sans répétition
 │   │   │   ├── campaigns.py     missions métiers (metiers/*.toml), déblocage des étapes
-│   │   │   ├── race.py          traversée du lac : bateau, poursuivant, relance
+│   │   │   ├── race.py          course en mer : bateau, poursuivant, relance
 │   │   │   └── adaptive.py      règles de montée et de descente de niveau, XP
 │   │   ├── realtime/
 │   │   │   ├── rooms.py         état des duels en mémoire (salles, scores, chrono)

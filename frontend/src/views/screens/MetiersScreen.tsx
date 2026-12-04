@@ -23,7 +23,7 @@ export function MetiersScreen() {
     <Screen wide>
       <TopBar title="Missions métiers" back="/monde" />
       <p className="max-w-2xl text-base text-ink-soft sm:text-lg">
-        Mets-toi dans la peau d’un professionnel et traverse le lac sans te faire rattraper !
+        Mets-toi dans la peau d’un professionnel et file vers son île sans te faire rattraper !
       </p>
 
       {vm.error && (

@@ -123,6 +123,7 @@ class SessionService:
                 "metier": metier.key, "metierTitre": metier.titre, "metierIcone": metier.icone,
                 "mission": mission.id, "missionTitre": mission.titre, "etape": et.key, "etapeTitre": et.titre,
                 "contexte": et.contexte, "decor": mission.decor, "ambiance": mission.ambiance, "poursuivant": mission.poursuivant,
+                "ile": metier.ile.as_dict(),
             }, "race": s.race.public()}
         with self._lock:
             self._sessions[s.id] = s
