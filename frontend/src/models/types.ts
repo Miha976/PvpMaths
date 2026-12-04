@@ -190,11 +190,32 @@ export interface MissionCard {
   maxStars: number;
 }
 
+/** Paysage d'une île du monde de l'aventure. */
+export type Biome =
+  | 'marees' | 'doree' | 'prairie' | 'epices' | 'brumes' | 'echos' | 'stade' | 'jungle' | 'chantier'
+  | 'cimes' | 'neon' | 'soie' | 'engrenages' | 'volcan' | 'nuit';
+/** Météo propre à une île. */
+export type Climat =
+  | 'soleil' | 'pluie' | 'orage' | 'neige' | 'brouillard' | 'cendres' | 'etoiles' | 'vapeur' | 'vent'
+  | 'petales' | 'farine' | 'chaleur';
+
+/** Chaque métier est une île : position sur la carte et étoiles (total) à gagner pour y accoster. */
+export interface Ile {
+  nom: string;
+  biome: Biome;
+  climat: Climat;
+  x: number;
+  y: number;
+  etoiles: number;
+  unlocked: boolean;
+}
+
 export interface Metier {
   key: string;
   titre: string;
   icone: string;
   description: string;
+  ile: Ile;
   missions: MissionCard[];
 }
 

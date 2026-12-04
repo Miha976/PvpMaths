@@ -2,6 +2,7 @@ metier = "ingenieur"
 titre = "Ingénieur·e de production"
 icone = "🏭"
 description = "Organiser une usine pour qu'elle fabrique vite, bien et sans gaspiller."
+ile = { nom = "Île des Engrenages", biome = "engrenages", climat = "vapeur", x = 3500, y = 1800, etoiles = 48 }
 
 # =========================================================================== #
 # Mission 1 : les œufs de Pâques de la chocolaterie

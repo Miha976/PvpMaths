@@ -34,10 +34,14 @@ export default defineConfig({
         // l'API et le temps réel ne passent jamais par le cache
         navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
         cleanupOutdatedCaches: true,
+        // le moteur de jeu (Phaser, chargé seulement sur la carte du monde) dépasse la limite par défaut de 2 Mo
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),
   ],
   base: './',
+  // seul le morceau du jeu (Phaser) est gros, et il n'est chargé qu'en ouvrant la carte du monde
+  build: { chunkSizeWarningLimit: 2000 },
   server: {
     port: 5173,
     proxy: {

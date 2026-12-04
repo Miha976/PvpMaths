@@ -2,6 +2,7 @@ metier = "astronome"
 titre = "Astronome"
 icone = "🔭"
 description = "Observer le ciel, étudier les étoiles et les planètes, et partager ses découvertes avec le public."
+ile = { nom = "Île de la Nuit éternelle", biome = "nuit", climat = "etoiles", x = 3950, y = 450, etoiles = 60 }
 
 # =========================================================================== #
 # Mission 1 : la nuit des étoiles filantes

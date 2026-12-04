@@ -80,7 +80,7 @@ function ProfileHeader({ profile }: { profile: Profile }) {
 function PhoneHome({ profile }: { profile: Profile }) {
   const navigate = useNavigate();
   const modes: ModeCard[] = [
-    { to: '/metiers', icon: '🚤', title: 'Missions métiers', text: 'Mets-toi dans la peau d’un métier et traverse le lac !', tone: 'bg-ok-light' },
+    { to: '/monde', icon: '🏝️', title: 'L’archipel des métiers', text: 'Navigue d’île en île et mets-toi dans la peau d’un métier !', tone: 'bg-ok-light' },
     { to: '/practice/training/auto', icon: '🎯', title: 'Entraînement du jour', text: '10 questions là où tu en as le plus besoin.', tone: 'bg-pen text-white' },
     { to: '/practice/chrono', icon: '⏱️', title: 'Défi chrono', text: `60 secondes pour calculer. Record : ${profile.chrono_best}`, tone: 'bg-marker' },
     { to: '/duel', icon: '⚔️', title: 'Duel', text: `Affronte d’autres joueurs. ${profile.duels_won} victoire${profile.duels_won > 1 ? 's' : ''}`, tone: 'bg-paper' },
@@ -165,13 +165,13 @@ function WideHome({ profile }: { profile: Profile }) {
       <section className="flex flex-col gap-4">
         <button
           type="button"
-          onClick={() => navigate('/metiers')}
+          onClick={() => navigate('/monde')}
           className="sheet flex items-center gap-4 bg-ok-light p-5 text-left active:translate-y-1"
         >
-          <span className="text-4xl" aria-hidden>🚤</span>
+          <span className="text-4xl" aria-hidden>🏝️</span>
           <span className="flex flex-col">
-            <span className="font-display text-2xl font-extrabold leading-tight">Missions métiers</span>
-            <span className="text-base">Glisse-toi dans la peau d’un métier et traverse le lac sans te faire rattraper !</span>
+            <span className="font-display text-2xl font-extrabold leading-tight">L’archipel des métiers</span>
+            <span className="text-base">Navigue d’île en île : chaque île est un métier, avec son climat et ses missions.</span>
           </span>
         </button>
 

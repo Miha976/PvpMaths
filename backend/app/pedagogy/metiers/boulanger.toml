@@ -2,6 +2,7 @@ metier = "boulanger"
 titre = "Boulanger·ère"
 icone = "🥖"
 description = "Pétrir, façonner et cuire le pain et les gâteaux, très tôt le matin."
+ile = { nom = "Île Dorée", biome = "doree", climat = "farine", x = 1150, y = 750, etoiles = 0 }
 
 # =========================================================================== #
 # Mission 1 : la boulangerie du port

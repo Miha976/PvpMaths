@@ -2,6 +2,7 @@ metier = "architecte"
 titre = "Architecte"
 icone = "📐"
 description = "Imaginer et dessiner les bâtiments, puis suivre leur construction sur le chantier."
+ile = { nom = "Île des Échafaudages", biome = "chantier", climat = "vent", x = 2850, y = 450, etoiles = 27 }
 
 # =========================================================================== #
 # Mission 1 : une cabane pour le centre de loisirs

@@ -2,6 +2,7 @@ metier = "forestier"
 titre = "Garde forestier·ère"
 icone = "🦌"
 description = "Veiller sur la forêt et ses animaux, entretenir les chemins et accueillir les promeneurs."
+ile = { nom = "Île des Brumes", biome = "brumes", climat = "brouillard", x = 1750, y = 500, etoiles = 10 }
 
 # =========================================================================== #
 # Mission 1 : compter les animaux de la forêt

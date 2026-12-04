@@ -2,6 +2,7 @@ metier = "cuisinier"
 titre = "Cuisinier·ère"
 icone = "👩‍🍳"
 description = "Inventer des recettes, diriger une cuisine et régaler des dizaines de convives en même temps."
+ile = { nom = "Île des Épices", biome = "epices", climat = "chaleur", x = 1700, y = 1300, etoiles = 6 }
 
 # =========================================================================== #
 # Mission 1 : le banquet de la fête du village

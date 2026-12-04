@@ -2,6 +2,7 @@ metier = "pecheur"
 titre = "Marin-pêcheur·se"
 icone = "🎣"
 description = "Partir en mer avant le jour, pêcher sans abîmer la nature et vendre sa pêche au port."
+ile = { nom = "Île des Marées", biome = "marees", climat = "pluie", x = 700, y = 1300, etoiles = 0 }
 
 # =========================================================================== #
 # Mission 1 : la pêche du matin

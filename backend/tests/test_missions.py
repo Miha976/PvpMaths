@@ -8,7 +8,7 @@ from app.pedagogy.bank import BankError
 from app.pedagogy.race import MAX_GAP, RELANCE_QUESTIONS, START_GAP, Race
 from tests.conftest import auth
 
-DEV = "developpeur"
+DEV = "pecheur"      # île ouverte dès le départ
 ETAPES = [e.key for _, e in campaigns.METIERS[DEV].etapes()]
 
 
@@ -30,6 +30,7 @@ def test_every_metier_is_complete():
 MINI = """
 metier = "test"
 titre = "Test"
+ile = { nom = "Île Test", biome = "volcan", climat = "cendres", x = 100, y = 100, etoiles = 5 }
 [[mission]]
 id = "m1"
 titre = "Mission"
@@ -65,6 +66,10 @@ def test_valid_campaign_parses():
     (MINI.replace('titre = "Mission"', 'titre = "Mission"\ndecor = "volcan"'), "décor inconnu"),
     (MINI.replace('titre = "Mission"', 'titre = "Mission"\nambiance = "tempete"'), "ambiance inconnue"),
     (MINI.replace('skill = "tables"', 'skill = "tables"\ntheme = "cuisine"'), "thème inconnu"),
+    (MINI.replace('biome = "volcan"', 'biome = "lune"'), "biome inconnu"),
+    (MINI.replace('climat = "cendres"', 'climat = "grele"'), "climat inconnu"),
+    (MINI.replace('x = 100', 'x = 99999'), "hors de la carte"),
+    (MINI.replace('ile = {', 'ilot = {'), "ile"),
 ])
 def test_broken_campaign_is_rejected(broken, message):
     with pytest.raises(BankError, match=message):
@@ -76,6 +81,32 @@ def test_unlock_order():
     assert not campaigns.is_unlocked(ETAPES[1], {})
     assert campaigns.is_unlocked(ETAPES[1], {ETAPES[0]: 1})
     assert not campaigns.is_unlocked("developpeur/inconnue/x", {})
+
+
+def test_islands_open_with_stars():
+    """Les îles s'ouvrent avec le total des étoiles : il y en a dès le départ, puis une route qui monte."""
+    iles = [m.ile for m in campaigns.METIERS.values()]
+    assert any(i.etoiles == 0 for i in iles)
+    # on atteint toutes les îles même en ne gagnant qu'une étoile par étape
+    stars: dict[str, int] = {}
+    while True:
+        ouvertes = [e.key for m in campaigns.METIERS.values() if campaigns.ile_unlocked(m, stars) for _, e in m.etapes()]
+        if len(ouvertes) == len(stars):
+            break
+        stars = dict.fromkeys(ouvertes, 1)
+    assert all(campaigns.ile_unlocked(m, stars) for m in campaigns.METIERS.values())
+    loin = max(campaigns.METIERS.values(), key=lambda m: m.ile.etoiles)
+    first = loin.etapes()[0][1].key
+    assert not campaigns.is_unlocked(first, {})
+    # assez d'étoiles gagnées ailleurs : l'île et sa première étape s'ouvrent
+    others = [e.key for m in campaigns.METIERS.values() if m is not loin for _, e in m.etapes()]
+    stars = {k: 3 for k in others[: -(-loin.ile.etoiles // 3)]}
+    assert campaigns.total_stars(stars | {"inconnue/x/y": 50}) == 3 * len(stars)
+    assert campaigns.is_unlocked(first, stars)
+    # les îles ne se chevauchent pas sur la carte
+    for a in iles:
+        for b in iles:
+            assert a is b or (a.x - b.x) ** 2 + (a.y - b.y) ** 2 >= 400 ** 2, (a.nom, b.nom)
 
 
 # ---------------------------------------------------------------- traversée
@@ -174,10 +205,14 @@ def test_mission_catalog_and_locks(client, make_profile, public):
     if public:
         assert client.get(f"/api/profiles/{p['id']}/metiers").status_code == 403
     cat = client.get(f"/api/profiles/{p['id']}/metiers", headers=auth(p)).json
-    # chaque métier a sa propre progression : sa première étape est ouverte, les suivantes non
+    # chaque métier a sa propre progression : sur une île ouverte, sa première étape est ouverte, les suivantes non
     for metier in cat:
         etapes = [e for m in metier["missions"] for e in m["etapes"]]
-        assert [e["unlocked"] for e in etapes] == [True] + [False] * (len(etapes) - 1), metier["key"]
+        ouverte = metier["ile"]["etoiles"] == 0
+        assert metier["ile"]["unlocked"] == ouverte and metier["ile"]["nom"]
+        assert [e["unlocked"] for e in etapes] == [ouverte] + [False] * (len(etapes) - 1), metier["key"]
+    loin = next(m for m in cat if not m["ile"]["unlocked"])
+    assert _start(client, p, loin["missions"][0]["etapes"][0]["key"]).status_code == 409
     assert _start(client, p, ETAPES[1]).status_code == 409
     assert _start(client, p, "developpeur/nulle-part/x").status_code == 404
 

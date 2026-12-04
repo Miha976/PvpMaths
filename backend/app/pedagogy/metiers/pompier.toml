@@ -2,6 +2,7 @@ metier = "pompier"
 titre = "Pompier·ère"
 icone = "🚒"
 description = "Éteindre les incendies, secourir les personnes et protéger la nature."
+ile = { nom = "Île du Volcan", biome = "volcan", climat = "cendres", x = 3950, y = 1250, etoiles = 54 }
 
 # =========================================================================== #
 # Mission 1 : le feu de forêt de l'autre rive

@@ -2,6 +2,7 @@ metier = "styliste"
 titre = "Styliste"
 icone = "🧵"
 description = "Imaginer des vêtements, choisir les tissus et les faire fabriquer en atelier."
+ile = { nom = "Île des Soies", biome = "soie", climat = "petales", x = 3450, y = 800, etoiles = 42 }
 
 # =========================================================================== #
 # Mission 1 : les tenues de la chorale

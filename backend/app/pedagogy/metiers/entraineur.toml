@@ -2,6 +2,7 @@ metier = "entraineur"
 titre = "Entraîneur·e sportif·ve"
 icone = "🏅"
 description = "Préparer les sportifs, organiser les entraînements et les mener jusqu'à la victoire."
+ile = { nom = "Île du Grand Stade", biome = "stade", climat = "soleil", x = 2300, y = 900, etoiles = 18 }
 
 # =========================================================================== #
 # Mission 1 : le tournoi d'aviron du lac

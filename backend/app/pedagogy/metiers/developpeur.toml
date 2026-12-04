@@ -2,6 +2,7 @@ metier = "developpeur"
 titre = "Développeur·se d'applications"
 icone = "💻"
 description = "Inventer et fabriquer les applications qu'on utilise sur les tablettes et les téléphones."
+ile = { nom = "Île Néon", biome = "neon", climat = "orage", x = 2900, y = 2150, etoiles = 37 }
 
 # =========================================================================== #
 # Mission 1 : une application pour l'école des Tilleuls

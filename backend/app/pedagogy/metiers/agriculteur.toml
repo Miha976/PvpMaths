@@ -2,6 +2,7 @@ metier = "agriculteur"
 titre = "Agriculteur·rice"
 icone = "🚜"
 description = "Cultiver les champs, récolter les fruits et les légumes, et nourrir toute la région."
+ile = { nom = "Île des Saisons", biome = "prairie", climat = "soleil", x = 1200, y = 1850, etoiles = 0 }
 
 # =========================================================================== #
 # Mission 1 : les légumes du marché

@@ -2,6 +2,7 @@ metier = "veterinaire"
 titre = "Vétérinaire"
 icone = "🩺"
 description = "Soigner les animaux, de la petite souris au grand cheval, et conseiller leurs familles."
+ile = { nom = "Île Sauvage", biome = "jungle", climat = "pluie", x = 2400, y = 1750, etoiles = 22 }
 
 # =========================================================================== #
 # Mission 1 : les animaux du refuge

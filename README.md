@@ -74,6 +74,22 @@ n'est pas remplie. Les tests génèrent 150 questions par situation et par nivea
 - que l'énoncé varie ;
 - l'accord de « 1 » avec un nom au pluriel, qui ne doit pas donner « 1 places ».
 
+### L'archipel des métiers (jeu d'aventure 2D)
+
+Chaque métier est une **île** de l'archipel, avec son climat : pluie de cendres sur l'Île du Volcan (pompier·ère),
+nuit éternelle pour l'astronome, brume de farine sur l'Île Dorée (boulanger·ère)… On navigue en bateau d'île en île :
+
+- sur téléphone, en touchant l'endroit où aller ;
+- sur ordinateur, en cliquant, ou au clavier avec les flèches, ZQSD ou WASD.
+
+Le bateau contourne seul les côtes. Une fois amarré au ponton, on choisit une mission. Les îles se débloquent avec
+le total des étoiles gagnées (trois sont ouvertes dès le départ). Les autres restent dans les nuages, avec le nombre
+d'étoiles qu'il faut pour y accoster.
+
+La carte (`/monde`) est un jeu **Phaser 4**, chargé à la demande. Les îles, le bateau et la météo sont dessinés par le code,
+sans images. Les questions et les menus restent en React. Pour ajouter une île, on ajoute une ligne `ile = { … }` dans le TOML
+du métier. Les décisions techniques et la suite des travaux sont dans [`docs/aventure.md`](docs/aventure.md).
+
 ### Missions métiers
 
 L'enfant se met dans la peau d'un métier, par exemple développeur·se d'applications. Chaque métier propose des
@@ -157,6 +173,7 @@ puis les notions défilent de côté, chacun dans sa rangée, au lieu de s'empil
 
 ```
 pvpmaths/
+├── docs/aventure.md             décisions et lots du jeu d'aventure (archipel des métiers)
 ├── backend/                     Python, Flask + Flask-SocketIO
 │   ├── run.py                   lance le serveur (0.0.0.0:5000) et affiche l'adresse LAN
 │   ├── app/
@@ -179,6 +196,7 @@ pvpmaths/
 │   └── tests/                   pytest (générateurs, moteur adaptatif, API, duel complet)
 └── frontend/                    React + TypeScript (MVVM), Tailwind compilé avec SCSS, Capacitor
     ├── src/
+    │   ├── game/                carte du monde en Phaser 4 (îles, météo, bateau, navigation), sans accès réseau
     │   ├── models/              M : types partagés avec l'API, catalogue
     │   ├── services/            accès aux données : REST, Socket.IO, stockage, adresse du serveur
     │   ├── viewmodels/          VM : hooks qui portent l'état et la logique (aucun JSX)

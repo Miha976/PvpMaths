@@ -1,0 +1,102 @@
+import type { Biome, Climat } from '../models/types';
+
+/**
+ * Données partagées entre React et le jeu Phaser. Le jeu ne connaît ni l'API ni React :
+ * il reçoit la liste des îles et communique uniquement par le `WorldBridge`.
+ */
+
+/** Taille de la carte du monde (doit rester égale à `campaigns.MONDE` côté serveur). */
+export const WORLD = { width: 4400, height: 2600 } as const;
+/** Rayon moyen d'une île, en pixels du monde. */
+export const ISLAND_RADIUS = 150;
+/** Distance entre le centre de l'île et le ponton où le bateau accoste (au sud). */
+export const DOCK_DISTANCE = ISLAND_RADIUS + 58;
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface WorldIsland {
+  key: string;
+  nom: string;
+  titre: string;
+  icone: string;
+  biome: Biome;
+  climat: Climat;
+  x: number;
+  y: number;
+  etoiles: number;
+  unlocked: boolean;
+  stars: number;
+  maxStars: number;
+}
+
+export function dockOf(island: Point): Point {
+  return { x: island.x, y: island.y + DOCK_DISTANCE };
+}
+
+/** Ce que le jeu signale à React, et ce que React demande au jeu. */
+export interface WorldEvents {
+  /** Le bateau est amarré au ponton de cette île : on montre ses missions. */
+  dock: { key: string };
+  /** Le bateau a quitté le ponton. */
+  undock: Record<string, never>;
+  /** On a visé une île encore dans les nuages : il manque des étoiles. */
+  locked: { key: string };
+  /** Le bateau s'est arrêté en pleine mer : position à retenir. */
+  stopped: Point;
+  /** Demande de React (liste des îles, clavier) : naviguer jusqu'à cette île. */
+  sailTo: { key: string };
+  /** Place prise par un panneau React (en pixels CSS) : la caméra décale le bateau dans la partie visible. */
+  inset: { right: number; bottom: number };
+}
+
+type Handler<T> = (payload: T) => void;
+
+/** Petit bus d'événements typé entre le ViewModel et la scène. */
+export class WorldBridge {
+  private handlers = new Map<keyof WorldEvents, Set<Handler<never>>>();
+
+  on<K extends keyof WorldEvents>(event: K, handler: Handler<WorldEvents[K]>): () => void {
+    const set = this.handlers.get(event) ?? new Set();
+    set.add(handler as Handler<never>);
+    this.handlers.set(event, set);
+    return () => set.delete(handler as Handler<never>);
+  }
+
+  emit<K extends keyof WorldEvents>(event: K, payload: WorldEvents[K]): void {
+    this.handlers.get(event)?.forEach((h) => (h as Handler<WorldEvents[K]>)(payload));
+  }
+
+  clear(): void {
+    this.handlers.clear();
+  }
+}
+
+/** Ce que la scène reçoit au démarrage. */
+export interface WorldInit {
+  islands: WorldIsland[];
+  bridge: WorldBridge;
+  /** Île où le bateau est amarré au départ (retour de mission), sinon `start`. */
+  dockedAt: string | null;
+  start: Point | null;
+  reducedMotion: boolean;
+}
+
+/** Générateur pseudo-aléatoire déterministe : une île est toujours dessinée de la même façon. */
+export function seededRandom(seed: string): () => number {
+  let h = 1779033703 ^ seed.length;
+  for (let i = 0; i < seed.length; i++) {
+    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}

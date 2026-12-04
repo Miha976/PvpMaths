@@ -21,7 +21,7 @@ export function MetiersScreen() {
 
   return (
     <Screen wide>
-      <TopBar title="Missions métiers" />
+      <TopBar title="Missions métiers" back="/monde" />
       <p className="max-w-2xl text-base text-ink-soft sm:text-lg">
         Mets-toi dans la peau d’un professionnel et traverse le lac sans te faire rattraper !
       </p>
@@ -107,7 +107,7 @@ function MetierAccordion({ m, vm }: { m: Metier; vm: MetiersVM }) {
   );
 }
 
-function MissionPanel({ mission, number, wide }: { mission: MissionCard; number: number; wide: boolean }) {
+export function MissionPanel({ mission, number, wide }: { mission: MissionCard; number: number; wide: boolean }) {
   const navigate = useNavigate();
   return (
     <article className={`flex flex-col gap-3 ${wide ? 'sheet p-5' : 'rounded-xl border-2 border-ink bg-paper p-3'} ${mission.unlocked ? '' : 'opacity-60'}`}>

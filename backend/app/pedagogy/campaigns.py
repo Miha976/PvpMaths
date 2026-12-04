@@ -6,6 +6,8 @@ Un fichier `metiers/<metier>.toml` décrit tout un métier, sans code :
     titre = "Développeur·se"
     icone = "💻"
     description = "…"
+    # île du monde de l'aventure : nom, paysage, météo, position sur la carte, étoiles pour l'atteindre
+    ile = { nom = "Île Néon", biome = "neon", climat = "orage", x = 2800, y = 2200, etoiles = 37 }
 
     [[mission]]
     id = "appli-ecole"
@@ -27,7 +29,8 @@ Un fichier `metiers/<metier>.toml` décrit tout un métier, sans code :
 
 Les situations d'un métier ne sont pas ajoutées à la banque « vraie vie » : leurs énoncés supposent
 le contexte de la mission. Chaque question est tirée au niveau atteint par l'enfant dans sa notion.
-Les étapes se débloquent dans l'ordre, sur l'ensemble du métier.
+Les étapes se débloquent dans l'ordre, sur l'ensemble du métier. L'île du métier s'ouvre quand le total
+des étoiles gagnées, tous métiers confondus, atteint `ile.etoiles`.
 """
 from __future__ import annotations
 
@@ -44,6 +47,27 @@ METIERS_DIR = Path(__file__).parent / "metiers"
 DECORS = ("lac", "usine", "ville", "chantier", "ferme", "foret", "port", "montagne", "stade", "observatoire")
 # Ciel et lumière : ils vont avec l'histoire de la mission et son poursuivant (la nuit, l'orage…).
 AMBIANCES = ("jour", "aube", "soir", "nuit", "orage")
+# Monde de l'aventure : chaque métier est une île, avec son paysage (biome) et sa météo (climat).
+BIOMES = ("marees", "doree", "prairie", "epices", "brumes", "echos", "stade", "jungle", "chantier",
+          "cimes", "neon", "soie", "engrenages", "volcan", "nuit")
+CLIMATS = ("soleil", "pluie", "orage", "neige", "brouillard", "cendres", "etoiles", "vapeur", "vent",
+           "petales", "farine", "chaleur")
+# Taille de la carte du monde, en pixels du jeu : les îles doivent y tenir.
+MONDE = (4400, 2600)
+
+
+@dataclass
+class Ile:
+    nom: str
+    biome: str
+    climat: str
+    x: int
+    y: int
+    etoiles: int           # étoiles à gagner (total, tous métiers) pour pouvoir accoster
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"nom": self.nom, "biome": self.biome, "climat": self.climat, "x": self.x, "y": self.y,
+                "etoiles": self.etoiles}
 
 
 @dataclass
@@ -72,6 +96,7 @@ class Metier:
     titre: str
     icone: str
     description: str
+    ile: Ile
     missions: list[Mission]
     situations: dict[str, Situation] = field(default_factory=dict)
 
@@ -83,6 +108,23 @@ def _require(data: dict[str, Any], key: str, where: str) -> Any:
     if not data.get(key):
         raise BankError(f"{where} : champ `{key}` manquant")
     return data[key]
+
+
+def parse_ile(raw: Any, where: str) -> Ile:
+    if not isinstance(raw, dict):
+        raise BankError(f"{where} : champ `ile` manquant")
+    nom = _require(raw, "nom", f"{where}.ile")
+    biome, climat = raw.get("biome"), raw.get("climat")
+    if biome not in BIOMES:
+        raise BankError(f"{where}.ile : biome inconnu {biome}")
+    if climat not in CLIMATS:
+        raise BankError(f"{where}.ile : climat inconnu {climat}")
+    x, y, etoiles = raw.get("x"), raw.get("y"), raw.get("etoiles", 0)
+    if not all(isinstance(v, int) for v in (x, y, etoiles)) or etoiles < 0:
+        raise BankError(f"{where}.ile : x, y et etoiles doivent être des entiers positifs")
+    if not (0 < x < MONDE[0] and 0 < y < MONDE[1]):
+        raise BankError(f"{where}.ile : position hors de la carte {MONDE}")
+    return Ile(nom, biome, climat, x, y, etoiles)
 
 
 def parse_metier(data: dict[str, Any], source: str, seen_ids: set[str]) -> Metier:
@@ -126,7 +168,7 @@ def parse_metier(data: dict[str, Any], source: str, seen_ids: set[str]) -> Metie
         missions.append(Mission(mid, _require(raw_m, "titre", where), decor, ambiance, dict(poursuivant), relance, etapes))
 
     return Metier(key, _require(data, "titre", source), data.get("icone", "🧭"), data.get("description", ""),
-                  missions, situations)
+                  parse_ile(data.get("ile"), key), missions, situations)
 
 
 def load_metiers(directory: Path = METIERS_DIR) -> dict[str, Metier]:
@@ -138,26 +180,35 @@ def load_metiers(directory: Path = METIERS_DIR) -> dict[str, Metier]:
         if m.key in metiers or m.key in bank.THEMES:
             raise BankError(f"métier en double ou confondu avec un thème : {m.key}")
         metiers[m.key] = m
+    noms = [m.ile.nom for m in metiers.values()]
+    if len(set(noms)) != len(noms):
+        raise BankError("deux îles portent le même nom")
     return metiers
 
 
 METIERS: dict[str, Metier] = load_metiers()
+_ETAPES: dict[str, tuple[Metier, Mission, Etape]] = {
+    e.key: (metier, m, e) for metier in METIERS.values() for m, e in metier.etapes()
+}
 
 
 def find_etape(key: str) -> tuple[Metier, Mission, Etape] | None:
-    metier = METIERS.get(key.split("/", 1)[0])
-    if not metier:
-        return None
-    for mission, etape in metier.etapes():
-        if etape.key == key:
-            return metier, mission, etape
-    return None
+    return _ETAPES.get(key)
+
+
+def total_stars(stars: dict[str, int]) -> int:
+    """Étoiles gagnées dans toutes les étapes de tous les métiers (meilleur score de chaque étape)."""
+    return sum(n for k, n in stars.items() if find_etape(k))
+
+
+def ile_unlocked(metier: Metier, stars: dict[str, int]) -> bool:
+    return total_stars(stars) >= metier.ile.etoiles
 
 
 def is_unlocked(key: str, stars: dict[str, int]) -> bool:
-    """Une étape est ouverte si c'est la première du métier ou si la précédente est réussie."""
+    """Une étape est ouverte si l'île est atteinte et si c'est la première du métier ou si la précédente est réussie."""
     found = find_etape(key)
-    if not found:
+    if not found or not ile_unlocked(found[0], stars):
         return False
     order = [e.key for _, e in found[0].etapes()]
     i = order.index(key)
@@ -178,6 +229,7 @@ def catalog(stars: dict[str, int] | None = None) -> list[dict[str, Any]]:
                 "unlocked": etapes[0]["unlocked"], "completed": all(e["stars"] > 0 for e in etapes),
                 "stars": sum(e["stars"] for e in etapes), "maxStars": 3 * len(etapes),
             })
+        ile = metier.ile.as_dict() | {"unlocked": ile_unlocked(metier, stars)}
         out.append({"key": metier.key, "titre": metier.titre, "icone": metier.icone,
-                    "description": metier.description, "missions": missions})
+                    "description": metier.description, "ile": ile, "missions": missions})
     return out

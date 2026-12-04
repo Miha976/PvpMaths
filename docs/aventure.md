@@ -1,0 +1,70 @@
+# L'archipel des métiers : jeu d'aventure 2D
+
+Ce document garde les décisions prises pour passer des « missions métiers » à un jeu d'aventure 2D,
+jouable sur ordinateur et sur mobile (PWA et APK Capacitor).
+
+## Le principe
+
+Chaque métier est une **île**, avec son propre climat lié au métier : volcan et cendres pour le pompier,
+nuit éternelle pour l'astronome, brume de farine pour le boulanger, etc. On navigue en bateau entre les îles.
+Une fois amarré à une île, on choisit une mission, puis on répond aux questions comme avant.
+
+L'idée des îles à climat vient des mangas d'aventure en mer, mais le nom, le style graphique et les
+personnages sont entièrement les nôtres.
+
+## Décisions
+
+| Sujet | Décision |
+|---|---|
+| Moteur | **Phaser 4** pour le monde (mer, îles, bateau, météo). Les questions, le pavé et les menus restent en **React** (MVVM conservé). |
+| Lien jeu ↔ React | Un bus d'événements typé (`WorldBridge`). Le jeu ne fait aucun appel réseau. |
+| Navigation | **On touche ou on clique une destination.** Le bateau y va seul en contournant les îles (A* sur une grille, puis lissage). Sur ordinateur, on peut aussi barrer au clavier : flèches, ZQSD ou WASD. |
+| Course du lac | Elle deviendra **la traversée en mer vers l'île**, et le poursuivant apparaîtra sur la carte (lot 5). En attendant, chaque étape garde sa traversée de lac actuelle. |
+| Sur l'île | **Lot 2 : un menu des missions**, dans un panneau. Plus tard, un petit personnage qui marche jusqu'à des personnages ou des bâtiments, un par étape. |
+| Ouverture du monde | **Les îles se débloquent avec les étoiles.** On compte le total des étoiles gagnées, tous métiers confondus (`ile.etoiles` dans le TOML). Trois îles sont ouvertes dès le départ. Le test vérifie qu'on atteint toutes les îles même avec une seule étoile par étape. |
+| Graphismes | **Pas encore de style imposé.** Les îles, le bateau et la météo sont dessinés par le code (Canvas 2D), donc il n'y a aucune image à télécharger. On pourra remplacer ce dessin par des images plus tard. |
+| Netteté | Le canevas est en pixels réels de l'écran (densité limitée à 2), puis réduit en CSS. |
+| Poids | Phaser fait environ 390 Ko compressés. Il est chargé à la demande, seulement sur la carte, et mis en cache par la PWA. |
+| Économie | La météo n'est animée que pour les îles à l'écran, et le jeu se met en pause quand l'onglet est caché. Si l'appareil demande moins d'animations, il n'y a plus de particules : il reste seulement le halo de couleur de chaque climat. |
+| Accessibilité | Une liste des îles permet de choisir une destination sans viser sur la carte (clavier, lecteur d'écran). Les annonces se font en texte. La liste des missions (`/metiers`) reste disponible. |
+
+## Ajouter un métier, donc une île
+
+Tout se fait dans le TOML du métier, sans code :
+
+```toml
+ile = { nom = "Île du Volcan", biome = "volcan", climat = "cendres", x = 3950, y = 1250, etoiles = 54 }
+```
+
+- `biome` : le paysage dessiné. Valeurs possibles : marees, doree, prairie, epices, brumes, echos, stade, jungle,
+  chantier, cimes, neon, soie, engrenages, volcan, nuit.
+- `climat` : la météo. Valeurs possibles : soleil, pluie, orage, neige, brouillard, cendres, etoiles, vapeur, vent,
+  petales, farine, chaleur.
+- `x`, `y` : la position sur la carte, qui fait 4400 × 2600. Il faut au moins 400 px entre deux îles.
+- `etoiles` : le total d'étoiles à gagner pour pouvoir y accoster.
+
+## Lots
+
+1. ✅ Phaser dans React, carte du monde, bateau qui navigue (toucher, clic, clavier), 15 îles dessinées par biome,
+   avec leur météo.
+2. ✅ Accoster une île, ouvrir le panneau des missions, jouer, puis revenir au ponton (`/monde?ile=<metier>`).
+   La position du bateau est retenue sur l'appareil.
+3. Graphismes : choisir un style (images CC0 ou dessins à nous), animer l'eau autour des côtes, ajouter des sons.
+4. La progression du monde côté serveur : position du bateau et îles découvertes, pour la retrouver sur un autre appareil.
+   Ajouter un « brouillard » sur les zones jamais explorées.
+5. La course en mer : la traversée vers l'île, avec le poursuivant sur la carte, remplace la course du lac.
+6. Sur l'île : un personnage qui marche jusqu'à des personnages ou des bâtiments, un par étape.
+
+## Fichiers
+
+```
+frontend/src/game/
+├── world.ts          constantes du monde, données des îles, WorldBridge (événements jeu ↔ React)
+├── navigation.ts     grille, A*, lissage du chemin, glissement le long des côtes (sans Phaser)
+├── islandArt.ts      dessin Canvas 2D des îles, selon leur biome
+├── weather.ts        halo et particules de chaque climat
+├── WorldScene.ts     la scène Phaser : mer, îles, bateau, commandes, caméra, accostage
+└── createWorld.ts    monte et démonte le jeu (chargé à la demande)
+frontend/src/viewmodels/useWorldVM.ts   îles, étoiles, île où l'on est amarré, messages
+frontend/src/views/screens/WorldScreen.tsx   carte et interface par-dessus (bandeau, liste, panneau de l'île)
+```

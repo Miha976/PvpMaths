@@ -2,6 +2,7 @@ metier = "conducteur"
 titre = "Conducteur·rice de train"
 icone = "🚆"
 description = "Conduire les trains à l'heure, en toute sécurité, et emmener les voyageurs à bon port."
+ile = { nom = "Île des Cimes", biome = "cimes", climat = "neige", x = 2950, y = 1300, etoiles = 32 }
 
 # =========================================================================== #
 # Mission 1 : le train des montagnes
