@@ -159,8 +159,8 @@ function IslandList({ vm, onPick }: { vm: WorldVM; onPick: (key: string) => void
 function IslandPanel({ m, wide, onClose, onInset }: {
   m: Metier; wide: boolean; onClose: () => void; onInset: (right: number, bottom: number) => void;
 }) {
+  const navigate = useNavigate();
   const ref = useRef<HTMLElement>(null);
-  useEffect(() => ref.current?.focus(), [m.key]);
   // la caméra garde l'île visible à côté (ordinateur) ou au-dessus (téléphone) du panneau
   useEffect(() => {
     const el = ref.current;
@@ -197,9 +197,18 @@ function IslandPanel({ m, wide, onClose, onInset }: {
       </header>
       <div className="flex flex-col gap-3 overflow-y-auto p-3 sm:p-4">
         <p className="text-sm text-ink-soft sm:text-base">{m.description}</p>
-        {m.missions.map((mission, i) => (
-          <MissionPanel key={mission.id} mission={mission} number={i + 1} wide={false} />
-        ))}
+        <button type="button" className="btn btn-primary text-xl" onClick={() => navigate(`/ile/${m.key}`)} autoFocus>
+          🚶 Débarquer sur l’île
+        </button>
+        <p className="text-sm text-ink-soft">Les habitants t’attendent : chacun a une mission à te confier.</p>
+        <details className="rounded-xl border-2 border-ink bg-white px-3 py-2">
+          <summary className="cursor-pointer font-bold">Voir les missions en liste</summary>
+          <div className="flex flex-col gap-3 pt-3">
+            {m.missions.map((mission, i) => (
+              <MissionPanel key={mission.id} mission={mission} number={i + 1} wide={false} />
+            ))}
+          </div>
+        </details>
         <button type="button" className="btn btn-paper" onClick={onClose}>⛵ Reprendre la mer</button>
       </div>
     </section>

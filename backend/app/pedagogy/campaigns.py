@@ -21,6 +21,7 @@ Un fichier `metiers/<metier>.toml` décrit tout un métier, sans code :
     id = "demande-client"
     titre = "Répondre à la demande du client"
     contexte = "La directrice veut…"
+    pnj = { nom = "Mme Diallo, la directrice", icone = "👩‍🏫" }   # facultatif : qui on rencontre sur l'île
     questions = ["dev-comptes-eleves", …]          # dans l'ordre de l'histoire
 
     [[q]]                                           # les situations, au format de la banque (bank.py)
@@ -52,6 +53,8 @@ BIOMES = ("marees", "doree", "prairie", "epices", "brumes", "echos", "stade", "j
           "cimes", "neon", "soie", "engrenages", "volcan", "nuit")
 CLIMATS = ("soleil", "pluie", "orage", "neige", "brouillard", "cendres", "etoiles", "vapeur", "vent",
            "petales", "farine", "chaleur")
+# Personne rencontrée sur l'île quand l'étape n'en précise pas.
+PNJ_DEFAUT = {"nom": "Un habitant de l'île", "icone": "🧑"}
 # Taille de la carte du monde, en pixels du jeu : les îles doivent y tenir.
 MONDE = (4400, 2600)
 
@@ -77,6 +80,8 @@ class Etape:
     titre: str
     contexte: str
     questions: list[str]
+    # personne qu'on rencontre sur l'île pour cette étape (elle donne le contexte)
+    pnj: dict[str, str] = field(default_factory=lambda: dict(PNJ_DEFAUT))
 
 
 @dataclass
@@ -162,8 +167,13 @@ def parse_metier(data: dict[str, Any], source: str, seen_ids: set[str]) -> Metie
             ewhere = f"{where}/{eid}"
             if any(e.id == eid for e in etapes):
                 raise BankError(f"étape en double : {ewhere}")
+            pnj = raw_e.get("pnj", PNJ_DEFAUT)
+            if not isinstance(pnj, dict):
+                raise BankError(f"{ewhere} : pnj doit être {{ nom = …, icone = … }}")
+            for champ in ("nom", "icone"):
+                _require(pnj, champ, f"{ewhere}.pnj")
             etapes.append(Etape(ewhere, eid, _require(raw_e, "titre", ewhere), _require(raw_e, "contexte", ewhere),
-                                check_refs(raw_e.get("questions", []), ewhere)))
+                                check_refs(raw_e.get("questions", []), ewhere), {"nom": pnj["nom"], "icone": pnj["icone"]}))
         relance = check_refs(raw_m.get("relance", []), f"{where}.relance")
         missions.append(Mission(mid, _require(raw_m, "titre", where), decor, ambiance, dict(poursuivant), relance, etapes))
 
@@ -222,7 +232,8 @@ def catalog(stars: dict[str, int] | None = None) -> list[dict[str, Any]]:
     for metier in METIERS.values():
         missions = []
         for m in metier.missions:
-            etapes = [{"key": e.key, "id": e.id, "titre": e.titre, "questions": len(e.questions),
+            etapes = [{"key": e.key, "id": e.id, "titre": e.titre, "contexte": e.contexte, "pnj": e.pnj,
+                       "questions": len(e.questions),
                        "stars": stars.get(e.key, 0), "unlocked": is_unlocked(e.key, stars)} for e in m.etapes]
             missions.append({
                 "id": m.id, "titre": m.titre, "decor": m.decor, "ambiance": m.ambiance, "poursuivant": m.poursuivant, "etapes": etapes,

@@ -18,18 +18,21 @@ relance = ["agri-relance-carottes", "agri-relance-poules", "agri-relance-paniers
 [[mission.etape]]
 id = "semer"
 titre = "Préparer et semer"
+pnj = { nom = "Papi Lucien, l'ancien fermier", icone = "👴" }
 contexte = "Le printemps arrive à la ferme du Lac ! Tu prépares tes champs : mesurer les parcelles, tracer les rangs, compter les graines… Tout doit être prêt pour les semis."
 questions = ["agri-parcelle-aire", "agri-cloture", "agri-rangs-graines", "agri-sachets", "agri-parcelle-fraction"]
 
 [[mission.etape]]
 id = "arroser"
 titre = "Arroser et faire pousser"
+pnj = { nom = "Inès, l'apprentie", icone = "👩‍🌾" }
 contexte = "Les graines ont germé ! Maintenant, il faut arroser au bon moment, surveiller la croissance des plants et protéger les cultures pendant tout l'été."
 questions = ["agri-arrosage", "agri-citerne", "agri-croissance", "agri-jours-recolte", "agri-pluie"]
 
 [[mission.etape]]
 id = "marche"
 titre = "Vendre au marché"
+pnj = { nom = "Mme Roux, la placière du marché", icone = "👩‍💼" }
 contexte = "C'est la récolte ! Tu remplis les cagettes et tu pars vendre tes légumes au marché du samedi. Il faut fixer les prix, rendre la monnaie et compter la recette de la journée."
 questions = ["agri-cagettes", "agri-prix-kilo", "agri-recette", "agri-panier-client", "agri-invendus"]
 
@@ -274,18 +277,21 @@ relance = ["agri-relance-pommes", "agri-relance-cagettes", "agri-relance-bouteil
 [[mission.etape]]
 id = "compter-arbres"
 titre = "Inspecter le verger"
+pnj = { nom = "Bastien, le voisin arboriculteur", icone = "🧑‍🌾" }
 contexte = "L'automne arrive, et les pommes de ton verger sont presque mûres. Avant la récolte, tu fais le tour des rangées pour compter les arbres et estimer combien de pommes tu vas cueillir."
 questions = ["agri-pommiers", "agri-pommes-arbre", "agri-verger-aire", "agri-arbres-malades", "agri-poids-pomme"]
 
 [[mission.etape]]
 id = "cueillette"
 titre = "Organiser la cueillette"
+pnj = { nom = "Fatou, la cheffe des cueilleurs", icone = "👩" }
 contexte = "C'est le moment ! Des cueilleurs viennent t'aider. Il faut répartir les rangées, remplir les caisses et payer chacun pour son travail."
 questions = ["agri-cueilleurs", "agri-caisses-pommes", "agri-salaire", "agri-journee-cueillette", "agri-tri-pommes"]
 
 [[mission.etape]]
 id = "pressoir"
 titre = "Faire du jus de pomme"
+pnj = { nom = "M. Pépin, le maître du pressoir", icone = "🧔" }
 contexte = "Les pommes abîmées ne seront pas perdues : elles vont au pressoir ! Tu fabriques du jus, tu remplis les bouteilles et tu prépares la vente à la ferme."
 questions = ["agri-jus-kilos", "agri-bouteilles-jus", "agri-prix-jus", "agri-pressoir-temps", "agri-cartons-jus"]
 

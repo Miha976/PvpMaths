@@ -18,18 +18,21 @@ relance = ["styl-relance-boutons", "styl-relance-bobines", "styl-relance-epingle
 [[mission.etape]]
 id = "croquis"
 titre = "Dessiner les tenues"
+pnj = { nom = "Mme Do, la cheffe de chœur", icone = "👩‍🎤" }
 contexte = "La chorale de la ville te commande des tenues pour son grand concert. Tu prends les mesures des chanteurs et tu dessines les modèles, à l'échelle, sur ton carnet."
 questions = ["styl-chanteurs", "styl-tour-taille", "styl-echelle-croquis", "styl-couleurs", "styl-motif"]
 
 [[mission.etape]]
 id = "tissus"
 titre = "Choisir et couper les tissus"
+pnj = { nom = "M. Soie, le marchand de tissus", icone = "🧑‍💼" }
 contexte = "Les dessins sont validés ! Tu pars à l'atelier choisir les tissus. Il faut calculer les longueurs, les prix et découper sans gaspiller."
 questions = ["styl-metres-tissu", "styl-prix-tissu", "styl-rouleau", "styl-ruban", "styl-chutes"]
 
 [[mission.etape]]
 id = "atelier"
 titre = "Coudre à l'atelier"
+pnj = { nom = "Lucie, la couturière", icone = "🧵" }
 contexte = "Dans l'atelier, les machines à coudre tournent à plein régime ! Tu organises le travail des couturières et couturiers pour que tout soit prêt avant le concert."
 questions = ["styl-boutons", "styl-machines", "styl-temps-couture", "styl-fin-couture", "styl-cout-tenue"]
 
@@ -273,18 +276,21 @@ relance = ["styl-relance-perles", "styl-relance-cintres", "styl-relance-paillett
 [[mission.etape]]
 id = "collection"
 titre = "Créer la collection"
+pnj = { nom = "Iris, ta première mannequin", icone = "💃" }
 contexte = "Ta première collection va défiler au grand théâtre, au bord du lac ! Tu choisis les modèles, les couleurs et les tissus. Chaque tenue doit être parfaite."
 questions = ["styl-modeles", "styl-tissu-collection", "styl-paillettes", "styl-teinture", "styl-cout-collection"]
 
 [[mission.etape]]
 id = "podium"
 titre = "Installer le podium"
+pnj = { nom = "Le régisseur du théâtre", icone = "🧑‍🔧" }
 contexte = "Le théâtre a prêté sa grande salle. Tu fais installer un long podium pour les mannequins, et des chaises pour le public. Il faut tout mesurer !"
 questions = ["styl-podium-aire", "styl-tapis", "styl-chaises", "styl-projecteurs", "styl-billets"]
 
 [[mission.etape]]
 id = "soir-defile"
 titre = "Le soir du défilé"
+pnj = { nom = "Mme Mode, la journaliste", icone = "👩‍💻" }
 contexte = "Les mannequins sont prêtes, la musique démarre ! Dans les coulisses, tu surveilles le chrono : chaque passage doit être réglé à la seconde près."
 questions = ["styl-passages", "styl-duree-defile", "styl-fin-defile", "styl-ventes-defile", "styl-applaudissements"]
 

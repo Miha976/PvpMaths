@@ -18,18 +18,21 @@ relance = ["pech-relance-poissons", "pech-relance-cordes", "pech-relance-crabes"
 [[mission.etape]]
 id = "preparer-bateau"
 titre = "Préparer le bateau"
+pnj = { nom = "Capitaine Yvon", icone = "🧑‍✈️" }
 contexte = "Il est 4 heures du matin au petit port. Avant de partir, tu fais le plein de carburant, tu vérifies les filets et tu charges la glace qui gardera les poissons bien frais."
 questions = ["pech-carburant", "pech-filets", "pech-glace", "pech-equipage", "pech-depart"]
 
 [[mission.etape]]
 id = "en-mer"
 titre = "Pêcher en mer"
+pnj = { nom = "Gwen, la matelote", icone = "👩" }
 contexte = "Le bateau a quitté le port. Tu relèves les casiers et les filets un par un. La pêche est bonne, mais il faut respecter les règles : les poissons trop petits retournent à l'eau !"
 questions = ["pech-casiers", "pech-poids-peche", "pech-petits-poissons", "pech-vitesse-bateau", "pech-cagettes"]
 
 [[mission.etape]]
 id = "criee"
 titre = "Vendre à la criée"
+pnj = { nom = "M. Criée, le commissaire-priseur", icone = "🧑‍💼" }
 contexte = "De retour au port, tu vends ta pêche à la criée, le marché aux poissons. Les acheteurs font leurs offres : à toi de compter ce que tu gagnes."
 questions = ["pech-prix-kilo", "pech-vente-totale", "pech-frais", "pech-partage", "pech-retour"]
 
@@ -271,18 +274,21 @@ relance = ["pech-relance-gants", "pech-relance-coquillages", "pech-relance-seaux
 [[mission.etape]]
 id = "ramassage"
 titre = "Ramasser les déchets"
+pnj = { nom = "M. Le Goff, le maître de la classe", icone = "👨‍🏫" }
 contexte = "Des déchets s'accumulent dans la baie et blessent les animaux marins. Avec une classe de CM2, tu organises une grande journée de nettoyage, à marée basse."
 questions = ["pech-groupes-eleves", "pech-sacs", "pech-plage-aire", "pech-bouteilles-plage", "pech-maree"]
 
 [[mission.etape]]
 id = "tri"
 titre = "Trier et peser"
+pnj = { nom = "Clara, la scientifique de la mer", icone = "👩‍🔬" }
 contexte = "Les sacs sont pleins ! Sur le quai, tout le monde trie : le plastique, le verre, le métal et les filets abandonnés. On pèse chaque tas pour les scientifiques."
 questions = ["pech-plastique", "pech-verre", "pech-tri-fraction", "pech-filets-perdus", "pech-masse-totale"]
 
 [[mission.etape]]
 id = "bilan"
 titre = "Faire le bilan"
+pnj = { nom = "Le journal de l'école", icone = "📰" }
 contexte = "La baie est propre ! Il reste à préparer l'affiche pour le journal de l'école, avec tous les chiffres de la journée."
 questions = ["pech-pourcentage-plastique", "pech-comparaison", "pech-recyclage", "pech-duree-journee", "pech-prochaine"]
 

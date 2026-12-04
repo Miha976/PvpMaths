@@ -56,6 +56,13 @@ steps = ["{a} × 3 = {r}"]
 def test_valid_campaign_parses():
     m = campaigns.parse_metier(tomllib.loads(MINI), "mini", set())
     assert [e.key for _, e in m.etapes()] == ["test/m1/e1"]
+    assert m.etapes()[0][1].pnj == campaigns.PNJ_DEFAUT  # personne générique si l'étape n'en donne pas
+
+
+def test_every_etape_has_its_own_character():
+    for metier in campaigns.METIERS.values():
+        for _, e in metier.etapes():
+            assert e.pnj != campaigns.PNJ_DEFAUT and e.pnj["nom"] and e.pnj["icone"], e.key
 
 
 @pytest.mark.parametrize("broken, message", [
@@ -70,6 +77,7 @@ def test_valid_campaign_parses():
     (MINI.replace('climat = "cendres"', 'climat = "grele"'), "climat inconnu"),
     (MINI.replace('x = 100', 'x = 99999'), "hors de la carte"),
     (MINI.replace('ile = {', 'ilot = {'), "ile"),
+    (MINI.replace('titre = "Étape"', 'titre = "Étape"\npnj = { nom = "Zoé" }'), "icone"),
 ])
 def test_broken_campaign_is_rejected(broken, message):
     with pytest.raises(BankError, match=message):
@@ -210,6 +218,7 @@ def test_mission_catalog_and_locks(client, make_profile, public):
         etapes = [e for m in metier["missions"] for e in m["etapes"]]
         ouverte = metier["ile"]["etoiles"] == 0
         assert metier["ile"]["unlocked"] == ouverte and metier["ile"]["nom"]
+        assert all(e["pnj"]["nom"] and e["contexte"] for e in etapes)
         assert [e["unlocked"] for e in etapes] == [ouverte] + [False] * (len(etapes) - 1), metier["key"]
     loin = next(m for m in cat if not m["ile"]["unlocked"])
     assert _start(client, p, loin["missions"][0]["etapes"][0]["key"]).status_code == 409

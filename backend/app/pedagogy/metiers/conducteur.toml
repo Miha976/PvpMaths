@@ -18,18 +18,21 @@ relance = ["train-relance-wagons", "train-relance-valises", "train-relance-ticke
 [[mission.etape]]
 id = "depart"
 titre = "Préparer le départ"
+pnj = { nom = "Mme Rail, la cheffe de gare", icone = "👩‍✈️" }
 contexte = "Ce matin, tu conduis le petit train qui longe le lac puis grimpe jusqu'au village de montagne. Avant de partir, tu vérifies l'horaire, les wagons et le nombre de voyageurs."
 questions = ["train-places", "train-voyageurs", "train-horaire", "train-wagons-poids", "train-billets"]
 
 [[mission.etape]]
 id = "trajet"
 titre = "Grimper dans la montagne"
+pnj = { nom = "Jules, le contrôleur", icone = "🧑‍✈️" }
 contexte = "Le train quitte le lac et attaque la montée ! Dans les virages et les tunnels, tu surveilles la vitesse et les distances entre les gares."
 questions = ["train-distance-gares", "train-vitesse", "train-tunnels", "train-duree-arret", "train-montee"]
 
 [[mission.etape]]
 id = "arrivee"
 titre = "Arriver au village"
+pnj = { nom = "Le maire du village", icone = "👴" }
 contexte = "Le village est en vue ! Tu ralentis, tu annonces l'arrivée et tu fais le bilan de la journée : voyageurs, retards, kilomètres parcourus."
 questions = ["train-descente", "train-arrivee-heure", "train-km-journee", "train-pourcentage-touristes", "train-retard"]
 
@@ -273,18 +276,21 @@ relance = ["train-relance-oreillers", "train-relance-couchettes", "train-relance
 [[mission.etape]]
 id = "preparation"
 titre = "Préparer le train de nuit"
+pnj = { nom = "Amina, la responsable des couchettes", icone = "👩‍💼" }
 contexte = "Ce soir, tu conduis le train de nuit qui traverse le pays jusqu'à la mer. Les voyageurs dormiront dans des couchettes. Tu prépares les voitures et tu vérifies le planning."
 questions = ["train-couchettes", "train-voitures", "train-draps", "train-repas-bord", "train-depart-soir"]
 
 [[mission.etape]]
 id = "voyage"
 titre = "Rouler toute la nuit"
+pnj = { nom = "Victor, l'aiguilleur", icone = "🧑‍🔧" }
 contexte = "Le train file dans la nuit. Tu surveilles la vitesse, les arrêts et les horaires de chaque gare. Pendant ce temps, les voyageurs dorment."
 questions = ["train-distance-nuit", "train-vitesse-nuit", "train-arrets-nuit", "train-carburant", "train-relais"]
 
 [[mission.etape]]
 id = "arrivee-mer"
 titre = "Arriver à la mer"
+pnj = { nom = "Mme Marine, la cheffe de la gare de la mer", icone = "👩‍✈️" }
 contexte = "Le soleil se lève sur la mer ! Le train arrive en gare. Tu fais le bilan du voyage avant de rentrer te reposer."
 questions = ["train-duree-voyage", "train-petit-dejeuner", "train-voyageurs-mer", "train-bilan-km", "train-bagages"]
 

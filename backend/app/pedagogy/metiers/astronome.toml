@@ -18,18 +18,21 @@ relance = ["astro-relance-etoiles", "astro-relance-lunettes", "astro-relance-bis
 [[mission.etape]]
 id = "telescope"
 titre = "Installer le télescope"
+pnj = { nom = "Pr Orion, le directeur de l'observatoire", icone = "🧑‍🔬" }
 contexte = "Cette nuit, une pluie d'étoiles filantes traverse le ciel ! Tu montes à l'observatoire, au-dessus du lac, pour installer le grand télescope et préparer tes cartes du ciel."
 questions = ["astro-grossissement", "astro-materiel", "astro-coupole", "astro-constellations", "astro-debut-nuit"]
 
 [[mission.etape]]
 id = "observation"
 titre = "Compter les étoiles filantes"
+pnj = { nom = "Nora, l'astronome de garde", icone = "👩‍🚀" }
 contexte = "Le ciel est noir, les premières étoiles filantes apparaissent ! Avec ton équipe, tu les comptes heure par heure, en notant les plus brillantes."
 questions = ["astro-filantes-heure", "astro-filantes-total", "astro-brillantes", "astro-vitesse-filante", "astro-moyenne"]
 
 [[mission.etape]]
 id = "carnet"
 titre = "Remplir le carnet d'observation"
+pnj = { nom = "Max, le stagiaire", icone = "🧑‍💻" }
 contexte = "La nuit avance. Tu ranges les photos sur l'ordinateur et tu remplis ton carnet : chaque chiffre servira aux astronomes du monde entier."
 questions = ["astro-photos", "astro-pose", "astro-duree-nuit", "astro-record", "astro-pourcentage"]
 
@@ -274,18 +277,21 @@ relance = ["astro-relance-planetes", "astro-relance-telescopes", "astro-relance-
 [[mission.etape]]
 id = "distances"
 titre = "Préparer l'exposé"
+pnj = { nom = "Mme Véga, la responsable des visites", icone = "👩‍🏫" }
 contexte = "L'observatoire ouvre ses portes au public pour une soirée sur les planètes ! Tu prépares un exposé plein de chiffres étonnants : distances, tailles, durées."
 questions = ["astro-terre-lune", "astro-jours-heures", "astro-age-mars", "astro-satellite", "astro-lumiere"]
 
 [[mission.etape]]
 id = "maquette"
 titre = "Construire la maquette"
+pnj = { nom = "Paulo, le bricoleur", icone = "🧑‍🔧" }
 contexte = "Pour que tout le monde comprenne, tu fabriques une maquette du système solaire avec des boules peintes, suspendues au plafond de l'observatoire."
 questions = ["astro-echelle-maquette", "astro-boules", "astro-fils", "astro-maquette-distance", "astro-pots-peinture"]
 
 [[mission.etape]]
 id = "public"
 titre = "Accueillir le public"
+pnj = { nom = "Lou, à la billetterie", icone = "🧑" }
 contexte = "Les visiteurs arrivent au coucher du soleil ! Tu vends les billets, tu organises la file devant le télescope et tu surveilles le lever de la Lune."
 questions = ["astro-billets", "astro-file-telescope", "astro-chaises", "astro-enfants", "astro-fermeture"]
 

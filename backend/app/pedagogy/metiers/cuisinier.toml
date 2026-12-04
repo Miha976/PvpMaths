@@ -18,18 +18,21 @@ relance = ["cuis-relance-assiettes", "cuis-relance-oeufs", "cuis-relance-fraises
 [[mission.etape]]
 id = "menu"
 titre = "Composer le menu"
+pnj = { nom = "Le comité des fêtes", icone = "🧑‍🤝‍🧑" }
 contexte = "Le village au bord du lac fait sa grande fête, et c'est toi qui cuisines le banquet ! Il faut d'abord choisir le menu et compter les invités, pour ne manquer de rien."
 questions = ["cuis-invites", "cuis-tables-banquet", "cuis-budget-menu", "cuis-vegetariens", "cuis-prix-repas"]
 
 [[mission.etape]]
 id = "courses"
 titre = "Faire les courses"
+pnj = { nom = "Pedro, le maraîcher", icone = "🧑‍🌾" }
 contexte = "Le menu est prêt : salade, lasagnes et tarte aux pommes ! Tu pars au marché avec ta liste. Il faut acheter les bonnes quantités… sans dépasser le budget."
 questions = ["cuis-recette-lasagnes", "cuis-pommes-kilos", "cuis-farine", "cuis-monnaie-marche", "cuis-bouteilles"]
 
 [[mission.etape]]
 id = "service"
 titre = "Cuisiner et servir"
+pnj = { nom = "Zoé, la serveuse", icone = "👩‍🍳" }
 contexte = "Le jour J, la cuisine est en pleine effervescence ! Tu règles les fours, tu découpes les tartes et tu organises le service pour que tout le monde mange chaud."
 questions = ["cuis-cuisson", "cuis-parts-tarte", "cuis-plats-four", "cuis-temperature", "cuis-serveurs"]
 
@@ -271,18 +274,21 @@ relance = ["cuis-relance-bols", "cuis-relance-pains", "cuis-relance-carottes"]
 [[mission.etape]]
 id = "provisions"
 titre = "Monter les provisions"
+pnj = { nom = "Gaston, le gardien du refuge", icone = "🧔" }
 contexte = "Cet été, tu es cuisinier·ère dans un refuge, tout en haut de la montagne. Pas de route : les provisions montent à dos d'âne ou par hélicoptère ! Il faut tout calculer pour ne rien oublier."
 questions = ["cuis-randonneurs-nuit", "cuis-sacs-anes", "cuis-helico", "cuis-eau-refuge", "cuis-budget-semaine"]
 
 [[mission.etape]]
 id = "soupe"
 titre = "Préparer la soupe du soir"
+pnj = { nom = "Les randonneurs affamés", icone = "🥾" }
 contexte = "Les randonneurs arrivent, fatigués et affamés. Ce soir, c'est soupe de légumes et gratin de pommes de terre ! Tu adaptes les recettes à tout le monde."
 questions = ["cuis-soupe-litres", "cuis-legumes", "cuis-gratin", "cuis-altitude-eau", "cuis-service-soir"]
 
 [[mission.etape]]
 id = "petit-dejeuner"
 titre = "Servir le petit-déjeuner"
+pnj = { nom = "Mila, la guide de montagne", icone = "🧗" }
 contexte = "Le lendemain, les randonneurs partent très tôt vers le sommet. Tu prépares le petit-déjeuner et les pique-niques pour la journée."
 questions = ["cuis-tartines", "cuis-chocolat-chaud", "cuis-pique-nique", "cuis-reveil", "cuis-fromage-parts"]
 

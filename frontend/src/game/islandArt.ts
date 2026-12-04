@@ -1,4 +1,5 @@
 import type { Biome } from '../models/types';
+import { distanceToTrail, type IslandLayout } from './islandLayout';
 import { ISLAND_RADIUS, seededRandom, type WorldIsland } from './world';
 
 /**
@@ -591,4 +592,110 @@ function overlapsLandmark(biome: Biome, x: number, y: number): boolean {
   };
   const z = zones[biome];
   return !!z && (x - z[0]) ** 2 + (y - z[1]) ** 2 < z[2] ** 2;
+}
+
+// ------------------------------------------------------------ l'île vue de près
+/** Demi-dimensions de la texture du sol de l'île vue de près. */
+export const GROUND_HALF = { x: 760, y: 590 };
+
+/**
+ * Le sol de l'île où l'on marche : plage, terre, sentier en lacets jusqu'aux personnages, et le paysage
+ * de son biome (mêmes objets que sur la carte, en plus grand). Les personnages eux-mêmes sont ajoutés
+ * par la scène. Le canevas fait 2 × GROUND_HALF ; l'île est centrée.
+ */
+export function paintIslandGround(ctx: Ctx, island: WorldIsland, layout: IslandLayout): void {
+  const rng = seededRandom(`${island.key}-sol`);
+  const shape = coast([rng() * 6.3, rng() * 6.3, rng() * 6.3]);
+  const style = BIOMES[island.biome];
+  const { rx, ry } = layout;
+  const ellipse = (sx: number, sy: number) => {
+    ctx.beginPath();
+    for (let k = 0; k <= 96; k++) {
+      const a = (k / 96) * Math.PI * 2;
+      const f = shape(a);
+      const x = Math.cos(a) * rx * sx * f;
+      const y = Math.sin(a) * ry * sy * f;
+      if (k === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.translate(GROUND_HALF.x, GROUND_HALF.y);
+
+  ctx.fillStyle = 'rgba(140, 230, 235, 0.45)';
+  ellipse(1.14, 1.16);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(170, 240, 240, 0.5)';
+  ellipse(1.06, 1.07);
+  ctx.fill();
+  ctx.fillStyle = style.sand;
+  ellipse(1, 1);
+  ctx.fill();
+  const g = ctx.createRadialGradient(-rx * 0.2, -ry * 0.3, rx * 0.1, 0, 0, rx);
+  g.addColorStop(0, style.land);
+  g.addColorStop(1, style.land2);
+  ctx.fillStyle = g;
+  ellipse(0.9, 0.88);
+  ctx.fill();
+
+  // ponton
+  ctx.fillStyle = '#8a5a33';
+  ctx.fillRect(-24, ry * 0.8, 48, layout.dock.y - ry * 0.8 + 30);
+  ctx.strokeStyle = '#5d3a1d';
+  ctx.lineWidth = 2;
+  for (let y = ry * 0.82; y < layout.dock.y + 30; y += 12) {
+    ctx.beginPath();
+    ctx.moveTo(-24, y);
+    ctx.lineTo(24, y);
+    ctx.stroke();
+  }
+
+  // sentier de terre battue
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const trail = () => {
+    ctx.beginPath();
+    layout.trail.slice(1).forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  };
+  ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+  ctx.lineWidth = 46;
+  trail();
+  ctx.stroke();
+  ctx.strokeStyle = style.sand;
+  ctx.lineWidth = 38;
+  trail();
+  ctx.stroke();
+
+  // une place dégagée devant chaque personnage
+  for (const p of layout.spots) {
+    ctx.fillStyle = style.sand;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 6, 64, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (style.landmark) {
+    ctx.save();
+    ctx.translate(rx * 0.05, -ry * 0.15);
+    ctx.scale(1.6, 1.6);
+    style.landmark(ctx, rng);
+    ctx.restore();
+  }
+
+  // paysage : beaucoup d'objets, jamais sur le sentier ni sur les places
+  const spots: { x: number; y: number }[] = [];
+  for (let tries = 0; spots.length < style.items * 4 && tries < 3000; tries++) {
+    const a = rng() * Math.PI * 2;
+    const d = Math.sqrt(rng()) * 0.82;
+    const x = Math.cos(a) * rx * d;
+    const y = Math.sin(a) * ry * d;
+    if (distanceToTrail(layout, { x, y }) < 60) continue;
+    if (layout.spots.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < 110 ** 2)) continue;
+    if (style.landmark && (x - rx * 0.05) ** 2 + (y + ry * 0.15 + 60) ** 2 < 120 ** 2) continue;
+    if (spots.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < 46 ** 2)) continue;
+    spots.push({ x, y });
+  }
+  spots.sort((a, b) => a.y - b.y).forEach((p, i) => style.item(ctx, p.x, p.y, 1.7 + rng() * 0.5, rng, i));
+  ctx.restore();
 }

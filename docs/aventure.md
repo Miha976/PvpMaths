@@ -20,7 +20,7 @@ personnages sont entièrement les nôtres.
 | Lien jeu ↔ React | Un bus d'événements typé (`WorldBridge`). Le jeu ne fait aucun appel réseau. |
 | Navigation | **On touche ou on clique une destination.** Le bateau y va seul en contournant les îles (A* sur une grille, puis lissage). Sur ordinateur, on peut aussi barrer au clavier : flèches, ZQSD ou WASD. |
 | Course | ✅ **La course en mer vers l'île** remplace la traversée du lac. Le poursuivant apparaît sur la mer derrière le bateau. Les règles de `race.py` n'ont pas changé. |
-| Sur l'île | **Lot 2 : un menu des missions**, dans un panneau. Plus tard, un petit personnage qui marche jusqu'à des personnages ou des bâtiments, un par étape. |
+| Sur l'île | ✅ **On débarque et on marche** avec son avatar jusqu'aux habitants : un par étape, chacun avec son nom et son icône (`pnj` dans le TOML). Chaque habitant raconte le contexte de son étape, puis on accepte la mission. La liste des missions reste accessible depuis le panneau du ponton. |
 | Ouverture du monde | **Les îles se débloquent avec les étoiles.** On compte le total des étoiles gagnées, tous métiers confondus (`ile.etoiles` dans le TOML). Trois îles sont ouvertes dès le départ. Le test vérifie qu'on atteint toutes les îles même avec une seule étoile par étape. |
 | Graphismes | **Pas encore de style imposé.** Les îles, le bateau et la météo sont dessinés par le code (Canvas 2D), donc il n'y a aucune image à télécharger. On pourra remplacer ce dessin par des images plus tard. |
 | Netteté | Le canevas est en pixels réels de l'écran (densité limitée à 2), puis réduit en CSS. |
@@ -43,6 +43,17 @@ ile = { nom = "Île du Volcan", biome = "volcan", climat = "cendres", x = 3950, 
 - `x`, `y` : la position sur la carte, qui fait 4400 × 2600. Il faut au moins 400 px entre deux îles.
 - `etoiles` : le total d'étoiles à gagner pour pouvoir y accoster.
 
+Chaque étape peut aussi dire qui l'enfant rencontre sur l'île :
+
+```toml
+[[mission.etape]]
+id = "demande-client"
+titre = "Répondre à la demande du client"
+pnj = { nom = "Mme Diallo, la directrice de l'école", icone = "👩‍🏫" }
+```
+
+Sans `pnj`, c'est « Un habitant de l'île » qui s'affiche. Les 90 étapes actuelles ont chacune leur personnage.
+
 ## Lots
 
 1. ✅ Phaser dans React, carte du monde, bateau qui navigue (toucher, clic, clavier), 15 îles dessinées par biome,
@@ -57,7 +68,16 @@ ile = { nom = "Île du Volcan", biome = "volcan", climat = "cendres", x = 3950, 
    poursuivant dépend de son icône (`chaserKind`) : nuage d'orage, vague, lueur ou bateau rival. Il est placé à `gap`
    crans derrière le bateau, et la caméra zoome quand il se rapproche. Sur téléphone, la scène reste chargée mais
    cachée pendant la question, puis réapparaît animée après la réponse. Le serveur envoie l'île dans `mission.ile`.
-6. Sur l'île : un personnage qui marche jusqu'à des personnages ou des bâtiments, un par étape.
+6. ✅ L'île vue de près (`IslandScene`, écran `/ile/<metier>`) :
+   - Le sol est dessiné selon le biome, avec un sentier en lacets du ponton jusqu'aux habitants, dans l'ordre des étapes.
+     Le climat de l'île s'applique aussi.
+   - On s'y déplace avec son avatar, en touchant ou en cliquant, ou au clavier.
+   - Au-dessus de chaque habitant, un signe indique son état : ❗ pour l'étape à faire, ⭐ pour les étapes réussies,
+     🔒 pour celles pas encore ouvertes.
+   - Arrivé devant un habitant, une bulle de dialogue s'ouvre : son nom, le contexte de l'étape, le poursuivant,
+     puis « Accepter la mission ». Un habitant dont l'étape est fermée dit laquelle il faut finir avant.
+   - En fin de mission, on revient devant le même habitant (`?etape=`).
+   - Une liste des habitants permet de choisir où aller sans viser sur l'écran.
 
 ## Fichiers
 
@@ -70,9 +90,15 @@ frontend/src/game/
 ├── textures.ts       textures communes (mer, bateaux, îles)
 ├── WorldScene.ts     la scène Phaser : mer, îles, bateau, commandes, caméra, accostage
 ├── createWorld.ts    monte et démonte la carte (chargé à la demande)
+├── mountGame.ts      monte une scène Phaser (canevas net en haute densité, redimensionnement)
+├── islandLayout.ts   plan de l'île vue de près : ponton, sentier, places des habitants (sans Phaser)
+├── IslandScene.ts    l'île vue de près : avatar, habitants, rencontres
+├── createIsland.ts   monte l'île (chargée à la demande)
 ├── RaceScene.ts      la course en mer d'une étape : bouées, bateau, poursuivant, caméra
 └── createRace.ts     monte la course et lui transmet chaque nouvel état
 frontend/src/views/components/SeaRace.tsx   la course dans l'écran de mission
+frontend/src/viewmodels/useIslandVM.ts      habitants de l'île (une étape chacun), rencontre en cours
+frontend/src/views/screens/IslandScreen.tsx l'île vue de près et la bulle de dialogue
 frontend/src/viewmodels/useWorldVM.ts   îles, étoiles, île où l'on est amarré, messages
 frontend/src/views/screens/WorldScreen.tsx   carte et interface par-dessus (bandeau, liste, panneau de l'île)
 ```

@@ -18,18 +18,21 @@ relance = ["archi-relance-planches", "archi-relance-vis", "archi-relance-pots", 
 [[mission.etape]]
 id = "plans"
 titre = "Dessiner les plans"
+pnj = { nom = "Léa, la directrice du centre de loisirs", icone = "👩‍🏫" }
 contexte = "Le centre de loisirs du Grand Chêne veut une cabane au bord du lac, pour ranger les kayaks et accueillir les enfants. Tu es l'architecte : avant de construire quoi que ce soit, tu dessines les plans, au centimètre près."
 questions = ["archi-echelle", "archi-aire-sol", "archi-barriere", "archi-fenetres", "archi-debord-toit"]
 
 [[mission.etape]]
 id = "materiaux"
 titre = "Commander les matériaux"
+pnj = { nom = "M. Bois, le marchand de matériaux", icone = "🧔" }
 contexte = "Les plans sont acceptés ! Il faut maintenant commander le bois, les vis et la peinture. Une commande trop petite, et le chantier s'arrête. Trop grande, et on gaspille l'argent du centre de loisirs."
 questions = ["archi-paquets-planches", "archi-prix-planches", "archi-pots-peinture", "archi-reste-budget", "archi-boite-vis"]
 
 [[mission.etape]]
 id = "chantier"
 titre = "Suivre le chantier"
+pnj = { nom = "Karim, le chef de chantier", icone = "👷" }
 contexte = "Les ouvriers sont au travail ! Toi, tu vérifies que tout avance comme prévu : les horaires, les mesures, et le temps qui reste avant l'inauguration."
 questions = ["archi-journee", "archi-jours-restants", "archi-tuiles", "archi-plancher-equipe", "archi-largeur-porte"]
 
@@ -300,18 +303,21 @@ relance = ["archi-relance-livres", "archi-relance-chaises", "archi-relance-ampou
 [[mission.etape]]
 id = "mesurer-salle"
 titre = "Mesurer la salle de lecture"
+pnj = { nom = "Mme la maire", icone = "👩‍💼" }
 contexte = "La mairie te confie la rénovation de la vieille bibliothèque du quartier. Premier travail : mesurer la grande salle de lecture, pour savoir ce qu'on pourra y installer."
 questions = ["archi-salle-aire", "archi-plinthe", "archi-carrelage", "archi-hauteur-plafond", "archi-plan-bibli"]
 
 [[mission.etape]]
 id = "mobilier"
 titre = "Choisir le mobilier"
+pnj = { nom = "Jeanne, la bibliothécaire", icone = "👩‍🦳" }
 contexte = "La salle est mesurée ! Maintenant, tu choisis les étagères, les tables et les fauteuils. Il faut assez de place pour tous les livres… et pour tous les lecteurs."
 questions = ["archi-capacite-etageres", "archi-nombre-etageres", "archi-tables-chaises", "archi-fauteuils-budget", "archi-bandes-dessinees"]
 
 [[mission.etape]]
 id = "travaux"
 titre = "Organiser les travaux"
+pnj = { nom = "Tom, le peintre", icone = "🧑‍🎨" }
 contexte = "Le grand jour approche : les ouvriers repeignent, les livres sont mis en cartons, et la bibliothèque doit rouvrir à la date prévue. À toi de tout organiser."
 questions = ["archi-cartons-livres", "archi-peinture-mur", "archi-duree-travaux", "archi-horaires-bibli", "archi-visiteurs"]
 

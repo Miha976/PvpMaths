@@ -18,18 +18,21 @@ relance = ["fore-relance-glands", "fore-relance-nichoirs", "fore-relance-pommes-
 [[mission.etape]]
 id = "pieges-photo"
 titre = "Relever les pièges photo"
+pnj = { nom = "Marc, le garde forestier en chef", icone = "🧔" }
 contexte = "Chaque année, tu comptes les animaux de la forêt. Des appareils photo cachés dans les arbres se déclenchent quand un animal passe. Ce matin, tu relèves les photos de la nuit."
 questions = ["fore-appareils", "fore-photos", "fore-cerfs-biches", "fore-batteries", "fore-heure-renard"]
 
 [[mission.etape]]
 id = "traces"
 titre = "Suivre les traces"
+pnj = { nom = "Elsa, la naturaliste", icone = "👩‍🔬" }
 contexte = "Dans la boue, au bord du lac, tu trouves des empreintes. Tu les mesures et tu les compares pour savoir quels animaux sont passés, et combien."
 questions = ["fore-empreintes", "fore-pas-sanglier", "fore-terriers", "fore-oiseaux-fraction", "fore-castors"]
 
 [[mission.etape]]
 id = "carte"
 titre = "Faire le bilan sur la carte"
+pnj = { nom = "M. Chêne, le responsable du parc", icone = "👨‍💼" }
 contexte = "De retour à la maison forestière, tu reportes tous tes relevés sur la carte de la forêt. Ces chiffres aideront à protéger les animaux."
 questions = ["fore-parcelles", "fore-echelle-carte", "fore-comparaison-cerfs", "fore-pourcentage-jeunes", "fore-rapport"]
 
@@ -272,18 +275,21 @@ relance = ["fore-relance-bornes", "fore-relance-planches", "fore-relance-caillou
 [[mission.etape]]
 id = "baliser"
 titre = "Baliser les chemins"
+pnj = { nom = "Rémi, le baliseur", icone = "🧑‍🎨" }
 contexte = "Au printemps, il faut repeindre les marques sur les arbres et les rochers, pour que les promeneurs ne se perdent pas entre le lac et les sommets."
 questions = ["fore-balises", "fore-peinture", "fore-longueur-sentier", "fore-panneaux", "fore-temps-balisage"]
 
 [[mission.etape]]
 id = "passerelle"
 titre = "Réparer la passerelle"
+pnj = { nom = "Nadia, la charpentière", icone = "👷‍♀️" }
 contexte = "L'hiver a abîmé la passerelle en bois qui traverse le torrent. Tu commandes des planches et des vis, puis tu la répares avec ton équipe."
 questions = ["fore-planches", "fore-vis", "fore-bois-prix", "fore-garde-corps", "fore-equipe-travail"]
 
 [[mission.etape]]
 id = "accueil"
 titre = "Accueillir les promeneurs"
+pnj = { nom = "Une famille de promeneurs", icone = "👨‍👩‍👧" }
 contexte = "Les sentiers sont prêts ! Tu prépares le chalet d'accueil : les cartes, les horaires de montée et les conseils de sécurité pour les familles."
 questions = ["fore-cartes", "fore-horaire-montee", "fore-groupes", "fore-promeneurs", "fore-eau-gourdes"]
 

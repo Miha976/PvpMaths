@@ -82,13 +82,16 @@ nuit éternelle pour l'astronome, brume de farine sur l'Île Dorée (boulanger·
 - sur téléphone, en touchant l'endroit où aller ;
 - sur ordinateur, en cliquant, ou au clavier avec les flèches, ZQSD ou WASD.
 
-Le bateau contourne seul les côtes. Une fois amarré au ponton, on choisit une mission. Les îles se débloquent avec
+Le bateau contourne seul les côtes. Une fois amarré au ponton, on **débarque sur l'île** avec son avatar et on marche
+jusqu'à ses habitants : il y en a un par étape (la directrice de l'école, le capitaine, la cheffe de chantier…). Chacun
+raconte sa demande, puis on accepte la mission, qui se joue en course en mer. Au-dessus de chaque habitant, un signe
+indique son état : ❗ pour l'étape à faire, ⭐ pour les étapes réussies, 🔒 pour celles qui ne sont pas encore ouvertes. Les îles se débloquent avec
 le total des étoiles gagnées (trois sont ouvertes dès le départ). Les autres restent dans les nuages, avec le nombre
 d'étoiles qu'il faut pour y accoster.
 
 La carte (`/monde`) est un jeu **Phaser 4**, chargé à la demande. Les îles, le bateau et la météo sont dessinés par le code,
 sans images. Les questions et les menus restent en React. Pour ajouter une île, on ajoute une ligne `ile = { … }` dans le TOML
-du métier. Les décisions techniques et la suite des travaux sont dans [`docs/aventure.md`](docs/aventure.md).
+du métier. Pour l'habitant d'une étape, on ajoute `pnj = { nom = "…", icone = "…" }` dans cette étape. Les décisions techniques et la suite des travaux sont dans [`docs/aventure.md`](docs/aventure.md).
 
 ### Missions métiers
 

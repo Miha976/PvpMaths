@@ -18,18 +18,21 @@ relance = ["ing-relance-oeufs", "ing-relance-rubans", "ing-relance-tapis", "ing-
 [[mission.etape]]
 id = "recette"
 titre = "Adapter la recette"
+pnj = { nom = "M. Bonbec, le directeur", icone = "🤵" }
 contexte = "Tu arrives à la chocolaterie Bonbec, de l'autre côté du lac. Le directeur te confie une mission : produire des milliers d'œufs de Pâques. Tout commence par la recette, qu'il faut adapter aux énormes cuves de l'usine."
 questions = ["ing-chocolat-recette", "ing-cuve-cacao", "ing-refroidir", "ing-moules", "ing-noisettes"]
 
 [[mission.etape]]
 id = "chaine"
 titre = "Régler la chaîne de fabrication"
+pnj = { nom = "Ada, la technicienne", icone = "👩‍🔧" }
 contexte = "La recette est prête ! Maintenant, il faut régler les machines : leur vitesse, le nombre d'œufs fabriqués, et le temps nécessaire pour remplir chaque commande."
 questions = ["ing-cadence", "ing-duree-commande", "ing-fin-fabrication", "ing-oeufs-abimes", "ing-equipes"]
 
 [[mission.etape]]
 id = "emballage"
 titre = "Emballer et expédier"
+pnj = { nom = "Léon, le chef d'expédition", icone = "📦" }
 contexte = "Les œufs sont prêts ! Dernière étape : les ranger dans des boîtes, remplir les cartons, charger le camion et calculer ce que la chocolaterie va gagner."
 questions = ["ing-boites", "ing-cartons", "ing-prix-magasin", "ing-benefice", "ing-camion"]
 
@@ -301,18 +304,21 @@ relance = ["ing-relance-tricycles", "ing-relance-vis", "ing-relance-sonnettes"]
 [[mission.etape]]
 id = "pieces"
 titre = "Commander les pièces"
+pnj = { nom = "Mme Roue, la responsable des achats", icone = "👩‍💼" }
 contexte = "La ville veut des vélos en libre-service pour ses habitants, et c'est ton usine qui les fabrique ! Avant de lancer les machines, il faut commander toutes les pièces : roues, rayons, câbles, peinture…"
 questions = ["ing-roues", "ing-rayons", "ing-cables-freins", "ing-peinture-cadres", "ing-selles-guidons"]
 
 [[mission.etape]]
 id = "assemblage"
 titre = "Organiser l'assemblage"
+pnj = { nom = "Kenzo, le chef d'atelier", icone = "🧑‍🏭" }
 contexte = "Les pièces sont arrivées ! Sur la chaîne d'assemblage, chaque ouvrier a son poste. Ton travail : régler le rythme pour que les vélos sortent vite, mais bien montés."
 questions = ["ing-velos-heure", "ing-temps-montage", "ing-velos-adultes", "ing-journee-chaine", "ing-soudure"]
 
 [[mission.etape]]
 id = "controle"
 titre = "Contrôler et livrer"
+pnj = { nom = "Inès, la contrôleuse qualité", icone = "👩‍🔬" }
 contexte = "Les vélos sont montés ! Avant la livraison, chaque vélo est testé. Ensuite, il faut charger les camions et calculer ce que l'usine a gagné."
 questions = ["ing-defauts", "ing-poids-velos", "ing-camions-velos", "ing-allers-retours", "ing-benefice-velos"]
 

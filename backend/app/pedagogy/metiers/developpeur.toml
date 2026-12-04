@@ -18,18 +18,21 @@ relance = ["dev-relance-lignes", "dev-relance-icones", "dev-relance-minutes", "d
 [[mission.etape]]
 id = "demande-client"
 titre = "Répondre à la demande du client"
+pnj = { nom = "Mme Diallo, la directrice de l'école", icone = "👩‍🏫" }
 contexte = "Tu rencontres Mme Diallo, la directrice de l'école des Tilleuls. Elle veut une application pour que ses élèves s'entraînent à lire. Sa demande : « Elle doit être très simple à lire pour des enfants de 6 ans, et marcher sur les tablettes de l'école. » Avant de coder, il faut bien comprendre son besoin."
 questions = ["dev-comptes-eleves", "dev-taille-texte", "dev-boutons-ligne", "dev-testeurs-dessin", "dev-budget"]
 
 [[mission.etape]]
 id = "dessiner-ecrans"
 titre = "Dessiner les écrans"
+pnj = { nom = "Noé, le designer", icone = "🧑‍🎨" }
 contexte = "Mme Diallo a validé ton idée ! Maintenant, tu dessines les écrans de l'application : la taille des boutons, la place des images, les marges. Un bon développeur mesure tout avant d'écrire la première ligne de code."
 questions = ["dev-aire-bouton", "dev-cadre-image", "dev-marges", "dev-poids-images", "dev-echelle-maquette"]
 
 [[mission.etape]]
 id = "tester-eleves"
 titre = "Tester avec les élèves"
+pnj = { nom = "La classe de CM2", icone = "🧒" }
 contexte = "L'application est prête ! Tu passes une journée à l'école pour la faire tester par les élèves. Tu chronomètres, tu notes les bugs et tu choisis la meilleure version avant la livraison."
 questions = ["dev-groupes-test", "dev-duree-test", "dev-comparer-chargement", "dev-reussite-pourcentage", "dev-bugs-heures"]
 
@@ -303,18 +306,21 @@ relance = ["dev-relance-niveaux", "dev-relance-pixels", "dev-relance-joueurs"]
 [[mission.etape]]
 id = "inventer-niveaux"
 titre = "Inventer les niveaux"
+pnj = { nom = "M. Kepler, le conservateur du musée", icone = "🧑‍🔬" }
 contexte = "Le musée des sciences te commande un jeu vidéo pour faire découvrir les planètes aux visiteurs. Tu commences par inventer les niveaux : combien de pièces à ramasser, combien de temps pour jouer, combien de questions à poser."
 questions = ["dev-pieces-niveaux", "dev-temps-jeu", "dev-score-bonus", "dev-vitesse-fusee", "dev-questions-salles"]
 
 [[mission.etape]]
 id = "graphismes"
 titre = "Dessiner les graphismes"
+pnj = { nom = "Lina, la graphiste", icone = "👩‍🎨" }
 contexte = "Les niveaux sont prêts ! Place aux dessins : la fusée, les planètes et les étoiles sont faites de petits carrés de couleur, les pixels. Il faut compter, agrandir… et faire tenir le tout dans la mémoire des tablettes."
 questions = ["dev-pixels-fusee", "dev-zoom-planete", "dev-pixels-couleur", "dev-cadre-ecran", "dev-memoire-images"]
 
 [[mission.etape]]
 id = "lancement"
 titre = "Lancer le jeu au musée"
+pnj = { nom = "Sam, l'animateur du musée", icone = "🧑‍💼" }
 contexte = "C'est le grand jour : le jeu est installé sur les tablettes du musée ! Tu surveilles les téléchargements, les scores des joueurs et la mise à jour du soir."
 questions = ["dev-telechargements", "dev-ecart-scores", "dev-tablettes-visiteurs", "dev-mise-a-jour", "dev-ventes-jeu"]
 

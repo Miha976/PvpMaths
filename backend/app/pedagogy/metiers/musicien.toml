@@ -18,18 +18,21 @@ relance = ["musi-relance-mediators", "musi-relance-cordes", "musi-relance-affich
 [[mission.etape]]
 id = "repetitions"
 titre = "Répéter avec le groupe"
+pnj = { nom = "Rosa, la batteuse du groupe", icone = "🥁" }
 contexte = "Ton groupe est invité à jouer pour la fête du lac ! Avant le grand soir, vous répétez chaque jour. Il faut choisir les morceaux et caler leur durée."
 questions = ["musi-morceaux", "musi-duree-concert", "musi-repetitions", "musi-temps-mesure", "musi-tempo"]
 
 [[mission.etape]]
 id = "installation"
 titre = "Installer la scène"
+pnj = { nom = "Dédé, le technicien son", icone = "🎧" }
 contexte = "Le jour du concert, tu installes la scène au bord de l'eau : les enceintes, les câbles, les lumières. Tout doit être prêt avant l'arrivée du public."
 questions = ["musi-cables", "musi-enceintes", "musi-scene-aire", "musi-projecteurs", "musi-balance"]
 
 [[mission.etape]]
 id = "concert"
 titre = "Jouer devant le public"
+pnj = { nom = "Mme Fête, l'organisatrice", icone = "👩‍💼" }
 contexte = "Les spectateurs s'installent sur la pelouse, le soleil se couche… À toi de jouer ! Tu surveilles l'horloge, et le ciel, entre deux chansons."
 questions = ["musi-spectateurs", "musi-billets", "musi-fin-concert", "musi-rappel", "musi-tee-shirts"]
 
@@ -271,18 +274,21 @@ relance = ["musi-relance-micros", "musi-relance-notes", "musi-relance-disques"]
 [[mission.etape]]
 id = "composer"
 titre = "Composer les chansons"
+pnj = { nom = "Milo, le guitariste", icone = "🎸" }
 contexte = "Ton groupe va enregistrer son premier album ! D'abord, tu composes les chansons : les rythmes, les notes, les couplets et les refrains."
 questions = ["musi-noires", "musi-croches", "musi-couplets", "musi-chansons-album", "musi-paroles"]
 
 [[mission.etape]]
 id = "studio"
 titre = "Enregistrer en studio"
+pnj = { nom = "Mme Mix, l'ingénieure du son", icone = "👩‍🎤" }
 contexte = "Le groupe entre en studio, en ville. Chaque heure coûte cher : il faut bien organiser les prises, les pauses et le mixage."
 questions = ["musi-prix-studio", "musi-prises", "musi-duree-album", "musi-pauses", "musi-fichiers"]
 
 [[mission.etape]]
 id = "sortie"
 titre = "Sortir l'album"
+pnj = { nom = "Le disquaire de la ville", icone = "🧑‍💼" }
 contexte = "L'album est prêt ! Tu fais fabriquer les disques, tu prépares les ventes et tu suis les écoutes sur internet, jour après jour."
 questions = ["musi-disques", "musi-cartons-disques", "musi-ecoutes", "musi-pourcentage-ventes", "musi-benefice-album"]
 

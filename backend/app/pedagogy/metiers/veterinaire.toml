@@ -18,18 +18,21 @@ relance = ["vet-relance-souris", "vet-relance-marche", "vet-relance-oiseaux", "v
 [[mission.etape]]
 id = "accueil"
 titre = "Accueillir les animaux"
+pnj = { nom = "Mme Saule, la responsable du refuge", icone = "👩" }
 contexte = "Ce matin, le refuge des Saules t'appelle : de nouveaux animaux sont arrivés. Avant de les soigner, tu les pèses, tu les comptes et tu remplis leurs fiches."
 questions = ["vet-pesee-chat", "vet-chats-chiens", "vet-pattes", "vet-lapin-grammes", "vet-chaton-jours"]
 
 [[mission.etape]]
 id = "soins"
 titre = "Préparer les soins"
+pnj = { nom = "Théo, l'assistant vétérinaire", icone = "🧑‍⚕️" }
 contexte = "Plusieurs animaux sont malades. Le bon médicament ne suffit pas : il faut la bonne dose, qui dépend du poids de l'animal. Une erreur de calcul, et le remède ne marche pas !"
 questions = ["vet-dose", "vet-flacon", "vet-horaires-doses", "vet-croquettes", "vet-fievre"]
 
 [[mission.etape]]
 id = "sortie"
 titre = "Préparer la sortie des animaux guéris"
+pnj = { nom = "Une famille qui adopte", icone = "👨‍👩‍👦" }
 contexte = "Bonne nouvelle : les animaux vont mieux, et des familles viennent les adopter ! Il reste à préparer les factures, à fabriquer les colliers et à expliquer comment bien les nourrir."
 questions = ["vet-facture", "vet-monnaie", "vet-colliers", "vet-patee", "vet-adoptions"]
 
@@ -302,18 +305,21 @@ relance = ["vet-relance-poules", "vet-relance-sabots", "vet-relance-bottes"]
 [[mission.etape]]
 id = "visite-ferme"
 titre = "Examiner le troupeau"
+pnj = { nom = "M. et Mme Martin, les fermiers", icone = "🧑‍🌾" }
 contexte = "M. et Mme Martin t'appellent depuis la ferme des Collines : plusieurs bêtes ont l'air fatiguées. Tu fais le tour de la ferme pour examiner les moutons, les vaches et les chevaux."
 questions = ["vet-moutons-enclos", "vet-vache-veau", "vet-lait", "vet-cheval-fievre", "vet-tournee"]
 
 [[mission.etape]]
 id = "vaccins"
 titre = "Vacciner les animaux"
+pnj = { nom = "Le pharmacien vétérinaire", icone = "🧑‍🔬" }
 contexte = "Rien de grave, mais il est temps de vacciner tout le troupeau ! Il faut prévoir assez de vaccins, calculer leur prix… et noter la date du rappel."
 questions = ["vet-flacon-vaccin", "vet-boites-vaccins", "vet-prix-vaccins", "vet-troupeau-vaccine", "vet-date-rappel"]
 
 [[mission.etape]]
 id = "naissance"
 titre = "Aider à la naissance du poulain"
+pnj = { nom = "Caramel, la jument", icone = "🐴" }
 contexte = "Surprise : cette nuit, la jument Caramel a eu un poulain ! Tu veilles sur lui pendant ses premières semaines : son poids, son lait, son box et son foin."
 questions = ["vet-poulain-poids", "vet-biberons", "vet-paille-box", "vet-age-poulain", "vet-foin-jument"]
 

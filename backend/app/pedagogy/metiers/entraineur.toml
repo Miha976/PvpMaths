@@ -18,18 +18,21 @@ relance = ["entr-relance-plots", "entr-relance-ballons", "entr-relance-gourdes"]
 [[mission.etape]]
 id = "programme"
 titre = "Organiser les entraînements"
+pnj = { nom = "Mme Rame, la présidente du club", icone = "👩‍💼" }
 contexte = "Ton club d'aviron participe au grand tournoi du lac dans un mois ! Tu prépares le programme : combien de séances, combien de temps, combien de kilomètres à ramer."
 questions = ["entr-seances", "entr-duree-seance", "entr-distance-semaine", "entr-echauffement", "entr-planning"]
 
 [[mission.etape]]
 id = "performances"
 titre = "Mesurer les progrès"
+pnj = { nom = "Les rameurs du club", icone = "🚣" }
 contexte = "Les rameurs s'entraînent dur ! Tu chronomètres, tu mesures et tu compares leurs résultats pour savoir qui progresse et qui doit encore travailler."
 questions = ["entr-chrono", "entr-progres", "entr-moyenne", "entr-classement", "entr-vitesse"]
 
 [[mission.etape]]
 id = "jour-j"
 titre = "Le jour du tournoi"
+pnj = { nom = "L'arbitre du tournoi", icone = "🧑‍⚖️" }
 contexte = "C'est le grand jour ! Tu prépares le matériel, les repas des rameurs et les inscriptions. Les Requins sont là aussi… Garde ton calme et calcule juste !"
 questions = ["entr-bateaux", "entr-gourdes-eau", "entr-inscription", "entr-points-tournoi", "entr-podium"]
 
@@ -275,18 +278,21 @@ relance = ["entr-relance-dossards", "entr-relance-barres", "entr-relance-cones"]
 [[mission.etape]]
 id = "parcours"
 titre = "Étudier le parcours"
+pnj = { nom = "Hugo, le capitaine des coureurs", icone = "🏃" }
 contexte = "Ton club participe à une course en montagne, entre le lac et le sommet ! Tu étudies la carte : les distances, les montées, les descentes. Il faut bien connaître le parcours pour préparer l'équipe."
 questions = ["entr-distance-totale", "entr-denivele", "entr-carte-echelle", "entr-temps-montee", "entr-portions"]
 
 [[mission.etape]]
 id = "ravitaillement"
 titre = "Prévoir le ravitaillement"
+pnj = { nom = "Mme Gourde, la bénévole", icone = "👩" }
 contexte = "En montagne, il faut boire et manger souvent ! Tu prépares les sacs des coureurs : gourdes, barres de céréales, fruits secs. Rien ne doit manquer."
 questions = ["entr-barres", "entr-eau-coureurs", "entr-fruits-secs", "entr-sacs-poids", "entr-budget-ravito"]
 
 [[mission.etape]]
 id = "course"
 titre = "Le jour de la course"
+pnj = { nom = "Le chronométreur officiel", icone = "⏱️" }
 contexte = "Départ à l'aube ! Tu suis tes coureurs avec ton chronomètre, de poste en poste. Les Chamois sont là aussi… Garde ton calme !"
 questions = ["entr-depart-arrivee", "entr-vitesse-trail", "entr-ecart-chamois", "entr-points-equipe", "entr-classement-trail"]
 

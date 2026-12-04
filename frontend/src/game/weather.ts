@@ -150,26 +150,34 @@ export interface Climate {
   setActive(active: boolean): void;
 }
 
-export function addClimate(scene: Phaser.Scene, island: WorldIsland, reducedMotion: boolean, depth: { halo: number; weather: number }): Climate {
+export function addClimate(
+  scene: Phaser.Scene, island: WorldIsland, reducedMotion: boolean, depth: { halo: number; weather: number },
+  /** Rayon de la zone de météo : plus grand quand on est sur l'île elle-même. */
+  radius = CLIMATE_RADIUS,
+): Climate {
   const style = CLIMATES[island.climat];
   const halo = scene.add.image(island.x, island.y, 'glow')
-    .setDisplaySize(CLIMATE_RADIUS * 2.6, CLIMATE_RADIUS * 2.6)
+    .setDisplaySize(radius * 2.6, radius * 2.6)
     .setTint(style.halo[0])
     .setAlpha(style.halo[1])
     .setDepth(depth.halo);
   if (style.blend !== undefined) halo.setBlendMode(style.blend);
   if (reducedMotion) return { setActive: () => undefined };
 
-  const zone = new Phaser.Geom.Circle(0, 0, CLIMATE_RADIUS);
-  const emitters = style.emitters(zone).map(([texture, config]) =>
-    scene.add.particles(island.x, island.y, texture, config).setDepth(depth.weather),
-  );
+  const zone = new Phaser.Geom.Circle(0, 0, radius);
+  // zone plus grande : on émet plus souvent pour garder la même densité (dans la limite du raisonnable)
+  const density = Math.min(4, (radius / CLIMATE_RADIUS) ** 2);
+  const emitters = style.emitters(zone).map(([texture, config]) => {
+    const e = scene.add.particles(island.x, island.y, texture, config).setDepth(depth.weather);
+    if (density > 1 && e.frequency > 0) e.frequency /= density;
+    return e;
+  });
 
   let flash: Phaser.GameObjects.Image | null = null;
   let timer: Phaser.Time.TimerEvent | null = null;
   if (style.lightning) {
     flash = scene.add.image(island.x, island.y, 'glow')
-      .setDisplaySize(CLIMATE_RADIUS * 2.6, CLIMATE_RADIUS * 2.6)
+      .setDisplaySize(radius * 2.6, radius * 2.6)
       .setAlpha(0)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setDepth(depth.weather);

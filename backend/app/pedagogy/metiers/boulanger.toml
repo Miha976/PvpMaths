@@ -18,18 +18,21 @@ relance = ["boul-relance-croissants", "boul-relance-baguettes", "boul-relance-sa
 [[mission.etape]]
 id = "petrir"
 titre = "Préparer la pâte"
+pnj = { nom = "Maître Fernand, le boulanger", icone = "👨‍🍳" }
 contexte = "Il est 3 heures du matin à la boulangerie du port. Les clients du dimanche seront nombreux ! Tu pèses la farine, l'eau et le sel pour préparer des kilos de pâte."
 questions = ["boul-farine-sacs", "boul-eau-pate", "boul-sel", "boul-levure", "boul-pate-baguettes"]
 
 [[mission.etape]]
 id = "cuire"
 titre = "Façonner et cuire"
+pnj = { nom = "Chloé, l'apprentie", icone = "👩‍🍳" }
 contexte = "La pâte a bien levé ! Tu façonnes les baguettes et les croissants, puis tu enfournes plaque après plaque. Attention au temps de cuisson !"
 questions = ["boul-plaques", "boul-fournees", "boul-cuisson-pain", "boul-croissants-beurre", "boul-four-temps"]
 
 [[mission.etape]]
 id = "vendre"
 titre = "Vendre à la boutique"
+pnj = { nom = "Mme Lemoine, la première cliente", icone = "👵" }
 contexte = "La boutique ouvre ! Les clients font la queue jusque sur le quai. Tu rends la monnaie, tu prépares les commandes et tu comptes ce qui reste en fin de matinée."
 questions = ["boul-monnaie", "boul-commande", "boul-gateau-parts", "boul-vendus", "boul-caisse"]
 
@@ -275,18 +278,21 @@ relance = ["boul-relance-choux", "boul-relance-rubans", "boul-relance-bougies"]
 [[mission.etape]]
 id = "commande"
 titre = "Prendre la commande"
+pnj = { nom = "Sarah et Hugo, les futurs mariés", icone = "💑" }
 contexte = "Deux futurs mariés entrent dans ta boulangerie : ils veulent une pièce montée en choux pour leur mariage ! Tu notes le nombre d'invités et tu calcules ce qu'il faut préparer."
 questions = ["boul-choux-invites", "boul-devis", "boul-acompte", "boul-etages", "boul-choux-chocolat"]
 
 [[mission.etape]]
 id = "fabrication"
 titre = "Fabriquer les choux et la crème"
+pnj = { nom = "Yanis, le pâtissier", icone = "🧑‍🍳" }
 contexte = "Au fournil, tu prépares des centaines de petits choux, puis la crème pour les garnir. Il faut multiplier la recette et surveiller la cuisson de chaque plaque."
 questions = ["boul-recette-choux", "boul-plaques-choux", "boul-creme", "boul-caramel", "boul-cuisson-choux"]
 
 [[mission.etape]]
 id = "livraison"
 titre = "Monter et livrer le gâteau"
+pnj = { nom = "M. Festin, le gardien de la salle des fêtes", icone = "🧓" }
 contexte = "Tous les choux sont prêts ! Tu montes la pièce sur son support, puis tu la livres à la salle des fêtes, de l'autre côté de la ville. Attention aux secousses !"
 questions = ["boul-hauteur-piece", "boul-trajet", "boul-depart-livraison", "boul-parts-invites", "boul-facture-finale"]
 

@@ -172,6 +172,10 @@ export interface EtapeCard {
   key: string;
   id: string;
   titre: string;
+  /** Ce que la personne rencontrée sur l'île raconte. */
+  contexte: string;
+  /** Personne qu'on rencontre sur l'île pour cette étape. */
+  pnj: { nom: string; icone: string };
   questions: number;
   stars: number;
   unlocked: boolean;

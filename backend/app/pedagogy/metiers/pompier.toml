@@ -18,18 +18,21 @@ relance = ["pomp-relance-tuyaux", "pomp-relance-casques", "pomp-relance-seaux"]
 [[mission.etape]]
 id = "alerte"
 titre = "Partir en intervention"
+pnj = { nom = "Capitaine Flamme, le chef de caserne", icone = "👨‍🚒" }
 contexte = "L'alarme sonne à la caserne : un feu s'est déclaré dans la forêt, de l'autre côté du lac ! Tu prépares l'équipe et les camions. Chaque minute compte."
 questions = ["pomp-equipes", "pomp-camions", "pomp-distance", "pomp-depart", "pomp-reservoir"]
 
 [[mission.etape]]
 id = "eteindre"
 titre = "Combattre le feu"
+pnj = { nom = "Sergente Morel", icone = "👩‍🚒" }
 contexte = "Sur place, la fumée est épaisse. Tu installes les tuyaux, tu pompes l'eau du lac et tu calcules combien il en faut pour arrêter les flammes."
 questions = ["pomp-tuyaux", "pomp-debit", "pomp-surface-brulee", "pomp-avion", "pomp-pompes"]
 
 [[mission.etape]]
 id = "secours"
 titre = "Mettre les habitants à l'abri"
+pnj = { nom = "M. le maire", icone = "👨‍💼" }
 contexte = "Le feu recule, mais les habitants doivent s'éloigner le temps de tout vérifier. Tu organises les navettes, les lits du gymnase et les repas."
 questions = ["pomp-navettes", "pomp-lits", "pomp-bouteilles-eau", "pomp-fraction-maisons", "pomp-retour-caserne"]
 
@@ -272,18 +275,21 @@ relance = ["pomp-relance-gilets", "pomp-relance-barrieres", "pomp-relance-lampes
 [[mission.etape]]
 id = "plan"
 titre = "Préparer le plan de sécurité"
+pnj = { nom = "Mme Scène, l'organisatrice du festival", icone = "👩‍💼" }
 contexte = "La ville organise un grand festival de musique au bord du lac. Ton équipe de pompiers est chargée de la sécurité ! Tu commences par étudier le terrain et le nombre de spectateurs attendus."
 questions = ["pomp-spectateurs", "pomp-terrain", "pomp-extincteurs", "pomp-sorties", "pomp-barrieres"]
 
 [[mission.etape]]
 id = "poste-secours"
 titre = "Installer le poste de secours"
+pnj = { nom = "Léo, l'infirmier", icone = "🧑‍⚕️" }
 contexte = "Tu installes le poste de secours près de la scène : les lits, les trousses, les bouteilles d'eau. Il faut aussi organiser les tours de garde de l'équipe pour toute la nuit."
 questions = ["pomp-trousses", "pomp-gardes", "pomp-eau-chaleur", "pomp-interventions", "pomp-relais"]
 
 [[mission.etape]]
 id = "feu-artifice"
 titre = "Surveiller le feu d'artifice"
+pnj = { nom = "Paco, l'artificier", icone = "🎆" }
 contexte = "La nuit tombe, le feu d'artifice approche ! Les fusées sont tirées depuis une barge sur le lac. Tu vérifies les distances de sécurité et tu surveilles la foule."
 questions = ["pomp-distance-barge", "pomp-fusees", "pomp-duree-feu", "pomp-depart-public", "pomp-bilan"]
 

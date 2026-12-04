@@ -37,14 +37,14 @@ export function MissionScreen() {
     <Screen wide>
       <TopBar
         title={vm.info ? `${vm.info.metierIcone} ${vm.info.etapeTitre}` : 'Mission'}
-        back={`/monde?ile=${metier}`}
+        back={`/ile/${metier}?etape=${metier}/${mission}/${etape}`}
         onBack={() => void vm.quit()}
         right={vm.race && vm.phase !== 'done' && wide ? <RaceInfo vm={vm} /> : null}
       />
 
       {vm.phase === 'error' && (
         <div className="mt-6">
-          <ErrorNote message={vm.error ?? 'Erreur'} action={<Link to={`/monde?ile=${metier}`} className="btn btn-paper self-start">Retour à l’île</Link>} />
+          <ErrorNote message={vm.error ?? 'Erreur'} action={<Link to={`/ile/${metier}`} className="btn btn-paper self-start">Retour à l’île</Link>} />
         </div>
       )}
       {vm.phase === 'loading' && <p className="mt-10 text-center text-ink-soft">Préparation de la mission…</p>}
@@ -254,7 +254,7 @@ function MissionSummary({ vm }: { vm: MissionVM }) {
         <button type="button" className={`btn flex-1 ${s?.next ? 'btn-paper' : 'btn-primary'}`} onClick={() => void vm.restart()}>
           Rejouer
         </button>
-        <Link to={`/monde?ile=${info.metier}`} className="btn btn-paper flex-1">Retour à l’île</Link>
+        <Link to={`/ile/${info.metier}?etape=${info.etape}`} className="btn btn-paper flex-1">Retour à l’île</Link>
       </div>
     </section>
   );
