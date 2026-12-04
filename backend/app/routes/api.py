@@ -172,6 +172,23 @@ def profile_metiers(pid: int):
     return jsonify(campaigns.catalog(_repo().mission_stars(pid)))
 
 
+@api.get("/profiles/<int:pid>/monde")
+def get_world(pid: int):
+    """Le bateau du profil dans l'archipel (null s'il n'a jamais navigué)."""
+    require_profile(pid)
+    return jsonify(_repo().get_world(pid))
+
+
+@api.put("/profiles/<int:pid>/monde")
+def save_world(pid: int):
+    require_profile(pid)
+    try:
+        x, y, dock, visited = campaigns.clean_world(_body(), _repo().mission_stars(pid))
+    except ValueError as e:
+        raise ValidationError(str(e))
+    return jsonify(_repo().save_world(pid, x, y, dock, visited))
+
+
 # ----------------------------------------------------------------- sessions
 @api.post("/sessions")
 def start_session():

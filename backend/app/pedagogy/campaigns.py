@@ -225,6 +225,23 @@ def is_unlocked(key: str, stars: dict[str, int]) -> bool:
     return i == 0 or stars.get(order[i - 1], 0) > 0
 
 
+def clean_world(data: dict[str, Any], stars: dict[str, int]) -> tuple[int, int, str | None, list[str]]:
+    """Valide l'état du bateau envoyé par un appareil : position dans la carte, île connue et ouverte."""
+    try:
+        x, y = round(float(data["x"])), round(float(data["y"]))
+    except (KeyError, TypeError, ValueError):
+        raise ValueError("Position du bateau invalide.")
+    x, y = min(max(x, 0), MONDE[0]), min(max(y, 0), MONDE[1])
+    dock = data.get("dock")
+    if dock not in METIERS or not ile_unlocked(METIERS[dock], stars):
+        dock = None
+    raw = data.get("visited") or []
+    visited = list(dict.fromkeys(k for k in raw if isinstance(k, str) and k in METIERS)) if isinstance(raw, list) else []
+    if dock and dock not in visited:
+        visited.append(dock)
+    return x, y, dock, visited
+
+
 def catalog(stars: dict[str, int] | None = None) -> list[dict[str, Any]]:
     """Métiers, missions et étapes, avec la progression du profil si elle est fournie."""
     stars = stars or {}

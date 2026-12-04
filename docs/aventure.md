@@ -59,10 +59,14 @@ Sans `pnj`, c'est « Un habitant de l'île » qui s'affiche. Les 90 étapes actu
 1. ✅ Phaser dans React, carte du monde, bateau qui navigue (toucher, clic, clavier), 15 îles dessinées par biome,
    avec leur météo.
 2. ✅ Accoster une île, ouvrir le panneau des missions, jouer, puis revenir au ponton (`/monde?ile=<metier>`).
-   La position du bateau est retenue sur l'appareil.
+   La position du bateau est retenue (voir le lot 4).
 3. Graphismes : choisir un style (images CC0 ou dessins à nous), animer l'eau autour des côtes, ajouter des sons.
-4. La progression du monde côté serveur : position du bateau et îles découvertes, pour la retrouver sur un autre appareil.
-   Ajouter un « brouillard » sur les zones jamais explorées.
+4. ✅ Le bateau est retenu **sur le serveur**, par profil (table `world_state`, `GET/PUT /api/profiles/<id>/monde`,
+   protégé par le jeton du profil) : position, île où il est amarré, îles déjà visitées. Sur un autre appareil, avec
+   le code du profil, on repart du même endroit. L'appareil en garde une copie : hors ligne, la position reste
+   « à envoyer » et part au serveur au prochain chargement de la carte. Le serveur ramène la position dans la carte
+   et refuse un ponton sur une île fermée.
+   Reste à faire : un « brouillard » sur les zones jamais explorées (les îles visitées sont déjà retenues).
 5. ✅ La course en mer (`RaceScene`) : départ d'un ponton, une porte de bouées par question, arrivée au ponton de l'île du
    métier, dessinée avec son climat. Le bateau change selon les réponses (barque, voilier, hors-bord). La forme du
    poursuivant dépend de son icône (`chaserKind`) : nuage d'orage, vague, lueur ou bateau rival. Il est placé à `gap`

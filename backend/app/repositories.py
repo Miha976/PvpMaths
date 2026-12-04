@@ -223,6 +223,24 @@ class Repository:
             (pid, etape, stars, now_iso()))
         return stars > before
 
+    # ----------------------------------------------------------- archipel
+    def get_world(self, pid: int) -> dict[str, Any] | None:
+        """Où en est le bateau du profil : position, île où il est amarré, îles déjà visitées."""
+        row = self.db.one("SELECT x, y, dock, visited, updated_at FROM world_state WHERE profile_id = ?", (pid,))
+        if not row:
+            return None
+        return {"x": row["x"], "y": row["y"], "dock": row["dock"],
+                "visited": [k for k in row["visited"].split(",") if k], "updatedAt": row["updated_at"]}
+
+    def save_world(self, pid: int, x: int, y: int, dock: str | None, visited: list[str]) -> dict[str, Any]:
+        self.db.execute(
+            """INSERT INTO world_state (profile_id, x, y, dock, visited, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+               ON CONFLICT(profile_id) DO UPDATE SET
+                 x = excluded.x, y = excluded.y, dock = excluded.dock,
+                 visited = excluded.visited, updated_at = excluded.updated_at""",
+            (pid, x, y, dock, ",".join(visited), now_iso()))
+        return self.get_world(pid)  # type: ignore[return-value]
+
     # ------------------------------------------------------------- historique
     def add_activity(self, pid: int, mode: str, skill: str | None, answered: int, correct: int, score: int = 0) -> None:
         if answered <= 0 and score <= 0:

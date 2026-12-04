@@ -227,7 +227,7 @@ pvpmaths/
   Le serveur est le seul arbitre : il génère la question, chronomètre et corrige. La réponse n'est jamais envoyée
   aux clients avant la correction.
 - **Persistance : deux moteurs, un seul code SQL** (`app/db.py`). Elle stocke ce qui doit survivre : profils,
-  progression, cahier d'erreurs et historique. Les résultats d'un duel sont écrits une seule fois, à la fin de la partie.
+  progression (notions, étoiles des missions, bateau dans l'archipel), cahier d'erreurs et historique. Les résultats d'un duel sont écrits une seule fois, à la fin de la partie.
   - **SQLite en mode WAL** à la maison : un seul fichier, rien à installer.
   - **PostgreSQL** en ligne (Neon), choisi automatiquement si `DATABASE_URL` est défini. Le disque des hébergeurs
     gratuits est effacé à chaque redémarrage, donc SQLite n'y survivrait pas. Le pool de connexions vérifie chaque
@@ -262,7 +262,8 @@ En ligne, n'importe qui peut jouer, donc pas de code famille. Les profils sont p
 - Le serveur **ne liste jamais les profils**. Chaque appareil affiche les siens. Deux inconnus peuvent avoir
   le même pseudo.
 - Pour retrouver son profil sur un autre appareil, on recopie le **code de profil** (`42-K7PQ-M3XZ-9ABC`),
-  affiché dans « Ma progression ».
+  affiché dans « Ma progression ». Toute la progression suit, puisqu'elle est sur le serveur, jusqu'à la place
+  du bateau dans l'archipel.
 - Pour jouer avec quelqu'un, l'hôte partage le **code de partie** ou le lien `…/#/duel/CODE`. On rejoint une partie
   uniquement tant qu'elle est au salon.
 

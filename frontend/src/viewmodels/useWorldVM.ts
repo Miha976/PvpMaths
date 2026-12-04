@@ -1,19 +1,62 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WorldBridge, type Point, type WorldInit, type WorldIsland } from '../game/world';
-import type { Metier } from '../models/types';
+import type { Metier, WorldState } from '../models/types';
 import { missionService } from '../services/missionService';
 import { storage } from '../services/storage';
 import { useApp } from './AppViewModel';
 import { metierProgress } from './useMetiersVM';
 
-/** Ce qu'on retient du monde, par profil et sur l'appareil : où est le bateau. */
-interface SavedSea {
-  x: number;
-  y: number;
-  dock: string | null;
+/**
+ * Copie locale du bateau, par profil. Le serveur fait foi : la copie sert hors ligne, et
+ * `pending` dit qu'elle n'a pas encore pu être envoyée (elle passe alors avant celle du serveur).
+ */
+interface SavedSea extends WorldState {
+  pending?: boolean;
 }
 
 const seaKey = (profileId: number) => `pvpmaths.monde.${profileId}`;
+
+function readLocal(raw: string | null): SavedSea | null {
+  try {
+    const s = raw ? (JSON.parse(raw) as SavedSea) : null;
+    return s && { ...s, visited: s.visited ?? [] };
+  } catch {
+    return null;
+  }
+}
+
+/** Le bateau du serveur, sauf si cet appareil a une position plus récente pas encore envoyée. */
+async function loadSea(profileId: number): Promise<SavedSea | null> {
+  const local = readLocal(await storage.get(seaKey(profileId)));
+  if (local?.pending) return local;
+  try {
+    const remote = await missionService.world(profileId);
+    if (remote) void storage.set(seaKey(profileId), JSON.stringify(remote));
+    return remote ?? local;
+  } catch {
+    return local; // hors ligne : on repart de la copie locale
+  }
+}
+
+/** Envoie le bateau au serveur ; si ça échoue, la copie locale reste « à envoyer ». */
+let lastPush = Promise.resolve();
+function push(profileId: number, sea: SavedSea): Promise<void> {
+  // envois à la file : le dernier arrivé au serveur est bien le dernier déplacement
+  lastPush = lastPush.then(async () => {
+    const { pending: _pending, ...state } = sea;
+    try {
+      await missionService.saveWorld(profileId, state);
+      const now = readLocal(await storage.get(seaKey(profileId)));
+      // rien de plus récent n'a été retenu entre-temps : la copie locale est à jour
+      if (now && now.x === state.x && now.y === state.y && now.dock === state.dock) {
+        await storage.set(seaKey(profileId), JSON.stringify(state));
+      }
+    } catch {
+      /* hors ligne : on réessaiera au prochain chargement de la carte */
+    }
+  });
+  return lastPush;
+}
 
 /**
  * Vue-modèle de l'archipel. Il charge les métiers (îles, étoiles, déblocages), prépare les données
@@ -33,14 +76,18 @@ export function useWorldVM(dockParam: string | null) {
   const [panelHidden, setPanelHidden] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number>();
+  /** Îles où le bateau a déjà accosté (pour plus tard : lever le brouillard des zones explorées). */
+  const visited = useRef<string[]>([]);
 
   const load = useCallback(async () => {
     if (profileId === null) return;
     setError(null);
     try {
-      const [list, raw] = await Promise.all([missionService.catalog(profileId), storage.get(seaKey(profileId))]);
+      const [list, sea] = await Promise.all([missionService.catalog(profileId), loadSea(profileId)]);
       setMetiers(list);
-      setSaved(raw ? (JSON.parse(raw) as SavedSea) : null);
+      visited.current = sea?.visited ?? [];
+      setSaved(sea);
+      if (sea?.pending) void push(profileId, sea);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -66,8 +113,12 @@ export function useWorldVM(dockParam: string | null) {
     toastTimer.current = window.setTimeout(() => setToast(null), 3500);
   }, []);
 
-  const save = useCallback((sea: SavedSea) => {
-    if (profileId !== null) void storage.set(seaKey(profileId), JSON.stringify(sea));
+  /** Retient le bateau sur l'appareil tout de suite, puis sur le serveur (pour les autres appareils). */
+  const save = useCallback((at: Point, dock: string | null) => {
+    if (profileId === null) return;
+    if (dock && !visited.current.includes(dock)) visited.current = [...visited.current, dock];
+    const sea: SavedSea = { x: Math.round(at.x), y: Math.round(at.y), dock, visited: visited.current, pending: true };
+    void storage.set(seaKey(profileId), JSON.stringify(sea)).then(() => push(profileId, sea));
   }, [profileId]);
 
   useEffect(() => {
@@ -76,10 +127,10 @@ export function useWorldVM(dockParam: string | null) {
         setDocked(key);
         setPanelHidden(false);
         const m = metiers?.find((x) => x.key === key);
-        if (m) save({ x: m.ile.x, y: m.ile.y, dock: key });
+        if (m) save(m.ile, key);
       }),
       bridge.on('undock', () => setDocked(null)),
-      bridge.on('stopped', (p: Point) => save({ ...p, dock: null })),
+      bridge.on('stopped', (p: Point) => save(p, null)),
       bridge.on('locked', ({ key }) => {
         const m = metiers?.find((x) => x.key === key);
         if (!m) return;

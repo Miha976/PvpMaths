@@ -74,6 +74,14 @@ CREATE TABLE IF NOT EXISTS mission_progress (
     completed_at  TEXT,
     PRIMARY KEY (profile_id, etape)
 );
+CREATE TABLE IF NOT EXISTS world_state (
+    profile_id  INTEGER PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+    x           INTEGER NOT NULL,
+    y           INTEGER NOT NULL,
+    dock        TEXT,
+    visited     TEXT NOT NULL DEFAULT '',
+    updated_at  TEXT NOT NULL
+);
 """
 
 POSTGRES_SCHEMA = """
@@ -130,6 +138,14 @@ CREATE TABLE IF NOT EXISTS mission_progress (
     plays         INTEGER NOT NULL DEFAULT 0,
     completed_at  TEXT,
     PRIMARY KEY (profile_id, etape)
+);
+CREATE TABLE IF NOT EXISTS world_state (
+    profile_id  INTEGER PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+    x           INTEGER NOT NULL,
+    y           INTEGER NOT NULL,
+    dock        TEXT,
+    visited     TEXT NOT NULL DEFAULT '',
+    updated_at  TEXT NOT NULL
 );
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;

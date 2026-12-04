@@ -214,6 +214,16 @@ export interface Ile {
   unlocked: boolean;
 }
 
+/** Le bateau du profil dans l'archipel, retenu sur le serveur. */
+export interface WorldState {
+  x: number;
+  y: number;
+  /** Île où il est amarré, sinon il attend en pleine mer. */
+  dock: string | null;
+  /** Îles où il a déjà accosté. */
+  visited: string[];
+}
+
 export interface Metier {
   key: string;
   titre: string;

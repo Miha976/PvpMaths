@@ -141,3 +141,27 @@ def test_choice_question_correction_shows_label(app, client, make_profile):
 def test_themes_catalog(client):
     themes = client.get("/api/themes").json
     assert {t["key"] for t in themes} >= {"cuisine", "sport", "espace"} and all(t["count"] > 0 for t in themes)
+
+
+def test_world_state_follows_the_profile(client, make_profile, public):
+    """Le bateau est retenu sur le serveur : un autre appareil avec le code du profil le retrouve."""
+    p = make_profile("Nora")
+    url, h = f"/api/profiles/{p['id']}/monde", auth(p)
+    assert client.get(url, headers=h).json is None
+    saved = client.put(url, json={"x": 1234.6, "y": 900, "dock": None, "visited": ["pecheur"]}, headers=h).json
+    assert (saved["x"], saved["y"], saved["dock"], saved["visited"]) == (1235, 900, None, ["pecheur"])
+    # amarré à une île ouverte : elle compte comme visitée ; hors carte, la position est ramenée au bord
+    saved = client.put(url, json={"x": 99999, "y": -5, "dock": "boulanger", "visited": ["pecheur", "inconnu", 3]},
+                       headers=h).json
+    assert (saved["x"], saved["y"], saved["dock"], saved["visited"]) == (4400, 0, "boulanger", ["pecheur", "boulanger"])
+    # une île encore fermée ne peut pas servir de ponton
+    assert client.put(url, json={"x": 10, "y": 10, "dock": "astronome"}, headers=h).json["dock"] is None
+    assert client.put(url, json={"y": 10}, headers=h).status_code == 400
+    assert client.get(url, headers=h).json["x"] == 10
+    if public:
+        other = make_profile("Sam")
+        assert client.get(url).status_code == 403
+        assert client.put(url, json={"x": 1, "y": 1}, headers=auth(other)).status_code == 403
+    # supprimer le profil efface aussi son bateau
+    assert client.delete(f"/api/profiles/{p['id']}", headers=h).status_code == 204
+    assert client.get(url, headers=h).status_code == 404
