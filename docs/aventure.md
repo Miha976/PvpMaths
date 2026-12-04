@@ -22,7 +22,9 @@ personnages sont entièrement les nôtres.
 | Course | ✅ **La course en mer vers l'île** remplace la traversée du lac. Le poursuivant apparaît sur la mer derrière le bateau. Les règles de `race.py` n'ont pas changé. |
 | Sur l'île | ✅ **On débarque et on marche** avec son avatar jusqu'aux habitants : un par étape, chacun avec son nom et son icône (`pnj` dans le TOML). Chaque habitant raconte le contexte de son étape, puis on accepte la mission. La liste des missions reste accessible depuis le panneau du ponton. |
 | Ouverture du monde | **Les îles se débloquent avec les étoiles.** On compte le total des étoiles gagnées, tous métiers confondus (`ile.etoiles` dans le TOML). Trois îles sont ouvertes dès le départ. Le test vérifie qu'on atteint toutes les îles même avec une seule étoile par étape. |
-| Graphismes | **Pas encore de style imposé.** Les îles, le bateau et la météo sont dessinés par le code (Canvas 2D), donc il n'y a aucune image à télécharger. On pourra remplacer ce dessin par des images plus tard. |
+| Graphismes | ✅ **Style « carnet de bord »** (`inkStyle.ts`) : l'archipel est une carte dessinée dans un cahier d'écolier. Couleurs à l'aquarelle (aplats légers, taches, bord plus foncé là où la peinture sèche), contours à l'encre tracés deux fois comme à la main, grain du papier, écritures à l'encre détourées de papier. Les couleurs sont celles de l'interface (encre `#1D2B53`, papier, surligneur jaune). Tout reste dessiné par le code (Canvas 2D) : aucune image à télécharger. |
+| Brouillard | ✅ Ce que le bateau n'a jamais vu est la **page blanche du cahier**, avec ses lignes. Le bateau découvre la carte autour de lui (420 px) ; les eaux des trois îles de départ sont déjà dessinées. Un « ? » jaune signale une île encore cachée : on peut le toucher pour y aller. La liste des îles dit « Terre inconnue » tant qu'on ne l'a pas vue. |
+| Sons | ✅ Petits sons synthétisés (Web Audio, aucun fichier) : cloche au ponton, carillon « terre en vue », deux notes graves pour une île fermée, bonjour d'un habitant. Bouton 🔊/🔇 dans le bandeau, choix retenu sur l'appareil. |
 | Netteté | Le canevas est en pixels réels de l'écran (densité limitée à 2), puis réduit en CSS. |
 | Poids | Phaser fait environ 390 Ko compressés. Il est chargé à la demande, seulement sur la carte, et mis en cache par la PWA. |
 | Économie | La météo n'est animée que pour les îles à l'écran, et le jeu se met en pause quand l'onglet est caché. Si l'appareil demande moins d'animations, il n'y a plus de particules : il reste seulement le halo de couleur de chaque climat. |
@@ -60,13 +62,18 @@ Sans `pnj`, c'est « Un habitant de l'île » qui s'affiche. Les 90 étapes actu
    avec leur météo.
 2. ✅ Accoster une île, ouvrir le panneau des missions, jouer, puis revenir au ponton (`/monde?ile=<metier>`).
    La position du bateau est retenue (voir le lot 4).
-3. Graphismes : choisir un style (images CC0 ou dessins à nous), animer l'eau autour des côtes, ajouter des sons.
+3. ✅ Graphismes : le style « carnet de bord » (voir les décisions), l'écume animée autour des côtes (deux anneaux qui
+   s'élargissent et s'effacent, immobiles si l'appareil demande moins d'animations) et les sons.
 4. ✅ Le bateau est retenu **sur le serveur**, par profil (table `world_state`, `GET/PUT /api/profiles/<id>/monde`,
    protégé par le jeton du profil) : position, île où il est amarré, îles déjà visitées. Sur un autre appareil, avec
    le code du profil, on repart du même endroit. L'appareil en garde une copie : hors ligne, la position reste
    « à envoyer » et part au serveur au prochain chargement de la carte. Le serveur ramène la position dans la carte
    et refuse un ponton sur une île fermée.
-   Reste à faire : un « brouillard » sur les zones jamais explorées (les îles visitées sont déjà retenues).
+   Le brouillard aussi : la carte est découpée en cases de 100 px (1 bit par case, `explored` en hexadécimal) et
+   le serveur additionne ce que chaque appareil a exploré. Côté jeu, `Exploration` (sans Phaser) tient la grille et
+   `FogLayer` dessine le papier par morceaux de 400 px : seuls les morceaux touchés sont redessinés.
+   Sur un nouvel appareil, le plus simple est le **QR code** de « Ma progression » : il ouvre `…/#/rejoindre?code=…`,
+   qui montre le profil et demande « C'est moi ». Le code est après le `#` : il n'est jamais envoyé au serveur.
 5. ✅ La course en mer (`RaceScene`) : départ d'un ponton, une porte de bouées par question, arrivée au ponton de l'île du
    métier, dessinée avec son climat. Le bateau change selon les réponses (barque, voilier, hors-bord). La forme du
    poursuivant dépend de son icône (`chaserKind`) : nuage d'orage, vague, lueur ou bateau rival. Il est placé à `gap`
@@ -91,7 +98,10 @@ frontend/src/game/
 ├── navigation.ts     grille, A*, lissage du chemin, glissement le long des côtes (sans Phaser)
 ├── islandArt.ts      dessin Canvas 2D des îles, selon leur biome
 ├── weather.ts        halo et particules de chaque climat
-├── textures.ts       textures communes (mer, bateaux, îles)
+├── textures.ts       textures communes (mer, bateaux, îles, écume) et style des écritures
+├── inkStyle.ts       le style « carnet de bord » : aquarelle, encre, grain, page du cahier, motif de la mer
+├── exploration.ts    la grille des cases explorées (sans Phaser), en hexadécimal pour le serveur
+├── fog.ts            le brouillard : la page du cahier, percée là où le bateau est passé
 ├── WorldScene.ts     la scène Phaser : mer, îles, bateau, commandes, caméra, accostage
 ├── createWorld.ts    monte et démonte la carte (chargé à la demande)
 ├── mountGame.ts      monte une scène Phaser (canevas net en haute densité, redimensionnement)
@@ -101,6 +111,8 @@ frontend/src/game/
 ├── RaceScene.ts      la course en mer d'une étape : bouées, bateau, poursuivant, caméra
 └── createRace.ts     monte la course et lui transmet chaque nouvel état
 frontend/src/views/components/SeaRace.tsx   la course dans l'écran de mission
+frontend/src/services/sfx.ts                 les sons du jeu (Web Audio), coupés ou non
+frontend/src/views/screens/JoinScreen.tsx    ouvert par le QR code ou le lien d'un profil
 frontend/src/viewmodels/useIslandVM.ts      habitants de l'île (une étape chacun), rencontre en cours
 frontend/src/views/screens/IslandScreen.tsx l'île vue de près et la bulle de dialogue
 frontend/src/viewmodels/useWorldVM.ts   îles, étoiles, île où l'on est amarré, messages

@@ -89,6 +89,10 @@ indique son état : ❗ pour l'étape à faire, ⭐ pour les étapes réussies, 
 le total des étoiles gagnées (trois sont ouvertes dès le départ). Les autres restent dans les nuages, avec le nombre
 d'étoiles qu'il faut pour y accoster.
 
+La carte ressemble à un **carnet de bord** : aquarelle, contours à l'encre, grain du papier. Ce qu'on n'a jamais exploré
+est encore la page blanche du cahier : le bateau dessine la carte en naviguant, et un « ? » signale une île cachée.
+De petits sons (cloche au ponton, carillon « terre en vue ») se coupent avec le bouton 🔊.
+
 La carte (`/monde`) est un jeu **Phaser 4**, chargé à la demande. Les îles, le bateau et la météo sont dessinés par le code,
 sans images. Les questions et les menus restent en React. Pour ajouter une île, on ajoute une ligne `ile = { … }` dans le TOML
 du métier. Pour l'habitant d'une étape, on ajoute `pnj = { nom = "…", icone = "…" }` dans cette étape. Les décisions techniques et la suite des travaux sont dans [`docs/aventure.md`](docs/aventure.md).
@@ -261,8 +265,8 @@ En ligne, n'importe qui peut jouer, donc pas de code famille. Les profils sont p
   SHA-256. L'appareil garde le jeton et l'envoie dans l'en-tête `X-Profile-Token`, et aussi à `room:create` / `room:join`.
 - Le serveur **ne liste jamais les profils**. Chaque appareil affiche les siens. Deux inconnus peuvent avoir
   le même pseudo.
-- Pour retrouver son profil sur un autre appareil, on recopie le **code de profil** (`42-K7PQ-M3XZ-9ABC`),
-  affiché dans « Ma progression ». Toute la progression suit, puisqu'elle est sur le serveur, jusqu'à la place
+- Pour retrouver son profil sur un autre appareil, on scanne le **QR code** affiché dans « Ma progression »
+  (ou on envoie le lien), ou on recopie le **code de profil** (`42-K7PQ-M3XZ-9ABC`). Toute la progression suit, puisqu'elle est sur le serveur, jusqu'à la place
   du bateau dans l'archipel.
 - Pour jouer avec quelqu'un, l'hôte partage le **code de partie** ou le lien `…/#/duel/CODE`. On rejoint une partie
   uniquement tant qu'elle est au salon.

@@ -79,7 +79,7 @@ export class IslandScene extends Phaser.Scene {
     const worldH = GROUND_HALF.y * 2 + 420;
     this.center = { x: worldW / 2, y: worldH / 2 - 60 };
 
-    this.cameras.main.setBackgroundColor('#1f7fbf');
+    this.cameras.main.setBackgroundColor('#3F8FC4');
     // la mer déborde largement : la caméra peut décaler le joueur au-dessus de la bulle de dialogue
     const SEA = 700;
     this.add.tileSprite(worldW / 2, worldH / 2, worldW + 2 * SEA, worldH + 2 * SEA, 'waves').setDepth(DEPTH.sea);

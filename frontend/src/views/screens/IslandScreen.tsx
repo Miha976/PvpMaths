@@ -4,6 +4,7 @@ import type { IslandHandle } from '../../game/createIsland';
 import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { useIslandVM, type IslandStop, type IslandVM } from '../../viewmodels/useIslandVM';
 import { ErrorNote } from '../components/Screen';
+import { SoundToggle } from '../components/SoundToggle';
 import { Stars } from '../components/Stars';
 
 /**
@@ -60,21 +61,22 @@ export function IslandScreen() {
   const backToSea = `/monde?ile=${metier}`;
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#1f7fbf]">
+    <div className="fixed inset-0 overflow-hidden bg-[#3F8FC4]">
       <div ref={host} className="absolute inset-0 touch-none" aria-hidden />
 
-      <header className="absolute inset-x-0 top-0 flex items-center gap-2 p-3 sm:gap-3">
+      <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-2 p-3 sm:flex-nowrap sm:gap-3">
         <Link to={backToSea} className="btn btn-paper h-12 min-h-0 shrink-0 px-3" aria-label="Reprendre la mer">
           ⛵<span className="hidden sm:inline"> Reprendre la mer</span>
         </Link>
-        <h1 className="min-w-0 flex-1 truncate font-display text-xl font-extrabold text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.6)] sm:text-2xl">
+        <h1 className="order-last min-w-0 basis-full truncate font-display text-xl sm:order-none sm:basis-auto sm:flex-1 font-extrabold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-2xl">
           {vm.metier ? `${vm.metier.icone} ${vm.metier.ile.nom}` : 'Île'}
         </h1>
         {vm.progress && (
-          <span className="tag shrink-0 border-2 border-ink bg-marker text-base text-ink">
+          <span className="tag ml-auto shrink-0 sm:ml-0 border-2 border-ink bg-marker text-base text-ink">
             {vm.progress.stars}/{vm.progress.maxStars} ⭐
           </span>
         )}
+        <SoundToggle />
         <button type="button" className="btn btn-paper h-12 min-h-0 shrink-0 px-3" onClick={() => setListOpen((o) => !o)} aria-expanded={listOpen}>
           👥<span className="hidden sm:inline"> Habitants</span>
         </button>
@@ -110,7 +112,7 @@ export function IslandScreen() {
         <Dialogue stop={vm.meeting} wide={wide} onClose={vm.closeMeeting} onInset={vm.setInset} />
       ) : (
         gameState === 'ready' && (
-          <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] sm:text-base">
+          <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
             {wide ? 'Clique sur une personne (ou utilise les flèches / ZQSD) pour aller lui parler.' : 'Touche une personne pour aller lui parler.'}
           </p>
         )
@@ -122,7 +124,7 @@ export function IslandScreen() {
 /** Liste des habitants : pour choisir où aller sans viser (clavier, lecteur d'écran). */
 function People({ vm, onPick }: { vm: IslandVM; onPick: (index: number) => void }) {
   return (
-    <nav className="sheet absolute right-3 top-20 z-10 max-h-[70vh] w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto p-2" aria-label="Habitants de l’île">
+    <nav className="sheet absolute right-3 top-28 z-10 sm:top-20 max-h-[70vh] w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto p-2" aria-label="Habitants de l’île">
       <ul className="flex flex-col gap-1">
         {vm.stops.map((s, i) => (
           <li key={s.etape.key}>

@@ -22,7 +22,7 @@ export function mountGame(
     type: Phaser.AUTO,
     parent,
     banner: false,
-    backgroundColor: '#1f7fbf',
+    backgroundColor: '#3F8FC4',
     audio: { noAudio: true },
     disableContextMenu: true,
     scale: { mode: Phaser.Scale.NONE, width: w, height: h, zoom: 1 / dpr },

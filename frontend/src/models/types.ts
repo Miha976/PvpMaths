@@ -222,6 +222,8 @@ export interface WorldState {
   dock: string | null;
   /** Îles où il a déjà accosté. */
   visited: string[];
+  /** Carte explorée (brouillard levé), en hexadécimal : 1 bit par case de 100 px. */
+  explored?: string;
 }
 
 export interface Metier {

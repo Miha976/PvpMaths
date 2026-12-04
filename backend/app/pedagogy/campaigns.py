@@ -225,7 +225,12 @@ def is_unlocked(key: str, stars: dict[str, int]) -> bool:
     return i == 0 or stars.get(order[i - 1], 0) > 0
 
 
-def clean_world(data: dict[str, Any], stars: dict[str, int]) -> tuple[int, int, str | None, list[str]]:
+# Brouillard de la carte : cases de BROUILLARD px, 1 bit par case, ligne par ligne, en hexadécimal
+BROUILLARD = 100
+BROUILLARD_HEX = -(-(MONDE[0] // BROUILLARD) * (MONDE[1] // BROUILLARD) // 4)
+
+
+def clean_world(data: dict[str, Any], stars: dict[str, int]) -> tuple[int, int, str | None, list[str], str]:
     """Valide l'état du bateau envoyé par un appareil : position dans la carte, île connue et ouverte."""
     try:
         x, y = round(float(data["x"])), round(float(data["y"]))
@@ -239,7 +244,10 @@ def clean_world(data: dict[str, Any], stars: dict[str, int]) -> tuple[int, int, 
     visited = list(dict.fromkeys(k for k in raw if isinstance(k, str) and k in METIERS)) if isinstance(raw, list) else []
     if dock and dock not in visited:
         visited.append(dock)
-    return x, y, dock, visited
+    explored = data.get("explored") or ""
+    if not isinstance(explored, str) or len(explored) > BROUILLARD_HEX or any(c not in "0123456789abcdef" for c in explored):
+        raise ValueError("Carte explorée invalide.")
+    return x, y, dock, visited, explored
 
 
 def catalog(stars: dict[str, int] | None = None) -> list[dict[str, Any]]:

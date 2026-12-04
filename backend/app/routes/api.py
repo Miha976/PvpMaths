@@ -183,10 +183,10 @@ def get_world(pid: int):
 def save_world(pid: int):
     require_profile(pid)
     try:
-        x, y, dock, visited = campaigns.clean_world(_body(), _repo().mission_stars(pid))
+        x, y, dock, visited, explored = campaigns.clean_world(_body(), _repo().mission_stars(pid))
     except ValueError as e:
         raise ValidationError(str(e))
-    return jsonify(_repo().save_world(pid, x, y, dock, visited))
+    return jsonify(_repo().save_world(pid, x, y, dock, visited, explored))
 
 
 # ----------------------------------------------------------------- sessions

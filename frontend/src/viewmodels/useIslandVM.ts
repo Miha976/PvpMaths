@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { IslandBridge, type IslandNpc } from '../game/IslandScene';
 import type { EtapeCard, Metier, MissionCard } from '../models/types';
 import { missionService } from '../services/missionService';
+import { sfx } from '../services/sfx';
 import { useApp } from './AppViewModel';
 import { metierProgress } from './useMetiersVM';
 
@@ -62,7 +63,10 @@ export function useIslandVM(metierKey: string, startEtape: string | null) {
 
   useEffect(() => {
     const offs = [
-      bridge.on('meet', ({ index }) => setMeeting(index)),
+      bridge.on('meet', ({ index }) => {
+        setMeeting(index);
+        sfx.play('meet');
+      }),
       bridge.on('leave', () => setMeeting(null)),
     ];
     return () => offs.forEach((off) => off());

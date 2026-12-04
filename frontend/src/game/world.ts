@@ -48,6 +48,13 @@ export interface WorldEvents {
   stopped: Point;
   /** Demande de React (liste des îles, clavier) : naviguer jusqu'à cette île. */
   sailTo: { key: string };
+  /**
+   * La carte explorée a changé (et une fois au démarrage) : `cells` en hexadécimal, à retenir ;
+   * `islands` : les îles déjà sorties du brouillard.
+   */
+  explored: { cells: string; islands: string[] };
+  /** Une île sort du brouillard pour la première fois. */
+  discover: { key: string };
   /** Place prise par un panneau React (en pixels CSS) : la caméra décale le bateau dans la partie visible. */
   inset: { right: number; bottom: number };
 }
@@ -83,6 +90,8 @@ export interface WorldInit {
   /** Île où le bateau est amarré au départ (retour de mission), sinon `start`. */
   dockedAt: string | null;
   start: Point | null;
+  /** Carte déjà explorée, en hexadécimal (voir `Exploration`). */
+  explored: string;
   reducedMotion: boolean;
 }
 

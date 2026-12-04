@@ -10,6 +10,7 @@ import { PracticeScreen } from './views/screens/PracticeScreen';
 import { ProfilesScreen } from './views/screens/ProfilesScreen';
 import { ProgressScreen } from './views/screens/ProgressScreen';
 import { SettingsScreen } from './views/screens/SettingsScreen';
+import { JoinScreen } from './views/screens/JoinScreen';
 
 /** Bandeau discret : reconnexion automatique (Android) ou serveur en ligne qui se réveille. */
 function ConnectionBanner() {
@@ -49,6 +50,7 @@ function Router() {
     <ConnectionBanner />
     <Routes>
       <Route path="/settings" element={<SettingsScreen />} />
+      <Route path="/rejoindre" element={<JoinScreen />} />
       {profileId === null ? (
         <Route path="*" element={<ProfilesScreen />} />
       ) : (

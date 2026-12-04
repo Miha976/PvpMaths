@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WorldBridge, type Point, type WorldInit, type WorldIsland } from '../game/world';
 import type { Metier, WorldState } from '../models/types';
 import { missionService } from '../services/missionService';
+import { sfx } from '../services/sfx';
 import { storage } from '../services/storage';
 import { useApp } from './AppViewModel';
 import { metierProgress } from './useMetiersVM';
@@ -76,8 +77,12 @@ export function useWorldVM(dockParam: string | null) {
   const [panelHidden, setPanelHidden] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number>();
-  /** Îles où le bateau a déjà accosté (pour plus tard : lever le brouillard des zones explorées). */
+  /** Îles où le bateau a déjà accosté. */
   const visited = useRef<string[]>([]);
+  /** Carte explorée, tenue à jour par le jeu. */
+  const explored = useRef('');
+  /** Îles sorties du brouillard (null : le jeu n'a pas encore répondu). */
+  const [discovered, setDiscovered] = useState<Set<string> | null>(null);
 
   const load = useCallback(async () => {
     if (profileId === null) return;
@@ -86,6 +91,7 @@ export function useWorldVM(dockParam: string | null) {
       const [list, sea] = await Promise.all([missionService.catalog(profileId), loadSea(profileId)]);
       setMetiers(list);
       visited.current = sea?.visited ?? [];
+      explored.current = sea?.explored ?? '';
       setSaved(sea);
       if (sea?.pending) void push(profileId, sea);
     } catch (e) {
@@ -117,9 +123,14 @@ export function useWorldVM(dockParam: string | null) {
   const save = useCallback((at: Point, dock: string | null) => {
     if (profileId === null) return;
     if (dock && !visited.current.includes(dock)) visited.current = [...visited.current, dock];
-    const sea: SavedSea = { x: Math.round(at.x), y: Math.round(at.y), dock, visited: visited.current, pending: true };
+    const sea: SavedSea = {
+      x: Math.round(at.x), y: Math.round(at.y), dock, visited: visited.current, explored: explored.current, pending: true,
+    };
     void storage.set(seaKey(profileId), JSON.stringify(sea)).then(() => push(profileId, sea));
   }, [profileId]);
+
+  const discoveredRef = useRef(discovered);
+  discoveredRef.current = discovered;
 
   useEffect(() => {
     const offs = [
@@ -128,6 +139,17 @@ export function useWorldVM(dockParam: string | null) {
         setPanelHidden(false);
         const m = metiers?.find((x) => x.key === key);
         if (m) save(m.ile, key);
+        sfx.play('dock');
+      }),
+      bridge.on('explored', ({ cells, islands }) => {
+        explored.current = cells;
+        setDiscovered(new Set(islands));
+      }),
+      bridge.on('discover', ({ key }) => {
+        const m = metiers?.find((x) => x.key === key);
+        if (!m) return;
+        sfx.play('discover');
+        showToast(`Terre en vue : ${m.ile.nom} ${m.ile.unlocked ? m.icone : `(${m.ile.etoiles} ⭐ pour y accoster)`}`);
       }),
       bridge.on('undock', () => setDocked(null)),
       bridge.on('stopped', (p: Point) => save(p, null)),
@@ -136,7 +158,10 @@ export function useWorldVM(dockParam: string | null) {
         if (!m) return;
         const missing = m.ile.etoiles - totalStars;
         const nom = m.ile.nom.startsWith('Île') ? `L’île${m.ile.nom.slice(3)}` : m.ile.nom;
-        showToast(`${nom} est encore dans les nuages : gagne encore ${missing} ⭐ pour y accoster.`);
+        sfx.play('locked');
+        showToast(discoveredRef.current?.has(key)
+          ? `${nom} est encore dans les nuages : gagne encore ${missing} ⭐ pour y accoster.`
+          : `Cette terre est encore inconnue : gagne encore ${missing} ⭐ pour y accoster.`);
       }),
     ];
     return () => offs.forEach((off) => off());
@@ -154,6 +179,7 @@ export function useWorldVM(dockParam: string | null) {
       dockedAt: dock && islands.some((i) => i.key === dock && i.unlocked) ? dock : null,
       // amarré : le jeu repart du ponton de l'île ; sinon, de l'endroit où le bateau s'était arrêté
       start: saved && !saved.dock ? { x: saved.x, y: saved.y } : null,
+      explored: saved?.explored ?? '',
     });
   }, [init, islands, saved, dockParam]);
 
@@ -163,6 +189,8 @@ export function useWorldVM(dockParam: string | null) {
 
   return {
     bridge, init, error, reload: load, metiers, islands, totalStars, toast,
+    /** Une île encore dans le brouillard garde son nom secret dans la liste. */
+    isDiscovered: (key: string) => discovered === null || discovered.has(key),
     docked: dockedMetier,
     panelOpen: !!dockedMetier && !panelHidden,
     hidePanel: () => setPanelHidden(true),

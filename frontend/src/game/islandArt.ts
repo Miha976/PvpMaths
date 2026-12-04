@@ -1,4 +1,5 @@
 import type { Biome } from '../models/types';
+import { inkOutline, INK, paperGrain, watercolorBlooms, watercolorEdge } from './inkStyle';
 import { distanceToTrail, type IslandLayout } from './islandLayout';
 import { ISLAND_RADIUS, seededRandom, type WorldIsland } from './world';
 
@@ -512,26 +513,36 @@ export function paintIsland(ctx: Ctx, island: WorldIsland, k: number): void {
   ctx.scale(k, k);
   ctx.translate(ART_HALF, ART_HALF);
 
-  // hauts-fonds turquoise, puis plage et terre
-  ctx.fillStyle = 'rgba(140, 230, 235, 0.45)';
+  // hauts-fonds turquoise, puis plage et terre, à l'aquarelle ; la côte est tracée à l'encre
+  ctx.fillStyle = 'rgba(150, 232, 232, 0.4)';
   blob(ctx, shape, 1.24);
   ctx.fill();
-  ctx.fillStyle = 'rgba(170, 240, 240, 0.5)';
+  ctx.fillStyle = 'rgba(185, 242, 236, 0.5)';
   blob(ctx, shape, 1.1);
   ctx.fill();
+  const sand = () => blob(ctx, shape, 1);
+  const land = () => blob(ctx, shape, 0.84);
   ctx.fillStyle = style.sand;
-  blob(ctx, shape, 1);
+  sand();
   ctx.fill();
+  watercolorEdge(ctx, sand, '#8a6a3a');
   const g = ctx.createRadialGradient(-R * 0.2, -R * 0.3, R * 0.1, 0, 0, R);
   g.addColorStop(0, style.land);
   g.addColorStop(1, style.land2);
   ctx.fillStyle = g;
-  blob(ctx, shape, 0.84);
+  land();
   ctx.fill();
+  watercolorBlooms(ctx, land, rng, R, 7);
+  watercolorEdge(ctx, land, style.land2);
+  inkOutline(ctx, land, 1.6, rng);
+  inkOutline(ctx, sand, 2.6, rng);
 
   // ponton au sud, où le bateau accoste
   ctx.fillStyle = '#8a5a33';
   ctx.fillRect(-11, R * 0.78, 22, R * 0.4 + 18);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-11, R * 0.98, 22, R * 0.2 + 18);
   ctx.strokeStyle = '#5d3a1d';
   ctx.lineWidth = 1.5;
   for (let y = R * 0.8; y < R * 1.18 + 18; y += 7) {
@@ -565,7 +576,7 @@ export function paintIsland(ctx: Ctx, island: WorldIsland, k: number): void {
   ctx.arc(2, 34, 30, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#fffdf6';
-  ctx.strokeStyle = '#1e2a3a';
+  ctx.strokeStyle = INK;
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(0, 30, 28, 0, Math.PI * 2);
@@ -576,6 +587,8 @@ export function paintIsland(ctx: Ctx, island: WorldIsland, k: number): void {
   ctx.textBaseline = 'middle';
   ctx.fillText(island.icone, 0, 32);
   ctx.restore();
+  // grain du papier sur toute la peinture
+  paperGrain(ctx, 0, 0, ctx.canvas.width, ctx.canvas.height, rng);
 }
 
 /** Zone occupée par le grand élément de chaque biome (approximation). */
@@ -623,21 +636,28 @@ export function paintIslandGround(ctx: Ctx, island: WorldIsland, layout: IslandL
   ctx.save();
   ctx.translate(GROUND_HALF.x, GROUND_HALF.y);
 
-  ctx.fillStyle = 'rgba(140, 230, 235, 0.45)';
+  ctx.fillStyle = 'rgba(150, 232, 232, 0.4)';
   ellipse(1.14, 1.16);
   ctx.fill();
-  ctx.fillStyle = 'rgba(170, 240, 240, 0.5)';
+  ctx.fillStyle = 'rgba(185, 242, 236, 0.5)';
   ellipse(1.06, 1.07);
   ctx.fill();
+  const sand = () => ellipse(1, 1);
+  const land = () => ellipse(0.9, 0.88);
   ctx.fillStyle = style.sand;
-  ellipse(1, 1);
+  sand();
   ctx.fill();
+  watercolorEdge(ctx, sand, '#8a6a3a');
   const g = ctx.createRadialGradient(-rx * 0.2, -ry * 0.3, rx * 0.1, 0, 0, rx);
   g.addColorStop(0, style.land);
   g.addColorStop(1, style.land2);
   ctx.fillStyle = g;
-  ellipse(0.9, 0.88);
+  land();
   ctx.fill();
+  watercolorBlooms(ctx, land, rng, rx, 14);
+  watercolorEdge(ctx, land, style.land2);
+  inkOutline(ctx, land, 2.2, rng);
+  inkOutline(ctx, sand, 3.4, rng);
 
   // ponton
   ctx.fillStyle = '#8a5a33';
@@ -698,4 +718,5 @@ export function paintIslandGround(ctx: Ctx, island: WorldIsland, layout: IslandL
   }
   spots.sort((a, b) => a.y - b.y).forEach((p, i) => style.item(ctx, p.x, p.y, 1.7 + rng() * 0.5, rng, i));
   ctx.restore();
+  paperGrain(ctx, 0, 0, ctx.canvas.width, ctx.canvas.height, rng, 0.002);
 }

@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS world_state (
     y           INTEGER NOT NULL,
     dock        TEXT,
     visited     TEXT NOT NULL DEFAULT '',
+    explored    TEXT NOT NULL DEFAULT '',
     updated_at  TEXT NOT NULL
 );
 """
@@ -145,10 +146,12 @@ CREATE TABLE IF NOT EXISTS world_state (
     y           INTEGER NOT NULL,
     dock        TEXT,
     visited     TEXT NOT NULL DEFAULT '',
+    explored    TEXT NOT NULL DEFAULT '',
     updated_at  TEXT NOT NULL
 );
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;
+ALTER TABLE world_state ADD COLUMN IF NOT EXISTS explored TEXT NOT NULL DEFAULT '';
 """
 
 
@@ -205,6 +208,9 @@ class SQLiteDatabase(Database):
         for col in ("token_hash", "recent_templates"):
             if cols and col not in cols:
                 conn.execute(f"ALTER TABLE profiles ADD COLUMN {col} TEXT")
+        world = {r[1] for r in conn.execute("PRAGMA table_info(world_state)")}
+        if world and "explored" not in world:
+            conn.execute("ALTER TABLE world_state ADD COLUMN explored TEXT NOT NULL DEFAULT ''")
         conn.commit()
 
     def query(self, sql, params=()):

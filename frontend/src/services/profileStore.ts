@@ -1,3 +1,4 @@
+import { getServerUrl } from './serverConfig';
 import { storage } from './storage';
 
 /**
@@ -46,4 +47,14 @@ export function parseProfileCode(code: string): { id: number; token: string } | 
   if (!m) return null;
   const token = m[2].replace(/-/g, '');
   return token.length === 12 ? { id: Number(m[1]), token } : null;
+}
+
+/**
+ * Lien qui ajoute le profil sur un autre appareil (QR code ou partage) : `…/#/rejoindre?code=42-K7PQ-M3XZ-9ABC`.
+ * Le code est après le `#` : le navigateur ne l'envoie jamais au serveur, il n'apparaît pas dans ses journaux.
+ * Dans l'app Android, le lien pointe vers le serveur, qui sert aussi la version web.
+ */
+export function profileLink(id: number, token: string): string {
+  const base = getServerUrl() || `${window.location.origin}${window.location.pathname}`.replace(/\/+$/, '');
+  return `${base}/#/rejoindre?code=${formatProfileCode(id, token)}`;
 }

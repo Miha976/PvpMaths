@@ -158,6 +158,12 @@ def test_world_state_follows_the_profile(client, make_profile, public):
     assert client.put(url, json={"x": 10, "y": 10, "dock": "astronome"}, headers=h).json["dock"] is None
     assert client.put(url, json={"y": 10}, headers=h).status_code == 400
     assert client.get(url, headers=h).json["x"] == 10
+    # la carte explorée s'additionne d'un appareil à l'autre ; les îles visitées aussi
+    client.put(url, json={"x": 10, "y": 10, "explored": "f0", "visited": []}, headers=h)
+    w = client.put(url, json={"x": 10, "y": 10, "explored": "0f01"}, headers=h).json
+    assert w["explored"] == "ff01" and w["visited"] == ["pecheur", "boulanger"]
+    assert client.put(url, json={"x": 1, "y": 1, "explored": "zz"}, headers=h).status_code == 400
+    assert client.put(url, json={"x": 1, "y": 1, "explored": "f" * 500}, headers=h).status_code == 400
     if public:
         other = make_profile("Sam")
         assert client.get(url).status_code == 403

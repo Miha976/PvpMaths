@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { Boat, RaceState } from '../models/types';
-import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createSeaTexture, islandTexture } from './textures';
+import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createSeaTexture, islandTexture, labelStyle } from './textures';
 import { addClimate, createWeatherTextures } from './weather';
 import { dockOf, type Point, type WorldIsland } from './world';
 
@@ -118,7 +118,7 @@ export class RaceScene extends Phaser.Scene {
     const dock = dockOf({ x: WIDTH / 2, y: ISLAND_Y });
     this.course = new Course(this.race.length, dock);
 
-    this.cameras.main.setBackgroundColor('#1f7fbf');
+    this.cameras.main.setBackgroundColor('#3F8FC4');
     this.sea = this.add.tileSprite(WIDTH / 2, this.course.height / 2, WIDTH + 1200, this.course.height + 1600, 'waves').setDepth(DEPTH.sea);
 
     // l'île d'arrivée, avec son climat
@@ -390,16 +390,4 @@ export class RaceScene extends Phaser.Scene {
     }).setDepth(DEPTH.label);
     this.time.delayedCall(1200, () => burst.explode(60));
   }
-}
-
-function labelStyle(size: number): Phaser.Types.GameObjects.Text.TextStyle {
-  return {
-    fontFamily: '"Baloo 2", "Lexend", sans-serif',
-    fontSize: `${size}px`,
-    fontStyle: '800',
-    color: '#ffffff',
-    stroke: '#14304a',
-    strokeThickness: Math.round(size / 4),
-    resolution: Math.min(2, window.devicePixelRatio || 1) * 1.5,
-  };
 }

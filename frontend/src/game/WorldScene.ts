@@ -1,10 +1,14 @@
 import Phaser from 'phaser';
+import { Exploration } from './exploration';
+import { FogLayer } from './fog';
 import { NavGrid } from './navigation';
-import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createSeaTexture, islandTexture } from './textures';
+import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createFoamTexture, createSeaTexture, islandTexture, labelStyle } from './textures';
 import { addClimate, CLIMATE_RADIUS, createWeatherTextures, type Climate } from './weather';
 import { dockOf, ISLAND_RADIUS, WORLD, type Point, type WorldBridge, type WorldInit, type WorldIsland } from './world';
 
-const DEPTH = { sea: 0, halo: 2, island: 10, boat: 20, weather: 25, clouds: 27, labels: 30, marker: 15 };
+const DEPTH = { sea: 0, halo: 2, foam: 8, island: 10, boat: 20, weather: 25, clouds: 27, labels: 30, marker: 15, fog: 40, unknown: 42 };
+/** Autour des îles ouvertes dès le départ, la carte est déjà dessinée : on sait où aller. */
+const HOME_RADIUS = 480;
 /** Vitesse du bateau, en pixels du monde par seconde. */
 const SPEED = 260;
 /** Distance au ponton sous laquelle le bateau est amarré. */
@@ -43,6 +47,12 @@ export class WorldScene extends Phaser.Scene {
   private inset = { right: 0, bottom: 0 };
   /** Après avoir quitté un ponton au clavier, il faut s'en éloigner avant de pouvoir s'amarrer à nouveau. */
   private dockArmed = true;
+  private explored!: Exploration;
+  private fog!: FogLayer;
+  /** Îles encore dans le brouillard, avec le « ? » qui les signale. */
+  private unknown = new Map<string, Phaser.GameObjects.Container>();
+  private exploreTimer = 0;
+  private steering = false;
 
   constructor() {
     super('world');
@@ -58,12 +68,18 @@ export class WorldScene extends Phaser.Scene {
     createWeatherTextures(this);
     createSeaTexture(this);
     createBoatTextures(this);
+    createFoamTexture(this);
+    createUnknownTexture(this);
 
-    this.cameras.main.setBackgroundColor('#1f7fbf');
+    this.cameras.main.setBackgroundColor('#3F8FC4');
     this.sea = this.add.tileSprite(WORLD.width / 2, WORLD.height / 2, WORLD.width, WORLD.height, 'waves').setDepth(DEPTH.sea);
 
     this.nav = new NavGrid(WORLD.width, WORLD.height, this.islands.map((i) => ({ x: i.x, y: i.y, r: ISLAND_RADIUS * 1.13 })));
     this.islands.forEach((island) => this.createIsland(island));
+
+    this.explored = Exploration.fromHex(this.init_.explored);
+    this.fog = new FogLayer(this, this.explored, DEPTH.fog);
+    this.islands.forEach((island) => this.addUnknownMark(island));
 
     this.marker = this.add.image(0, 0, 'p-dot').setDepth(DEPTH.marker).setVisible(false).setTint(0xffffff).setScale(3);
     this.createBoat();
@@ -84,6 +100,10 @@ export class WorldScene extends Phaser.Scene {
       const island = this.islands.find((i) => i.key === this.init_.dockedAt && i.unlocked);
       if (island) this.dock(island.key);
     }
+
+    // les eaux de départ sont connues ; le reste se découvre en naviguant
+    this.islands.filter((i) => i.etoiles === 0).forEach((i) => this.fog.reveal(this.explored.revealAround(i, HOME_RADIUS)));
+    this.explore(true);
   }
 
   update(_time: number, delta: number): void {
@@ -93,6 +113,11 @@ export class WorldScene extends Phaser.Scene {
 
     const steer = this.keyboardDirection();
     let moving = false;
+    // au clavier : quand on lâche les touches en pleine mer, la position est retenue
+    if (!steer && this.steering && !this.docked) {
+      this.bridge.emit('stopped', { x: Math.round(this.boat.x), y: Math.round(this.boat.y) });
+    }
+    this.steering = !!steer;
     if (steer) {
       this.path = [];
       this.target = null;
@@ -107,6 +132,13 @@ export class WorldScene extends Phaser.Scene {
     // le bateau tangue un peu, même à l'arrêt
     this.hull.y = Math.sin(this.time.now / 450) * 1.5;
 
+    this.exploreTimer -= delta;
+    if (this.exploreTimer <= 0) {
+      this.exploreTimer = 150;
+      this.explore(false);
+    }
+    this.fog.flush();
+
     this.cullTimer -= delta;
     if (this.cullTimer <= 0) {
       this.cullTimer = 400;
@@ -114,8 +146,49 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  // ------------------------------------------------------------ brouillard
+  /** Le bateau découvre la carte autour de lui ; on prévient React de ce qui a changé. */
+  private explore(initial: boolean): void {
+    const found = this.explored.revealAround({ x: this.boat.x, y: this.boat.y });
+    if (!found.length && !initial) return;
+    this.fog.reveal(found);
+    for (const [key, mark] of this.unknown) {
+      const island = this.islands.find((i) => i.key === key)!;
+      if (!this.explored.seen(island)) continue;
+      this.unknown.delete(key);
+      if (!initial) this.bridge.emit('discover', { key });
+      if (this.init_.reducedMotion) mark.destroy();
+      else this.tweens.add({ targets: mark, alpha: 0, scale: 1.6, duration: 600, onComplete: () => mark.destroy() });
+    }
+    const islands = this.islands.filter((i) => !this.unknown.has(i.key)).map((i) => i.key);
+    this.bridge.emit('explored', { cells: this.explored.toHex(), islands });
+  }
+
+  /** Au-dessus du brouillard, un « ? » montre qu'il y a une terre par là. On peut le toucher pour y aller. */
+  private addUnknownMark(island: WorldIsland): void {
+    if (this.explored.seen(island)) return;
+    const mark = this.add.container(island.x, island.y, [this.add.image(0, 0, 'unknown').setScale(0.5)]).setDepth(DEPTH.unknown);
+    if (!this.init_.reducedMotion) {
+      this.tweens.add({ targets: mark, y: island.y - 12, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    this.unknown.set(island.key, mark);
+  }
+
   // ------------------------------------------------------------------ dessin
   private createIsland(island: WorldIsland): void {
+    // l'écume des vagues sur la plage : deux anneaux décalés qui s'élargissent et s'effacent
+    for (let k = 0; k < 2; k++) {
+      const foam = this.add.image(island.x, island.y, 'foam').setDepth(DEPTH.foam).setScale((ISLAND_RADIUS * 1.02) / 64);
+      if (this.init_.reducedMotion) {
+        foam.setAlpha(0.6 - k * 0.3);
+        continue;
+      }
+      foam.setAlpha(0).setRotation(k * 1.7);
+      this.tweens.add({
+        targets: foam, scale: { from: (ISLAND_RADIUS * 1.0) / 64, to: (ISLAND_RADIUS * 1.22) / 64 },
+        alpha: { from: 0.85, to: 0 }, duration: 3200, delay: k * 1600, repeat: -1, ease: 'Sine.easeOut',
+      });
+    }
     const tex = islandTexture(this, island);
     const img = this.add.image(island.x, island.y, tex.key).setScale(tex.scale).setDepth(DEPTH.island);
 
@@ -371,14 +444,26 @@ export class WorldScene extends Phaser.Scene {
   }
 }
 
-function labelStyle(size: number): Phaser.Types.GameObjects.Text.TextStyle {
-  return {
-    fontFamily: '"Baloo 2", "Lexend", sans-serif',
-    fontSize: `${size}px`,
-    fontStyle: '800',
-    color: '#ffffff',
-    stroke: '#14304a',
-    strokeThickness: Math.round(size / 4),
-    resolution: Math.min(2, window.devicePixelRatio || 1) * 1.5,
-  };
+/** Le « ? » des îles encore dans le brouillard : une pastille de surligneur cerclée d'encre. */
+function createUnknownTexture(scene: Phaser.Scene): void {
+  if (scene.textures.exists('unknown')) return;
+  const tex = scene.textures.createCanvas('unknown', 128, 128)!;
+  const ctx = tex.getContext();
+  ctx.fillStyle = 'rgba(29,43,83,0.18)';
+  ctx.beginPath();
+  ctx.ellipse(66, 70, 50, 50, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFD23F';
+  ctx.strokeStyle = '#1D2B53';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(62, 62, 48, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#1D2B53';
+  ctx.font = '800 72px "Baloo 2", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('?', 62, 68);
+  tex.refresh();
 }

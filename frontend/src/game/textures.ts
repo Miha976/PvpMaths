@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { ART_HALF, paintIsland } from './islandArt';
+import { INK, PAPER, paintSeaTile } from './inkStyle';
 import type { WorldIsland } from './world';
 
 /**
@@ -20,27 +21,41 @@ function canvas(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c
   tex.refresh();
 }
 
-/** Motif de vagues qui se répète (TileSprite). */
+/** Motif de la mer, à l'aquarelle, qui se répète (TileSprite). */
 export function createSeaTexture(scene: Phaser.Scene): void {
-  canvas(scene, 'waves', 256, 256, (ctx) => {
-    ctx.fillStyle = '#2189c9';
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = 2;
+  canvas(scene, 'waves', 512, 512, (ctx) => paintSeaTile(ctx, 512));
+}
+
+/**
+ * Écume autour des côtes : un anneau blanc irrégulier, posé sous l'île, qui s'élargit et s'efface
+ * en boucle (la vague qui lèche la plage). Rayon intérieur : 0,5 de la texture.
+ */
+export function createFoamTexture(scene: Phaser.Scene): void {
+  canvas(scene, 'foam', 256, 256, (ctx) => {
+    ctx.translate(128, 128);
     ctx.lineCap = 'round';
-    const rng = new Phaser.Math.RandomDataGenerator(['vagues']);
-    for (let k = 0; k < 22; k++) {
-      const x = rng.between(0, 256);
-      const y = rng.between(0, 256);
-      for (const dx of [0, -256, 256]) {
-        for (const dy of [0, -256, 256]) {
-          ctx.beginPath();
-          ctx.arc(x + dx, y + dy, 9, Math.PI * 1.15, Math.PI * 1.85);
-          ctx.stroke();
-        }
-      }
+    for (let k = 0; k < 3; k++) {
+      ctx.strokeStyle = `rgba(255,255,255,${0.75 - k * 0.22})`;
+      ctx.lineWidth = 5 - k * 1.2;
+      ctx.setLineDash([26 - k * 6, 8 + k * 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 66 + k * 9, k, Math.PI * 2 + k);
+      ctx.stroke();
     }
   });
+}
+
+/** Les écritures sur la carte : à l'encre, détourées de papier pour rester lisibles sur l'eau. */
+export function labelStyle(size: number): Phaser.Types.GameObjects.Text.TextStyle {
+  return {
+    fontFamily: '"Baloo 2", "Lexend", sans-serif',
+    fontSize: `${size}px`,
+    fontStyle: '800',
+    color: INK,
+    stroke: PAPER,
+    strokeThickness: Math.round(size / 3.2),
+    resolution: Math.min(2, window.devicePixelRatio || 1) * 1.5,
+  };
 }
 
 /** Texture d'une île (dessin selon son biome), à la résolution d'affichage probable. Renvoie l'échelle à appliquer. */
@@ -60,7 +75,7 @@ function hull(ctx: Ctx, w: number, h: number, wood: string, deck: string, edge: 
   ctx.fill();
   ctx.fillStyle = wood;
   ctx.strokeStyle = edge;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.moveTo(cx, 4);
   ctx.quadraticCurveTo(w - 6, h * 0.34, w - 9, h - 14);
@@ -81,8 +96,8 @@ function hull(ctx: Ctx, w: number, h: number, wood: string, deck: string, edge: 
 
 function sail(ctx: Ctx, w: number, y: number, color: string) {
   ctx.fillStyle = color;
-  ctx.strokeStyle = '#1e2a3a';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(6, y);
   ctx.quadraticCurveTo(w / 2, y - 12, w - 6, y);
@@ -105,7 +120,7 @@ export function createBoatTextures(scene: Phaser.Scene): void {
   const k = 2;
   canvas(scene, 'boat-voilier', 44 * k, 76 * k, (ctx) => {
     ctx.scale(k, k);
-    hull(ctx, 44, 76, '#a0522d', '#d9a066', '#5b2e14');
+    hull(ctx, 44, 76, '#b5653a', '#e6b47c', INK);
     sail(ctx, 44, 30, '#fffdf6');
     ctx.fillStyle = '#e63946';
     ctx.fillRect(20, 14, 4, 6);
@@ -122,14 +137,14 @@ export function createBoatTextures(scene: Phaser.Scene): void {
     ctx.moveTo(34, 34);
     ctx.lineTo(22, 28);
     ctx.stroke();
-    hull(ctx, 36, 60, '#8d6e63', '#bcaaa4', '#4e342e');
+    hull(ctx, 36, 60, '#8d6e63', '#c9b8b0', INK);
     ctx.fillStyle = '#6d4c41';
     ctx.fillRect(10, 26, 16, 3);
     ctx.fillRect(10, 36, 16, 3);
   });
   canvas(scene, 'boat-hors-bord', 40 * k, 74 * k, (ctx) => {
     ctx.scale(k, k);
-    hull(ctx, 40, 74, '#f5f5f5', '#ffffff', '#1e2a3a');
+    hull(ctx, 40, 74, '#f5f5f5', '#ffffff', INK);
     ctx.fillStyle = '#e63946';
     ctx.beginPath();
     ctx.moveTo(20, 8);
@@ -144,7 +159,7 @@ export function createBoatTextures(scene: Phaser.Scene): void {
   });
   canvas(scene, 'boat-rival', 44 * k, 76 * k, (ctx) => {
     ctx.scale(k, k);
-    hull(ctx, 44, 76, '#37474f', '#607d8b', '#1c262b');
+    hull(ctx, 44, 76, '#37474f', '#607d8b', INK);
     sail(ctx, 44, 30, '#e5484d');
   });
 }

@@ -5,6 +5,7 @@ import type { Climat, Metier } from '../../models/types';
 import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { useWorldVM, type WorldVM } from '../../viewmodels/useWorldVM';
 import { ErrorNote } from '../components/Screen';
+import { SoundToggle } from '../components/SoundToggle';
 import { MissionPanel } from './MetiersScreen';
 
 const CLIMATS: Record<Climat, string> = {
@@ -54,7 +55,7 @@ export function WorldScreen() {
   }, [vm.init, vm.bridge]);
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#1f7fbf]">
+    <div className="fixed inset-0 overflow-hidden bg-[#3F8FC4]">
       <div ref={host} className="absolute inset-0 touch-none" aria-hidden />
 
       <Hud vm={vm} onList={() => setListOpen((o) => !o)} listOpen={listOpen} />
@@ -83,7 +84,7 @@ export function WorldScreen() {
       )}
 
       {vm.toast && (
-        <p className="sheet pop-in absolute inset-x-4 top-20 mx-auto max-w-md bg-marker-soft px-4 py-3 text-center font-bold" role="status">
+        <p className="sheet pop-in absolute inset-x-4 top-28 mx-auto sm:top-20 max-w-md bg-marker-soft px-4 py-3 text-center font-bold" role="status">
           {vm.toast}
         </p>
       )}
@@ -96,7 +97,7 @@ export function WorldScreen() {
         </button>
       ) : (
         gameState === 'ready' && (
-          <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] sm:text-base">
+          <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
             {wide ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer.' : 'Touche une île pour y naviguer.'}
           </p>
         )
@@ -109,16 +110,17 @@ export function WorldScreen() {
 function Hud({ vm, onList, listOpen }: { vm: WorldVM; onList: () => void; listOpen: boolean }) {
   const navigate = useNavigate();
   return (
-    <header className="absolute inset-x-0 top-0 flex items-center gap-2 p-3 sm:gap-3">
+    <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-2 p-3 sm:flex-nowrap sm:gap-3">
       <button type="button" className="btn btn-paper h-12 min-h-0 w-12 shrink-0 px-0 text-xl" onClick={() => navigate('/')} aria-label="Retour à l’accueil">
         ←
       </button>
-      <h1 className="min-w-0 flex-1 truncate font-display text-xl font-extrabold text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.6)] sm:text-2xl">
+      <h1 className="order-last min-w-0 basis-full truncate font-display text-xl sm:order-none sm:basis-auto sm:flex-1 font-extrabold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-2xl">
         L’archipel des métiers
       </h1>
-      <span className="tag shrink-0 border-2 border-ink bg-marker text-base text-ink" aria-label={`${vm.totalStars} étoiles gagnées`}>
+      <span className="tag ml-auto shrink-0 sm:ml-0 border-2 border-ink bg-marker text-base text-ink" aria-label={`${vm.totalStars} étoiles gagnées`}>
         {vm.totalStars} ⭐
       </span>
+      <SoundToggle />
       <button type="button" className="btn btn-paper h-12 min-h-0 shrink-0 px-3" onClick={onList} aria-expanded={listOpen}>
         🗺️<span className="hidden sm:inline"> Îles</span>
       </button>
@@ -130,25 +132,28 @@ function Hud({ vm, onList, listOpen }: { vm: WorldVM; onList: () => void; listOp
 function IslandList({ vm, onPick }: { vm: WorldVM; onPick: (key: string) => void }) {
   const sorted = [...(vm.metiers ?? [])].sort((a, b) => a.ile.etoiles - b.ile.etoiles);
   return (
-    <nav className="sheet absolute right-3 top-20 z-10 max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto p-2" aria-label="Îles de l’archipel">
+    <nav className="sheet absolute right-3 top-28 z-10 sm:top-20 max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto p-2" aria-label="Îles de l’archipel">
       <ul className="flex flex-col gap-1">
-        {sorted.map((m) => (
+        {sorted.map((m) => {
+          const known = vm.isDiscovered(m.key);
+          return (
           <li key={m.key}>
             <button
               type="button"
               onClick={() => onPick(m.key)}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-marker-soft focus-visible:bg-marker-soft"
             >
-              <span className="text-2xl" aria-hidden>{m.ile.unlocked ? m.icone : '🔒'}</span>
+              <span className="text-2xl" aria-hidden>{!known ? '❔' : m.ile.unlocked ? m.icone : '🔒'}</span>
               <span className="min-w-0 flex-1">
-                <span className="block font-bold leading-tight">{m.ile.nom}</span>
+                <span className="block font-bold leading-tight">{known ? m.ile.nom : 'Terre inconnue'}</span>
                 <span className="text-sm text-ink-soft">
-                  {m.ile.unlocked ? m.titre : `${m.ile.etoiles} ⭐ pour y accoster`}
+                  {!m.ile.unlocked ? `${m.ile.etoiles} ⭐ pour y accoster` : known ? m.titre : 'Pas encore explorée : vas-y !'}
                 </span>
               </span>
             </button>
           </li>
-        ))}
+          );
+        })}
       </ul>
       <Link to="/metiers" className="mt-1 block px-3 py-2 text-sm font-bold text-pen-dark underline">Toutes les missions en liste</Link>
     </nav>

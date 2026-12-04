@@ -98,7 +98,7 @@ export function ProfilesScreen() {
         >
           <h2 className="text-xl">J’ai déjà un profil sur un autre appareil</h2>
           <p className="text-ink-soft">
-            Recopie le code de profil affiché dans « Ma progression » sur l’autre appareil.
+            Sur l’autre appareil, ouvre « Ma progression » : scanne le QR code avec cet appareil, ou recopie le code ici.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <input

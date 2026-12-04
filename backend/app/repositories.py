@@ -29,6 +29,13 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(normalized.encode()).hexdigest()
 
 
+def merge_explored(a: str, b: str) -> str:
+    """Carte explorée : une suite de chiffres hexadécimaux, 1 bit par case ; on garde l'union des deux."""
+    n = max(len(a), len(b))
+    a, b = a.ljust(n, "0"), b.ljust(n, "0")
+    return "".join(f"{int(x, 16) | int(y, 16):x}" for x, y in zip(a, b))
+
+
 class ValidationError(ValueError):
     pass
 
@@ -226,19 +233,26 @@ class Repository:
     # ----------------------------------------------------------- archipel
     def get_world(self, pid: int) -> dict[str, Any] | None:
         """Où en est le bateau du profil : position, île où il est amarré, îles déjà visitées."""
-        row = self.db.one("SELECT x, y, dock, visited, updated_at FROM world_state WHERE profile_id = ?", (pid,))
+        row = self.db.one("SELECT x, y, dock, visited, explored, updated_at FROM world_state WHERE profile_id = ?", (pid,))
         if not row:
             return None
         return {"x": row["x"], "y": row["y"], "dock": row["dock"],
-                "visited": [k for k in row["visited"].split(",") if k], "updatedAt": row["updated_at"]}
+                "visited": [k for k in row["visited"].split(",") if k], "explored": row["explored"],
+                "updatedAt": row["updated_at"]}
 
-    def save_world(self, pid: int, x: int, y: int, dock: str | None, visited: list[str]) -> dict[str, Any]:
+    def save_world(self, pid: int, x: int, y: int, dock: str | None, visited: list[str], explored: str) -> dict[str, Any]:
+        """La position est celle du dernier appareil ; les îles visitées et la carte explorée s'additionnent
+        (un appareil qui n'a pas encore vu ce qu'un autre a exploré n'efface rien)."""
+        before = self.get_world(pid)
+        if before:
+            visited = list(dict.fromkeys(before["visited"] + visited))
+            explored = merge_explored(before["explored"], explored)
         self.db.execute(
-            """INSERT INTO world_state (profile_id, x, y, dock, visited, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+            """INSERT INTO world_state (profile_id, x, y, dock, visited, explored, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(profile_id) DO UPDATE SET
-                 x = excluded.x, y = excluded.y, dock = excluded.dock,
-                 visited = excluded.visited, updated_at = excluded.updated_at""",
-            (pid, x, y, dock, ",".join(visited), now_iso()))
+                 x = excluded.x, y = excluded.y, dock = excluded.dock, visited = excluded.visited,
+                 explored = excluded.explored, updated_at = excluded.updated_at""",
+            (pid, x, y, dock, ",".join(visited), explored, now_iso()))
         return self.get_world(pid)  # type: ignore[return-value]
 
     # ------------------------------------------------------------- historique
