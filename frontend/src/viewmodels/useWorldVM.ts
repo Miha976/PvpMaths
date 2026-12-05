@@ -67,6 +67,9 @@ function push(profileId: number, sea: SavedSea): Promise<void> {
  *
  * `dockParam` : île où revenir après une mission (`/monde?ile=pecheur`).
  */
+/** Une traversée d'au moins 8 cm de carte (800 px) mérite un carnet de bord (même seuil que le serveur). */
+const LOGBOOK_MIN_CM = 8;
+
 export function useWorldVM(dockParam: string | null) {
   const { profileId, profile } = useApp();
   const bridge = useMemo(() => new WorldBridge(), []);
@@ -136,6 +139,10 @@ export function useWorldVM(dockParam: string | null) {
     void storage.set(seaKey(profileId), JSON.stringify(sea)).then(() => push(profileId, sea));
   }, [profileId]);
 
+  /** Dernière île où le bateau était amarré : après une longue traversée, on propose le carnet de bord. */
+  const lastDock = useRef<string | null>(null);
+  const [logbook, setLogbook] = useState<{ from: string; to: string; cm: number } | null>(null);
+
   const discoveredRef = useRef(discovered);
   discoveredRef.current = discovered;
 
@@ -147,6 +154,10 @@ export function useWorldVM(dockParam: string | null) {
         const m = metiers?.find((x) => x.key === key);
         if (m) save(m.ile, key);
         sfx.play('dock');
+        const from = metiers?.find((x) => x.key === lastDock.current);
+        const cm = from && m && from.key !== key ? Math.round(Math.hypot(from.ile.x - m.ile.x, from.ile.y - m.ile.y) / 100) : 0;
+        setLogbook(from && cm >= LOGBOOK_MIN_CM ? { from: from.key, to: key, cm } : null);
+        lastDock.current = key;
       }),
       bridge.on('explored', ({ cells, islands }) => {
         explored.current = cells;
@@ -158,7 +169,10 @@ export function useWorldVM(dockParam: string | null) {
         sfx.play('discover');
         showToast(`Terre en vue : ${m.ile.nom} ${m.ile.unlocked ? m.icone : `(${m.ile.etoiles} ⭐ pour y accoster)`}`);
       }),
-      bridge.on('undock', () => setDocked(null)),
+      bridge.on('undock', () => {
+        setDocked(null);
+        setLogbook(null);
+      }),
       bridge.on('wreck', ({ id }) => {
         setNearWreck(id);
         sfx.play('wreck');
@@ -197,6 +211,10 @@ export function useWorldVM(dockParam: string | null) {
     });
   }, [init, islands, saved, dockParam, wrecks, profile]);
 
+  useEffect(() => {
+    if (init && lastDock.current === null) lastDock.current = init.dockedAt;
+  }, [init]);
+
   const setInset = useCallback((right: number, bottom: number) => bridge.emit('inset', { right, bottom }), [bridge]);
 
   const dockedMetier = metiers?.find((m) => m.key === docked) ?? null;
@@ -205,6 +223,9 @@ export function useWorldVM(dockParam: string | null) {
     bridge, init, error, reload: load, metiers, islands, totalStars, toast,
     /** Épave près du bateau (null : aucune) et nombre d'épaves sur la carte. */
     nearWreck, wreckCount: wrecks?.length ?? 0,
+    /** Traversée qui vient de finir (assez longue) : son carnet de bord à remplir. */
+    logbook,
+    closeLogbook: () => setLogbook(null),
     closeWreck: () => setNearWreck(null),
     /** Une île encore dans le brouillard garde son nom secret dans la liste. */
     isDiscovered: (key: string) => discovered === null || discovered.has(key),

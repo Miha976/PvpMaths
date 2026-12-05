@@ -271,6 +271,13 @@ class Repository:
         self.db.execute("UPDATE profiles SET boat = ? WHERE id = ?", (json.dumps(look), pid))
         return self.get_boat(pid)
 
+    def logbooks_today(self, pid: int) -> int:
+        """Carnets de bord remplis depuis 24 h (seuls les premiers rapportent de l'or)."""
+        since = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%S")
+        row = self.db.one("SELECT COUNT(*) AS n FROM activity WHERE profile_id = ? AND mode = 'carnet' AND created_at >= ?",
+                          (pid, since))
+        return int(row["n"]) if row else 0
+
     def add_gold(self, pid: int, gold: int) -> None:
         self.db.execute("UPDATE profiles SET gold = gold + ? WHERE id = ?", (gold, pid))
 

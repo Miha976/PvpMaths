@@ -135,7 +135,7 @@ export interface Question {
   ask?: string | null;
 }
 
-export type PracticeMode = 'training' | 'chrono' | 'review' | 'daily' | 'epave';
+export type PracticeMode = 'training' | 'chrono' | 'review' | 'daily' | 'epave' | 'carnet';
 
 /** Défi du jour : fait aujourd'hui ?, série en cours, meilleure série, et les 7 derniers jours (le dernier = aujourd'hui). */
 export interface DailyStatus {
@@ -210,6 +210,8 @@ export interface SessionSummary extends SessionStats {
   daily?: DailyStatus & { bonus: number; gold: number };
   /** Épave : renflouée ? et les pièces d'or gagnées. */
   epave?: { raised: boolean; gold: number };
+  /** Carnet de bord : la distance réelle de la traversée et l'or gagné (`paid` : encore récompensé aujourd'hui). */
+  carnet?: { km: number; gold: number; paid: boolean };
   // mode mission
   etape?: string;
   arrived?: boolean;

@@ -22,6 +22,7 @@ const TITLES: Record<PracticeMode, string> = {
   review: 'Cahier d’erreurs',
   daily: 'Défi du jour',
   epave: 'Une épave',
+  carnet: 'Carnet de bord',
 };
 
 export function PracticeScreen() {
@@ -33,6 +34,7 @@ export function PracticeScreen() {
     <Screen wide>
       <TopBar
         title={skillLabel ?? TITLES[vm.mode]}
+        back={vm.mode === 'carnet' ? `/monde?ile=${skill?.split(':')[1] ?? ''}` : vm.mode === 'epave' ? '/monde' : '/'}
         onBack={() => void vm.quit()}
         right={<ProgressInfo vm={vm} />}
       />
@@ -160,6 +162,31 @@ function DailyReward({ daily }: { daily: NonNullable<SessionSummary['daily']> })
   );
 }
 
+/** Fin du carnet de bord : la traversée racontée en km, et les pièces d'or. */
+function LogbookSummary({ carnet, correct, answered, xp }: {
+  carnet: NonNullable<SessionSummary['carnet']>; correct: number; answered: number; xp: number;
+}) {
+  const to = useParams<{ skill?: string }>().skill?.split(':')[1] ?? '';
+  useEffect(() => {
+    if (carnet.gold) sfx.play('treasure');
+  }, [carnet.gold]);
+  return (
+    <section className="sheet pop-in mx-auto mt-8 flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
+      <span className="text-6xl" aria-hidden>📓</span>
+      <h2 className="text-3xl">Carnet de bord rempli{'\u00a0'}!</h2>
+      <p className="text-lg">
+        Traversée de <strong>{carnet.km}&nbsp;km</strong>. {correct} bonne{correct > 1 ? 's' : ''} réponse{correct > 1 ? 's' : ''} sur {answered}.
+      </p>
+      <p className="flex flex-wrap justify-center gap-3">
+        {carnet.paid && <span className="tag bg-marker text-base">🪙 +{carnet.gold} pièce{carnet.gold > 1 ? 's' : ''} d’or</span>}
+        <span className="tag text-base">+{xp} XP</span>
+      </p>
+      {!carnet.paid && <p className="text-ink-soft">Tu as déjà rempli tes carnets payés aujourd’hui : celui-ci, c’est pour l’honneur.</p>}
+      <Link to={`/monde?ile=${to}`} className="btn btn-primary w-full">⛵ Reprendre la mer</Link>
+    </section>
+  );
+}
+
 /** Fin d'une épave : renflouée (trésor) ou pas encore. */
 function WreckSummary({ raised, gold, xp }: { raised: boolean; gold: number; xp: number }) {
   useEffect(() => {
@@ -188,6 +215,7 @@ function WreckSummary({ raised, gold, xp }: { raised: boolean; gold: number; xp:
 function Summary({ vm }: { vm: PracticeVM }) {
   const s = vm.summary ?? { ...vm.stats, mode: vm.mode, newRecord: false };
   if (s.epave) return <WreckSummary raised={s.epave.raised} gold={s.epave.gold} xp={s.xp} />;
+  if (s.carnet) return <LogbookSummary carnet={s.carnet} correct={s.correct} answered={s.answered} xp={s.xp} />;
   const ratio = s.answered ? s.correct / s.answered : 0;
   const message =
     vm.mode === 'chrono'

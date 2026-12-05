@@ -28,6 +28,7 @@ PvpMaths garde le côté ludique du quiz, avec quatre différences :
 | **Défi du jour** : 5 questions variées une fois par jour (calcul mental, notion fragile, situation de la vie, une erreur du cahier, une autre forme de question), série de jours 🔥, bonus d'XP qui grandit avec la série, badges à 3, 7 et 30 jours | L'habitude de quelques minutes par jour compte plus que de longues séances. |
 | **Épaves** : chaque erreur à revoir (les 12 plus anciennes) coule dans l'archipel, à une place fixe dans les eaux déjà explorées. On y navigue, on répond juste : l'erreur est corrigée et l'épave livre son trésor (pièces d'or et XP) | La révision devient une chasse au trésor au lieu d'un menu à part. |
 | **Chantier naval** : les pièces d'or (épaves, défi du jour : 5 + 1 par jour de série, 2 par nouvelle étoile de mission) achètent la coque, la voile et le pavillon du bateau, visibles sur la carte et en course | Une récompense à soi, qui ne fait jamais baisser le niveau (l'XP reste à part). |
+| **Carnet de bord** : après une longue traversée d'une île à l'autre, trois questions sur ce voyage-là : la distance réelle avec l'échelle de la carte, la durée à vitesse constante, l'eau ou les vivres de l'équipage (1 🪙 par bonne réponse, 3 carnets payés par jour) | Les maths servent à naviguer : l'échelle et la proportionnalité prennent un sens concret. |
 | **Cahier d'erreurs** : chaque question ratée (entraînement, chrono ou duel) est reposée plus tard jusqu'à être réussie | Les points faibles reviennent jusqu'à être acquis. |
 
 ### Notions (programme de CM2)

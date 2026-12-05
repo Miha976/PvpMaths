@@ -20,6 +20,7 @@ from .pedagogy.forms import vary
 from .pedagogy.guide import guide_steps
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
+from .pedagogy.logbook import LOGBOOK_GOLD, LOGBOOKS_PER_DAY, logbook
 from .pedagogy.shipyard import GOLD_PER_STAR, daily_gold
 from .pedagogy.wrecks import WRECK_GOLD, WRECK_XP
 from .repositories import Repository, local_day
@@ -27,7 +28,7 @@ from .repositories import Repository, local_day
 TRAINING_LENGTH = 10
 CHRONO_DURATION_MS = 60_000
 SESSION_TTL_S = 2 * 3600
-MODES = ("training", "chrono", "review", "mission", "daily", "epave")
+MODES = ("training", "chrono", "review", "mission", "daily", "epave", "carnet")
 # défi du jour : 5 questions variées, une fois par jour
 DAILY_LENGTH = 5
 DAILY_PLAN = ("mental", "fragile", "situation", "erreur", "forme")
@@ -72,6 +73,11 @@ class Session:
     # épave : la question du cahier d'erreurs qu'elle contient, et si on l'a renflouée
     wreck: Question | None = None
     wreck_raised: bool = False
+    # carnet de bord : les questions de la traversée, sa distance réelle, l'or gagné (seulement s'il est payé aujourd'hui)
+    logbook: list[Question] = field(default_factory=list)
+    logbook_km: int = 0
+    logbook_paid: bool = False
+    gold: int = 0
 
 
 class SessionService:
@@ -137,6 +143,12 @@ class SessionService:
             if wreck is None:
                 raise SessionError("Cette épave a déjà été renflouée.", 404)
             skill = "epave"
+        elif mode == "carnet":
+            a, _, b = (skill or "").partition(":")
+            level = self.repo.get_skill_state(profile_id, "proportion").level
+            book = logbook(a, b, self.rng, level)
+            if book is None:
+                raise SessionError("Pas de carnet de bord pour ce trajet.", 404)
         elif mode == "daily":
             skill = "daily"
             day = local_day(day)
@@ -150,6 +162,9 @@ class SessionService:
         s = Session(uuid.uuid4().hex, profile_id, mode, skill, day=day if mode == "daily" else None)
         if mode == "epave":
             s.wreck, s.mistake_id = wreck, wreck_id
+        if mode == "carnet":
+            s.logbook, s.logbook_km = book
+            s.logbook_paid = self.repo.logbooks_today(profile_id) < LOGBOOKS_PER_DAY
         info: dict[str, Any] = {}
         if found:
             metier, mission, et = found
@@ -165,7 +180,7 @@ class SessionService:
         return {
             "sessionId": s.id, "mode": mode, "skill": skill,
             "total": TRAINING_LENGTH if mode == "training" else DAILY_LENGTH if mode == "daily" else 1 if mode == "epave"
-            else (s.race.length if s.race else None),
+            else len(s.logbook) if mode == "carnet" else (s.race.length if s.race else None),
             "durationMs": CHRONO_DURATION_MS if mode == "chrono" else None,
             **info,
         }
@@ -246,6 +261,10 @@ class SessionService:
             if s.answered >= 1:
                 return {"done": True, "summary": self.finish(sid)}
             s.question = s.wreck
+        elif s.mode == "carnet":
+            if s.answered >= len(s.logbook):
+                return {"done": True, "summary": self.finish(sid)}
+            s.question = s.logbook[s.answered]
         elif s.mode == "daily":
             if s.answered >= DAILY_LENGTH:
                 return {"done": True, "summary": self.finish(sid)}
@@ -300,7 +319,10 @@ class SessionService:
 
         if s.mode == "daily" and correct and s.mistake_id is not None:
             self.repo.resolve_mistake(s.mistake_id)  # une erreur du cahier corrigée pendant le défi
-        if s.mode in ("training", "mission", "daily"):
+        if s.mode == "carnet" and correct and s.logbook_paid:
+            self.repo.add_gold(s.profile_id, LOGBOOK_GOLD)
+            s.gold += LOGBOOK_GOLD
+        if s.mode in ("training", "mission", "daily", "carnet"):
             # en mission aussi, chaque réponse fait progresser la notion et alimente le cahier d'erreurs
             state = self.repo.get_skill_state(s.profile_id, q.skill)
             t = apply_answer(state, correct)
@@ -354,6 +376,8 @@ class SessionService:
         self.repo.update_best_streak(s.profile_id, s.best_streak)
         self.repo.add_activity(s.profile_id, s.mode, s.etape or s.skill, s.answered, s.correct, s.correct)
         s.summary = {**self._stats(s), "mode": s.mode, "newRecord": new_record}
+        if s.mode == "carnet":
+            s.summary["carnet"] = {"km": s.logbook_km, "gold": s.gold, "paid": s.logbook_paid}
         if s.mode == "epave":
             s.summary["epave"] = {"raised": s.wreck_raised, "gold": WRECK_GOLD if s.wreck_raised else 0}
         if s.mode == "daily" and s.day and s.answered >= DAILY_LENGTH and self.repo.save_daily(s.profile_id, s.day, s.correct, s.answered):

@@ -85,6 +85,14 @@ export function WorldScreen() {
         <IslandList vm={vm} onPick={(key) => { setListOpen(false); vm.sailTo(key); }} />
       )}
 
+      {vm.logbook && !vm.toast && (
+        <LogbookOffer
+          cm={vm.logbook.cm}
+          onOpen={() => navigate(`/practice/carnet/${vm.logbook!.from}:${vm.logbook!.to}`)}
+          onClose={vm.closeLogbook}
+        />
+      )}
+
       {vm.toast && (
         <p className="sheet pop-in absolute inset-x-4 top-28 mx-auto sm:top-20 max-w-md bg-marker-soft px-4 py-3 text-center font-bold" role="status">
           {vm.toast}
@@ -167,6 +175,25 @@ function IslandList({ vm, onPick }: { vm: WorldVM; onPick: (key: string) => void
       </ul>
       <Link to="/metiers" className="mt-1 block px-3 py-2 text-sm font-bold text-pen-dark underline">Toutes les missions en liste</Link>
     </nav>
+  );
+}
+
+/** Fin d'une longue traversée : le carnet de bord (échelle de la carte, durée, vivres) rapporte quelques pièces d'or. */
+function LogbookOffer({ cm, onOpen, onClose }: { cm: number; onOpen: () => void; onClose: () => void }) {
+  return (
+    <section className="sheet pop-in absolute inset-x-3 top-28 z-10 mx-auto flex max-w-md flex-col gap-2 bg-marker-soft p-3 sm:top-20" aria-label="Carnet de bord">
+      <div className="flex items-start gap-3">
+        <span className="text-3xl" aria-hidden>📓</span>
+        <p className="min-w-0 flex-1 text-sm leading-snug">
+          <strong className="block text-base">Belle traversée : {cm}{'\u00a0'}cm sur la carte{'\u00a0'}!</strong>
+          Remplis ton carnet de bord (jusqu’à 3{'\u00a0'}🪙).
+        </p>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" className="btn btn-primary h-11 min-h-0 flex-1" onClick={onOpen}>📓 Remplir</button>
+        <button type="button" className="btn btn-paper h-11 min-h-0 px-4" onClick={onClose}>Plus tard</button>
+      </div>
+    </section>
   );
 }
 

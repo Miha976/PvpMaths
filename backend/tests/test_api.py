@@ -292,3 +292,37 @@ def test_shipyard_buy_and_dress_the_boat(app, client, make_profile, public):
     if public:
         assert client.put(f"/api/profiles/{p['id']}/bateau", json={}, headers=auth(other)).status_code in (401, 403)
 
+
+
+def test_logbook_after_a_long_crossing(app, client, make_profile):
+    import random
+    from app.pedagogy.campaigns import METIERS
+    from app.pedagogy.logbook import LOGBOOK_GOLD, LOGBOOKS_PER_DAY, crossing, logbook
+    from app.pedagogy.generators import check_answer
+    keys = list(METIERS)
+    a, b = next((x, y) for x in keys for y in keys if crossing(x, y))
+    assert crossing(a, a) is None and crossing(a, "nulle-part") is None
+    # chaque carnet se tient : la bonne réponse passe, les pièges sont faux
+    for seed in range(200):
+        for x, y in [(a, b), (b, a)]:
+            qs, km = logbook(x, y, random.Random(seed), seed % 5)
+            assert len(qs) == 3 and km > 0 and str(km) in qs[0].explanation[-1]
+            for q in qs:
+                assert check_answer(q, q.expected_label()) and q.answer == int(q.answer) > 0
+                assert all(t[0] != q.answer for t in q.traps)
+
+    p = make_profile("Lina")
+    gold = lambda: client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json["gold"]
+    assert client.post("/api/sessions", json={"profileId": p["id"], "mode": "carnet", "skill": f"{a}:{a}"}, headers=auth(p)).status_code == 404
+    for n in range(LOGBOOKS_PER_DAY + 1):
+        start = client.post("/api/sessions", json={"profileId": p["id"], "mode": "carnet", "skill": f"{a}:{b}"}, headers=auth(p))
+        assert start.status_code == 201 and start.json["total"] == 3
+        sid = start.json["sessionId"]
+        for i in range(3):
+            q = client.post(f"/api/sessions/{sid}/next").json["question"]
+            given = _answer_from_server(app, sid) if i < 2 else "-1"
+            client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": given})
+        end = client.post(f"/api/sessions/{sid}/next").json["summary"]["carnet"]
+        paid = n < LOGBOOKS_PER_DAY
+        assert end["paid"] == paid and end["gold"] == (2 * LOGBOOK_GOLD if paid else 0) and end["km"] > 0
+    assert gold() == LOGBOOKS_PER_DAY * 2 * LOGBOOK_GOLD
