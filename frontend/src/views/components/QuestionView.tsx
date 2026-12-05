@@ -65,9 +65,13 @@ export function QuestionView({ question, size = 'normal' }: { question: Question
   const isWordy = /[a-zà-ÿ]{3,}/i.test(question.prompt);
   const theme = question.theme ? THEMES[question.theme] : null;
   // compact : téléphone, pour laisser la place au pavé ; muted : rappel discret pendant la correction
+  // un long problème en compact : un cran plus petit, pour tenir au-dessus du pavé sans défiler
+  const long = (question.prompt.length + (question.ask?.length ?? 0)) > 110;
   const wordy = {
     normal: 'text-xl font-bold text-ink sm:text-2xl',
-    compact: 'text-lg font-bold text-ink sm:text-xl',
+    compact: long
+      ? 'text-base font-bold text-ink sm:[@media(min-height:760px)]:text-lg'
+      : 'text-lg font-bold text-ink sm:[@media(min-height:760px)]:text-xl',
     muted: 'text-base text-ink-soft',
   }[size];
   return (
@@ -83,13 +87,13 @@ export function QuestionView({ question, size = 'normal' }: { question: Question
           {size !== 'muted' && <ReadAloud text={question.ask ? `${question.prompt} ${question.ask}` : question.prompt} />}
         </p>
       ) : (
-        <p className="font-display text-4xl font-extrabold tabular-nums sm:text-5xl">
+        <p className={`font-display font-extrabold tabular-nums ${question.visual?.kind === 'posed' && size !== 'normal' ? 'whitespace-nowrap text-xl sm:text-3xl' : size === 'normal' ? 'text-4xl sm:text-5xl' : 'text-4xl sm:[@media(min-height:760px)]:text-5xl'}`}>
           <span className="marker">{question.prompt}</span>
           <span className="text-ink-faint"> = ?</span>
         </p>
       )}
       {question.ask && (
-        <p className={`max-w-[34ch] font-display font-extrabold text-pen-dark ${size === 'muted' ? 'text-base' : 'text-lg sm:text-xl'}`}>
+        <p className={`max-w-[34ch] font-display font-extrabold text-pen-dark ${size === 'muted' ? 'text-base' : size === 'compact' ? 'text-base sm:[@media(min-height:760px)]:text-lg' : 'text-lg sm:text-xl'}`}>
           {question.ask}
         </p>
       )}

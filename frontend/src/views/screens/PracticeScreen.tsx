@@ -14,11 +14,11 @@ import { QuestionView } from '../components/QuestionView';
 import { ErrorNote } from '../components/Screen';
 import { SeaLayout } from '../components/SeaLayout';
 import { SeaRace } from '../components/SeaRace';
-import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
+import { ROOMY, useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { usePracticeSea } from '../../viewmodels/usePracticeSea';
 import { TimeBar } from '../components/TimeBar';
 import { TopBar } from '../components/TopBar';
-import { HintLabel, Hints } from '../components/Hints';
+import { HintKey, HintLabel, Hints } from '../components/Hints';
 import { NumberLine } from '../components/NumberLine';
 
 const TITLES: Record<PracticeMode, string> = {
@@ -35,6 +35,7 @@ export function PracticeScreen() {
   const vm = usePracticeVM(mode as PracticeMode, skill);
   const sea = usePracticeSea(vm, skill);
   const wide = useMediaQuery(WIDE);
+  const roomy = useMediaQuery(ROOMY);
   const skillLabel = skill === REAL_LIFE ? REAL_LIFE_LABEL : skill && skill !== 'auto' ? SKILL_LABELS[skill as SkillKey]?.label : null;
   const answering = (vm.phase === 'question' || vm.phase === 'feedback') && !!vm.question;
   const chrono = vm.mode === 'chrono' && !!vm.durationMs;
@@ -74,7 +75,7 @@ export function PracticeScreen() {
   } else if (vm.phase === 'done') {
     panel = <Summary vm={vm} />;
   } else if (answering) {
-    [panel, deck] = boardParts(vm, wide);
+    [panel, deck] = boardParts(vm, roomy);
   }
 
   return (
@@ -117,7 +118,7 @@ function ProgressInfo({ vm }: { vm: PracticeVM }) {
 }
 
 /** La question (une page qui flotte) et le pont (pavé, choix, bouton suivant). */
-function boardParts(vm: PracticeVM, wide: boolean): [ReactNode, ReactNode] {
+function boardParts(vm: PracticeVM, roomy: boolean): [ReactNode, ReactNode] {
   const q = vm.question!;
   const r = vm.result;
   const answering = vm.phase === 'question';
@@ -125,8 +126,8 @@ function boardParts(vm: PracticeVM, wide: boolean): [ReactNode, ReactNode] {
 
   const panel = (
     <>
-      <section key={q.id} className="page-card float-in flex flex-col gap-4 p-4 sm:gap-5 sm:p-6" aria-live="polite">
-        <QuestionView question={q} size={answering ? (wide ? 'normal' : 'compact') : 'muted'} />
+      <section key={q.id} className="page-card float-in flex flex-col gap-3 p-3 sm:gap-5 sm:p-6 [@media(max-height:760px)]:gap-3 [@media(max-height:760px)]:p-4" aria-live="polite">
+        <QuestionView question={q} size={answering ? (roomy ? 'normal' : 'compact') : 'muted'} />
         {q.visual?.kind === 'droite' ? (
           <NumberLine key={q.id} visual={q.visual} onSubmit={(v) => void vm.submit(v)} disabled={!answering} answer={r?.value} />
         ) : !q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
@@ -166,8 +167,13 @@ function boardParts(vm: PracticeVM, wide: boolean): [ReactNode, ReactNode] {
   const deck = answering ? (
     <div className="flex flex-col gap-2">
       {q.choices && <ChoicePad choices={q.choices} onPick={vm.pick} disabled={false} picked={vm.picked} correct={vm.correctIndex} />}
-      {!q.choices && q.visual?.kind !== 'droite' && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} compact={!wide} />}
-      {vm.canShowHint && (
+      {!q.choices && q.visual?.kind !== 'droite' && (
+        <Keypad
+          onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} compact
+          side={vm.canShowHint && <HintKey question={q} shown={vm.hintsShown} onClick={vm.showHint} />}
+        />
+      )}
+      {vm.canShowHint && (q.choices || q.visual?.kind === 'droite') && (
         <button type="button" className="btn btn-ghost min-h-0 self-center py-1 text-base text-white" onClick={vm.showHint}>
           <HintLabel question={q} shown={vm.hintsShown} />
         </button>

@@ -15,7 +15,7 @@ import { TopBar } from '../components/TopBar';
 import { useHideTabBar } from '../components/TabBar';
 import { DuelSea } from '../components/DuelSea';
 import { SeaLayout } from '../components/SeaLayout';
-import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
+import { ROOMY, useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 
 export function DuelScreen() {
   const { code = '' } = useParams<{ code?: string }>();
@@ -59,6 +59,7 @@ export function DuelScreen() {
 /** Le duel en régate : un bateau par joueur, une bouée par bonne réponse. */
 function DuelAtSea({ vm, header, errorNote }: { vm: DuelVM; header: ReactNode; errorNote: ReactNode }) {
   const wide = useMediaQuery(WIDE);
+  const roomy = useMediaQuery(ROOMY);
   const room = vm.room!;
   const status = room.status;
   const players = room.players;
@@ -77,7 +78,7 @@ function DuelAtSea({ vm, header, errorNote }: { vm: DuelVM; header: ReactNode; e
   } else if (status === 'finished') {
     panel = <Podium vm={vm} />;
   } else if (vm.round) {
-    [panel, deck] = roundParts(vm, wide);
+    [panel, deck] = roundParts(vm, roomy);
   }
 
   return (
@@ -286,7 +287,7 @@ function Countdown({ seconds }: { seconds: number }) {
 }
 
 // ------------------------------------------------------------------- manche
-function roundParts(vm: DuelVM, wide: boolean): [ReactNode, ReactNode] {
+function roundParts(vm: DuelVM, roomy: boolean): [ReactNode, ReactNode] {
   const round = vm.round!;
   const room = vm.room!;
   const reveal = vm.reveal;
@@ -302,7 +303,7 @@ function roundParts(vm: DuelVM, wide: boolean): [ReactNode, ReactNode] {
           {!reveal && <span className="tabular-nums">{Math.ceil(vm.roundRemaining / 1000)} s</span>}
         </div>
         {!reveal && <TimeBar remaining={vm.roundRemaining} total={round.durationMs} />}
-        <QuestionView question={round.question} size={reveal ? 'muted' : 'normal'} />
+        <QuestionView question={round.question} size={reveal ? 'muted' : roomy ? 'normal' : 'compact'} />
         {!round.question.choices && <AnswerDisplay value={shownValue} unit={round.question.unit} state={state} />}
         {!reveal && vm.myAnswer !== null && (
           <p className="text-center font-bold text-pen-dark">Réponse envoyée, on attend les autres…</p>
@@ -336,7 +337,7 @@ function roundParts(vm: DuelVM, wide: boolean): [ReactNode, ReactNode] {
     round.question.choices ? (
       <ChoicePad choices={round.question.choices} onPick={(i) => void vm.answer(String(i))} disabled={false} picked={null} correct={null} />
     ) : (
-      <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} compact={!wide} />
+      <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} compact />
     )
   ) : null;
   return [panel, deck];

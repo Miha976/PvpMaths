@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
+import { ROOMY, useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { useMissionVM, type MissionVM } from '../../viewmodels/useMissionVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
@@ -15,7 +15,7 @@ import type { WorldIsland } from '../../game/world';
 import { Stars } from '../components/Stars';
 import { SoundToggle } from '../components/SoundToggle';
 import { TopBar } from '../components/TopBar';
-import { HintLabel, Hints } from '../components/Hints';
+import { HintKey, HintLabel, Hints } from '../components/Hints';
 import { NumberLine } from '../components/NumberLine';
 
 const BOAT_LABELS = { barque: '🛶 Barque', voilier: '⛵ Voilier', 'hors-bord': '🚤 Hors-bord' } as const;
@@ -33,12 +33,14 @@ export function MissionScreen() {
   const { metier = '', mission = '', etape = '' } = useParams();
   const vm = useMissionVM(`${metier}/${mission}/${etape}`);
   const wide = useMediaQuery(WIDE);
+  const roomy = useMediaQuery(ROOMY);
   const crossing = (vm.phase === 'question' || vm.phase === 'feedback') && !!vm.question;
 
   const header = (
     <>
       <TopBar
-        title={vm.info ? `${vm.info.metierIcone} ${vm.info.etapeTitre}` : 'Mission'}
+        // téléphone, pendant la question : la course remplace le titre (une ligne de moins à l'écran)
+        title={!wide && crossing && vm.phase === 'question' ? <RaceStrip vm={vm} /> : vm.info ? `${vm.info.metierIcone} ${vm.info.etapeTitre}` : 'Mission'}
         back={`/ile/${metier}?etape=${metier}/${mission}/${etape}`}
         onBack={() => void vm.quit()}
         right={
@@ -48,7 +50,6 @@ export function MissionScreen() {
           </div>
         }
       />
-      {!wide && crossing && vm.phase === 'question' && <RaceStrip vm={vm} />}
     </>
   );
   const toast = vm.phase === 'feedback' && vm.announcement && (
@@ -66,7 +67,7 @@ export function MissionScreen() {
   } else if (vm.phase === 'briefing') {
     [panel, deck] = briefing(vm, wide);
   } else if (crossing) {
-    [panel, deck] = crossingParts(vm, wide);
+    [panel, deck] = crossingParts(vm, roomy);
   } else if (vm.phase === 'done') {
     panel = <MissionSummary vm={vm} />;
   }
@@ -110,6 +111,7 @@ function RaceInfo({ vm }: { vm: MissionVM }) {
       <span className="tabular-nums" aria-label={`Bouée ${Math.min(r.position + 1, r.length)} sur ${r.length}`}>
         🛟 {Math.min(r.position + 1, r.length)} / {r.length}
       </span>
+      <GapMeter vm={vm} />
     </span>
   );
 }
@@ -129,10 +131,10 @@ function GapMeter({ vm }: { vm: MissionVM }) {
   const r = vm.race!;
   const rival = vm.info!.poursuivant;
   return (
-    <p className="flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-ink-soft">
+    <span className="flex items-center gap-2 text-sm font-bold text-ink-soft">
       {r.phase === 'relance' ? (
         <span className="text-redpen">
-          {rival.icone} {rival.nom} te rattrape : encore {r.relanceLeft} question{r.relanceLeft > 1 ? 's' : ''} pour repartir
+          {rival.icone} Relance : encore {r.relanceLeft}
         </span>
       ) : (
         <>
@@ -140,7 +142,7 @@ function GapMeter({ vm }: { vm: MissionVM }) {
           <GapDots gap={r.gap} max={r.maxGap} />
         </>
       )}
-    </p>
+    </span>
   );
 }
 
@@ -150,7 +152,7 @@ function RaceStrip({ vm }: { vm: MissionVM }) {
   const rival = vm.info!.poursuivant;
   const caught = r.phase === 'relance';
   return (
-    <div className={`race-strip ${caught ? 'is-caught' : ''}`} role="status">
+    <div className={`race-strip gap-2 px-2 py-1 ${caught ? 'is-caught' : ''}`} role="status">
       <span className="text-xl" aria-label={r.boat ? BOAT_LABELS[r.boat] : 'Sur le quai'}>{r.boat ? BOAT_ICONS[r.boat] : '⚓'}</span>
       <span className="track" aria-label={`Bouée ${Math.min(r.position + 1, r.length)} sur ${r.length}`}>
         <span style={{ width: `${(100 * r.position) / r.length}%` }} />
@@ -202,7 +204,7 @@ function briefing(vm: MissionVM, wide: boolean): [ReactNode, ReactNode] {
   return [panel, deck];
 }
 
-function crossingParts(vm: MissionVM, wide: boolean): [ReactNode, ReactNode] {
+function crossingParts(vm: MissionVM, roomy: boolean): [ReactNode, ReactNode] {
   const q = vm.question!;
   const r = vm.result;
   const answering = vm.phase === 'question';
@@ -211,14 +213,13 @@ function crossingParts(vm: MissionVM, wide: boolean): [ReactNode, ReactNode] {
 
   const panel = (
     <>
-      {wide && <div className="page-card px-3 py-2"><GapMeter vm={vm} /></div>}
-      <section key={q.id} className="page-card float-in flex flex-col gap-4 p-4 sm:gap-5 sm:p-6" aria-live="polite">
+      <section key={q.id} className="page-card float-in flex flex-col gap-3 p-3 sm:gap-5 sm:p-6 [@media(max-height:760px)]:gap-3 [@media(max-height:760px)]:p-4" aria-live="polite">
         {vm.relance && answering && (
           <p className="self-center rounded-full bg-redpen-light px-4 py-1 text-sm font-bold text-redpen">
             Question de relance : plus facile !
           </p>
         )}
-        <QuestionView question={q} size={answering ? (wide ? 'normal' : 'compact') : 'muted'} />
+        <QuestionView question={q} size={answering ? (roomy ? 'normal' : 'compact') : 'muted'} />
         {q.visual?.kind === 'droite' ? (
           <NumberLine key={q.id} visual={q.visual} onSubmit={(v) => void vm.submit(v)} disabled={!answering} answer={r?.value} />
         ) : !q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
@@ -235,8 +236,13 @@ function crossingParts(vm: MissionVM, wide: boolean): [ReactNode, ReactNode] {
   const deck = answering ? (
     <div className="flex flex-col gap-2">
       {q.choices && <ChoicePad choices={q.choices} onPick={vm.pick} disabled={false} picked={vm.picked} correct={vm.correctIndex} />}
-      {!q.choices && q.visual?.kind !== 'droite' && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} compact={!wide} />}
-      {vm.canShowHint && (
+      {!q.choices && q.visual?.kind !== 'droite' && (
+        <Keypad
+          onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} compact
+          side={vm.canShowHint && <HintKey question={q} shown={vm.hintsShown} onClick={vm.showHint} />}
+        />
+      )}
+      {vm.canShowHint && (q.choices || q.visual?.kind === 'droite') && (
         <button type="button" className="btn btn-ghost min-h-0 self-center py-1 text-base text-white" onClick={vm.showHint}>
           <HintLabel question={q} shown={vm.hintsShown} />
         </button>

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 /** Grand écran (ordinateur, tablette en paysage) : même seuil que le `lg` de Tailwind. */
 export const WIDE = '(min-width: 1024px)';
+/** Grand écran assez haut pour afficher la question en grand sans faire défiler la colonne. */
+export const ROOMY = '(min-width: 1024px) and (min-height: 880px)';
 
 /**
  * Suit une media query. Sert aux écrans qui ne montrent pas la même chose sur téléphone :

@@ -29,6 +29,17 @@ export function Hints({ question, shown }: { question: Question; shown: number }
 }
 
 /** Texte du bouton de coup de pouce. */
+/** Le bouton d'indice en une touche, à côté de « Valider » (pont du bateau sur la mer). */
+export function HintKey({ question, shown, onClick }: { question: Question; shown: number; onClick: () => void }) {
+  const schema = nextIsSchema(question, shown);
+  const label = schema ? 'Faire un schéma (moins d’XP)' : 'Un indice (moins d’XP)';
+  return (
+    <button type="button" className="key key-extra text-2xl" onClick={onClick} aria-label={label} title={label}>
+      {schema ? '📊' : '💡'}
+    </button>
+  );
+}
+
 export function HintLabel({ question, shown }: { question: Question; shown: number }) {
   return nextIsSchema(question, shown)
     ? <>📊 Faire un schéma ? <span className="font-normal">(moins d’XP)</span></>
