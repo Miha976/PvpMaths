@@ -23,7 +23,7 @@ PvpMaths garde le côté ludique du quiz, avec quatre différences :
 | **Correction pas à pas** après chaque erreur (retenues colonne par colonne, décomposition, étapes du problème) et **indices progressifs** à la demande | L'erreur devient une leçon, comme quand un parent explique au tableau. |
 | **« On le fait ensemble ? »** : après une erreur sur un problème en plusieurs calculs, on le refait étape par étape (chaque ligne de calcul de la correction devient une petite question, deux essais chacune, sans note) | Il refait lui-même le raisonnement au lieu de seulement lire la correction. |
 | **Schéma en barres** (méthode de Singapour) : le dernier coup de pouce, puis complet dans la correction. Il est déduit de la formule de la réponse (parties d'un tout, groupes égaux, fraction d'une quantité) | Voir le problème aide à choisir l'opération. |
-| **Lecture à voix haute** de l'énoncé (bouton 🔈, voix française de l'appareil ; « 2/3 », « × », « m² » sont dits en mots) | Un enfant qui lit lentement fait quand même des maths. |
+| **Lecture à voix haute** de l'énoncé (bouton 🔈 ; « 2/3 », « × », « m² » sont dits en mots). Par défaut, la voix française la plus naturelle de l'appareil ; dans *Moi → Voix de lecture*, on écoute chaque voix et on choisit la sienne et la vitesse (lent, normal, rapide). Une voix en ligne sans réseau laisse la place à la meilleure voix hors ligne. Dans l'application Android, c'est le moteur de synthèse d'Android qui lit (module `@capacitor-community/text-to-speech`) | Un enfant qui lit lentement fait quand même des maths. |
 | **Questions sous d'autres formes** (une sur trois) : « Quel calcul ? », ordre de grandeur, vrai ou faux, corriger le calcul d'un personnage, donnée inutile, placer un nombre sur une droite graduée (`forms.py`, sans rien écrire dans les TOML) | Choisir l'opération, estimer, vérifier et trier les informations font partie du programme autant que calculer. |
 | **Défi du jour** : 5 questions variées une fois par jour (calcul mental, notion fragile, situation de la vie, une erreur du cahier, une autre forme de question), série de jours 🔥, bonus d'XP qui grandit avec la série, badges à 3, 7 et 30 jours | L'habitude de quelques minutes par jour compte plus que de longues séances. |
 | **Épaves** : chaque erreur à revoir (les 12 plus anciennes) coule dans l'archipel, à une place fixe dans les eaux déjà explorées. On y navigue, on répond juste : l'erreur est corrigée et l'épave livre son trésor (pièces d'or et XP) | La révision devient une chasse au trésor au lieu d'un menu à part. |
@@ -192,7 +192,7 @@ ordinateur. Pendant une partie (questions, mission, île, duel lancé), il dispa
 | 🏝️ **Aventure** | La carte de l'archipel, ses îles et missions ; le chantier naval et l'équipage depuis le bandeau |
 | 🎯 **S'entraîner** | Entraînement du jour, défi chrono, mes erreurs (pastille rouge sur l'onglet quand il y en a), toutes les notions |
 | ⚔️ **Duel** | Créer ou rejoindre une partie |
-| 🦊 **Moi** (l'avatar) | Changer de joueur ; ma progression, mon bateau, mon équipage ; pour les grands : espace parents, réglages, installer l'app |
+| 🦊 **Moi** (l'avatar) | Changer de joueur ; ma progression, mon bateau, mon équipage, la voix de lecture ; pour les grands : espace parents, réglages, installer l'app |
 
 Le bouton retour d'une page ouverte depuis plusieurs onglets (chantier, équipage, progression…) ramène là d'où l'on vient.
 

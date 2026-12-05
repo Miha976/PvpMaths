@@ -43,4 +43,10 @@
     <!-- découverte automatique du serveur : réception des annonces UDP broadcast -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- Android 11+ : voir le moteur de synthèse vocale (lecture des énoncés) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 </manifest>

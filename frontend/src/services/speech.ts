@@ -1,5 +1,10 @@
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
+import { storage } from './storage';
+
 /**
- * Lecture de l'énoncé à voix haute (synthèse vocale du navigateur, en français).
+ * Lecture de l'énoncé à voix haute, en français : synthèse vocale du navigateur sur le web,
+ * moteur de synthèse d'Android dans l'application (la WebView n'en a pas).
  * Pour un enfant qui lit lentement : le problème de maths ne doit pas devenir un problème de lecture.
  *
  * Les écritures mathématiques sont mises en mots avant d'être lues (« 2/3 » → « 2 tiers »,
@@ -46,31 +51,211 @@ export function speakable(text: string): string {
     .trim();
 }
 
+const native = Capacitor.isNativePlatform();
+
 export function canSpeak(): boolean {
+  if (native) return true;
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }
 
-function frenchVoice(): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('fr'));
-  return voices.find((v) => v.lang === 'fr-FR' && v.localService) ?? voices.find((v) => v.lang === 'fr-FR') ?? voices[0];
+// ------------------------------------------------------------------ voix disponibles
+export interface Voice {
+  /** Identifiant stable sur l'appareil. */
+  id: string;
+  /** Prénom ou nom court, pour la liste. */
+  label: string;
+  /** Accent, qualité, hors ligne… */
+  detail: string;
+  natural: boolean;
+  offline: boolean;
+  score: number;
+  /** Voix du navigateur, ou rang de la voix pour le moteur Android. */
+  ref: SpeechSynthesisVoice | number;
 }
 
+const ACCENTS: Record<string, string> = { FR: 'France', CA: 'Québec', BE: 'Belgique', CH: 'Suisse', LU: 'Luxembourg' };
+const NATURAL = /natural|neural|premium|enhanced|amélioré|online|google|network/i;
+
+function accent(lang: string): string {
+  const region = lang.replace('_', '-').split('-')[1]?.toUpperCase() ?? 'FR';
+  return ACCENTS[region] ?? region;
+}
+
+/** « Microsoft Denise Online (Natural) - French (France) » → « Denise ». */
+function shortName(name: string): string {
+  const s = name
+    .replace(/\(.*?\)/g, '')
+    .replace(/\s+-\s+.*$/, '')
+    .replace(/\b(Microsoft|Apple|Online|Desktop|Natural|Neural|Premium|Enhanced|français|francais|French|France|Canada|Voice)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s || (/google/i.test(name) ? 'Google' : name);
+}
+
+function score(lang: string, name: string, local: boolean): number {
+  let n = /^fr[-_]fr/i.test(lang) ? 30 : 10;
+  if (/natural|neural/i.test(name)) n += 60;
+  if (/premium|enhanced|amélioré/i.test(name)) n += 50;
+  if (/google|network/i.test(name)) n += 30;
+  if (/online/i.test(name)) n += 20;
+  if (/espeak|compact|eloquence/i.test(name)) n -= 40;
+  if (!local) n += 5;
+  return n;
+}
+
+async function rawVoices(): Promise<Voice[]> {
+  if (native) {
+    const { voices } = await TextToSpeech.getSupportedVoices();
+    let k = 0;
+    return voices
+      .map((v, i) => ({ v, i }))
+      .filter(({ v }) => v.lang.toLowerCase().startsWith('fr'))
+      .map(({ v, i }) => {
+        const online = /network/i.test(v.name) || !v.localService;
+        return {
+          id: `${i}:${v.name}`,
+          label: `Voix ${++k}`,
+          detail: `${accent(v.lang)}${online ? ', en ligne' : ''}`,
+          natural: online,
+          offline: !online,
+          score: score(v.lang, v.name, !online),
+          ref: i,
+        };
+      });
+  }
+  const synth = window.speechSynthesis;
+  let list = synth.getVoices();
+  if (!list.length) {
+    // Chrome charge ses voix après coup
+    list = await new Promise<SpeechSynthesisVoice[]>((resolve) => {
+      const done = () => resolve(synth.getVoices());
+      synth.addEventListener('voiceschanged', done, { once: true });
+      setTimeout(done, 1500);
+    });
+  }
+  return list
+    .filter((v) => v.lang.toLowerCase().startsWith('fr'))
+    .map((v) => {
+      const natural = NATURAL.test(v.name) && !/espeak/i.test(v.name);
+      return {
+        id: v.voiceURI || v.name,
+        label: shortName(v.name),
+        detail: [accent(v.lang), natural ? 'voix naturelle' : '', v.localService ? '' : 'en ligne'].filter(Boolean).join(', '),
+        natural,
+        offline: v.localService,
+        score: score(v.lang, v.name, v.localService),
+        ref: v,
+      };
+    });
+}
+
+let cache: Promise<Voice[]> | null = null;
+
+/** Les voix françaises de l'appareil, les plus naturelles d'abord. */
+export function listVoices(): Promise<Voice[]> {
+  if (!canSpeak()) return Promise.resolve([]);
+  cache ??= rawVoices()
+    .then((v) => v.sort((a, b) => b.score - a.score))
+    .catch(() => []);
+  return cache;
+}
+
+// ------------------------------------------------------------------ réglages (propres à l'appareil)
+export type Pace = 'lent' | 'normal' | 'rapide';
+export const PACES: { key: Pace; label: string; rate: number }[] = [
+  { key: 'lent', label: '🐢 Lent', rate: 0.75 },
+  { key: 'normal', label: 'Normal', rate: 0.9 },
+  { key: 'rapide', label: '🐇 Rapide', rate: 1.05 },
+];
+export interface VoiceSettings {
+  /** null : la meilleure voix de l'appareil. */
+  voice: string | null;
+  pace: Pace;
+}
+
+const KEY = 'voix';
+let settings: VoiceSettings = { voice: null, pace: 'normal' };
+void storage.get(KEY).then((raw) => {
+  try {
+    if (raw) settings = { ...settings, ...(JSON.parse(raw) as Partial<VoiceSettings>) };
+  } catch {
+    /* réglage illisible : on garde les valeurs par défaut */
+  }
+});
+
+export const voiceSettings = {
+  get: (): VoiceSettings => settings,
+  set(next: Partial<VoiceSettings>) {
+    settings = { ...settings, ...next };
+    void storage.set(KEY, JSON.stringify(settings));
+  },
+};
+
+async function pick(id: string | null): Promise<{ chosen?: Voice; fallback?: Voice }> {
+  const voices = await listVoices();
+  const chosen = (id && voices.find((v) => v.id === id)) || voices[0];
+  // si une voix en ligne échoue (pas de réseau), on se rabat sur la meilleure voix hors ligne
+  const fallback = voices.find((v) => v.offline && v !== chosen);
+  return { chosen, fallback };
+}
+
+let ticket = 0;
+
 export const speech = {
-  /** Lit le texte ; `onEnd` est appelé à la fin ou si la lecture est interrompue. */
-  speak(text: string, onEnd?: () => void) {
+  /**
+   * Lit le texte ; `onEnd` est appelé à la fin ou si la lecture est interrompue.
+   * `options` sert à essayer une voix ou une vitesse sans changer le réglage.
+   */
+  speak(text: string, onEnd?: () => void, options: Partial<VoiceSettings> = {}) {
     if (!canSpeak()) return;
+    const mine = ++ticket;
+    const said = speakable(text);
+    const { voice, pace } = { ...settings, ...options };
+    const rate = PACES.find((p) => p.key === pace)?.rate ?? 0.9;
+    const end = () => {
+      if (mine === ticket) onEnd?.();
+    };
+
+    if (native) {
+      void (async () => {
+        await TextToSpeech.stop().catch(() => {});
+        const { chosen, fallback } = await pick(voice);
+        const say = (v?: Voice) => TextToSpeech.speak({ text: said, lang: 'fr-FR', rate, voice: v?.ref as number | undefined, category: 'playback' });
+        try {
+          await say(chosen);
+        } catch {
+          if (mine === ticket && fallback) await say(fallback).catch(() => {});
+        }
+        end();
+      })();
+      return;
+    }
+
     const synth = window.speechSynthesis;
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(speakable(text));
-    u.lang = 'fr-FR';
-    const voice = frenchVoice();
-    if (voice) u.voice = voice;
-    u.rate = 0.9; // un peu plus lent que la normale
-    u.onend = () => onEnd?.();
-    u.onerror = () => onEnd?.();
-    synth.speak(u);
+    void pick(voice).then(({ chosen, fallback }) => {
+      if (mine !== ticket) return;
+      const say = (v: Voice | undefined, retry: boolean) => {
+        const u = new SpeechSynthesisUtterance(said);
+        u.lang = 'fr-FR';
+        if (v) {
+          u.voice = v.ref as SpeechSynthesisVoice;
+          u.lang = u.voice.lang;
+        }
+        u.rate = rate;
+        u.onend = end;
+        u.onerror = (e) => {
+          if (retry && fallback && e.error !== 'interrupted' && e.error !== 'canceled' && mine === ticket) say(fallback, false);
+          else end();
+        };
+        synth.speak(u);
+      };
+      say(chosen, true);
+    });
   },
   stop() {
-    if (canSpeak()) window.speechSynthesis.cancel();
+    ticket++;
+    if (native) void TextToSpeech.stop().catch(() => {});
+    else if (canSpeak()) window.speechSynthesis.cancel();
   },
 };

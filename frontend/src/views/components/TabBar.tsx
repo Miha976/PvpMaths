@@ -15,7 +15,7 @@ const TABS: Tab[] = [
   { to: '/monde', icon: '🏝️', label: 'Aventure', under: ['/monde', '/metiers', '/chantier', '/equipage'] },
   { to: '/entrainement', icon: '🎯', label: 'S’entraîner', under: ['/entrainement'] },
   { to: '/duel', icon: '⚔️', label: 'Duel', under: ['/duel'] },
-  { to: '/moi', icon: '🙂', label: 'Moi', under: ['/moi', '/progress', '/parents', '/settings'] },
+  { to: '/moi', icon: '🙂', label: 'Moi', under: ['/moi', '/progress', '/parents', '/settings', '/voix'] },
 ];
 
 const HideContext = createContext<(hidden: boolean) => void>(() => {});

@@ -16,6 +16,7 @@ import { SettingsScreen } from './views/screens/SettingsScreen';
 import { JoinScreen } from './views/screens/JoinScreen';
 import { TrainingScreen } from './views/screens/TrainingScreen';
 import { MeScreen } from './views/screens/MeScreen';
+import { VoiceScreen } from './views/screens/VoiceScreen';
 import { TabLayout } from './views/components/TabBar';
 
 /** Bandeau discret : reconnexion automatique (Android) ou serveur en ligne qui se réveille. */
@@ -76,6 +77,7 @@ function Router() {
             <Route path="/progress" element={<ProgressScreen />} />
             <Route path="/parents" element={<ParentScreen />} />
             <Route path="/settings" element={<SettingsScreen />} />
+            <Route path="/voix" element={<VoiceScreen />} />
           </Route>
           {/* en partie : plein écran, sans menu */}
           <Route path="/practice/:mode/:skill?" element={<PracticeScreen />} />
