@@ -14,6 +14,9 @@ CREATE TABLE activity (
     score INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')));
 INSERT INTO profiles (pseudo) VALUES ('Anli');
 INSERT INTO activity (profile_id, mode, answered, correct) VALUES (1, 'training', 10, 8);
+-- le grand ménage des profils (une seule fois) est testé à part : ici, il est déjà fait
+CREATE TABLE maintenance (key TEXT PRIMARY KEY, done_at TEXT NOT NULL);
+INSERT INTO maintenance VALUES ('reset-profils-2026-12', '2026-12-05');
 """
 
 

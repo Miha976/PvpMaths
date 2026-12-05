@@ -97,6 +97,10 @@ CREATE TABLE IF NOT EXISTS daily_challenge (
     created_at  TEXT NOT NULL,
     PRIMARY KEY (profile_id, day)
 );
+CREATE TABLE IF NOT EXISTS maintenance (
+    key      TEXT PRIMARY KEY,
+    done_at  TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS answer_log (
     profile_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
     skill       TEXT NOT NULL,
@@ -184,6 +188,10 @@ CREATE TABLE IF NOT EXISTS daily_challenge (
     created_at  TEXT NOT NULL,
     PRIMARY KEY (profile_id, day)
 );
+CREATE TABLE IF NOT EXISTS maintenance (
+    key      TEXT PRIMARY KEY,
+    done_at  TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS answer_log (
     profile_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
     skill       TEXT NOT NULL,
@@ -207,8 +215,24 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
 
 
+# Opérations faites une seule fois par base, au démarrage (la clé est retenue dans la table `maintenance`).
+ONE_TIME: list[tuple[str, list[str]]] = [
+    # repartir proprement avec les nouveautés (pièces d'or, chantier naval, suivi des parents) : tous les profils
+    # sont supprimés ; leurs données (notions, erreurs, missions, carte…) partent avec eux (ON DELETE CASCADE)
+    ("reset-profils-2026-12", ["DELETE FROM profiles"]),
+]
+
+
 class Database(ABC):
     dialect: str
+
+    def run_one_time(self) -> None:
+        for key, statements in ONE_TIME:
+            if self.one("SELECT key FROM maintenance WHERE key = ?", (key,)):
+                continue
+            for sql in statements:
+                self.execute(sql)
+            self.execute("INSERT INTO maintenance (key, done_at) VALUES (?, ?) ON CONFLICT (key) DO NOTHING", (key, now_iso()))
 
     @abstractmethod
     def query(self, sql: str, params: tuple = ()) -> list[dict[str, Any]]: ...
@@ -237,6 +261,7 @@ class SQLiteDatabase(Database):
         conn = self._conn()
         self._migrate_legacy(conn)
         conn.executescript(SQLITE_SCHEMA)
+        self.run_one_time()
 
     def _conn(self) -> sqlite3.Connection:
         conn = getattr(self._local, "conn", None)
@@ -311,6 +336,7 @@ class PostgresDatabase(Database):
         )
         with self.pool.connection() as conn:
             conn.execute(POSTGRES_SCHEMA)
+        self.run_one_time()
 
     @staticmethod
     def _sql(sql: str) -> str:
