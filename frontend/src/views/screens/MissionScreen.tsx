@@ -5,7 +5,7 @@ import { useMissionVM, type MissionVM } from '../../viewmodels/useMissionVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
-import { Keypad } from '../components/Keypad';
+import { extraKey, Keypad } from '../components/Keypad';
 import { SeaRace } from '../components/SeaRace';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
@@ -211,7 +211,7 @@ function Crossing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
         {q.choices && (
           <ChoicePad choices={q.choices} onPick={vm.pick} disabled={!answering} picked={vm.picked} correct={vm.correctIndex} />
         )}
-        {!q.choices && q.visual?.kind !== 'droite' && answering && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />}
+        {!q.choices && q.visual?.kind !== 'droite' && answering && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} />}
         {answering && vm.canShowHint && (
           <button type="button" className="btn btn-ghost min-h-0 self-center py-1 text-base" onClick={vm.showHint}>
             <HintLabel question={q} shown={vm.hintsShown} />

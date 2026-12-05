@@ -85,3 +85,44 @@ def test_every_question_of_the_bank_and_missions_is_safe():
                     if wrong != question.answer:
                         found += diagnose(question, str(wrong)) is not None
     assert found > 0
+
+
+# --- écritures acceptées (read_answer) ---
+from app.pedagogy.generators import check_answer, read_answer  # noqa: E402
+
+
+def _q(prompt, answer, unit=None, skill="problemes"):
+    return Question(skill, 2, prompt, answer, ["…"], unit=unit)
+
+
+def test_fraction_answer_is_accepted_unless_it_copies_the_prompt():
+    q = _q("Une pizza est coupée en 4 parts. Tom en mange 3. Quelle part de la pizza a-t-il mangée ?", 0.75)
+    assert check_answer(q, "3/4") and check_answer(q, "6/8") and check_answer(q, "0,75")
+    assert not check_answer(q, "3/0")
+    echo = _q("Écris 3/4 en nombre décimal.", 0.75, skill="fractions")
+    assert not check_answer(echo, "3/4")
+    assert "énoncé" in diagnose(echo, "3/4")
+    assert check_answer(echo, "0,75")
+
+
+def test_duration_in_hours_for_an_answer_in_minutes():
+    q = _q("La barge part à 8 h 15 et arrive à 9 h 45. Combien de minutes dure la traversée ?", 90, "min")
+    for raw in ("1h30", "1 h 30", "1h30min", "1 H 30"):
+        assert check_answer(q, raw), raw
+    assert read_answer(q, "1h30").note == "1 h 30, c'est bien 90 min."
+    assert not check_answer(q, "1h90")
+    echo = _q("Le film dure 1 h 35 min. Combien de minutes dure-t-il ?", 95, "min")
+    assert not check_answer(echo, "1h35")
+    assert "minutes" in diagnose(echo, "1h35")
+    assert check_answer(_q("Le film dure 2 h. Combien de minutes ?", 120, "min"), "120")
+
+
+def test_unit_typed_with_the_answer():
+    q = _q("Combien pèse le sac ?", 28, "kg")
+    assert check_answer(q, "28 kg") and check_answer(q, "28kg") and check_answer(q, "28 KG")
+    assert not check_answer(q, "28000 g")
+    assert diagnose(q, "28000 g") == "Ta réponse est en g, mais on la demande en kg."
+    assert check_answer(_q("Combien de billes ?", 12, "billes"), "12 billes")
+    assert check_answer(_q("Combien de billes ?", 12, "billes"), "12 bille")
+    assert check_answer(_q("Prix ?", 0.5, "€"), "0,50 €") and check_answer(_q("Prix ?", 0.5, "€"), "0.50")
+    assert check_answer(_q("Combien ?", 12000), "12 000")

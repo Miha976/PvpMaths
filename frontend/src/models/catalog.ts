@@ -43,6 +43,8 @@ export const LEVEL_NAMES = ['', 'Échauffement', 'Facile', 'Moyen', 'Costaud', '
 
 /** Format "humain" à la française pour la saisie : 1250.5 → "1 250,5" */
 export function formatInput(raw: string): string {
+  if (raw.includes('/')) return raw.replace('/', ' / ').trim();
+  if (raw.includes('h')) return raw.replace('h', ' h ').trim();
   const [int, dec] = raw.split(',');
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   return dec !== undefined ? `${grouped},${dec}` : grouped;

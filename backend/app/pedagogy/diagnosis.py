@@ -17,24 +17,15 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .generators import Question, fmt, parse_answer
-
-# familles d'unités : un facteur 10, 100 ou 1 000 vient d'une conversion si l'énoncé parle d'une autre unité de la famille
-UNIT_FAMILIES = [
-    {"mm", "cm", "dm", "m", "dam", "hm", "km"},
-    {"mg", "g", "kg", "t"},
-    {"mL", "cL", "dL", "L", "l"},
-    {"mm²", "cm²", "dm²", "m²", "km²", "ha", "a"},
-]
-
+from .generators import UNIT_FAMILIES, Question, fmt, parse_answer, read_answer
 
 def _other_unit(prompt: str, unit: str | None) -> str | None:
     """Une autre unité de la même famille, écrite après un nombre dans l'énoncé (« 500 g » quand on répond en kg)."""
-    family = next((f for f in UNIT_FAMILIES if unit in f), None)
+    family = next((f for f in UNIT_FAMILIES if (unit or "").lower() in f), None)
     if not family:
         return None
     for m in re.finditer(r"\d\s*([a-zA-Z]+²?)(?![a-zA-Zéè])", prompt):
-        if m.group(1) in family and m.group(1) != unit:
+        if m.group(1).lower() in family and m.group(1) != unit:
             return m.group(1)
     return None
 
@@ -137,7 +128,10 @@ def _number_line(q: Question, value: float, expected: float) -> str:
 
 def diagnose(q: Question, raw: Any) -> str | None:
     """Phrase qui explique l'erreur probable, ou None si on ne la reconnaît pas."""
-    value = parse_answer(raw)
+    reading = read_answer(q, raw)
+    if reading.refusal:
+        return reading.refusal
+    value = reading.value
     if value is None:
         return None
     if q.choices:

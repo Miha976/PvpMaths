@@ -78,6 +78,7 @@
     }
     &:disabled { @apply opacity-40; }
     &.key-enter { @apply bg-pen text-white; }
+    &.key-extra { @apply bg-marker-soft; }
   }
 
   // ------------------------------------------------------------ opération posée

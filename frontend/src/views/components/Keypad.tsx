@@ -1,31 +1,48 @@
-import type { Key } from '../../viewmodels/useAnswerInput';
+import type { Question } from '../../models/types';
+import type { ExtraKey, Key } from '../../viewmodels/useAnswerInput';
 
-const KEYS: Key[] = ['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', 'back'];
+const DIGITS: Key[] = ['7', '8', '9', '4', '5', '6', '1', '2', '3'];
 
 interface Props {
   onKey: (k: Key) => void;
   disabled?: boolean;
   allowComma?: boolean;
+  /** Touche en plus : « / » (fraction) ou « h » (durée). */
+  extra?: ExtraKey | null;
   submitLabel?: string;
 }
 
+/** La touche en plus qui a du sens pour cette question. */
+export function extraKey(q: Question | null): ExtraKey | null {
+  if (!q || q.choices || q.visual?.kind === 'droite') return null;
+  if (q.skill === 'fractions' && !q.unit) return '/'; // une fraction, pas un nombre de cases
+  if (q.unit === 'min') return 'h';
+  return null;
+}
+
+const LABELS: Record<string, string> = { back: 'Effacer', ',': 'Virgule', '/': 'Barre de fraction', h: 'heures' };
+
 /** Pavé numérique géant, pensé pour des doigts d'enfant. */
-export function Keypad({ onKey, disabled, allowComma = true, submitLabel = 'Valider' }: Props) {
+export function Keypad({ onKey, disabled, allowComma = true, extra = null, submitLabel = 'Valider' }: Props) {
+  // dernière rangée : la touche en plus prend la place de la virgule si elle ne sert pas, sinon on l'ajoute
+  const last: Key[] = extra ? (allowComma ? [extra, ',', '0', 'back'] : [extra, '0', 'back']) : [',', '0', 'back'];
+  const key = (k: Key) => (
+    <button
+      key={k}
+      type="button"
+      className={`key ${k === '/' || k === 'h' ? 'key-extra' : ''}`}
+      disabled={disabled || (k === ',' && !allowComma)}
+      onClick={() => onKey(k)}
+      aria-label={LABELS[k] ?? k}
+    >
+      {k === 'back' ? '⌫' : k}
+    </button>
+  );
   return (
     <div className="flex flex-col gap-2 sm:gap-3">
-      <div className="keypad" role="group" aria-label="Pavé numérique">
-        {KEYS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            className="key"
-            disabled={disabled || (k === ',' && !allowComma)}
-            onClick={() => onKey(k)}
-            aria-label={k === 'back' ? 'Effacer' : k === ',' ? 'Virgule' : k}
-          >
-            {k === 'back' ? '⌫' : k}
-          </button>
-        ))}
+      <div className="flex flex-col gap-2 sm:gap-3" role="group" aria-label="Pavé numérique">
+        <div className="keypad">{DIGITS.map(key)}</div>
+        <div className="keypad" style={{ gridTemplateColumns: `repeat(${last.length}, minmax(0, 1fr))` }}>{last.map(key)}</div>
       </div>
       <button type="button" className="key key-enter text-xl" disabled={disabled} onClick={() => onKey('enter')}>
         {submitLabel}

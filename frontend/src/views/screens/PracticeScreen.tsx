@@ -5,7 +5,7 @@ import { usePracticeVM, type PracticeVM } from '../../viewmodels/usePracticeVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
-import { Keypad } from '../components/Keypad';
+import { extraKey, Keypad } from '../components/Keypad';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TimeBar } from '../components/TimeBar';
@@ -122,7 +122,7 @@ function Board({ vm }: { vm: PracticeVM }) {
           </>
         ) : answering ? (
           <>
-            {q.visual?.kind !== 'droite' && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />}
+            {q.visual?.kind !== 'droite' && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} />}
             {vm.canShowHint && (
               <button type="button" className="btn btn-ghost self-center text-base" onClick={vm.showHint}>
                 <HintLabel question={q} shown={vm.hintsShown} />

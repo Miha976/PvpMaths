@@ -18,7 +18,7 @@ PvpMaths garde le côté ludique du quiz, avec quatre différences :
 
 | Mécanisme | Ce que ça change pour l'enfant |
 |---|---|
-| **Réponse saisie** sur un grand pavé numérique (virgule comprise) | Il calcule vraiment, il ne devine pas. |
+| **Réponse saisie** sur un grand pavé numérique (virgule comprise ; touche « / » pour une fraction, « h » pour une durée en minutes). Les écritures équivalentes sont acceptées : « 3/4 » pour 0,75, « 1 h 30 » pour 90 min, « 28 kg », « 0,50 € » — sauf si elles recopient l'énoncé (« 3/4 » quand on demande 3/4 en décimal) | Il calcule vraiment, il ne devine pas, et n'est pas puni pour une écriture juste. |
 | **Difficulté adaptative** par notion (5 niveaux) : 4 réussites d'affilée → niveau suivant + une étoile ; 2 erreurs sur 3 → on redescend | Il reste dans la zone où il réussit environ 3 fois sur 4. |
 | **Correction pas à pas** après chaque erreur (retenues colonne par colonne, décomposition, étapes du problème) et **indices progressifs** à la demande | L'erreur devient une leçon, comme quand un parent explique au tableau. |
 | **Schéma en barres** (méthode de Singapour) : le dernier coup de pouce, puis complet dans la correction. Il est déduit de la formule de la réponse (parties d'un tout, groupes égaux, fraction d'une quantité) | Voir le problème aide à choisir l'opération. |

@@ -8,7 +8,7 @@ interface Props {
   explanation: string[];
   title?: string;
   showSteps?: boolean;
-  /** Ce qui s'est sans doute passé, quand le serveur reconnaît l'erreur. */
+  /** Réponse fausse : ce qui s'est sans doute passé. Réponse juste écrite autrement : une remarque (« 1 h 30, c'est 90 min »). */
   diagnostic?: string | null;
   /** Schéma en barres complet, montré avec la méthode. */
   schema?: Schema | null;
@@ -22,9 +22,9 @@ export function Correction({ correct, expected, unit, explanation, title, showSt
       <p className={`font-display text-2xl font-extrabold ${correct ? 'text-ok' : 'text-redpen'}`}>
         {title ?? (correct ? 'Bravo, c’est juste !' : 'Pas tout à fait…')}
       </p>
-      {!correct && diagnostic && (
-        <p className="flex gap-2 rounded-xl border-2 border-ink bg-marker-soft px-3 py-2 text-base font-bold leading-snug">
-          <span aria-hidden>💡</span>
+      {diagnostic && (
+        <p className={`flex gap-2 rounded-xl border-2 border-ink px-3 py-2 text-base font-bold leading-snug ${correct ? 'bg-ok/10' : 'bg-marker-soft'}`}>
+          <span aria-hidden>{correct ? '✅' : '💡'}</span>
           <span>{diagnostic}</span>
         </p>
       )}

@@ -6,6 +6,7 @@ import { useApp } from './AppViewModel';
 import { useAnswerInput } from './useAnswerInput';
 import { sfx, type Sound } from '../services/sfx';
 import { hintCount } from '../views/components/Hints';
+import { extraKey } from '../views/components/Keypad';
 
 export type MissionPhase = 'loading' | 'briefing' | 'question' | 'feedback' | 'done' | 'error';
 
@@ -144,7 +145,7 @@ export function useMissionVM(etapeKey: string) {
     [question, hintsShown, race, info],
   );
 
-  const input = useAnswerInput(submit, phase === 'question' && !question?.choices && question?.visual?.kind !== 'droite');
+  const input = useAnswerInput(submit, phase === 'question' && !question?.choices && question?.visual?.kind !== 'droite', extraKey(question));
   const correctIndex = result && question?.choices ? question.choices.indexOf(result.expected) : null;
 
   useEffect(() => {

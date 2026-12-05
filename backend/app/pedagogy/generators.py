@@ -13,6 +13,7 @@ choix entre plusieurs offres, estimation, vrai/faux, heures… (champ `choices`)
 from __future__ import annotations
 
 import random
+import re
 import uuid
 from dataclasses import dataclass, field, asdict
 from decimal import Decimal
@@ -118,13 +119,88 @@ def parse_answer(raw: Any) -> float | None:
         return None
 
 
+# familles d'unités : une réponse écrite dans une autre unité de la famille n'est pas juste (500 g pour 0,5 kg)
+UNIT_FAMILIES = [
+    {"mm", "cm", "dm", "m", "dam", "hm", "km"},
+    {"mg", "g", "kg", "t"},
+    {"ml", "cl", "dl", "l"},
+    {"mm²", "cm²", "dm²", "m²", "km²", "ha", "a"},
+]
+
+_FRACTION = re.compile(r"^(\d+)/(\d+)$")
+_DURATION = re.compile(r"^(\d+)h(?:(\d{1,2})(?:min|mn)?)?$")
+_WITH_UNIT = re.compile(r"^([-+]?[\d.,]+)([^\d.,].*)$")
+
+
+@dataclass
+class Reading:
+    """Ce que l'enfant a répondu : la valeur, une remarque si on l'accepte sous une autre écriture,
+    ou la raison pour laquelle cette écriture ne convient pas ici."""
+    value: float | None
+    note: str | None = None
+    refusal: str | None = None
+
+
+def _family(unit: str) -> int | None:
+    u = unit.lower()
+    return next((i for i, f in enumerate(UNIT_FAMILIES) if u in f), None)
+
+
+def read_answer(q: Question, raw: Any) -> Reading:
+    """Lit une réponse avec indulgence : « 3/4 », « 1 h 30 » (en minutes), « 28 kg », « 0.5 », « 12 000 ».
+
+    Une écriture qui recopie l'énoncé n'est pas acceptée : « 3/4 » quand on demande d'écrire 3/4 en décimal,
+    « 1 h 35 » quand on demande combien de minutes font 1 h 35."""
+    if raw is None or isinstance(raw, (int, float)) or q.choices:
+        return Reading(parse_answer(raw))
+    text = re.sub(r"[\s\u00a0\u202f]", "", str(raw))
+    prompt = re.sub(r"[\u00a0\u202f]", " ", q.prompt)
+
+    m = _FRACTION.match(text)
+    if m:
+        num, den = int(m.group(1)), int(m.group(2))
+        if not den:
+            return Reading(None)
+        value = Fraction(num, den)
+        for a, b in re.findall(r"(\d+)\s*/\s*(\d+)", prompt):
+            if int(b) and Fraction(int(a), int(b)) == value and abs(float(value) - float(q.answer)) < 1e-6:
+                return Reading(None, refusal=f"{num}/{den} est déjà dans l'énoncé : on demande de l'écrire autrement.")
+        return Reading(float(value))
+
+    m = _DURATION.match(text.lower())
+    if m and q.unit == "min":
+        h, mins = int(m.group(1)), int(m.group(2) or 0)
+        if mins >= 60:
+            return Reading(None)
+        pattern = rf"\b{h}\s*h\s*0?{mins}\b" if mins else rf"\b{h}\s*h\b"
+        if re.search(pattern, prompt):
+            return Reading(None, refusal=f"{h} h {mins:02d}, c'est l'énoncé : on demande combien de minutes cela fait.")
+        total = h * 60 + mins
+        return Reading(float(total), note=f"{h} h {mins:02d}, c'est bien {total} min.")
+
+    m = _WITH_UNIT.match(text)
+    if m:
+        value, unit = parse_answer(m.group(1)), m.group(2)
+        expected = (q.unit or "").lower()
+        u = unit.lower()
+        if value is None:
+            return Reading(None)
+        if not expected or u in (expected, expected + "s", expected.rstrip("s")) or (u == "€" and expected == "€"):
+            return Reading(value)
+        if _family(u) is not None and _family(u) == _family(expected):
+            return Reading(value, refusal=f"Ta réponse est en {unit}, mais on la demande en {q.unit}.")
+        return Reading(None)
+    return Reading(parse_answer(text))
+
+
 def check_answer(question: Question, raw: Any) -> bool:
     if question.choices:
         value = parse_answer(raw)
         return value is not None and value == int(value) and int(value) == int(question.answer)
-    value = parse_answer(raw)
-    if value is None:
+    reading = read_answer(question, raw)
+    if reading.value is None or reading.refusal:
         return False
+    value = reading.value
     if question.visual and question.visual.get("kind") == "droite":
         # curseur sur une droite graduée : la graduation la plus proche
         return abs(value - float(question.answer)) < question.visual["step"] / 2

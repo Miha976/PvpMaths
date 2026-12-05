@@ -15,7 +15,7 @@ from typing import Any
 from .pedagogy import campaigns
 from .pedagogy.adaptive import apply_answer, xp_for
 from .pedagogy.diagnosis import diagnose
-from .pedagogy.generators import MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer
+from .pedagogy.generators import MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer, read_answer
 from .pedagogy.forms import vary
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
@@ -252,7 +252,9 @@ class SessionService:
 
         result.update(
             expected=q.expected_label(), unit=None if q.choices else q.unit, explanation=q.explanation,
-            diagnostic=None if correct or late else diagnose(q, raw_answer), schema=q.schema,
+            # réponse fausse : l'erreur probable ; réponse juste écrite autrement (« 1 h 30 ») : une remarque
+            diagnostic=None if late else read_answer(q, raw_answer).note if correct else diagnose(q, raw_answer),
+            schema=q.schema,
             value=float(q.answer) if q.visual and q.visual.get("kind") == "droite" else None,
             xpGained=gained, elapsedMs=elapsed_ms, remainingMs=self._remaining_ms(s), stats=self._stats(s),
         )
