@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { storage } from './storage';
+import { piperSpeak, piperStop, piperSupported, piperVoice, storedVoices, warmVoice } from './piper/piperClient';
 
 /**
  * Lecture de l'énoncé à voix haute, en français : synthèse vocale du navigateur sur le web,
@@ -54,7 +55,7 @@ export function speakable(text: string): string {
 const native = Capacitor.isNativePlatform();
 
 export function canSpeak(): boolean {
-  if (native) return true;
+  if (native || piperSupported()) return true;
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }
 
@@ -69,8 +70,8 @@ export interface Voice {
   natural: boolean;
   offline: boolean;
   score: number;
-  /** Voix du navigateur, ou rang de la voix pour le moteur Android. */
-  ref: SpeechSynthesisVoice | number;
+  /** Voix du navigateur, rang de la voix pour le moteur Android, ou clé d'une voix Piper téléchargée. */
+  ref: SpeechSynthesisVoice | number | string;
 }
 
 const ACCENTS: Record<string, string> = { FR: 'France', CA: 'Québec', BE: 'Belgique', CH: 'Suisse', LU: 'Luxembourg' };
@@ -149,16 +150,35 @@ async function rawVoices(): Promise<Voice[]> {
     });
 }
 
+/** Les voix Piper téléchargées : les plus naturelles de toutes, et hors ligne. */
+async function piperVoices(): Promise<Voice[]> {
+  const keys = await storedVoices().catch(() => []);
+  return keys.map((key) => {
+    const v = piperVoice(key)!;
+    return { id: `piper:${key}`, label: v.label, detail: `${v.detail}, hors ligne`, natural: true, offline: true, score: 1000, ref: key };
+  });
+}
+
 let cache: Promise<Voice[]> | null = null;
 
-/** Les voix françaises de l'appareil, les plus naturelles d'abord. */
+/** Les voix françaises : celles de Piper téléchargées, puis celles de l'appareil, les plus naturelles d'abord. */
 export function listVoices(): Promise<Voice[]> {
   if (!canSpeak()) return Promise.resolve([]);
-  cache ??= rawVoices()
-    .then((v) => v.sort((a, b) => b.score - a.score))
+  cache ??= Promise.all([piperVoices(), rawVoices().catch(() => [] as Voice[])])
+    .then(([p, d]) => [...p, ...d].sort((a, b) => b.score - a.score))
     .catch(() => []);
   return cache;
 }
+
+/** Après un téléchargement ou une suppression de voix : la liste est relue. */
+export function refreshVoices(): Promise<Voice[]> {
+  cache = null;
+  return listVoices();
+}
+
+const isPiper = (v?: Voice) => !!v && typeof v.ref === 'string';
+/** Vitesse d'une voix Piper (1 : son débit naturel, déjà posé). */
+const PIPER_SPEED: Record<Pace, number> = { lent: 0.8, normal: 1, rapide: 1.15 };
 
 // ------------------------------------------------------------------ réglages (propres à l'appareil)
 export type Pace = 'lent' | 'normal' | 'rapide';
@@ -194,9 +214,16 @@ export const voiceSettings = {
 async function pick(id: string | null): Promise<{ chosen?: Voice; fallback?: Voice }> {
   const voices = await listVoices();
   const chosen = (id && voices.find((v) => v.id === id)) || voices[0];
-  // si une voix en ligne échoue (pas de réseau), on se rabat sur la meilleure voix hors ligne
-  const fallback = voices.find((v) => v.offline && v !== chosen);
+  // si une voix échoue (pas de réseau, voix Piper indisponible), on se rabat sur la meilleure voix hors ligne de l'appareil
+  const fallback = voices.find((v) => v.offline && v !== chosen && !isPiper(v));
   return { chosen, fallback };
+}
+
+/** Prépare la voix choisie (une voix Piper charge son modèle) : la première lecture démarre plus vite. */
+export function warmUp(): void {
+  void pick(settings.voice).then(({ chosen }) => {
+    if (isPiper(chosen)) warmVoice(chosen!.ref as string);
+  });
 }
 
 let ticket = 0;
@@ -215,47 +242,64 @@ export const speech = {
     const end = () => {
       if (mine === ticket) onEnd?.();
     };
-
-    if (native) {
-      void (async () => {
-        await TextToSpeech.stop().catch(() => {});
-        const { chosen, fallback } = await pick(voice);
-        const say = (v?: Voice) => TextToSpeech.speak({ text: said, lang: 'fr-FR', rate, voice: v?.ref as number | undefined, category: 'playback' });
-        try {
-          await say(chosen);
-        } catch {
-          if (mine === ticket && fallback) await say(fallback).catch(() => {});
-        }
-        end();
-      })();
-      return;
-    }
-
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    void pick(voice).then(({ chosen, fallback }) => {
-      if (mine !== ticket) return;
-      const say = (v: Voice | undefined, retry: boolean) => {
-        const u = new SpeechSynthesisUtterance(said);
-        u.lang = 'fr-FR';
-        if (v) {
-          u.voice = v.ref as SpeechSynthesisVoice;
-          u.lang = u.voice.lang;
-        }
-        u.rate = rate;
-        u.onend = end;
-        u.onerror = (e) => {
-          if (retry && fallback && e.error !== 'interrupted' && e.error !== 'canceled' && mine === ticket) say(fallback, false);
-          else end();
-        };
-        synth.speak(u);
+    // voix Piper : lue par l'application ; en cas d'échec, une voix de l'appareil prend le relais
+    const deviceSay = (v?: Voice) => (native ? nativeSay(v) : webSay(v, false));
+    const nativeSay = async (v?: Voice) => {
+      try {
+        await TextToSpeech.speak({ text: said, lang: 'fr-FR', rate, voice: v?.ref as number | undefined, category: 'playback' });
+      } catch {
+        /* rien à lire */
+      }
+      end();
+    };
+    const webSay = (v: Voice | undefined, retry: boolean, fallback?: Voice) => {
+      const synth = window.speechSynthesis;
+      const u = new SpeechSynthesisUtterance(said);
+      u.lang = 'fr-FR';
+      if (v) {
+        u.voice = v.ref as SpeechSynthesisVoice;
+        u.lang = u.voice.lang;
+      }
+      u.rate = rate;
+      u.onend = end;
+      u.onerror = (e) => {
+        if (retry && fallback && e.error !== 'interrupted' && e.error !== 'canceled' && mine === ticket) webSay(fallback, false);
+        else end();
       };
-      say(chosen, true);
+      synth.speak(u);
+    };
+    piperStop();
+
+    void pick(voice).then(async ({ chosen, fallback }) => {
+      if (mine !== ticket) return;
+      if (isPiper(chosen)) {
+        try {
+          await piperSpeak(chosen!.ref as string, said, PIPER_SPEED[pace] ?? 1);
+          end();
+        } catch {
+          if (mine === ticket) deviceSay(fallback);
+        }
+        return;
+      }
+      if (native) {
+        await TextToSpeech.stop().catch(() => {});
+        try {
+          await TextToSpeech.speak({ text: said, lang: 'fr-FR', rate, voice: chosen?.ref as number | undefined, category: 'playback' });
+          end();
+        } catch {
+          if (mine === ticket && fallback) await nativeSay(fallback);
+          else end();
+        }
+        return;
+      }
+      window.speechSynthesis.cancel();
+      webSay(chosen, true, fallback);
     });
   },
   stop() {
     ticket++;
+    piperStop();
     if (native) void TextToSpeech.stop().catch(() => {});
-    else if (canSpeak()) window.speechSynthesis.cancel();
+    else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   },
 };

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { canSpeak, speech } from '../../services/speech';
+import { canSpeak, speech, warmUp } from '../../services/speech';
 
 /** Bouton 🔈 : lit l'énoncé à voix haute (un second appui arrête la lecture). */
 export function ReadAloud({ text }: { text: string }) {
   const [speaking, setSpeaking] = useState(false);
+  // une voix Piper charge son modèle à l'avance : la lecture démarre dès l'appui
+  useEffect(() => warmUp(), []);
   // la lecture s'arrête quand la question change ou quand on quitte l'écran
   useEffect(() => () => {
     speech.stop();

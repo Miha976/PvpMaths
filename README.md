@@ -23,7 +23,7 @@ PvpMaths garde le côté ludique du quiz, avec quatre différences :
 | **Correction pas à pas** après chaque erreur (retenues colonne par colonne, décomposition, étapes du problème) et **indices progressifs** à la demande | L'erreur devient une leçon, comme quand un parent explique au tableau. |
 | **« On le fait ensemble ? »** : après une erreur sur un problème en plusieurs calculs, on le refait étape par étape (chaque ligne de calcul de la correction devient une petite question, deux essais chacune, sans note) | Il refait lui-même le raisonnement au lieu de seulement lire la correction. |
 | **Schéma en barres** (méthode de Singapour) : le dernier coup de pouce, puis complet dans la correction. Il est déduit de la formule de la réponse (parties d'un tout, groupes égaux, fraction d'une quantité) | Voir le problème aide à choisir l'opération. |
-| **Lecture à voix haute** de l'énoncé (bouton 🔈 ; « 2/3 », « × », « m² » sont dits en mots). Par défaut, la voix française la plus naturelle de l'appareil ; dans *Moi → Voix de lecture*, on écoute chaque voix et on choisit la sienne et la vitesse (lent, normal, rapide). Une voix en ligne sans réseau laisse la place à la meilleure voix hors ligne. Dans l'application Android, c'est le moteur de synthèse d'Android qui lit (module `@capacitor-community/text-to-speech`) | Un enfant qui lit lentement fait quand même des maths. |
+| **Lecture à voix haute** de l'énoncé (bouton 🔈 ; « 2/3 », « × », « m² » sont dits en mots). Par défaut, la voix française la plus naturelle de l'appareil ; dans *Moi → Voix de lecture*, on écoute chaque voix et on choisit la sienne et la vitesse (lent, normal, rapide). Une voix en ligne sans réseau laisse la place à la meilleure voix hors ligne. Dans l'application Android, c'est le moteur de synthèse d'Android qui lit (module `@capacitor-community/text-to-speech`). **Voix naturelles** : deux voix neuronales [Piper](https://github.com/rhasspy/piper) (Siwis, Tom ; ≈ 64 Mo chacune) se téléchargent une fois depuis le dépôt officiel des voix Piper, puis lisent hors ligne, sur le web comme dans l'app ; voir plus bas | Un enfant qui lit lentement fait quand même des maths. |
 | **Questions sous d'autres formes** (une sur trois) : « Quel calcul ? », ordre de grandeur, vrai ou faux, corriger le calcul d'un personnage, donnée inutile, placer un nombre sur une droite graduée (`forms.py`, sans rien écrire dans les TOML) | Choisir l'opération, estimer, vérifier et trier les informations font partie du programme autant que calculer. |
 | **Défi du jour** : 5 questions variées une fois par jour (calcul mental, notion fragile, situation de la vie, une erreur du cahier, une autre forme de question), série de jours 🔥, bonus d'XP qui grandit avec la série, badges à 3, 7 et 30 jours | L'habitude de quelques minutes par jour compte plus que de longues séances. |
 | **Épaves** : chaque erreur à revoir (les 12 plus anciennes) coule dans l'archipel, à une place fixe dans les eaux déjà explorées. On y navigue, on répond juste : l'erreur est corrigée et l'épave livre son trésor (pièces d'or et XP) | La révision devient une chasse au trésor au lieu d'un menu à part. |
@@ -441,3 +441,21 @@ Les tests backend couvrent :
 - **iOS** : `npx cap add ios`, rien à changer dans le code.
 - **Handicap parent/enfant en duel**, par exemple plus de temps ou des questions plus difficiles pour l'adulte.
 - **Espace parent** : export de la progression, réglage des notions travaillées en classe cette semaine.
+
+## Voix naturelles (Piper)
+
+Les voix de l'appareil sont souvent robotiques ; *Moi → Voix de lecture → Voix naturelles à télécharger*
+propose des voix [Piper](https://github.com/rhasspy/piper) (licences libres), synthétisées **dans l'application**,
+sans serveur :
+
+- **le moteur** est livré avec l'application dans `piper/` (≈ 29 Mo, copié depuis `onnxruntime-web` et
+  `@diffusionstudio/piper-wasm` par un petit plugin de `vite.config.ts`) ; il n'est jamais préchargé par le
+  service worker et n'est lu que si on choisit une voix Piper ;
+- **la voix** (modèle ONNX ≈ 64 Mo) est téléchargée une fois depuis `huggingface.co/rhasspy/piper-voices`
+  et rangée dans le cache du navigateur (`pvpmaths-piper`) ; ensuite tout marche sans Internet ;
+- **la synthèse** tourne dans un worker (`services/piper/`) : espeak-ng (WebAssembly) transforme le texte en
+  phonèmes, ONNX Runtime les transforme en son ; on lit phrase par phrase, la suivante se prépare pendant
+  qu'on écoute la précédente, et les dernières phrases restent en mémoire (relire est immédiat) ;
+- une voix Piper téléchargée passe en tête : c'est elle que choisit « Automatique » ; si elle ne peut pas lire
+  (voix effacée, moteur indisponible), une voix de l'appareil prend le relais.
+

@@ -1,10 +1,48 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
+
+/**
+ * Le moteur des voix Piper (ONNX Runtime + phonémiseur espeak-ng), servi dans `piper/` tel que livré
+ * par ses paquets : en développement il est lu dans node_modules, à la construction il est copié.
+ */
+const PIPER_RUNTIME: Record<string, string> = {
+  'ort.wasm-core.min.js': 'onnxruntime-web/dist/ort.wasm-core.min.js',
+  'ort-wasm-simd.wasm': 'onnxruntime-web/dist/ort-wasm-simd.wasm',
+  'piper_phonemize.js': '@diffusionstudio/piper-wasm/build/piper_phonemize.js',
+  'piper_phonemize.wasm': '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm',
+  'piper_phonemize.data': '@diffusionstudio/piper-wasm/build/piper_phonemize.data',
+};
+const nodeModule = (p: string) => fileURLToPath(new URL(`./node_modules/${p}`, import.meta.url));
+const TYPES: Record<string, string> = { js: 'text/javascript', wasm: 'application/wasm', data: 'application/octet-stream' };
+
+function piperRuntime(): Plugin {
+  return {
+    name: 'pvpmaths-piper-runtime',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const m = req.url?.match(/\/piper\/([^?]+)/);
+        const src = m && PIPER_RUNTIME[m[1]];
+        if (!src) return next();
+        res.setHeader('Content-Type', TYPES[m![1].split('.').pop()!]);
+        res.end(readFileSync(nodeModule(src)));
+      });
+    },
+    generateBundle() {
+      for (const [name, src] of Object.entries(PIPER_RUNTIME)) {
+        this.emitFile({ type: 'asset', fileName: `piper/${name}`, source: readFileSync(nodeModule(src)) });
+      }
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     react(),
+    piperRuntime(),
     // PWA : installable sur l'écran d'accueil, interface mise en cache pour s'ouvrir instantanément
     // (même quand le serveur gratuit est encore en train de se réveiller).
     VitePWA({
@@ -30,6 +68,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // le moteur des voix Piper (≈ 29 Mo) n'est rangé dans le cache que si on télécharge une voix
+        globIgnores: ['piper/**'],
         navigateFallback: 'index.html',
         // l'API et le temps réel ne passent jamais par le cache
         navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],

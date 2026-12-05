@@ -27,10 +27,12 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.2",
+    "@diffusionstudio/piper-wasm": "1.0.0",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.7.0",
+    "onnxruntime-web": "1.18.0",
     "postcss": "^8.5.33",
     "sass": "^1.108.2",
     "tailwindcss": "^3.4.19",

@@ -1,5 +1,5 @@
 import { PACES, type Voice } from '../../services/speech';
-import { useVoiceVM } from '../../viewmodels/useVoiceVM';
+import { useVoiceVM, type Download } from '../../viewmodels/useVoiceVM';
 import { Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
 
@@ -21,10 +21,13 @@ export function VoiceScreen() {
       ) : !vm.voices ? (
         <p className="mt-4 text-ink-soft">Je cherche les voix…</p>
       ) : vm.voices.length === 0 ? (
-        <p className="sheet mt-4 p-4">
-          Aucune voix française sur cet appareil. Ajoute-en une dans les réglages de l’appareil
-          (Synthèse vocale ou Lecture vocale), puis reviens ici.
-        </p>
+        <>
+          <p className="sheet mt-4 p-4">
+            Aucune voix française sur cet appareil{vm.natural.length ? ' pour l’instant' : ''}. Ajoute-en une dans les réglages de l’appareil
+            (Synthèse vocale ou Lecture vocale){vm.natural.length ? ', ou télécharge une voix naturelle ci-dessous' : ', puis reviens ici'}.
+          </p>
+          <NaturalVoices vm={vm} />
+        </>
       ) : (
         <>
           <section className="mt-5" aria-labelledby="pace-title">
@@ -75,9 +78,62 @@ export function VoiceScreen() {
               </p>
             )}
           </section>
+
+          <NaturalVoices vm={vm} />
         </>
       )}
     </Screen>
+  );
+}
+
+/** Les voix Piper : bien plus naturelles, à télécharger une fois (≈ 60 Mo) puis utilisables sans Internet. */
+function NaturalVoices({ vm }: { vm: ReturnType<typeof useVoiceVM> }) {
+  if (!vm.natural.length) return null;
+  return (
+    <section className="mt-6" aria-labelledby="natural-title">
+      <h2 id="natural-title" className="mb-1 text-lg">Voix naturelles à télécharger</h2>
+      <p className="mb-2 text-sm text-ink-soft">
+        Des voix qui sonnent presque comme une vraie personne. À télécharger une seule fois (avec le Wi-Fi, c’est mieux),
+        ensuite elles marchent même sans Internet.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {vm.natural.map((v) => (
+          <li key={v.key} className="flex flex-wrap items-center gap-2 rounded-note border-2 border-paper-line bg-white p-2 pl-3">
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold leading-tight">{v.label} ✨</span>
+              <span className="block text-sm text-ink-soft">
+                {v.detail} · {v.stored ? 'sur l’appareil' : `${Math.round(v.bytes / 1e6)} Mo`}
+              </span>
+            </span>
+            {v.stored ? (
+              <button type="button" className="btn btn-paper h-11 min-h-0 shrink-0 px-3" onClick={() => void vm.remove(v.key)} aria-label={`Supprimer la voix ${v.label}`}>
+                🗑<span className="hidden sm:inline"> Supprimer</span>
+              </button>
+            ) : v.download && 'progress' in v.download ? (
+              <Progress d={v.download} label={v.label} onCancel={() => vm.cancel(v.key)} />
+            ) : (
+              <button type="button" className="btn btn-marker h-11 min-h-0 shrink-0 px-3" onClick={() => void vm.download(v.key)}>
+                ⬇ Télécharger
+              </button>
+            )}
+            {v.download && 'error' in v.download && <p className="w-full text-sm text-redpen" role="alert">{v.download.error}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Progress({ d, label, onCancel }: { d: Extract<Download, { progress: number }>; label: string; onCancel: () => void }) {
+  const pct = Math.round(d.progress * 100);
+  return (
+    <span className="flex shrink-0 items-center gap-2">
+      <span className="h-3 w-24 overflow-hidden rounded-full border-2 border-ink bg-white" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Téléchargement de ${label}`}>
+        <span className="block h-full bg-marker" style={{ width: `${pct}%` }} />
+      </span>
+      <span className="w-10 text-right text-sm tabular-nums">{pct} %</span>
+      <button type="button" className="btn btn-paper h-11 min-h-0 px-3" onClick={onCancel} aria-label={`Annuler le téléchargement de ${label}`}>✕</button>
+    </span>
   );
 }
 
