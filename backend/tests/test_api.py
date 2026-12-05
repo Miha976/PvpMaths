@@ -302,14 +302,24 @@ def test_logbook_after_a_long_crossing(app, client, make_profile):
     keys = list(METIERS)
     a, b = next((x, y) for x in keys for y in keys if crossing(x, y))
     assert crossing(a, a) is None and crossing(a, "nulle-part") is None
-    # chaque carnet se tient : la bonne réponse passe, les pièges sont faux
-    for seed in range(200):
-        for x, y in [(a, b), (b, a)]:
+    # chaque carnet se tient, sur toutes les traversées : la bonne réponse passe, les pièges sont faux
+    templates = set()
+    pairs = [(x, y) for x in keys for y in keys if crossing(x, y)]
+    for seed in range(60):
+        for x, y in pairs:
             qs, km = logbook(x, y, random.Random(seed), seed % 5)
             assert len(qs) == 3 and km > 0 and str(km) in qs[0].explanation[-1]
+            assert len({q.template for q in qs}) == 3 or qs[1].template in ("carnet-eau", "carnet-biscuits")
             for q in qs:
-                assert check_answer(q, q.expected_label()) and q.answer == int(q.answer) > 0
+                templates.add(q.template)
+                given = str(int(q.answer)) if q.choices else q.expected_label()
+                assert check_answer(q, given) and q.answer >= 0 and q.prompt and q.explanation
                 assert all(t[0] != q.answer for t in q.traps)
+                if q.choices:
+                    assert len(q.choices) == len(set(q.choices)) >= 3
+                    assert all(0 <= t[0] < len(q.choices) for t in q.traps)
+    assert templates == {"carnet-echelle", "carnet-duree", "carnet-arrivee", "carnet-essence",
+                         "carnet-eau", "carnet-biscuits", "carnet-plein"}
 
     p = make_profile("Lina")
     gold = lambda: client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json["gold"]
