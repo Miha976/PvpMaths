@@ -325,3 +325,57 @@
     &.is-done { @apply border-ok bg-ok; }
   }
 }
+
+/* ---------------------------------------------------------------- menu principal
+   Téléphone et tablette : barre d'onglets en bas (pouce). Grand écran : colonne dans la marge du cahier. */
+:root {
+  --tabbar-h: calc(4.4rem + env(safe-area-inset-bottom));
+  --rail-w: calc(var(--grid) * 4);
+}
+.tabbar {
+  @apply fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-white;
+  padding-bottom: env(safe-area-inset-bottom);
+  ul { @apply mx-auto flex max-w-xl; }
+  li { @apply min-w-0 flex-1; }
+  a {
+    @apply relative flex h-[4.4rem] flex-col items-center justify-center gap-0.5 font-display font-bold text-ink-soft;
+    &:hover { @apply text-ink; }
+    &.is-on {
+      @apply text-ink;
+      .tab-icon { @apply bg-marker; transform: translateY(-1px); }
+    }
+  }
+  .tab-icon {
+    @apply relative flex h-9 w-14 items-center justify-center rounded-full text-2xl leading-none;
+    transition: background-color 0.15s, transform 0.15s;
+  }
+  .tab-label { @apply truncate text-xs leading-tight; }
+  .tab-badge {
+    @apply absolute -right-0.5 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-redpen px-1 font-body text-[0.7rem] font-bold text-white;
+  }
+
+  @media (min-width: 1024px) {
+    @apply inset-y-0 left-0 right-auto border-t-0 bg-transparent pb-0;
+    width: var(--rail-w);
+    ul { @apply h-full flex-col justify-center gap-2 px-1.5; }
+    li { @apply flex-none; }
+    a {
+      @apply h-auto rounded-2xl py-2;
+      &:hover { @apply bg-white/70; }
+      &.is-on { @apply border-2 border-ink bg-white; box-shadow: 0 3px 0 0 $ink; }
+      &.is-on .tab-icon { @apply bg-transparent; transform: none; }
+    }
+    .tab-icon { @apply h-10 w-full text-3xl; }
+    .tab-label { @apply text-sm; }
+  }
+}
+// le contenu ne passe pas sous la barre
+.with-tabbar main { padding-bottom: calc(var(--tabbar-h) + 1.5rem); }
+@media (min-width: 1024px) {
+  .with-tabbar main { padding-bottom: 2rem; }
+}
+// cartes plein écran (archipel) : la carte s'arrête au-dessus de la barre / à droite de la colonne
+.with-tabbar .world-stage {
+  bottom: var(--tabbar-h);
+  @media (min-width: 1024px) { bottom: 0; left: var(--rail-w); }
+}

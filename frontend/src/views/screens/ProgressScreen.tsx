@@ -14,7 +14,7 @@ const shortDay = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { we
 export function ProgressScreen() {
   const vm = useProgressVM();
   const p = vm.profile;
-  if (!p) return <Screen><TopBar title="Ma progression" /><p className="text-ink-soft">Chargement…</p></Screen>;
+  if (!p) return <Screen><TopBar title="Ma progression" back="/moi" /><p className="text-ink-soft">Chargement…</p></Screen>;
 
   const facts: [string, string | number][] = [
     ['Questions', p.total_answered],
@@ -27,6 +27,8 @@ export function ProgressScreen() {
     <Screen wide>
       <TopBar
         title={`Progression de ${p.pseudo}`}
+        back="/moi"
+        fromHistory
         right={<Link to="/parents" className="btn btn-paper h-12 min-h-0 px-4">👪<span className="hidden sm:inline"> Espace parents</span></Link>}
       />
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y-2 border-ink py-4 sm:grid-cols-4">

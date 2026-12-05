@@ -14,6 +14,9 @@ import { CrewScreen } from './views/screens/CrewScreen';
 import { ParentScreen } from './views/screens/ParentScreen';
 import { SettingsScreen } from './views/screens/SettingsScreen';
 import { JoinScreen } from './views/screens/JoinScreen';
+import { TrainingScreen } from './views/screens/TrainingScreen';
+import { MeScreen } from './views/screens/MeScreen';
+import { TabLayout } from './views/components/TabBar';
 
 /** Bandeau discret : reconnexion automatique (Android) ou serveur en ligne qui se réveille. */
 function ConnectionBanner() {
@@ -52,23 +55,32 @@ function Router() {
     <>
     <ConnectionBanner />
     <Routes>
-      <Route path="/settings" element={<SettingsScreen />} />
       <Route path="/rejoindre" element={<JoinScreen />} />
       {profileId === null ? (
-        <Route path="*" element={<ProfilesScreen />} />
+        <>
+          <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="*" element={<ProfilesScreen />} />
+        </>
       ) : (
         <>
-          <Route path="/" element={<HomeScreen />} />
+          {/* les onglets du menu et leurs pages */}
+          <Route element={<TabLayout />}>
+            <Route path="/" element={<HomeScreen />} />
+            <Route path="/monde" element={<WorldScreen />} />
+            <Route path="/metiers" element={<MetiersScreen />} />
+            <Route path="/chantier" element={<ShipyardScreen />} />
+            <Route path="/equipage" element={<CrewScreen />} />
+            <Route path="/entrainement" element={<TrainingScreen />} />
+            <Route path="/duel/:code?" element={<DuelScreen />} />
+            <Route path="/moi" element={<MeScreen />} />
+            <Route path="/progress" element={<ProgressScreen />} />
+            <Route path="/parents" element={<ParentScreen />} />
+            <Route path="/settings" element={<SettingsScreen />} />
+          </Route>
+          {/* en partie : plein écran, sans menu */}
           <Route path="/practice/:mode/:skill?" element={<PracticeScreen />} />
-          <Route path="/duel/:code?" element={<DuelScreen />} />
-          <Route path="/monde" element={<WorldScreen />} />
           <Route path="/ile/:metier" element={<IslandScreen />} />
-          <Route path="/metiers" element={<MetiersScreen />} />
           <Route path="/mission/:metier/:mission/:etape" element={<MissionScreen />} />
-          <Route path="/progress" element={<ProgressScreen />} />
-          <Route path="/chantier" element={<ShipyardScreen />} />
-          <Route path="/equipage" element={<CrewScreen />} />
-          <Route path="/parents" element={<ParentScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </>
       )}

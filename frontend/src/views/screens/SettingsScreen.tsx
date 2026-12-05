@@ -8,7 +8,7 @@ export function SettingsScreen() {
   const { needsServer } = useApp();
   return (
     <Screen>
-      <TopBar title="Réglages" back={needsServer ? false : '/'} />
+      <TopBar title="Réglages" back={needsServer ? false : '/moi'} fromHistory />
       <section className="sheet flex flex-col gap-4 p-5 sm:p-6">
         <h2 className="text-2xl">Serveur de la maison</h2>
         <p>

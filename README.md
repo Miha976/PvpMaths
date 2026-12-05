@@ -181,8 +181,20 @@ Sur téléphone, l'écran montre une chose à la fois. Pendant la question, la c
 (bateau, avance, progression) pour laisser la place à l'énoncé et au pavé. Après la réponse, la scène revient,
 avec le bouton « Continuer » fixé en bas. La carte des métiers devient une liste où un seul métier est ouvert à la fois.
 
-L'accueil, sur téléphone, tient sur un seul écran : « Changer de joueur » est dans l'en-tête du profil, et les modes de jeu
-puis les notions défilent de côté, chacun dans sa rangée, au lieu de s'empiler.
+### Navigation
+
+Un menu à cinq onglets, toujours visible : en bas de l'écran sur téléphone et tablette, dans la marge du cahier sur
+ordinateur. Pendant une partie (questions, mission, île, duel lancé), il disparaît pour garder l'attention.
+
+| Onglet | Contenu |
+|---|---|
+| 🏠 **Accueil** | Seulement ce qui compte aujourd'hui : défi du jour, reprendre l'aventure, entraînement du jour, erreurs à revoir (ou un duel) |
+| 🏝️ **Aventure** | La carte de l'archipel, ses îles et missions ; le chantier naval et l'équipage depuis le bandeau |
+| 🎯 **S'entraîner** | Entraînement du jour, défi chrono, mes erreurs (pastille rouge sur l'onglet quand il y en a), toutes les notions |
+| ⚔️ **Duel** | Créer ou rejoindre une partie |
+| 🦊 **Moi** (l'avatar) | Changer de joueur ; ma progression, mon bateau, mon équipage ; pour les grands : espace parents, réglages, installer l'app |
+
+Le bouton retour d'une page ouverte depuis plusieurs onglets (chantier, équipage, progression…) ramène là d'où l'on vient.
 
 ### Modes de jeu
 
@@ -190,8 +202,8 @@ puis les notions défilent de côté, chacun dans sa rangée, au lieu de s'empil
 - **Entraînement par notion** : 10 questions sur une seule notion.
 - **Défi chrono** : un maximum de calculs mentaux en 60 secondes, avec un record personnel.
 - **Cahier d'erreurs** : révision des questions ratées.
-- **Maths de la vraie vie** : 10 situations de la vie courante, de thèmes variés. Ce mode est masqué de l'accueil pour l'instant
-  (`SHOW_REAL_LIFE` dans `HomeScreen.tsx`), mais il existe toujours, ainsi que les duels à thème.
+- **Maths de la vraie vie** : 10 situations de la vie courante, de thèmes variés. Ce mode est masqué pour l'instant
+  (`SHOW_REAL_LIFE` dans `TrainingScreen.tsx`), mais il existe toujours, ainsi que les duels à thème.
 - **Duel** (de 2 à 6 joueurs, par code de partie) : l'hôte choisit la notion ou un thème, la difficulté,
   le nombre de questions et le temps de réponse. Tout le monde reçoit la même question en même temps. Une bonne réponse rapporte 100 points,
   plus un bonus de vitesse et un bonus de série. Revanche en un clic.

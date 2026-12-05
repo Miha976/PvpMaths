@@ -11,7 +11,7 @@ export function ShipyardScreen() {
 
   return (
     <Screen wide>
-      <TopBar title="Chantier naval" back="/monde" right={gold} />
+      <TopBar title="Chantier naval" back="/monde" fromHistory right={gold} />
       {vm.error && <ErrorNote message={vm.error} />}
       {!vm.shop || !vm.paint ? (
         <p className="text-ink-soft">Chargement…</p>

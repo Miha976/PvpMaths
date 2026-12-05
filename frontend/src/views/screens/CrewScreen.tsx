@@ -11,7 +11,7 @@ export function CrewScreen() {
 
   return (
     <Screen wide>
-      <TopBar title="Mon équipage" back="/monde" right={<span className="tag bg-marker text-base text-ink">🧑‍✈️ {count}</span>} />
+      <TopBar title="Mon équipage" back="/monde" fromHistory right={<span className="tag bg-marker text-base text-ink">🧑‍✈️ {count}</span>} />
       {vm.error && <ErrorNote message={vm.error} />}
       {!vm.slots ? (
         <p className="text-ink-soft">Chargement…</p>

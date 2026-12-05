@@ -35,7 +35,8 @@ export function PracticeScreen() {
     <Screen wide>
       <TopBar
         title={skillLabel ?? TITLES[vm.mode]}
-        back={vm.mode === 'carnet' ? `/monde?ile=${skill?.split(':')[1] ?? ''}` : vm.mode === 'epave' ? '/monde' : '/'}
+        back={vm.mode === 'carnet' ? `/monde?ile=${skill?.split(':')[1] ?? ''}` : vm.mode === 'epave' ? '/monde' : vm.mode === 'daily' ? '/' : '/entrainement'}
+        fromHistory={vm.mode !== 'carnet' && vm.mode !== 'epave'}
         onBack={() => void vm.quit()}
         right={<ProgressInfo vm={vm} />}
       />

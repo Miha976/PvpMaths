@@ -24,7 +24,8 @@ export function ParentScreen() {
     <Screen wide>
       <TopBar
         title="Espace parents"
-        back="/progress"
+        back="/moi"
+        fromHistory
         right={vm.step === 'open' && (
           <span className="flex gap-2 print:hidden">
             <button type="button" className="btn btn-paper h-12 min-h-0 px-3" onClick={vm.startChange} aria-label="Changer le code">🔑</button>

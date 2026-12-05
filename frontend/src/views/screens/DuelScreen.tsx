@@ -12,16 +12,20 @@ import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TimeBar } from '../components/TimeBar';
 import { TopBar } from '../components/TopBar';
+import { useHideTabBar } from '../components/TabBar';
 
 export function DuelScreen() {
   const { code = '' } = useParams<{ code?: string }>();
   const vm = useDuelVM(code);
   const status = vm.room?.status;
+  // en partie, pas de menu : on ne quitte pas un duel d'un toucher par erreur
+  useHideTabBar(!!vm.room);
 
   return (
     <Screen wide>
       <TopBar
         title={vm.room ? <>Partie <span className="marker tracking-widest">{vm.room.code}</span></> : 'Duel en famille'}
+        back={vm.room ? '/duel' : false}
         onBack={() => void vm.leave()}
         right={
           <span className={`tag ${vm.connected ? 'bg-ok-light text-ok' : 'bg-redpen-light text-redpen'}`}>

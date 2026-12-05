@@ -57,7 +57,7 @@ export function WorldScreen() {
   }, [vm.init, vm.bridge]);
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#3F8FC4]">
+    <div className="world-stage fixed inset-0 overflow-hidden bg-[#3F8FC4]">
       <div ref={host} className="absolute inset-0 touch-none" aria-hidden />
 
       <Hud vm={vm} onList={() => setListOpen((o) => !o)} listOpen={listOpen} />
@@ -122,13 +122,9 @@ export function WorldScreen() {
 
 /** Bandeau du haut : retour, étoiles gagnées, liste des îles. */
 function Hud({ vm, onList, listOpen }: { vm: WorldVM; onList: () => void; listOpen: boolean }) {
-  const navigate = useNavigate();
   const gold = useApp().profile?.gold ?? 0;
   return (
     <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-2 p-3 sm:flex-nowrap sm:gap-3">
-      <button type="button" className="btn btn-paper h-12 min-h-0 w-12 shrink-0 px-0 text-xl" onClick={() => navigate('/')} aria-label="Retour à l’accueil">
-        ←
-      </button>
       <h1 className="order-last min-w-0 basis-full truncate font-display text-xl sm:order-none sm:basis-auto sm:flex-1 font-extrabold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-2xl">
         L’archipel des métiers
       </h1>
