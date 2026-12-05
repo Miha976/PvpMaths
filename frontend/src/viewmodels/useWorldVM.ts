@@ -28,7 +28,7 @@ function readLocal(raw: string | null): SavedSea | null {
 }
 
 /** Le bateau du serveur, sauf si cet appareil a une position plus récente pas encore envoyée. */
-async function loadSea(profileId: number): Promise<SavedSea | null> {
+export async function loadSea(profileId: number): Promise<SavedSea | null> {
   const local = readLocal(await storage.get(seaKey(profileId)));
   if (local?.pending) return local;
   try {

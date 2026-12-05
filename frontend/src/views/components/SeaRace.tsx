@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RaceHandle } from '../../game/createRace';
 import type { Insets } from '../../game/RaceScene';
-import type { MissionInfo, RaceState } from '../../models/types';
+import type { RaceState } from '../../models/types';
+import type { WorldIsland } from '../../game/world';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { useMediaQuery } from '../../viewmodels/useMediaQuery';
 
@@ -13,7 +14,20 @@ import { useMediaQuery } from '../../viewmodels/useMediaQuery';
  * La scène remplit son parent (tout l'écran). `insets` : les bords couverts par l'interface
  * (question, pavé…), pour que la caméra cadre le bateau et le poursuivant dans la partie libre.
  */
-export function SeaRace({ race, info, insets }: { race: RaceState; info: MissionInfo; insets?: Insets }) {
+export function SeaRace({ race, island, rival, sceneKey, label, insets, pressure = null }: {
+  race: RaceState;
+  /** L'île d'arrivée (ou celle autour de laquelle on s'entraîne). */
+  island: WorldIsland;
+  /** Le poursuivant ; null : mer calme, personne derrière. */
+  rival: { nom: string; icone: string } | null;
+  /** Une nouvelle scène est créée quand cette clé change. */
+  sceneKey: string;
+  /** Description de la course pour les lecteurs d'écran. */
+  label: string;
+  insets?: Insets;
+  /** Pression imposée (0 à 1) : le défi chrono la règle sur le temps restant. */
+  pressure?: number | null;
+}) {
   const boat = useApp().profile?.boat_paint;
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<RaceHandle | null>(null);
@@ -35,12 +49,8 @@ export function SeaRace({ race, info, insets }: { race: RaceState; info: Mission
         ]);
         if (cancelled) return;
         handle.current = createRace(el, {
-          island: {
-            key: info.metier, nom: info.ile.nom, titre: info.metierTitre, icone: info.metierIcone,
-            biome: info.ile.biome, climat: info.ile.climat, x: info.ile.x, y: info.ile.y,
-            etoiles: info.ile.etoiles, unlocked: true, stars: 0, maxStars: 0,
-          },
-          rival: info.poursuivant,
+          island,
+          rival,
           race: shown.current,
           boat,
           reducedMotion,
@@ -57,7 +67,7 @@ export function SeaRace({ race, info, insets }: { race: RaceState; info: Mission
       handle.current = null;
     };
     // la scène est créée une fois par étape ; les états suivants passent par `update`
-  }, [info.etape]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sceneKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (race === shown.current) return;
@@ -68,16 +78,19 @@ export function SeaRace({ race, info, insets }: { race: RaceState; info: Mission
   useEffect(() => {
     if (insets) handle.current?.setInsets(insets);
   }, [insets]);
+  useEffect(() => {
+    handle.current?.setPressure(pressure);
+  }, [pressure]);
   return (
     <div
       className="sea-race"
       role="img"
-      aria-label={`Course en mer vers ${info.ile.nom} : bouée ${Math.min(race.position + 1, race.length)} sur ${race.length}, poursuivi par ${info.poursuivant.nom}.`}
+      aria-label={label}
     >
       <div ref={host} className="absolute inset-0" />
       {failed && (
         <p className="absolute inset-0 flex items-center justify-center p-4 text-center font-bold text-white">
-          {info.poursuivant.icone} {info.poursuivant.nom} te poursuit jusqu’à {info.ile.nom} !
+          {rival ? `${rival.icone} ${rival.nom} te poursuit jusqu’à ${island.nom} !` : `En mer vers ${island.nom}`}
         </p>
       )}
     </div>

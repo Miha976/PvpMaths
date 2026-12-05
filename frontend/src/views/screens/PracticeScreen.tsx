@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS } from '../../models/catalog';
 import type { PracticeMode, ReviewInfo, SessionSummary, SkillKey } from '../../models/types';
@@ -11,7 +11,11 @@ import { Correction } from '../components/Correction';
 import { ReviewNote } from '../components/ReviewNote';
 import { extraKey, Keypad } from '../components/Keypad';
 import { QuestionView } from '../components/QuestionView';
-import { ErrorNote, Screen } from '../components/Screen';
+import { ErrorNote } from '../components/Screen';
+import { SeaLayout } from '../components/SeaLayout';
+import { SeaRace } from '../components/SeaRace';
+import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
+import { usePracticeSea } from '../../viewmodels/usePracticeSea';
 import { TimeBar } from '../components/TimeBar';
 import { TopBar } from '../components/TopBar';
 import { HintLabel, Hints } from '../components/Hints';
@@ -29,10 +33,18 @@ const TITLES: Record<PracticeMode, string> = {
 export function PracticeScreen() {
   const { mode = 'training', skill } = useParams<{ mode: PracticeMode; skill?: string }>();
   const vm = usePracticeVM(mode as PracticeMode, skill);
+  const sea = usePracticeSea(vm, skill);
+  const wide = useMediaQuery(WIDE);
   const skillLabel = skill === REAL_LIFE ? REAL_LIFE_LABEL : skill && skill !== 'auto' ? SKILL_LABELS[skill as SkillKey]?.label : null;
+  const answering = (vm.phase === 'question' || vm.phase === 'feedback') && !!vm.question;
+  const chrono = vm.mode === 'chrono' && !!vm.durationMs;
+  // chrono : la nuit tombe avec le temps qui passe (et seulement avec lui)
+  const pressure = chrono && vm.phase !== 'done'
+    ? 1 - (vm.remainingMs || (vm.phase === 'loading' ? vm.durationMs! : 0)) / vm.durationMs!
+    : null;
 
-  return (
-    <Screen wide>
+  const header = (
+    <>
       <TopBar
         title={skillLabel ?? TITLES[vm.mode]}
         back={vm.mode === 'carnet' ? `/monde?ile=${skill?.split(':')[1] ?? ''}` : vm.mode === 'epave' ? '/monde' : vm.mode === 'daily' ? '/' : '/entrainement'}
@@ -40,22 +52,51 @@ export function PracticeScreen() {
         onBack={() => void vm.quit()}
         right={<ProgressInfo vm={vm} />}
       />
-      {vm.mode === 'chrono' && vm.durationMs && vm.phase !== 'done' && (
-        <TimeBar remaining={vm.remainingMs || (vm.phase === 'loading' ? vm.durationMs : 0)} total={vm.durationMs} />
-      )}
-
-      {vm.phase === 'error' && (
-        <div className="mt-6">
-          <ErrorNote
-            message={vm.error ?? 'Erreur'}
-            action={<Link to="/" className="btn btn-paper self-start">Retour à l’accueil</Link>}
-          />
+      {chrono && vm.phase !== 'done' && (
+        <div className="pb-2">
+          <TimeBar remaining={vm.remainingMs || (vm.phase === 'loading' ? vm.durationMs! : 0)} total={vm.durationMs!} />
         </div>
       )}
-      {vm.phase === 'loading' && <p className="mt-10 text-center text-ink-soft">Je prépare ta question…</p>}
-      {vm.phase === 'done' && <Summary vm={vm} />}
-      {(vm.phase === 'question' || vm.phase === 'feedback') && vm.question && <Board vm={vm} />}
-    </Screen>
+    </>
+  );
+  const toast = vm.phase === 'feedback' && vm.result?.correct === false && sea?.race.phase === 'relance' && sea.rival && (
+    <p key={vm.question?.id} className="lake-announce pop-in tone-bad" role="status">
+      {sea.rival.icone} {sea.rival.nom} te rattrape… ce n’est pas grave, on continue !
+    </p>
+  );
+
+  let panel: ReactNode = null;
+  let deck: ReactNode = null;
+  if (vm.phase === 'error') {
+    panel = <ErrorNote message={vm.error ?? 'Erreur'} action={<Link to="/" className="btn btn-paper self-start">Retour à l’accueil</Link>} />;
+  } else if (vm.phase === 'loading') {
+    panel = <p className="page-card p-5 text-center text-ink-soft">Je prépare ta question…</p>;
+  } else if (vm.phase === 'done') {
+    panel = <Summary vm={vm} />;
+  } else if (answering) {
+    [panel, deck] = boardParts(vm, wide);
+  }
+
+  return (
+    <SeaLayout
+      wide={wide}
+      scene={(insets) => sea && (
+        <SeaRace
+          race={sea.race}
+          island={sea.island}
+          rival={sea.rival}
+          sceneKey={sea.sceneKey}
+          label={sea.label}
+          insets={insets}
+          pressure={pressure}
+        />
+      )}
+      header={header}
+      toast={toast}
+      panel={panel}
+      deck={deck}
+      layoutKey={`${vm.phase}:${vm.question?.id ?? ''}`}
+    />
   );
 }
 
@@ -75,16 +116,17 @@ function ProgressInfo({ vm }: { vm: PracticeVM }) {
   );
 }
 
-function Board({ vm }: { vm: PracticeVM }) {
+/** La question (une page qui flotte) et le pont (pavé, choix, bouton suivant). */
+function boardParts(vm: PracticeVM, wide: boolean): [ReactNode, ReactNode] {
   const q = vm.question!;
   const r = vm.result;
   const answering = vm.phase === 'question';
   const state = r ? (r.correct ? 'correct' : 'wrong') : 'idle';
 
-  return (
-    <div className="mt-4 grid gap-5 lg:mt-8 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-10">
-      <section className="sheet flex flex-col gap-6 p-5 sm:p-8" aria-live="polite">
-        <QuestionView question={q} />
+  const panel = (
+    <>
+      <section key={q.id} className="page-card float-in flex flex-col gap-4 p-4 sm:gap-5 sm:p-6" aria-live="polite">
+        <QuestionView question={q} size={answering ? (wide ? 'normal' : 'compact') : 'muted'} />
         {q.visual?.kind === 'droite' ? (
           <NumberLine key={q.id} visual={q.visual} onSubmit={(v) => void vm.submit(v)} disabled={!answering} answer={r?.value} />
         ) : !q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
@@ -114,39 +156,29 @@ function Board({ vm }: { vm: PracticeVM }) {
           </>
         )}
       </section>
-
-      <section className="flex flex-col gap-3">
-        {q.choices ? (
-          <>
-            <ChoicePad choices={q.choices} onPick={vm.pick} disabled={!answering} picked={vm.picked} correct={vm.correctIndex} />
-            {answering && vm.canShowHint && (
-              <button type="button" className="btn btn-ghost self-center text-base" onClick={vm.showHint}>
-                <HintLabel question={q} shown={vm.hintsShown} />
-              </button>
-            )}
-            {!answering && vm.mode !== 'chrono' && (
-              <button type="button" className="btn btn-primary w-full text-xl" onClick={() => void vm.next()} autoFocus>
-                Question suivante
-              </button>
-            )}
-          </>
-        ) : answering ? (
-          <>
-            {q.visual?.kind !== 'droite' && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} />}
-            {vm.canShowHint && (
-              <button type="button" className="btn btn-ghost self-center text-base" onClick={vm.showHint}>
-                <HintLabel question={q} shown={vm.hintsShown} />
-              </button>
-            )}
-          </>
-        ) : vm.mode !== 'chrono' ? (
-          <button type="button" className="btn btn-primary w-full text-xl" onClick={() => void vm.next()} autoFocus>
-            Question suivante
-          </button>
-        ) : null}
-      </section>
-    </div>
+      {/* les choix restent visibles après la réponse : on y voit la bonne */}
+      {q.choices && !answering && (
+        <ChoicePad choices={q.choices} onPick={vm.pick} disabled picked={vm.picked} correct={vm.correctIndex} />
+      )}
+    </>
   );
+
+  const deck = answering ? (
+    <div className="flex flex-col gap-2">
+      {q.choices && <ChoicePad choices={q.choices} onPick={vm.pick} disabled={false} picked={vm.picked} correct={vm.correctIndex} />}
+      {!q.choices && q.visual?.kind !== 'droite' && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} />}
+      {vm.canShowHint && (
+        <button type="button" className="btn btn-ghost min-h-0 self-center py-1 text-base text-white" onClick={vm.showHint}>
+          <HintLabel question={q} shown={vm.hintsShown} />
+        </button>
+      )}
+    </div>
+  ) : vm.mode !== 'chrono' ? (
+    <button type="button" className="btn btn-primary w-full text-xl" onClick={() => void vm.next()} autoFocus>
+      Question suivante
+    </button>
+  ) : null;
+  return [panel, deck];
 }
 
 /** Fin du défi du jour : la série qui grandit, la semaine, le bonus. */
@@ -174,7 +206,7 @@ function LogbookSummary({ carnet, correct, answered, xp }: {
     if (carnet.gold) sfx.play('treasure');
   }, [carnet.gold]);
   return (
-    <section className="sheet pop-in mx-auto mt-8 flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
+    <section className="sheet pop-in mx-auto flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
       <span className="text-6xl" aria-hidden>📓</span>
       <h2 className="text-3xl">Carnet de bord rempli{'\u00a0'}!</h2>
       <p className="text-lg">
@@ -197,7 +229,7 @@ function WreckSummary({ raised, gold, xp, review }: { raised: boolean; gold: num
     if (raised) sfx.play('treasure');
   }, [raised]);
   return (
-    <section className="sheet pop-in mx-auto mt-8 flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
+    <section className="sheet pop-in mx-auto flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
       <span className="text-6xl" aria-hidden>{raised ? '🪙' : '⚓'}</span>
       <h2 className="text-3xl">{raised ? 'Épave renflouée\u00a0!' : 'L’épave résiste encore…'}</h2>
       <p className="text-lg">
@@ -229,7 +261,7 @@ function Summary({ vm }: { vm: PracticeVM }) {
       ? s.newRecord ? 'Nouveau record\u00a0!' : 'Temps écoulé\u00a0!'
       : ratio >= 0.8 ? 'Excellent travail\u00a0!' : ratio >= 0.5 ? 'Bien joué, continue comme ça\u00a0!' : 'Chaque erreur t’aide à progresser.';
   return (
-    <section className="sheet pop-in mx-auto mt-8 flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
+    <section className="sheet pop-in mx-auto flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
       <h2 className="text-3xl">{message}</h2>
       <p className="font-display text-5xl font-extrabold tabular-nums">
         <span className="marker">{s.correct}</span>
@@ -242,12 +274,12 @@ function Summary({ vm }: { vm: PracticeVM }) {
       {s.daily && <DailyReward daily={s.daily} />}
       <p className="tag text-base">+{s.xp} XP</p>
       {vm.mode === 'daily' ? (
-        <div className="flex w-full flex-col gap-3 sm:flex-row">
+        <div className="flex w-full flex-col gap-3">
           <Link to="/monde" className="btn btn-primary flex-1">⛵ Prendre la mer</Link>
           <Link to="/" className="btn btn-paper flex-1">Accueil</Link>
         </div>
       ) : (
-      <div className="flex w-full flex-col gap-3 sm:flex-row">
+      <div className="flex w-full flex-col gap-3">
         <button type="button" className="btn btn-primary flex-1" onClick={() => void vm.restart()}>
           {vm.mode === 'review' ? 'Continuer à réviser' : 'Rejouer'}
         </button>

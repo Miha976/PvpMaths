@@ -26,9 +26,34 @@ export function chaserKind(icone: string): ChaserKind {
   return 'bateau';
 }
 
+/**
+ * Comment le poursuivant met la pression :
+ * - `menace` : quelque chose arrive derrière le bateau (orage, grêle, crue, virus…) ;
+ * - `rival` : un autre équipage fait la course ;
+ * - `echeance` : une heure à tenir (lever du soleil, repas, concert…) : le ciel change et une horloge se remplit ;
+ * - `brume` : le décor se referme (brouillard, nuages) depuis les bords de l'écran.
+ */
+export type ChaserBehavior = 'menace' | 'rival' | 'echeance' | 'brume' | 'calme';
+
+export function chaserBehavior(icone: string): ChaserBehavior {
+  if (['🌫️', '☁️'].includes(icone)) return 'brume';
+  const kind = chaserKind(icone);
+  if (kind === 'lueur') return 'echeance';
+  if (kind === 'bateau') return 'rival';
+  return 'menace';
+}
+
+/** Couleur du ciel quand l'heure approche : aube orangée, nuit bleue, lumières de fête… */
+function deadlineColor(icone: string): number {
+  if (['🌙', '🌕'].includes(icone)) return 0x16224a;
+  if (icone === '🌅') return 0xffa24d;
+  return 0xffc163;
+}
+
 export interface RaceInit {
   island: WorldIsland;
-  rival: { nom: string; icone: string };
+  /** null : mer calme, personne ne poursuit le bateau (cahier d'erreurs, épave…). */
+  rival: { nom: string; icone: string } | null;
   race: RaceState;
   /** Les couleurs du bateau du joueur (chantier naval). */
   boat?: BoatPaint;
@@ -96,6 +121,18 @@ export class RaceScene extends Phaser.Scene {
   private chaserFx: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   private gates: { left: Phaser.GameObjects.Image; right: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text }[] = [];
   private flash!: Phaser.GameObjects.Rectangle;
+  private behavior: ChaserBehavior = 'menace';
+  /** Pression ressentie, de 0 (large avance) à 1 (rattrapé), adoucie d'une image à l'autre. */
+  private pressure = 0;
+  /** Pression imposée de l'extérieur (défi chrono : le temps qui passe), sinon déduite de l'avance. */
+  private forced: number | null = null;
+  private sky: Phaser.GameObjects.Rectangle | null = null;
+  /** Lueur qui monte de l'horizon (aube, fête) : un dégradé depuis le haut de l'écran. */
+  private glow: Phaser.GameObjects.Image | null = null;
+  private fog: Phaser.GameObjects.Image | null = null;
+  /** Pastille de l'échéance ou de la brume : l'icône, entourée d'un anneau qui se remplit. */
+  private badge: Phaser.GameObjects.Container | null = null;
+  private ring: Phaser.GameObjects.Graphics | null = null;
   /** Repère au bord de l'écran quand le poursuivant est trop loin pour être cadré (petits écrans). */
   private behind!: Phaser.GameObjects.Text;
   private sea!: Phaser.GameObjects.TileSprite;
@@ -137,11 +174,13 @@ export class RaceScene extends Phaser.Scene {
     this.drawRoute();
     this.drawStart();
     this.createGates();
+    this.behavior = this.data_.rival ? chaserBehavior(this.data_.rival.icone) : 'calme';
     this.createChaser();
     this.createBoat();
+    this.createPressure();
 
     this.flash = this.add.rectangle(0, 0, 10, 10, 0xe5484d, 0).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.label + 1);
-    this.behind = this.add.text(0, 0, `▼ ${this.data_.rival.icone}`, { ...labelStyle(20), fontFamily: 'sans-serif' })
+    this.behind = this.add.text(0, 0, `▼ ${this.data_.rival?.icone ?? ''}`, { ...labelStyle(20), fontFamily: 'sans-serif' })
       .setOrigin(0.5, 1).setScrollFactor(0).setDepth(DEPTH.label).setVisible(false);
 
     // état de départ, sans animation
@@ -190,6 +229,8 @@ export class RaceScene extends Phaser.Scene {
     this.placeActors();
     this.hull.y = Math.sin(this.time.now / 420) * 1.5;
     this.wake.emitting = this.moving && !!this.race.boat && !this.data_.reducedMotion;
+    const target = this.targetPressure();
+    this.pressure += (target - this.pressure) * (this.data_.reducedMotion ? 1 : Math.min(1, dt * 2));
     this.frameCamera(false);
   }
 
@@ -287,6 +328,10 @@ export class RaceScene extends Phaser.Scene {
   }
 
   private createChaser(): void {
+    if (!this.data_.rival) {
+      this.chaser = this.add.container(0, 0).setVisible(false);
+      return;
+    }
     const kind = chaserKind(this.data_.rival.icone);
     const parts: Phaser.GameObjects.GameObject[] = [];
     if (kind === 'bateau') {
@@ -315,6 +360,124 @@ export class RaceScene extends Phaser.Scene {
     }
   }
 
+  // ------------------------------------------------------------------ pression (échéance, brume)
+  /** Défi chrono : la pression suit le temps écoulé plutôt que l'avance. */
+  setPressure(k: number | null): void {
+    this.forced = k;
+  }
+
+  private targetPressure(): number {
+    if (this.forced !== null) return Phaser.Math.Clamp(this.forced, 0, 1);
+    const r = this.race;
+    if (r.phase === 'relance') return 1;
+    if (r.phase === 'arrivee') return 0;
+    return Phaser.Math.Clamp(1 - r.gap / Math.max(1, r.maxGap), 0, 1);
+  }
+
+  /**
+   * Échéance : un voile de couleur sur toute la scène (le ciel qui change) ;
+   * brume : un brouillard qui se referme depuis les bords. Dans les deux cas, le poursuivant n'est
+   * pas un objet sur l'eau : une pastille fixe, en haut de la mer, montre où on en est.
+   */
+  private createPressure(): void {
+    if (!this.data_.rival || (this.behavior !== 'echeance' && this.behavior !== 'brume')) return;
+    this.chaser.setVisible(false);
+    this.chaserFx?.stop().setVisible(false);
+    if (this.behavior === 'echeance') {
+      const color = deadlineColor(this.data_.rival.icone);
+      if (color === 0x16224a) {
+        // la nuit tombe : toute la scène s'assombrit
+        this.sky = this.add.rectangle(0, 0, 10, 10, color, 0)
+          .setOrigin(0).setScrollFactor(0).setDepth(DEPTH.weather + 1);
+      } else {
+        // le jour se lève, la fête approche : une lueur chaude grandit depuis l'horizon
+        this.createGlowTexture();
+        this.glow = this.add.image(0, 0, 'sky-glow').setOrigin(0).setScrollFactor(0).setDepth(DEPTH.weather + 1).setTint(color);
+      }
+    } else {
+      this.createFogTexture();
+      const tint = this.data_.rival.icone === '☁️' ? 0x6b7787 : 0xdfe6ee;
+      this.fog = this.add.image(0, 0, 'fog-ring').setScrollFactor(0).setDepth(DEPTH.weather + 1).setTint(tint);
+    }
+    this.ring = this.add.graphics();
+    const icon = this.add.text(0, 1, this.data_.rival.icone, { fontSize: '30px', resolution: 3 }).setOrigin(0.5);
+    this.badge = this.add.container(0, 0, [this.ring, icon]).setScrollFactor(0).setDepth(DEPTH.label + 2);
+  }
+
+  /** Dégradé vertical : opaque en haut, transparent en bas. */
+  private createGlowTexture(): void {
+    if (this.textures.exists('sky-glow')) return;
+    const tex = this.textures.createCanvas('sky-glow', 8, 256);
+    if (!tex) return;
+    const ctx = tex.getContext();
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 8, 256);
+    tex.refresh();
+  }
+
+  /** Brouillard en anneau : transparent au centre, opaque sur les bords. */
+  private createFogTexture(): void {
+    if (this.textures.exists('fog-ring')) return;
+    const size = 256;
+    const tex = this.textures.createCanvas('fog-ring', size, size);
+    if (!tex) return;
+    const ctx = tex.getContext();
+    const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.12, size / 2, size / 2, size / 2);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.35, 'rgba(255,255,255,0.6)');
+    g.addColorStop(0.7, 'rgba(255,255,255,0.95)');
+    g.addColorStop(1, 'rgba(255,255,255,1)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    tex.refresh();
+  }
+
+  /** Voile, brouillard et pastille suivent l'écran ; `fixed` convertit des px écran en coordonnées de la scène. */
+  private placePressure(fixed: (sx: number, sy: number) => { x: number; y: number }, z: number, dpr: number): void {
+    if (!this.badge || !this.ring) return;
+    const cam = this.cameras.main;
+    const w = cam.width;
+    const h = cam.height;
+    const { top, right, bottom, left } = this.insets;
+    const k = this.pressure;
+    if (this.sky) {
+      const tl = fixed(0, 0);
+      this.sky.setPosition(tl.x, tl.y).setSize(w / z + 2, h / z + 2).setFillStyle(this.sky.fillColor, 0.05 + 0.45 * k);
+    }
+    if (this.glow) {
+      // la lueur descend sur la mer à mesure que l'heure approche
+      const tl = fixed(0, top * dpr);
+      const visibleH = h / z - (top * dpr) / z;
+      this.glow.setPosition(tl.x, tl.y).setDisplaySize(w / z + 2, visibleH * (0.35 + 0.65 * k)).setAlpha(0.25 + 0.5 * k);
+    }
+    if (this.fog) {
+      // le centre dégagé se resserre sur la partie de mer visible, et la brume s'épaissit
+      const cx = (left + (w / dpr - left - right) / 2) * dpr;
+      const cy = (top + (h / dpr - top - bottom) / 2) * dpr;
+      const p = fixed(cx, cy);
+      const span = Math.max(w, h) / z;
+      const size = span * (2.1 - 1.3 * k);
+      this.fog.setPosition(p.x, p.y).setDisplaySize(size, size).setAlpha(0.55 + 0.45 * k);
+    }
+    // pastille en haut à gauche de la mer visible
+    const b = fixed((left + 44) * dpr, (top + 44) * dpr);
+    this.badge.setPosition(b.x, b.y).setScale(dpr / z);
+    const g = this.ring;
+    g.clear();
+    g.fillStyle(0xffffff, 1).fillCircle(0, 0, 25);
+    g.lineStyle(3, 0x1d2b53, 1).strokeCircle(0, 0, 25);
+    if (k > 0.01) {
+      g.lineStyle(6, k > 0.75 ? 0xe5484d : 0xff9f43, 1);
+      g.beginPath();
+      g.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2, false);
+      g.strokePath();
+    }
+  }
+
   /** Le poursuivant est `gap` crans derrière le bateau. */
   private chaserTarget(r: RaceState): number {
     return this.course.at(r.position) - Math.max(0, r.gap) * NOTCH - (r.gap === 0 ? 0 : 40);
@@ -330,7 +493,7 @@ export class RaceScene extends Phaser.Scene {
     const c = this.course.point(this.s.chaser);
     // rattrapé : le poursuivant se met à côté du bateau plutôt que dessus
     this.chaser.setPosition(c.x + this.s.side * 70, c.y + 20 * this.s.side);
-    if (chaserKind(this.data_.rival.icone) === 'bateau') this.chaser.list[0] && (this.chaser.list[0] as Phaser.GameObjects.Image).setRotation(c.angle + Math.PI / 2);
+    if (this.behavior === 'rival') this.chaser.list[0] && (this.chaser.list[0] as Phaser.GameObjects.Image).setRotation(c.angle + Math.PI / 2);
   }
 
   // ------------------------------------------------------------------ caméra
@@ -352,7 +515,9 @@ export class RaceScene extends Phaser.Scene {
     // fenêtre basse (téléphone) : on cadre plus serré, la porte suivante juste devant
     const ahead = this.race.position >= this.race.length - 1 ? 400 : GATE * (focusH < 260 ? 0.7 : 1.2);
     const top = boat.y - ahead;
-    const bottom = Math.max(boat.y, chaser.y) + (focusH < 260 ? 60 : 100);
+    // un poursuivant invisible (mer calme, échéance, brume) n'a pas à être cadré
+    const behindY = this.chaser.visible ? chaser.y : boat.y + NOTCH;
+    const bottom = Math.max(boat.y, behindY) + (focusH < 260 ? 60 : 100);
     const needH = bottom - top;
     const zoom = Phaser.Math.Clamp(Math.min(focusW / 520, focusH / needH), 0.3, 1.5);
     const k = instant ? 1 : 0.06;
@@ -379,9 +544,11 @@ export class RaceScene extends Phaser.Scene {
     const tl = fixed(0, 0);
     this.flash.setPosition(tl.x, tl.y).setSize(w / z + 2, h / z + 2);
 
+    this.placePressure(fixed, z, this.registry.get('dpr') as number);
+
     const c = this.chaser;
     const view = cam.worldView;
-    const out = c.y - 40 > view.bottom;
+    const out = c.visible && c.y - 40 > view.bottom;
     this.behind.setVisible(out);
     if (out) {
       const sx = Phaser.Math.Clamp((c.x - view.x) * z, 40, w - 40);
@@ -393,7 +560,7 @@ export class RaceScene extends Phaser.Scene {
 
   // ------------------------------------------------------------------ événements
   private caught(): void {
-    if (this.data_.reducedMotion) return;
+    if (this.data_.reducedMotion || this.behavior === 'calme') return;
     this.tweens.add({ targets: this.flash, fillAlpha: { from: 0.35, to: 0 }, duration: 700, delay: 900 });
     this.time.delayedCall(1000, () => this.cameras.main.shake(350, 0.006));
   }
