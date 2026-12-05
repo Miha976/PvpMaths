@@ -1,5 +1,6 @@
 import { THEMES } from '../../models/catalog';
 import type { Question, Visual } from '../../models/types';
+import { ReadAloud } from './ReadAloud';
 
 function digitsOf(n: number): string[] {
   return n.toLocaleString('fr-FR', { useGrouping: false, maximumFractionDigits: 3 }).split('');
@@ -77,7 +78,10 @@ export function QuestionView({ question, size = 'normal' }: { question: Question
         </span>
       )}
       {isWordy ? (
-        <p className={`max-w-[34ch] font-body leading-snug ${wordy}`}>{question.prompt}</p>
+        <p className={`max-w-[34ch] font-body leading-snug ${wordy}`}>
+          {question.prompt}
+          {size !== 'muted' && <ReadAloud text={question.prompt} />}
+        </p>
       ) : (
         <p className="font-display text-4xl font-extrabold tabular-nums sm:text-5xl">
           <span className="marker">{question.prompt}</span>
