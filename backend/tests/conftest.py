@@ -22,8 +22,10 @@ def _reset_postgres(url):
     import psycopg
 
     with psycopg.connect(url, autocommit=True) as conn:
-        conn.execute("DROP TABLE IF EXISTS answer_log, daily_challenge, maintenance, world_state, mission_progress, activity, "
-                     "mistakes, skill_progress, profiles CASCADE")
+        # toutes les tables : une table ajoutée plus tard ne doit pas garder ses lignes d'un test à l'autre
+        tables = [r[0] for r in conn.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")]
+        if tables:
+            conn.execute("DROP TABLE IF EXISTS " + ", ".join(f'"{t}"' for t in tables) + " CASCADE")
 
 
 @pytest.fixture(params=CONFIGS)
