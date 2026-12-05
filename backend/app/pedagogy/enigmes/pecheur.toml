@@ -1,0 +1,118 @@
+# =========================================================================== #
+# Le secret de l'archipel : la bouteille de Gwen, la matelote (Île des Marées)
+#
+# Première énigme du jeu : on la trouve dès que Gwen est à bord (fin de l'Île des Marées).
+# Notions : heures et durées, fractions (douzièmes), conversions m/cm, additions.
+# Les nombres sont fixes : l'énigme fait partie de l'histoire, on ne la joue qu'une fois.
+# =========================================================================== #
+id = "bouteille-marees"
+metier = "pecheur"              # qui sait la lire : Gwen
+titre = "La grotte du Crabe"
+icone = "🍾"
+lieu = { x = 560, y = 1420 }    # au sud-ouest de l'Île des Marées, là où dérive la bouteille
+
+decouverte = """
+Une bouteille flotte contre la coque. Dedans, un papier mouillé couvert de pâtés d'encre.
+Gwen le déplie, plisse les yeux… et éclate de rire :
+« Je connais cette écriture ! C'est celle de la Capitaine Odile Brouillon, la cartographe de la légende.
+Elle écrivait si mal que même les mouettes ne la lisaient pas. Heureusement, elle parle de marées :
+ça, c'est mon rayon ! »
+"""
+
+message = """
+« Moi, Odile Brouillon, j'ai caché le premier morceau de ma carte dans la grotte du Crabe.
+On n'y entre qu'à marée très basse : son entrée est 5 mètres sous le niveau de la pleine mer.
+Si tu sais lire la mer, tu sauras quand y aller. Si tu ne sais pas, demande à un marin.
+Ou à un crabe. » (Le reste est une tache de café.)
+"""
+
+coco = "Coco s'agite sur son perchoir : « Douzièmes ! Douzièmes ! Crrrabe ! »"
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "basse-mer"
+culture = """
+Gwen montre le tableau des marées affiché au port.
+« La mer monte et descend deux fois par jour, à cause de la Lune qui l'attire.
+Quand elle est au plus haut, c'est la pleine mer ; au plus bas, la basse mer.
+Entre les deux, il se passe à peu près 6 heures. »
+"""
+text = "Aujourd'hui, la pleine mer est à 9 h 40. La mer descend pendant 6 heures. À quelle heure sera la basse mer ?"
+skill = "mesures"
+choices = ["15 h 40", "15 h 00", "16 h 40", "3 h 40"]
+correct = 0
+hints = ["Ajoute 6 heures à 9 h 40.", "Les minutes ne changent pas : seules les heures avancent."]
+steps = ["9 h 40 + 6 h = 15 h 40."]
+# réponses fausses qu'on reconnaît
+diagnostics = { "3 h 40" = "Tu as enlevé 6 heures au lieu de les ajouter : la basse mer vient après la pleine mer." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "premier-douzieme"
+culture = """
+« Ce matin, la mer est haute de 7 mètres. À la basse mer, il n'en restera qu'1 mètre.
+La mer va donc descendre de 6 mètres. Mais pas à la même vitesse tout le temps !
+Les marins ont une astuce, la règle des douzièmes : on coupe ces 6 mètres en 12 parts égales.
+La première heure, la mer descend d'1 douzième seulement. Elle prend son élan… »
+"""
+text = "Pendant la première heure, la mer descend d'un douzième de 6 mètres. Combien de centimètres cela fait-il ?"
+skill = "fractions"
+answer = 50
+unit = "cm"
+hints = ["6 mètres, c'est 600 centimètres.", "Un douzième de 600, c'est 600 partagé en 12."]
+steps = ["6 m = 600 cm.", "600 ÷ 12 = 50.", "La première heure, la mer descend de 50 cm."]
+diagnostics = { "0.5" = "C'est juste en mètres ! Mais on demande des centimètres : 0,5 m = 50 cm.", "72" = "Tu as multiplié 6 par 12. Un douzième, c'est une part sur 12 : on divise." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "entree-grotte"
+culture = """
+Gwen griffonne un tableau sur le pont, avec un bout de craie.
+« Ensuite, la mer accélère, puis ralentit à la fin. Heure par heure, elle descend de :
+1 douzième, puis 2, puis 3, puis 3, puis 2, puis 1. Ça fait bien 12 douzièmes en 6 heures ! »
+
+| Heure      | 1re   | 2e     | 3e     | 4e     | 5e     | 6e    |
+|------------|-------|--------|--------|--------|--------|-------|
+| La mer descend de | 50 cm | 100 cm | 150 cm | 150 cm | 100 cm | 50 cm |
+"""
+text = "L'entrée de la grotte est 5 mètres sous la pleine mer (9 h 40). À partir de quelle heure la mer est-elle descendue assez pour entrer ?"
+skill = "mesures"
+choices = ["14 h 40", "13 h 40", "12 h 40", "15 h 40"]
+correct = 0
+hints = [
+  "Additionne heure après heure : 50, puis 50 + 100…",
+  "Il faut que la mer soit descendue d'au moins 500 cm.",
+  "Après 4 heures, elle est descendue de 450 cm : pas encore assez !",
+]
+steps = [
+  "Après 1 h : 50 cm. Après 2 h : 150 cm. Après 3 h : 300 cm. Après 4 h : 450 cm. Après 5 h : 550 cm.",
+  "C'est après 5 heures qu'on dépasse 500 cm.",
+  "9 h 40 + 5 h = 14 h 40.",
+]
+diagnostics = { "15 h 40" = "À 15 h 40, la grotte est ouverte, c'est vrai (c'est la basse mer). Mais on peut y entrer une heure plus tôt !", "13 h 40" = "À 13 h 40, la mer n'est descendue que de 450 cm : l'entrée est encore sous 50 cm d'eau. Glouglou." }
+
+# --------------------------------------------------------------------------- #
+[recompense]
+fragment = 1                     # le premier des fragments de la carte d'Odile
+or = 15
+texte = """
+À 14 h 40 pile, le bateau se glisse dans la grotte du Crabe. Au fond, sur un rocher,
+un crabe énorme garde un coffret en fer. Il te regarde, réfléchit… et s'en va, vexé.
+Dans le coffret : un morceau de carte, et une page de journal.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 1"
+texte = """
+Jour 1. J'ai dessiné quinze îles. Les gens d'ici m'ont tout appris : à lire la mer, le ciel, les arbres,
+à compter les épis et les pas des chamois. Chaque métier voit un bout du monde que les autres ne voient pas.
+
+Jour 2. J'ai trouvé une seizième île. Elle n'aime pas qu'on la regarde : dès qu'on s'approche,
+elle s'enroule dans le brouillard. Je l'appellerai l'Île Oubliée (je vais sûrement oublier pourquoi).
+
+Jour 3. J'ai découpé ma carte en morceaux et je les ai cachés dans tout l'archipel.
+Pour les retrouver, il faudra un équipage où chacun sait quelque chose de différent.
+Un seul marin n'y arrivera jamais. Même pas moi. Surtout pas moi.
+
+PS : le crabe de la grotte s'appelle Gérard. Il est gentil, mais il boude facilement.
+"""
