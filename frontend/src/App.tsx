@@ -6,6 +6,7 @@ import { MetiersScreen } from './views/screens/MetiersScreen';
 import { MissionScreen } from './views/screens/MissionScreen';
 import { WorldScreen } from './views/screens/WorldScreen';
 import { IslandScreen } from './views/screens/IslandScreen';
+import { ChaserGallery } from './views/screens/ChaserGallery';
 import { PracticeScreen } from './views/screens/PracticeScreen';
 import { ProfilesScreen } from './views/screens/ProfilesScreen';
 import { ProgressScreen } from './views/screens/ProgressScreen';
@@ -81,6 +82,7 @@ function Router() {
           </Route>
           {/* en partie : plein écran, sans menu */}
           <Route path="/practice/:mode/:skill?" element={<PracticeScreen />} />
+          {import.meta.env.DEV && <Route path="/__poursuivants/:n?" element={<ChaserGallery />} />}
           <Route path="/ile/:metier" element={<IslandScreen />} />
           <Route path="/mission/:metier/:mission/:etape" element={<MissionScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import type { Boat, BoatPaint, RaceState } from '../models/types';
-import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createSeaTexture, islandTexture, labelStyle } from './textures';
+import { BOAT_KEYS, BOAT_SCALE, canvas, createBoatTextures, createSeaTexture, islandTexture, labelStyle } from './textures';
 import { addClimate, createWeatherTextures } from './weather';
 import { dockOf, type Point, type WorldIsland } from './world';
+import { behaviorOf, chaserSkin, type ChaserBehavior, type ChaserSkin } from './chaserSkins';
+import { paintBoat } from './boatArt';
 
 /**
  * La course en mer d'une étape de mission : du ponton de départ jusqu'au ponton de l'île du métier,
@@ -16,39 +18,7 @@ import { dockOf, type Point, type WorldIsland } from './world';
 
 export interface Insets { top: number; right: number; bottom: number; left: number }
 
-export type ChaserKind = 'nuage' | 'vague' | 'lueur' | 'bateau';
-
-/** Forme du poursuivant, d'après son icône : un orage est un nuage, un concurrent est un bateau… */
-export function chaserKind(icone: string): ChaserKind {
-  if (['⛈️', '🌨️', '🌧️', '☁️', '🌫️', '🌪️', '👾', '🐦'].includes(icone)) return 'nuage';
-  if (['🌊', '🦈'].includes(icone)) return 'vague';
-  if (['🌕', '🌅', '🌙', '🔥', '🎆', '⏰', '💒', '🎤'].includes(icone)) return 'lueur';
-  return 'bateau';
-}
-
-/**
- * Comment le poursuivant met la pression :
- * - `menace` : quelque chose arrive derrière le bateau (orage, grêle, crue, virus…) ;
- * - `rival` : un autre équipage fait la course ;
- * - `echeance` : une heure à tenir (lever du soleil, repas, concert…) : le ciel change et une horloge se remplit ;
- * - `brume` : le décor se referme (brouillard, nuages) depuis les bords de l'écran.
- */
-export type ChaserBehavior = 'menace' | 'rival' | 'echeance' | 'brume' | 'calme';
-
-export function chaserBehavior(icone: string): ChaserBehavior {
-  if (['🌫️', '☁️'].includes(icone)) return 'brume';
-  const kind = chaserKind(icone);
-  if (kind === 'lueur') return 'echeance';
-  if (kind === 'bateau') return 'rival';
-  return 'menace';
-}
-
-/** Couleur du ciel quand l'heure approche : aube orangée, nuit bleue, lumières de fête… */
-function deadlineColor(icone: string): number {
-  if (['🌙', '🌕'].includes(icone)) return 0x16224a;
-  if (icone === '🌅') return 0xffa24d;
-  return 0xffc163;
-}
+export type { ChaserBehavior } from './chaserSkins';
 
 export interface RaceInit {
   island: WorldIsland;
@@ -122,6 +92,11 @@ export class RaceScene extends Phaser.Scene {
   private gates: { left: Phaser.GameObjects.Image; right: Phaser.GameObjects.Image; label: Phaser.GameObjects.Text }[] = [];
   private flash!: Phaser.GameObjects.Rectangle;
   private behavior: ChaserBehavior = 'menace';
+  private skin: ChaserSkin | null = null;
+  /** Bateau rival : la coque et sa cargaison, qui suivent le cap. */
+  private ship: Phaser.GameObjects.Container | null = null;
+  /** Animation propre à l'habillage (nuée qui tourne, tornade, virus qui grésille…), appelée à chaque image. */
+  private chaserAnim: ((t: number) => void) | null = null;
   /** Pression ressentie, de 0 (large avance) à 1 (rattrapé), adoucie d'une image à l'autre. */
   private pressure = 0;
   /** Pression imposée de l'extérieur (défi chrono : le temps qui passe), sinon déduite de l'avance. */
@@ -174,7 +149,8 @@ export class RaceScene extends Phaser.Scene {
     this.drawRoute();
     this.drawStart();
     this.createGates();
-    this.behavior = this.data_.rival ? chaserBehavior(this.data_.rival.icone) : 'calme';
+    this.skin = this.data_.rival ? chaserSkin(this.data_.rival) : null;
+    this.behavior = behaviorOf(this.skin);
     this.createChaser();
     this.createBoat();
     this.createPressure();
@@ -227,6 +203,7 @@ export class RaceScene extends Phaser.Scene {
     this.sea.tilePositionX += dt * 6;
     this.sea.tilePositionY -= dt * (this.moving ? 40 : 4);
     this.placeActors();
+    if (!this.data_.reducedMotion) this.chaserAnim?.(this.time.now);
     this.hull.y = Math.sin(this.time.now / 420) * 1.5;
     this.wake.emitting = this.moving && !!this.race.boat && !this.data_.reducedMotion;
     const target = this.targetPressure();
@@ -327,41 +304,218 @@ export class RaceScene extends Phaser.Scene {
     this.wake.frequency = type === 'hors-bord' ? 18 : type === 'voilier' ? 35 : 70;
   }
 
+  /** Le poursuivant, habillé selon la mission (voir `chaserSkins.ts`). */
   private createChaser(): void {
-    if (!this.data_.rival) {
+    const skin = this.skin;
+    if (!skin) {
       this.chaser = this.add.container(0, 0).setVisible(false);
       return;
     }
-    const kind = chaserKind(this.data_.rival.icone);
     const parts: Phaser.GameObjects.GameObject[] = [];
-    if (kind === 'bateau') {
-      parts.push(this.add.image(0, 0, 'boat-rival').setScale(BOAT_SCALE));
-    } else if (kind === 'lueur') {
-      parts.push(this.add.image(0, 0, 'glow').setDisplaySize(170, 170).setTint(0xffb347).setAlpha(0.8).setBlendMode(Phaser.BlendModes.ADD));
-    } else {
-      const tint = kind === 'nuage' ? 0x5f6b7a : 0xd8f1ff;
-      for (const [x, y, s] of [[-38, 8, 1.3], [36, 6, 1.2], [0, -10, 1.5], [-14, 20, 1.1], [18, 22, 1.1]] as const) {
-        parts.push(this.add.image(x, y, 'p-puff').setScale(s).setTint(tint));
-        parts.push(this.add.image(x, y, 'p-puff').setScale(s * 0.7).setTint(tint));
-      }
-    }
-    const badge = this.add.circle(0, -60, 25, 0xffffff).setStrokeStyle(3, 0x1d2b53);
-    const icon = this.add.text(0, -58, this.data_.rival.icone, { fontSize: '30px', resolution: 3 }).setOrigin(0.5);
-    this.chaser = this.add.container(0, 0, [...parts, badge, icon]).setDepth(DEPTH.chaser).setScale(ACTOR);
+    const motion = !this.data_.reducedMotion;
+    const fx = (key: string, config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig) => {
+      if (!motion) return;
+      this.chaserFx = this.add.particles(0, 0, key, config).setDepth(DEPTH.chaser - 1);
+    };
+    // une pastille avec l'icône, pour les formes qui ne se reconnaissent pas d'elles-mêmes (nuage, vague)
+    let badge = false;
 
-    if (!this.data_.reducedMotion && kind !== 'bateau') {
-      const config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig = kind === 'nuage'
-        ? { lifespan: 380, frequency: 25, speedY: { min: 300, max: 380 }, x: { min: -50, max: 50 }, alpha: 0.6, tint: 0xd6e8ff }
-        : kind === 'vague'
-          ? { lifespan: 700, frequency: 40, speed: { min: 30, max: 80 }, angle: { min: 200, max: 340 }, scale: { start: 0.8, end: 0 }, tint: 0xffffff }
-          : { lifespan: 900, frequency: 50, speed: { min: 20, max: 60 }, scale: { start: 0.6, end: 0 }, tint: [0xffd166, 0xff9f43], blendMode: 'ADD' };
-      this.chaserFx = this.add.particles(0, 0, kind === 'nuage' ? 'p-drop' : 'p-dot', config).setDepth(DEPTH.chaser - 1);
-      this.chaserFx.startFollow(this.chaser);
+    switch (skin.body) {
+      case 'bateau': {
+        const key = `chaser-${skin.hull}-${skin.sail}-${skin.boat}`;
+        const { w, h } = { voilier: { w: 44, h: 76 }, 'hors-bord': { w: 40, h: 74 } }[skin.boat];
+        canvas(this, key, w * 2, h * 2, (ctx) => paintBoat(ctx, skin.boat, {
+          coque: { wood: skin.hull, deck: skin.deck }, voile: { colors: [skin.sail] }, pavillon: { color: '#1d2b53' },
+        }, 2));
+        const hullImg = this.add.image(0, 0, key).setScale(BOAT_SCALE);
+        // la cargaison sur le pont, toujours debout (on la redresse quand la coque tourne)
+        const cargo = this.add.text(0, 6, skin.cargo, { fontSize: '26px', resolution: 3 }).setOrigin(0.5);
+        const ship = this.add.container(0, 0, [hullImg, cargo]);
+        this.ship = ship;
+        if (skin.fx === 'fumee') {
+          // la fumée : quelques bouffées qui s'éloignent derrière et s'effacent (sous la coque)
+          const puffs = Array.from({ length: 6 }, () => this.add.image(0, 0, 'p-puff').setTint(0x6e6e6e));
+          parts.push(...puffs);
+          this.chaserAnim = (t) => puffs.forEach((p, i) => {
+            const k = (t / 1600 + i / puffs.length) % 1;
+            p.setPosition(Math.sin(t / 500 + i * 2) * 6 * k, 8 + 70 * k).setScale(0.12 + 0.3 * k).setAlpha(0.65 * (1 - k));
+          });
+        }
+        parts.push(ship);
+        if (skin.fx === 'sillage') {
+          fx('p-streak', { lifespan: 600, frequency: 30, speedY: { min: 140, max: 220 }, x: { min: -14, max: 14 }, rotate: 90, alpha: { start: 0.8, end: 0 }, tint: 0xffffff });
+        }
+        break;
+      }
+      case 'nuage': {
+        for (const [x, y, sc] of [[-38, 8, 1.3], [36, 6, 1.2], [0, -10, 1.5], [-14, 20, 1.1], [18, 22, 1.1]] as const) {
+          parts.push(this.add.image(x, y, 'p-puff').setScale(sc).setTint(skin.tint));
+          parts.push(this.add.image(x, y, 'p-puff').setScale(sc * 0.7).setTint(skin.tint));
+        }
+        if (skin.fx === 'grele') {
+          fx('p-dot', { lifespan: 420, frequency: 30, speedY: { min: 260, max: 340 }, x: { min: -50, max: 50 }, scale: { min: 0.5, max: 0.8 }, tint: 0xffffff });
+        } else if (skin.fx === 'neige') {
+          fx('p-flake', { lifespan: 1600, frequency: 45, speedY: { min: 40, max: 90 }, speedX: { min: -30, max: 30 }, x: { min: -55, max: 55 }, rotate: { min: 0, max: 360 }, alpha: { start: 1, end: 0.2 } });
+        } else {
+          fx('p-drop', { lifespan: 380, frequency: 25, speedY: { min: 300, max: 380 }, x: { min: -50, max: 50 }, alpha: 0.6, tint: 0xd6e8ff });
+        }
+        if (skin.fx === 'orage' && motion) {
+          // un éclair de temps en temps, sous le nuage
+          const bolt = this.add.graphics().setAlpha(0);
+          parts.push(bolt);
+          const strike = () => {
+            bolt.clear().lineStyle(4, 0xfff3a0, 1);
+            let x = Phaser.Math.Between(-30, 30);
+            let y = 10;
+            bolt.beginPath().moveTo(x, y);
+            for (let i = 0; i < 4; i++) {
+              x += Phaser.Math.Between(-14, 14);
+              y += 16;
+              bolt.lineTo(x, y);
+            }
+            bolt.strokePath();
+            this.tweens.add({ targets: bolt, alpha: { from: 1, to: 0 }, duration: 260 });
+            this.time.delayedCall(Phaser.Math.Between(1400, 2600), strike);
+          };
+          this.time.delayedCall(800, strike);
+        }
+        badge = true;
+        break;
+      }
+      case 'vague': {
+        for (const [x, y, sc] of [[-38, 8, 1.3], [36, 6, 1.2], [0, -10, 1.5], [-14, 20, 1.1], [18, 22, 1.1]] as const) {
+          parts.push(this.add.image(x, y, 'p-puff').setScale(sc).setTint(skin.tint));
+          parts.push(this.add.image(x, y, 'p-puff').setScale(sc * 0.7).setTint(skin.tint));
+        }
+        fx('p-dot', { lifespan: 700, frequency: 40, speed: { min: 30, max: 80 }, angle: { min: 200, max: 340 }, scale: { start: 0.8, end: 0 }, tint: skin.foam });
+        badge = true;
+        break;
+      }
+      case 'aileron': {
+        this.createFinTexture();
+        const fins = Array.from({ length: skin.count }, (_, i) => {
+          const x = (i - (skin.count - 1) / 2) * 46;
+          const y = Math.abs(i - (skin.count - 1) / 2) * 22;
+          return this.add.image(x, y, 'fin').setScale(0.9);
+        });
+        parts.push(...fins);
+        this.chaserAnim = (t) => fins.forEach((f, i) => { f.x += Math.sin(t / 300 + i * 2) * 0.25; f.setScale(0.9, 0.9 + Math.sin(t / 250 + i) * 0.06); });
+        fx('p-streak', { lifespan: 500, frequency: 50, speedY: { min: 80, max: 140 }, x: { min: -50, max: 50 }, rotate: 90, alpha: { start: 0.7, end: 0 } });
+        break;
+      }
+      case 'nuee': {
+        this.createBirdTexture();
+        const birds = Array.from({ length: 16 }, (_, i) => this.add.image(0, 0, 'bird').setScale(0.8 + (i % 3) * 0.15));
+        parts.push(...birds);
+        this.chaserAnim = (t) => birds.forEach((b, i) => {
+          const a = t / (900 + (i % 5) * 120) + i * 0.9;
+          const r = 22 + (i % 4) * 11;
+          b.setPosition(Math.cos(a) * r * 1.4, Math.sin(a * 1.3) * r * 0.8);
+          b.setScale((0.8 + (i % 3) * 0.15) * (Math.sin(t / 90 + i) > 0 ? 1 : 0.6), 0.8 + (i % 3) * 0.15);
+        });
+        break;
+      }
+      case 'tornade': {
+        const puffs = Array.from({ length: 12 }, (_, i) => this.add.image(0, 0, 'p-puff').setTint(i % 2 ? 0x8a93a3 : 0xb7bfcc));
+        parts.push(...puffs);
+        this.chaserAnim = (t) => puffs.forEach((p, i) => {
+          const k = i / puffs.length;                // 0 : pied du tourbillon, 1 : sommet
+          const a = t / 160 + i * 1.7;
+          p.setPosition(Math.cos(a) * (6 + 34 * k), 30 - 60 * k + Math.sin(a) * 6 * k).setScale(0.35 + 0.8 * k).setAlpha(0.9);
+        });
+        fx('p-dot', { lifespan: 600, frequency: 40, speed: { min: 60, max: 120 }, angle: { min: 0, max: 360 }, scale: { start: 0.5, end: 0 }, tint: 0xdfe6ee });
+        break;
+      }
+      case 'virus': {
+        const blocks = Array.from({ length: 22 }, () => this.add.rectangle(0, 0, 12, 12, 0x39ff88).setStrokeStyle(2, 0x0b5d2a));
+        const face = this.add.text(0, 0, '👾', { fontSize: '40px', resolution: 3 }).setOrigin(0.5);
+        parts.push(...blocks, face);
+        let last = 0;
+        this.chaserAnim = (t) => {
+          if (t - last < 140) return;
+          last = t;
+          // le virus grésille : ses pixels se redistribuent autour de lui
+          blocks.forEach((b) => b.setPosition(Phaser.Math.Between(-4, 4) * 12, Phaser.Math.Between(-3, 3) * 12).setAlpha(Math.random() < 0.25 ? 0.3 : 0.95));
+          face.setX(Phaser.Math.Between(-2, 2));
+        };
+        break;
+      }
+      default:
+        break; // ciel et brume : pas de poursuivant à l'eau (voir createPressure)
     }
+    if (badge) {
+      parts.push(this.add.circle(0, -60, 25, 0xffffff).setStrokeStyle(3, 0x1d2b53));
+      parts.push(this.add.text(0, -58, this.data_.rival!.icone, { fontSize: '30px', resolution: 3 }).setOrigin(0.5));
+    }
+    this.chaser = this.add.container(0, 0, parts).setDepth(DEPTH.chaser).setScale(ACTOR);
+    this.chaserFx?.startFollow(this.chaser);
   }
 
-  // ------------------------------------------------------------------ pression (échéance, brume)
-  /** Défi chrono : la pression suit le temps écoulé plutôt que l'avance. */
+  /** Aileron de requin vu de dessus, avec sa vague d'étrave. */
+  private createFinTexture(): void {
+    canvas(this, 'fin', 60, 60, (ctx) => {
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath();
+      ctx.ellipse(30, 40, 20, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4b5d6e';
+      ctx.strokeStyle = '#1d2b53';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(18, 40);
+      ctx.quadraticCurveTo(26, 22, 38, 6);
+      ctx.quadraticCurveTo(36, 26, 44, 40);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  /** Un étourneau en vol : un « v » sombre. */
+  private createBirdTexture(): void {
+    canvas(this, 'bird', 24, 14, (ctx) => {
+      ctx.strokeStyle = '#1d2433';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(2, 4);
+      ctx.quadraticCurveTo(8, 2, 12, 10);
+      ctx.quadraticCurveTo(16, 2, 22, 4);
+      ctx.stroke();
+    });
+  }
+
+  /**
+   * Ce qui annonce l'heure autour du bateau : des fusées qui éclatent de plus en plus souvent (feu
+   * d'artifice), des braises portées par le vent (feu de forêt). Leur rythme suit la pression.
+   */
+  private createSkyFx(kind: 'artifice' | 'braises' | undefined): void {
+    if (!kind || this.data_.reducedMotion) return;
+    if (kind === 'braises') {
+      const embers = this.add.particles(0, 0, 'p-dot', {
+        lifespan: 2200, frequency: 90, speedY: { min: -40, max: -15 }, speedX: { min: 20, max: 60 },
+        x: { min: -260, max: 260 }, y: { min: -200, max: 200 }, scale: { start: 0.7, end: 0 },
+        tint: [0xffb347, 0xff6b3d, 0xffd166], blendMode: 'ADD',
+      }).setDepth(DEPTH.weather);
+      embers.startFollow(this.boat);
+      this.events.on('update', () => { embers.frequency = 140 - 110 * this.pressure; });
+      return;
+    }
+    const burst = this.add.particles(0, 0, 'p-dot', {
+      speed: { min: 60, max: 170 }, angle: { min: 0, max: 360 }, lifespan: 900, scale: { start: 1, end: 0 },
+      blendMode: 'ADD', emitting: false,
+    }).setDepth(DEPTH.weather);
+    const fire = () => {
+      if (this.pressure > 0.15) {
+        const b = this.course.point(this.s.boat);
+        burst.setParticleTint(Phaser.Utils.Array.GetRandom([0xff5fc8, 0xffd23f, 0x5fd3ff, 0x7dff8a]));
+        burst.explode(26, b.x + Phaser.Math.Between(-220, 220), b.y - Phaser.Math.Between(60, 260));
+      }
+      this.time.delayedCall(2200 - 1600 * this.pressure, fire);
+    };
+    this.time.delayedCall(1000, fire);
+  }
+
   setPressure(k: number | null): void {
     this.forced = k;
   }
@@ -384,8 +538,10 @@ export class RaceScene extends Phaser.Scene {
     this.chaser.setVisible(false);
     this.chaserFx?.stop().setVisible(false);
     if (this.behavior === 'echeance') {
-      const color = deadlineColor(this.data_.rival.icone);
-      if (color === 0x16224a) {
+      const sky = this.skin as Extract<ChaserSkin, { body: 'ciel' }>;
+      const color = sky.color;
+      this.createSkyFx(sky.fx);
+      if (sky.night) {
         // la nuit tombe : toute la scène s'assombrit
         this.sky = this.add.rectangle(0, 0, 10, 10, color, 0)
           .setOrigin(0).setScrollFactor(0).setDepth(DEPTH.weather + 1);
@@ -396,7 +552,7 @@ export class RaceScene extends Phaser.Scene {
       }
     } else {
       this.createFogTexture();
-      const tint = this.data_.rival.icone === '☁️' ? 0x6b7787 : 0xdfe6ee;
+      const tint = (this.skin as Extract<ChaserSkin, { body: 'brume' }>).tint;
       this.fog = this.add.image(0, 0, 'fog-ring').setScrollFactor(0).setDepth(DEPTH.weather + 1).setTint(tint);
     }
     this.ring = this.add.graphics();
@@ -493,7 +649,11 @@ export class RaceScene extends Phaser.Scene {
     const c = this.course.point(this.s.chaser);
     // rattrapé : le poursuivant se met à côté du bateau plutôt que dessus
     this.chaser.setPosition(c.x + this.s.side * 70, c.y + 20 * this.s.side);
-    if (this.behavior === 'rival') this.chaser.list[0] && (this.chaser.list[0] as Phaser.GameObjects.Image).setRotation(c.angle + Math.PI / 2);
+    if (this.ship) {
+      this.ship.setRotation(c.angle + Math.PI / 2);
+      // la cargaison reste debout, même quand la coque tourne
+      (this.ship.list[1] as Phaser.GameObjects.Text | undefined)?.setRotation(-this.ship.rotation);
+    }
   }
 
   // ------------------------------------------------------------------ caméra

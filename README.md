@@ -187,6 +187,13 @@ derrière (orage, vague), un **rival** qui fait la course, une **échéance** (l
 aube, nuit, fête) ou la **brume** qui se referme depuis les bords. La pression ne monte qu'avec les erreurs, jamais
 avec le temps de réflexion, et être rattrapé ne fait jamais perdre.
 
+Chaque poursuivant a son **habillage** (`game/chaserSkins.ts`, reconnu par son nom) : les rivaux ont leur bateau,
+leurs couleurs et leur cargaison (le train de marchandises qui fume, le studio Turbo-Code en hors-bord, les chèvres
+du club des Chamois…), les menaces leur forme (ailerons des Requins, nuée d'étourneaux qui tournoie, tornade, virus
+qui grésille, nuage de grêle, de neige ou d'orage avec ses éclairs, rivière en crue boueuse), et les échéances la
+couleur de leur ciel (aube, nuit, fête, braises du feu de forêt, fusées du feu d'artifice). En développement,
+`#/__poursuivants/<n>` montre chacun d'eux sur la mer.
+
 Les autres modes se jouent aussi sur la mer (`SeaLayout`, `usePracticeSea`), purement pour le décor : on tourne
 autour de l'île où le bateau est amarré. L'entraînement a le poursuivant de cette île, le défi du jour le courant 🌊,
 et le défi chrono la nuit 🌙, qui tombe avec le temps seulement. Le cahier d'erreurs, les épaves et le carnet de bord
