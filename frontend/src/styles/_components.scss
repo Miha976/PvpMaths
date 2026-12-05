@@ -302,3 +302,12 @@
     @apply flex h-12 w-16 items-center justify-center rounded-lg border-2 border-ink text-xl font-bold;
   }
 }
+
+// ---------------------------------------------------------- suivi des parents
+@layer components {
+  .status-chip { @apply inline-block rounded-full border-2 px-3 py-0.5 text-base font-extrabold; }
+  .status-fragile { @apply border-redpen bg-redpen/10 text-redpen; }
+  .status-progress { @apply border-pen bg-pen/10 text-pen-dark; }
+  .status-solid { @apply border-ok bg-ok-light text-ok; }
+  .status-none { @apply border-ink/30 bg-white text-ink-soft; }
+}

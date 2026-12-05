@@ -319,6 +319,7 @@ class SessionService:
 
         if s.mode == "daily" and correct and s.mistake_id is not None:
             self.repo.resolve_mistake(s.mistake_id)  # une erreur du cahier corrigée pendant le défi
+        self.repo.log_answer(s.profile_id, q.skill, correct)
         if s.mode == "carnet" and correct and s.logbook_paid:
             self.repo.add_gold(s.profile_id, LOGBOOK_GOLD)
             s.gold += LOGBOOK_GOLD
@@ -374,7 +375,9 @@ class SessionService:
         if s.mode == "chrono":
             new_record = self.repo.update_chrono_best(s.profile_id, s.correct)
         self.repo.update_best_streak(s.profile_id, s.best_streak)
-        self.repo.add_activity(s.profile_id, s.mode, s.etape or s.skill, s.answered, s.correct, s.correct)
+        # temps de jeu : une pause trop longue (appli laissée ouverte) ne compte pas
+        seconds = int(min(time.monotonic() - s.created, 60 + 180 * s.answered, 3600))
+        self.repo.add_activity(s.profile_id, s.mode, s.etape or s.skill, s.answered, s.correct, s.correct, seconds)
         s.summary = {**self._stats(s), "mode": s.mode, "newRecord": new_record}
         if s.mode == "carnet":
             s.summary["carnet"] = {"km": s.logbook_km, "gold": s.gold, "paid": s.logbook_paid}

@@ -23,7 +23,10 @@ export function ProgressScreen() {
 
   return (
     <Screen wide>
-      <TopBar title={`Progression de ${p.pseudo}`} />
+      <TopBar
+        title={`Progression de ${p.pseudo}`}
+        right={<Link to="/parents" className="btn btn-paper h-12 min-h-0 px-4">👪<span className="hidden sm:inline"> Espace parents</span></Link>}
+      />
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y-2 border-ink py-4 sm:grid-cols-4">
         {facts.map(([label, value]) => (
           <div key={label}>

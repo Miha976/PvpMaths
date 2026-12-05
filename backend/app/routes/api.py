@@ -164,6 +164,13 @@ def daily_status(pid: int):
     return jsonify(_repo().daily_status(pid, local_day(request.args.get("day"))))
 
 
+@api.get("/profiles/<int:pid>/suivi")
+def parent_report(pid: int):
+    """Suivi des parents : la semaine (7 jours glissants jusqu'au jour local de l'enfant), les notions, les erreurs."""
+    require_profile(pid)
+    return jsonify(_repo().parent_report(pid, local_day(request.args.get("day"))))
+
+
 @api.get("/chantier")
 def shipyard_catalog():
     """Le catalogue du chantier naval : décorations du bateau, prix en pièces d'or et couleurs."""

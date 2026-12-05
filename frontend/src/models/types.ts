@@ -424,3 +424,31 @@ export interface Ack {
   error?: string;
   code?: string;
 }
+
+// ------------------------------------------------------------ suivi des parents
+export type SkillStatus = 'solide' | 'en_cours' | 'fragile' | 'pas_vu';
+export interface ReportWeek {
+  answered: number;
+  correct: number;
+  accuracy: number | null;
+  minutes: number;
+  days_played: number;
+}
+export interface ParentReport {
+  pseudo: string;
+  from: string;
+  to: string;
+  week: ReportWeek;
+  previous: ReportWeek;
+  days: { day: string; answered: number; minutes: number }[];
+  skills: {
+    key: SkillKey; label: string; icon: string; level: number; mastered: number;
+    answered: number; accuracy: number | null; recent_answered: number; recent_accuracy: number | null;
+    status: SkillStatus; status_label: string;
+  }[];
+  mistakes: {
+    skill: SkillKey; label: string; count: number; open: number;
+    examples: { prompt: string; given: string | null; expected: string }[];
+  }[];
+  advice: string[];
+}

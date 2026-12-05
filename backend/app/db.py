@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS activity (
     answered    INTEGER NOT NULL DEFAULT 0,
     correct     INTEGER NOT NULL DEFAULT 0,
     score       INTEGER NOT NULL DEFAULT 0,
+    seconds     INTEGER NOT NULL DEFAULT 0,
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_activity_profile ON activity(profile_id, created_at);
@@ -96,6 +97,13 @@ CREATE TABLE IF NOT EXISTS daily_challenge (
     created_at  TEXT NOT NULL,
     PRIMARY KEY (profile_id, day)
 );
+CREATE TABLE IF NOT EXISTS answer_log (
+    profile_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    skill       TEXT NOT NULL,
+    correct     INTEGER NOT NULL,
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_answer_log ON answer_log(profile_id, created_at);
 """
 
 POSTGRES_SCHEMA = """
@@ -147,6 +155,7 @@ CREATE TABLE IF NOT EXISTS activity (
     answered    INTEGER NOT NULL DEFAULT 0,
     correct     INTEGER NOT NULL DEFAULT 0,
     score       INTEGER NOT NULL DEFAULT 0,
+    seconds     INTEGER NOT NULL DEFAULT 0,
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_activity_profile ON activity(profile_id, created_at);
@@ -175,6 +184,13 @@ CREATE TABLE IF NOT EXISTS daily_challenge (
     created_at  TEXT NOT NULL,
     PRIMARY KEY (profile_id, day)
 );
+CREATE TABLE IF NOT EXISTS answer_log (
+    profile_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    skill       TEXT NOT NULL,
+    correct     INTEGER NOT NULL,
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_answer_log ON answer_log(profile_id, created_at);
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;
 ALTER TABLE world_state ADD COLUMN IF NOT EXISTS explored TEXT NOT NULL DEFAULT '';
@@ -183,6 +199,7 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS boat TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS owned TEXT NOT NULL DEFAULT '';
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_x INTEGER;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_y INTEGER;
+ALTER TABLE activity ADD COLUMN IF NOT EXISTS seconds INTEGER NOT NULL DEFAULT 0;
 """
 
 
@@ -249,6 +266,9 @@ class SQLiteDatabase(Database):
         for col in ("wreck_x", "wreck_y"):
             if mistakes and col not in mistakes:
                 conn.execute(f"ALTER TABLE mistakes ADD COLUMN {col} INTEGER")
+        activity = {r[1] for r in conn.execute("PRAGMA table_info(activity)")}
+        if activity and "seconds" not in activity:
+            conn.execute("ALTER TABLE activity ADD COLUMN seconds INTEGER NOT NULL DEFAULT 0")
         world = {r[1] for r in conn.execute("PRAGMA table_info(world_state)")}
         if world and "explored" not in world:
             conn.execute("ALTER TABLE world_state ADD COLUMN explored TEXT NOT NULL DEFAULT ''")

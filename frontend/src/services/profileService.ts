@@ -1,4 +1,4 @@
-import type { BoatLook, BoatState, DailyStatus, Mistake, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
+import type { BoatLook, BoatState, DailyStatus, Mistake, ParentReport, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
 import type { Wreck } from '../game/world';
 import { request } from './apiClient';
 import { localDay } from './localDay';
@@ -20,6 +20,8 @@ export const profileService = {
   shipyard: () => request<Shipyard>('/chantier'),
   buy: (id: number, item: string) => request<BoatState>(`/profiles/${id}/chantier/achat`, { method: 'POST', json: { item } }),
   dress: (id: number, look: BoatLook) => request<BoatState>(`/profiles/${id}/bateau`, { method: 'PUT', json: look }),
+  /** Suivi des parents : la semaine, les notions solides ou fragiles, les erreurs fréquentes. */
+  report: (id: number) => request<ParentReport>(`/profiles/${id}/suivi?day=${localDay()}`),
   mistakes: (id: number) => request<Mistake[]>(`/profiles/${id}/mistakes`),
   avatars: () => request<string[]>('/avatars'),
   skills: () => request<Skill[]>('/skills'),

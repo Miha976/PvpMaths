@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .db import Database, now_iso
-from .pedagogy import shipyard, wrecks
+from .pedagogy import report, shipyard, wrecks
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy.generators import SKILLS, Question
 
@@ -327,12 +327,76 @@ class Repository:
         return self.get_world(pid)  # type: ignore[return-value]
 
     # ------------------------------------------------------------- historique
-    def add_activity(self, pid: int, mode: str, skill: str | None, answered: int, correct: int, score: int = 0) -> None:
+    def add_activity(self, pid: int, mode: str, skill: str | None, answered: int, correct: int, score: int = 0,
+                     seconds: int = 0) -> None:
         if answered <= 0 and score <= 0:
             return
         self.db.execute(
-            "INSERT INTO activity (profile_id, mode, skill, answered, correct, score, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (pid, mode, skill, answered, correct, score, now_iso()))
+            "INSERT INTO activity (profile_id, mode, skill, answered, correct, score, seconds, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (pid, mode, skill, answered, correct, score, seconds, now_iso()))
+
+    def log_answer(self, pid: int, skill: str, correct: bool) -> None:
+        """Journal des réponses, notion par notion (pour le suivi des parents)."""
+        self.db.execute("INSERT INTO answer_log (profile_id, skill, correct, created_at) VALUES (?, ?, ?, ?)",
+                        (pid, skill, 1 if correct else 0, now_iso()))
+
+    # ------------------------------------------------------- suivi des parents
+    def parent_report(self, pid: int, today: str) -> dict[str, Any]:
+        from datetime import date, timedelta
+        start, prev_start, end = report.week_bounds(today)
+        pseudo = (self.db.one("SELECT pseudo FROM profiles WHERE id = ?", (pid,)) or {}).get("pseudo", "")
+
+        def week(since: str, until: str) -> dict[str, Any]:
+            rows = self.db.query(
+                "SELECT answered, correct, seconds, created_at FROM activity WHERE profile_id = ? AND created_at >= ? AND created_at < ?",
+                (pid, since, until))
+            answered = sum(r["answered"] for r in rows)
+            correct = sum(r["correct"] for r in rows)
+            return {"answered": answered, "correct": correct,
+                    "accuracy": round(100 * correct / answered) if answered else None,
+                    "minutes": round(sum(r["seconds"] for r in rows) / 60),
+                    "days_played": len({r["created_at"][:10] for r in rows}), "rows": rows}
+
+        this, prev = week(start, end), week(prev_start, start)
+        days = []
+        for i in range(7):
+            d = (date.fromisoformat(start) + timedelta(days=i)).isoformat()
+            mine = [r for r in this["rows"] if r["created_at"][:10] == d]
+            days.append({"day": d, "answered": sum(r["answered"] for r in mine),
+                         "minutes": round(sum(r["seconds"] for r in mine) / 60)})
+        for w in (this, prev):
+            w.pop("rows")
+
+        recent_since = (date.fromisoformat(today) - timedelta(days=report.RECENT_DAYS - 1)).isoformat()
+        recent = {r["skill"]: r for r in self.db.query(
+            """SELECT skill, COUNT(*) AS n, SUM(correct) AS ok FROM answer_log
+               WHERE profile_id = ? AND created_at >= ? GROUP BY skill""", (pid, recent_since))}
+        skills = []
+        for key, sk in SKILLS.items():
+            st = self.get_skill_state(pid, key)
+            r = recent.get(key, {"n": 0, "ok": 0})
+            status = report.skill_status(st.level, st.answered, st.correct, r["n"], r["ok"] or 0)
+            skills.append({"key": key, "label": sk.label, "icon": sk.icon, "level": st.level, "mastered": st.mastered,
+                           "answered": st.answered, "accuracy": round(100 * st.correct / st.answered) if st.answered else None,
+                           "recent_answered": r["n"],
+                           "recent_accuracy": round(100 * (r["ok"] or 0) / r["n"]) if r["n"] else None,
+                           "status": status, "status_label": report.STATUS_LABELS[status]})
+
+        month = (date.fromisoformat(today) - timedelta(days=29)).isoformat()
+        rows = []
+        for r in self.db.query(
+                """SELECT skill, question_json, given_answer, resolved_at FROM mistakes
+                   WHERE profile_id = ? AND created_at >= ? ORDER BY created_at, id""", (pid, month)):
+            q = Question.from_dict(json.loads(r["question_json"]))
+            given = r["given_answer"]
+            if q.choices and given is not None and given.isdigit() and int(given) < len(q.choices):
+                given = q.choices[int(given)]
+            expected = q.expected_label() + (f" {q.unit}" if q.unit and not q.choices else "")
+            rows.append({"skill": r["skill"], "prompt": q.prompt, "given": given, "expected": expected,
+                         "resolved": r["resolved_at"] is not None})
+        mistakes = report.frequent_mistakes(rows, {k: s.label for k, s in SKILLS.items()})
+        return {"pseudo": pseudo, "from": start, "to": today, "week": this, "previous": prev, "days": days,
+                "skills": skills, "mistakes": mistakes, "advice": report.advice(pseudo, skills, this, mistakes)}
 
     # ----------------------------------------------------------- défi du jour
     def daily_days(self, pid: int) -> list[str]:

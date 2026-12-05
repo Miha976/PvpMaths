@@ -326,3 +326,41 @@ def test_logbook_after_a_long_crossing(app, client, make_profile):
         paid = n < LOGBOOKS_PER_DAY
         assert end["paid"] == paid and end["gold"] == (2 * LOGBOOK_GOLD if paid else 0) and end["km"] > 0
     assert gold() == LOGBOOKS_PER_DAY * 2 * LOGBOOK_GOLD
+
+
+def test_parent_report(app, client, make_profile, public):
+    from datetime import datetime, timezone
+    from app.pedagogy.report import skill_status
+    assert skill_status(0, 0, 0, 0, 0) == "pas_vu"
+    assert skill_status(1, 10, 3, 0, 0) == "fragile"
+    assert skill_status(1, 10, 3, 10, 9) == "solide"      # les 14 derniers jours comptent d'abord
+    assert skill_status(4, 3, 1, 0, 0) == "solide"
+    assert skill_status(2, 6, 4, 0, 0) == "en_cours"
+
+    p = make_profile("Sacha")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    empty = client.get(f"/api/profiles/{p['id']}/suivi?day={today}", headers=auth(p)).json
+    assert empty["week"]["answered"] == 0 and empty["mistakes"] == [] and empty["advice"]
+    assert {s["status"] for s in empty["skills"]} == {"pas_vu"} and len(empty["days"]) == 7
+
+    for _ in range(2):  # 2 sessions d'addition : 10 questions, toutes fausses
+        sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "training", "skill": "addition"}, headers=auth(p)).json["sessionId"]
+        for _ in range(10):
+            nq = client.post(f"/api/sessions/{sid}/next").json
+            if nq["done"]:
+                break
+            client.post(f"/api/sessions/{sid}/answer", json={"questionId": nq["question"]["id"], "answer": "-1"})
+        client.post(f"/api/sessions/{sid}/next")
+    r = client.get(f"/api/profiles/{p['id']}/suivi?day={today}", headers=auth(p)).json
+    assert r["pseudo"] == "Sacha" and r["to"] == today
+    assert r["week"]["answered"] == 20 and r["week"]["accuracy"] == 0 and r["week"]["days_played"] == 1
+    assert r["days"][-1]["answered"] == 20
+    add = next(s for s in r["skills"] if s["key"] == "addition")
+    assert add["status"] == "fragile" and add["recent_answered"] == 20
+    assert r["mistakes"][0]["skill"] == "addition" and r["mistakes"][0]["count"] == 20 and r["mistakes"][0]["open"] == 20
+    ex = r["mistakes"][0]["examples"][0]
+    assert ex["prompt"] and ex["expected"] and ex["given"] is not None
+    assert any("« Calcul mental" in a for a in r["advice"])
+    if public:
+        other = make_profile("Eva")
+        assert client.get(f"/api/profiles/{p['id']}/suivi", headers=auth(other)).status_code in (401, 403)
