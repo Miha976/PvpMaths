@@ -133,6 +133,16 @@
   }
 }
 
+// le parchemin d'Odile Brouillon (son message, les pages de son journal)
+.parchment {
+  @apply rounded-xl border-2 border-ink/40 p-4 text-lg leading-relaxed sm:p-5;
+  background: #f6ecd2 radial-gradient(circle at 85% 20%, rgba(120, 80, 30, 0.12), transparent 40%);
+  font-style: italic;
+  box-shadow: 3px 4px 0 rgba(29, 43, 83, 0.25);
+  transform: rotate(-0.6deg);
+  @media (prefers-reduced-motion: reduce) { transform: none; }
+}
+
 // encouragement d'un coéquipier : l'emoji grossit puis s'envole
 .cheer-pop {
   display: inline-block;

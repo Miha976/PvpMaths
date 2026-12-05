@@ -466,3 +466,25 @@ sans serveur :
 - une voix Piper téléchargée passe en tête : c'est elle que choisit « Automatique » ; si elle ne peut pas lire
   (voix effacée, moteur indisponible), une voix de l'appareil prend le relais.
 
+## Le secret de l'archipel (bouteilles à la mer)
+
+La Capitaine Odile Brouillon, cartographe de la légende, a caché une seizième île, l'Île Oubliée, et semé les
+morceaux de sa carte dans tout l'archipel. Ses messages sont écrits dans le langage des métiers (et très mal) :
+**chaque bouteille ne se lit qu'avec le membre d'équipage de ce métier à bord**, c'est-à-dire une fois son île terminée.
+
+- Les bouteilles flottent sur la carte du monde, comme les épaves ; près d'une bouteille illisible, on apprend
+  qui saurait la lire.
+- Une énigme (`backend/app/pedagogy/enigmes/<métier>.toml`) : une découverte, le message d'Odile, puis 2 ou 3
+  étapes. À chaque étape, le membre d'équipage explique un vrai bout de culture de son métier (la règle des
+  douzièmes des marins, par exemple), parfois avec un tableau, puis pose une question de CM2. Les nombres sont fixes :
+  l'énigme fait partie de l'histoire.
+- Jamais bloqué : une erreur donne une explication (erreurs prévues dans `diagnostics`) et une piste, on réessaie ;
+  une deuxième erreur montre la correction et on passe à l'étape suivante.
+- La récompense : un fragment de la carte (un par membre d'équipage, 15 en tout), de l'or, de l'XP et une page du
+  **journal d'Odile** (*Moi → Le journal d'Odile*), qui raconte le monde petit à petit.
+- Serveur : `pedagogy/enigmes.py` (chargement et vérification des fichiers, correction), table `enigma_progress`,
+  `GET /api/profiles/<id>/enigmes`, `GET|POST /api/profiles/<id>/enigmes/<énigme>`.
+
+Pour l'instant, une bouteille est écrite (Gwen, la grotte du Crabe) ; les 14 autres suivront, puis les énigmes à deux
+métiers et l'Île Oubliée.
+

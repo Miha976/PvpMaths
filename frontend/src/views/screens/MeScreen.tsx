@@ -16,6 +16,7 @@ export function MeScreen() {
     { to: '/progress', icon: '📈', title: 'Ma progression', text: 'Mes notions, mes badges, mes records' },
     { to: '/chantier', icon: '⛵', title: 'Mon bateau', text: `${profile.gold} 🪙 pour le décorer au chantier naval` },
     { to: '/equipage', icon: '🧑‍✈️', title: 'Mon équipage', text: crew ? `${profile.crew.map((c) => c.icone).join(' ')} ${crew} à bord` : 'Termine une île pour recruter ton premier matelot' },
+    { to: '/journal', icon: '📖', title: 'Le journal d’Odile', text: 'Les pages trouvées dans les bouteilles à la mer' },
     { to: '/voix', icon: '🔈', title: 'Voix de lecture', text: 'Choisis la voix qui te lit les énoncés' },
   ];
   const grownUps: Tile[] = [

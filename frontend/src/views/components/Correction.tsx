@@ -54,7 +54,7 @@ export function Correction({ correct, expected, unit, explanation, title, showSt
       {mode === 'done' && !correct && (
         <p className="text-lg">
           La bonne réponse est{' '}
-          <span className="marker marker-green font-display text-2xl font-bold">
+          <span className="marker marker-green whitespace-nowrap font-display text-2xl font-bold">
             {expected}
             {unit ? ` ${unit}` : ''}
           </span>

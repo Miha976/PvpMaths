@@ -2,9 +2,9 @@ import Phaser from 'phaser';
 import { Exploration } from './exploration';
 import { FogLayer } from './fog';
 import { NavGrid } from './navigation';
-import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createWreckTexture, createFoamTexture, createSeaTexture, islandTexture, labelStyle } from './textures';
+import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createBottleTexture, createWreckTexture, createFoamTexture, createSeaTexture, islandTexture, labelStyle } from './textures';
 import { addClimate, CLIMATE_RADIUS, createWeatherTextures, type Climate } from './weather';
-import { dockOf, ISLAND_RADIUS, WORLD, WRECK_RANGE, type Point, type Wreck, type WorldBridge, type WorldInit, type WorldIsland } from './world';
+import { dockOf, ISLAND_RADIUS, WORLD, WRECK_RANGE, type BottleMark, type Point, type Wreck, type WorldBridge, type WorldInit, type WorldIsland } from './world';
 
 const DEPTH = { sea: 0, halo: 2, foam: 8, island: 10, boat: 20, weather: 25, clouds: 27, labels: 30, marker: 15, fog: 40, unknown: 42 };
 /** Autour des îles ouvertes dès le départ, la carte est déjà dessinée : on sait où aller. */
@@ -87,6 +87,8 @@ export class WorldScene extends Phaser.Scene {
 
     createWreckTexture(this);
     this.init_.wrecks.forEach((w) => this.addWreck(w));
+    createBottleTexture(this);
+    (this.init_.bottles ?? []).forEach((b) => this.addBottle(b));
 
     this.marker = this.add.image(0, 0, 'p-dot').setDepth(DEPTH.marker).setVisible(false).setTint(0xffffff).setScale(3);
     this.createBoat();
@@ -135,7 +137,10 @@ export class WorldScene extends Phaser.Scene {
     } else if (this.path.length) {
       moving = this.followPath(SPEED * dt);
     }
-    if (moving) this.checkWreck();
+    if (moving) {
+      this.checkWreck();
+      this.checkBottle();
+    }
     this.wake.emitting = moving && !this.init_.reducedMotion;
     // le bateau tangue un peu, même à l'arrêt
     this.hull.y = Math.sin(this.time.now / 450) * 1.5;
@@ -325,7 +330,42 @@ export class WorldScene extends Phaser.Scene {
     else this.bridge.emit('leaveWreck', {});
   }
 
+  // ---------------------------------------------------------- bouteilles à la mer
+  private bottles = new Map<string, Phaser.GameObjects.Image>();
+  private nearBottle: string | null = null;
+
+  private addBottle(b: BottleMark): void {
+    const img = this.add.image(b.x, b.y, 'bottle').setScale(0.55).setOrigin(0.5, 0.7).setDepth(DEPTH.island + 1);
+    this.bottles.set(b.id, img);
+    if (!this.init_.reducedMotion) {
+      // elle danse sur les vagues
+      this.tweens.add({ targets: img, angle: { from: -8, to: 8 }, y: b.y + 4, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+  }
+
+  private bottleAt(p: Point, range: number): string | null {
+    for (const [id, img] of this.bottles) {
+      if ((img.x - p.x) ** 2 + (img.y - p.y) ** 2 < range ** 2) return id;
+    }
+    return null;
+  }
+
+  private checkBottle(): void {
+    const near = this.bottleAt({ x: this.boat.x, y: this.boat.y }, WRECK_RANGE);
+    if (near === this.nearBottle) return;
+    this.nearBottle = near;
+    if (near !== null) this.bridge.emit('bottle', { id: near });
+    else this.bridge.emit('leaveBottle', {});
+  }
+
   private tapAt(p: Point): void {
+    const bottle = this.bottleAt(p, 60);
+    if (bottle !== null && this.explored.seen(p)) {
+      const img = this.bottles.get(bottle)!;
+      const a = Math.atan2(this.boat.y - img.y, this.boat.x - img.x);
+      this.sailTo({ x: img.x + Math.cos(a) * 60, y: img.y + Math.sin(a) * 60 }, null);
+      return;
+    }
     const wreck = this.wreckAt(p, 60);
     if (wreck !== null && this.explored.seen(p)) {
       const img = this.wrecks.get(wreck)!;

@@ -167,3 +167,67 @@ export function createWreckTexture(scene: Phaser.Scene): void {
     }
   });
 }
+
+/** Bouteille à la mer, vue un peu de côté : verre vert, bouchon, message roulé dedans. */
+export function createBottleTexture(scene: Phaser.Scene): void {
+  const k = 2;
+  canvas(scene, 'bottle', 90 * k, 70 * k, (ctx) => {
+    ctx.scale(k, k);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // rides sur l'eau
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(45, 50, 36, 9, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(45, 40);
+    ctx.rotate(-0.35);
+    // le verre
+    ctx.fillStyle = 'rgba(88, 170, 120, 0.9)';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-26, -9);
+    ctx.lineTo(6, -9);
+    ctx.quadraticCurveTo(14, -9, 16, -4);
+    ctx.lineTo(26, -4);
+    ctx.lineTo(26, 4);
+    ctx.lineTo(16, 4);
+    ctx.quadraticCurveTo(14, 9, 6, 9);
+    ctx.lineTo(-26, 9);
+    ctx.quadraticCurveTo(-30, 0, -26, -9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // le message roulé
+    ctx.fillStyle = '#f3e6c4';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.rect(-20, -4.5, 22, 9);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.moveTo(-9, -4.5);
+    ctx.lineTo(-9, 4.5);
+    ctx.stroke();
+    // le bouchon
+    ctx.fillStyle = '#b07a45';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.rect(26, -4.5, 7, 9);
+    ctx.fill();
+    ctx.stroke();
+    // reflet
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-22, -5.5);
+    ctx.lineTo(-4, -5.5);
+    ctx.stroke();
+    ctx.restore();
+  });
+}

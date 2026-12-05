@@ -23,6 +23,13 @@ export interface Wreck {
   y: number;
 }
 
+/** Une bouteille à la mer (énigme d'Odile Brouillon). */
+export interface BottleMark {
+  id: string;
+  x: number;
+  y: number;
+}
+
 /** Distance à l'épave sous laquelle on peut la renflouer. */
 export const WRECK_RANGE = 120;
 
@@ -68,6 +75,9 @@ export interface WorldEvents {
   wreck: { id: number };
   /** Le bateau s'est éloigné de l'épave. */
   leaveWreck: Record<string, never>;
+  /** Le bateau est arrivé à côté d'une bouteille à la mer. */
+  bottle: { id: string };
+  leaveBottle: Record<string, never>;
   /** Place prise par un panneau React (en pixels CSS) : la caméra décale le bateau dans la partie visible. */
   inset: { right: number; bottom: number };
 }
@@ -107,6 +117,8 @@ export interface WorldInit {
   explored: string;
   /** Épaves : les erreurs du cahier à renflouer, chacune à sa place sur la carte. */
   wrecks: Wreck[];
+  /** Bouteilles à la mer pas encore ouvertes. */
+  bottles?: BottleMark[];
   /** Les couleurs du bateau, décoré au chantier naval. */
   boat?: BoatPaint;
   /** L'équipage recruté (icônes), affiché sur le pont. */

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WorldBridge, type Point, type WorldInit, type WorldIsland, type Wreck } from '../game/world';
-import type { Metier, WorldState } from '../models/types';
+import type { Bottle, Metier, WorldState } from '../models/types';
 import { missionService } from '../services/missionService';
 import { profileService } from '../services/profileService';
 import { sfx } from '../services/sfx';
@@ -90,16 +90,21 @@ export function useWorldVM(dockParam: string | null) {
   /** Épaves sur la carte (une par erreur à revoir) et celle près de laquelle se trouve le bateau. */
   const [wrecks, setWrecks] = useState<Wreck[] | null>(null);
   const [nearWreck, setNearWreck] = useState<number | null>(null);
+  /** Bouteilles à la mer pas encore ouvertes, et celle près du bateau. */
+  const [bottles, setBottles] = useState<Bottle[] | null>(null);
+  const [nearBottle, setNearBottle] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (profileId === null) return;
     setError(null);
     try {
-      const [list, sea, wr] = await Promise.all([
+      const [list, sea, wr, en] = await Promise.all([
         missionService.catalog(profileId), loadSea(profileId), profileService.wrecks(profileId).catch(() => []),
+        profileService.enigmas(profileId).catch(() => null),
       ]);
       setMetiers(list);
       setWrecks(wr);
+      setBottles(en?.bouteilles.filter((b) => !b.resolue) ?? []);
       visited.current = sea?.visited ?? [];
       explored.current = sea?.explored ?? '';
       setSaved(sea);
@@ -178,6 +183,11 @@ export function useWorldVM(dockParam: string | null) {
         sfx.play('wreck');
       }),
       bridge.on('leaveWreck', () => setNearWreck(null)),
+      bridge.on('bottle', ({ id }) => {
+        setNearBottle(id);
+        sfx.play('wreck');
+      }),
+      bridge.on('leaveBottle', () => setNearBottle(null)),
       bridge.on('stopped', (p: Point) => save(p, null)),
       bridge.on('locked', ({ key }) => {
         const m = metiers?.find((x) => x.key === key);
@@ -198,7 +208,7 @@ export function useWorldVM(dockParam: string | null) {
   /** Données de départ du jeu, figées au premier chargement (le jeu n'est monté qu'une fois). */
   const [init, setInit] = useState<Omit<WorldInit, 'bridge' | 'reducedMotion'> | null>(null);
   useEffect(() => {
-    if (init || !islands || saved === undefined || wrecks === null) return;
+    if (init || !islands || saved === undefined || wrecks === null || bottles === null) return;
     const dock = dockParam ?? saved?.dock ?? null;
     setInit({
       islands,
@@ -207,10 +217,11 @@ export function useWorldVM(dockParam: string | null) {
       start: saved && !saved.dock ? { x: saved.x, y: saved.y } : null,
       explored: saved?.explored ?? '',
       wrecks,
+      bottles: bottles.map(({ id, x, y }) => ({ id, x, y })),
       boat: profile?.boat_paint,
       crew: profile?.crew.map((c) => c.icone),
     });
-  }, [init, islands, saved, dockParam, wrecks, profile]);
+  }, [init, islands, saved, dockParam, wrecks, bottles, profile]);
 
   useEffect(() => {
     if (init && lastDock.current === null) lastDock.current = init.dockedAt;
@@ -228,6 +239,9 @@ export function useWorldVM(dockParam: string | null) {
     logbook,
     closeLogbook: () => setLogbook(null),
     closeWreck: () => setNearWreck(null),
+    /** Bouteille à la mer près du bateau. */
+    nearBottle: bottles?.find((b) => b.id === nearBottle) ?? null,
+    closeBottle: () => setNearBottle(null),
     /** Une île encore dans le brouillard garde son nom secret dans la liste. */
     isDiscovered: (key: string) => discovered === null || discovered.has(key),
     docked: dockedMetier,

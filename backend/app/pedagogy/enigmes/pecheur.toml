@@ -6,10 +6,11 @@
 # Les nombres sont fixes : l'énigme fait partie de l'histoire, on ne la joue qu'une fois.
 # =========================================================================== #
 id = "bouteille-marees"
+ordre = 1                       # place dans l'histoire (et la page du journal)
 metier = "pecheur"              # qui sait la lire : Gwen
 titre = "La grotte du Crabe"
-icone = "🍾"
-lieu = { x = 560, y = 1420 }    # au sud-ouest de l'Île des Marées, là où dérive la bouteille
+icone = "📜"
+lieu = { x = 520, y = 1480 }    # au sud-ouest de l'Île des Marées, là où dérive la bouteille
 
 decouverte = """
 Une bouteille flotte contre la coque. Dedans, un papier mouillé couvert de pâtés d'encre.
@@ -32,8 +33,7 @@ coco = "Coco s'agite sur son perchoir : « Douzièmes ! Douzièmes ! Crrrabe ! �
 [[etape]]
 id = "basse-mer"
 culture = """
-Gwen montre le tableau des marées affiché au port.
-« La mer monte et descend deux fois par jour, à cause de la Lune qui l'attire.
+« Regarde le tableau des marées du port. La mer monte et descend deux fois par jour, à cause de la Lune qui l'attire.
 Quand elle est au plus haut, c'est la pleine mer ; au plus bas, la basse mer.
 Entre les deux, il se passe à peu près 6 heures. »
 """
@@ -61,20 +61,16 @@ answer = 50
 unit = "cm"
 hints = ["6 mètres, c'est 600 centimètres.", "Un douzième de 600, c'est 600 partagé en 12."]
 steps = ["6 m = 600 cm.", "600 ÷ 12 = 50.", "La première heure, la mer descend de 50 cm."]
-diagnostics = { "0.5" = "C'est juste en mètres ! Mais on demande des centimètres : 0,5 m = 50 cm.", "72" = "Tu as multiplié 6 par 12. Un douzième, c'est une part sur 12 : on divise." }
+diagnostics = { "0,5" = "C'est juste en mètres ! Mais on demande des centimètres : 0,5 m = 50 cm.", "72" = "Tu as multiplié 6 par 12. Un douzième, c'est une part sur 12 : on divise." }
 
 # --------------------------------------------------------------------------- #
 [[etape]]
 id = "entree-grotte"
 culture = """
-Gwen griffonne un tableau sur le pont, avec un bout de craie.
-« Ensuite, la mer accélère, puis ralentit à la fin. Heure par heure, elle descend de :
+« Je te fais un tableau à la craie, sur le pont. Après la première heure, la mer accélère, puis ralentit à la fin. Heure par heure, elle descend de :
 1 douzième, puis 2, puis 3, puis 3, puis 2, puis 1. Ça fait bien 12 douzièmes en 6 heures ! »
-
-| Heure      | 1re   | 2e     | 3e     | 4e     | 5e     | 6e    |
-|------------|-------|--------|--------|--------|--------|-------|
-| La mer descend de | 50 cm | 100 cm | 150 cm | 150 cm | 100 cm | 50 cm |
 """
+tableau = { titre = "Ce que la mer descend, heure par heure", entetes = ["1re heure", "2e", "3e", "4e", "5e", "6e"], lignes = [["50 cm", "100 cm", "150 cm", "150 cm", "100 cm", "50 cm"]] }
 text = "L'entrée de la grotte est 5 mètres sous la pleine mer (9 h 40). À partir de quelle heure la mer est-elle descendue assez pour entrer ?"
 skill = "mesures"
 choices = ["14 h 40", "13 h 40", "12 h 40", "15 h 40"]

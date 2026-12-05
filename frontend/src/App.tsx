@@ -18,6 +18,8 @@ import { JoinScreen } from './views/screens/JoinScreen';
 import { TrainingScreen } from './views/screens/TrainingScreen';
 import { MeScreen } from './views/screens/MeScreen';
 import { VoiceScreen } from './views/screens/VoiceScreen';
+import { EnigmaScreen } from './views/screens/EnigmaScreen';
+import { JournalScreen } from './views/screens/JournalScreen';
 import { TabLayout } from './views/components/TabBar';
 
 /** Bandeau discret : reconnexion automatique (Android) ou serveur en ligne qui se réveille. */
@@ -79,6 +81,8 @@ function Router() {
             <Route path="/parents" element={<ParentScreen />} />
             <Route path="/settings" element={<SettingsScreen />} />
             <Route path="/voix" element={<VoiceScreen />} />
+            <Route path="/journal" element={<JournalScreen />} />
+            <Route path="/enigme/:id" element={<EnigmaScreen />} />
           </Route>
           {/* en partie : plein écran, sans menu */}
           <Route path="/practice/:mode/:skill?" element={<PracticeScreen />} />

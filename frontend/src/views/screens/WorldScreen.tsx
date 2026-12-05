@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { WorldHandle } from '../../game/createWorld';
-import type { Climat, Metier } from '../../models/types';
+import type { Bottle, Climat, Metier } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { useWorldVM, type WorldVM } from '../../viewmodels/useWorldVM';
@@ -99,7 +99,11 @@ export function WorldScreen() {
         </p>
       )}
 
-      {vm.nearWreck !== null && !vm.docked && (
+      {vm.nearBottle && !vm.docked && (
+        <BottlePanel bottle={vm.nearBottle} onOpen={() => navigate(`/enigme/${vm.nearBottle!.id}`)} onClose={vm.closeBottle} />
+      )}
+
+      {vm.nearWreck !== null && !vm.docked && !vm.nearBottle && (
         <WreckPanel onRaise={() => navigate(`/practice/epave/${vm.nearWreck}`)} onClose={vm.closeWreck} />
       )}
 
@@ -110,7 +114,7 @@ export function WorldScreen() {
           {vm.docked.icone} Missions de l’île
         </button>
       ) : (
-        gameState === 'ready' && vm.nearWreck === null && (
+        gameState === 'ready' && vm.nearWreck === null && !vm.nearBottle && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
             {wide ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer.' : 'Touche une île pour y naviguer.'}
           </p>
@@ -191,6 +195,36 @@ function LogbookOffer({ cm, onOpen, onClose }: { cm: number; onOpen: () => void;
       <div className="flex gap-2">
         <button type="button" className="btn btn-primary h-11 min-h-0 flex-1" onClick={onOpen}>📓 Remplir</button>
         <button type="button" className="btn btn-paper h-11 min-h-0 px-4" onClick={onClose}>Plus tard</button>
+      </div>
+    </section>
+  );
+}
+
+/** Le bateau est près d'une bouteille à la mer : on la lit si le bon membre d'équipage est à bord. */
+function BottlePanel({ bottle, onOpen, onClose }: { bottle: Bottle; onOpen: () => void; onClose: () => void }) {
+  const { membre } = bottle;
+  const started = bottle.etape > 0;
+  // « des mots de marin-pêcheur », « des mots d’architecte »
+  const metier = membre.metierTitre.toLowerCase().split('·')[0];
+  const deMetier = /^[aeéèiîouy]/.test(metier) ? `d’${metier}` : `de ${metier}`;
+  return (
+    <section className="sheet pop-in absolute inset-x-3 bottom-3 mx-auto flex max-w-md flex-col gap-3 p-4" role="dialog" aria-labelledby="bottle-title">
+      <div className="flex items-start gap-3">
+        <span className="text-4xl" aria-hidden>{bottle.icone}</span>
+        <div>
+          <h2 id="bottle-title" className="font-display text-xl font-extrabold">Une bouteille à la mer{'\u00a0'}!</h2>
+          <p className="text-sm leading-snug sm:text-base">
+            {bottle.lisible
+              ? <>Dedans, un message tout taché d’encre. {membre.icone} {membre.nom} {started ? 't’attend pour continuer.' : 'reconnaît l’écriture…'}</>
+              : <>Le message est écrit avec des mots {deMetier}. Personne à bord ne sait le lire… Termine son île pour que {membre.icone} {membre.nom} monte à bord !</>}
+          </p>
+        </div>
+      </div>
+      <div className="flex gap-2">
+        {bottle.lisible && (
+          <button type="button" className="btn btn-primary flex-1" onClick={onOpen} autoFocus>📜 {started ? 'Continuer' : 'Lire le message'}</button>
+        )}
+        <button type="button" className={`btn btn-paper ${bottle.lisible ? '' : 'flex-1'}`} onClick={onClose}>{bottle.lisible ? 'Plus tard' : 'D’accord'}</button>
       </div>
     </section>
   );

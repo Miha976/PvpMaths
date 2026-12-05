@@ -114,6 +114,14 @@ CREATE TABLE IF NOT EXISTS answer_log (
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_answer_log ON answer_log(profile_id, created_at);
+CREATE TABLE IF NOT EXISTS enigma_progress (
+    profile_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    enigme      TEXT NOT NULL,
+    step        INTEGER NOT NULL DEFAULT 0,
+    misses      INTEGER NOT NULL DEFAULT 0,
+    solved_at   TEXT,
+    PRIMARY KEY (profile_id, enigme)
+);
 """
 
 POSTGRES_SCHEMA = """
@@ -211,6 +219,14 @@ CREATE TABLE IF NOT EXISTS answer_log (
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_answer_log ON answer_log(profile_id, created_at);
+CREATE TABLE IF NOT EXISTS enigma_progress (
+    profile_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    enigme      TEXT NOT NULL,
+    step        INTEGER NOT NULL DEFAULT 0,
+    misses      INTEGER NOT NULL DEFAULT 0,
+    solved_at   TEXT,
+    PRIMARY KEY (profile_id, enigme)
+);
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;
 ALTER TABLE world_state ADD COLUMN IF NOT EXISTS explored TEXT NOT NULL DEFAULT '';

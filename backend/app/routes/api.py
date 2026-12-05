@@ -5,7 +5,7 @@ import socket
 
 from flask import Blueprint, current_app, jsonify, request
 
-from ..pedagogy import campaigns, crew, shipyard
+from ..pedagogy import campaigns, crew, enigmes, shipyard
 from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
 from ..repositories import AVATARS, PinError, ValidationError, local_day
@@ -205,6 +205,49 @@ def crew_roster(pid: int):
     """L'équipage : les 15 membres possibles, qui est à bord, et où en est chaque île."""
     require_profile(pid)
     return jsonify(crew.roster(_repo().mission_stars(pid)))
+
+
+@api.get("/profiles/<int:pid>/enigmes")
+def enigma_map(pid: int):
+    """Les bouteilles à la mer (lisibles si leur membre d'équipage est à bord), les fragments et le journal."""
+    require_profile(pid)
+    repo = _repo()
+    return jsonify(enigmes.bottles(crew.recruited(repo.mission_stars(pid)), repo.enigma_progress(pid)))
+
+
+def _readable_enigme(pid: int, eid: str) -> enigmes.Enigme:
+    e = enigmes.ENIGMES.get(eid)
+    if not e:
+        raise ValidationError("Cette bouteille n'existe pas.")
+    if not enigmes.readable(e, crew.recruited(_repo().mission_stars(pid))):
+        nom = crew.member(e.metier)["nom"]
+        raise ValidationError(f"Personne à bord ne sait lire ce message. {nom} saurait, peut-être…")
+    return e
+
+
+@api.get("/profiles/<int:pid>/enigmes/<eid>")
+def enigma_detail(pid: int, eid: str):
+    require_profile(pid)
+    e = _readable_enigme(pid, eid)
+    return jsonify(enigmes.detail(e, _repo().enigma_progress(pid).get(eid)))
+
+
+@api.post("/profiles/<int:pid>/enigmes/<eid>")
+def enigma_answer(pid: int, eid: str):
+    """Réponse à l'étape en cours : {etape, reponse}."""
+    require_profile(pid)
+    e = _readable_enigme(pid, eid)
+    repo = _repo()
+    data = _body()
+    try:
+        result, p = enigmes.answer(e, repo.enigma_progress(pid).get(eid), int(data.get("etape", -1)), data.get("reponse"))
+    except (TypeError, ValueError) as err:
+        raise ValidationError(str(err) or "Réponse invalide.") from err
+    repo.save_enigma_progress(pid, eid, p["step"], p["misses"], bool(p["solved_at"]))
+    if "recompense" in result:
+        repo.add_gold(pid, e.gold)
+        repo.add_xp(pid, enigmes.XP)
+    return jsonify(result)
 
 
 @api.get("/chantier")

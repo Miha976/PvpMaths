@@ -516,3 +516,83 @@ export interface CrewSlot extends CrewMember {
   total: number;
   ile: { nom: string; unlocked: boolean; etoiles: number };
 }
+
+// ------------------------------------------------------------------ énigmes (bouteilles à la mer)
+export interface CrewMemberInfo {
+  metier: string;
+  nom: string;
+  icone: string;
+  role: string;
+  metierTitre: string;
+  metierIcone: string;
+}
+
+/** Une bouteille sur la carte : lisible si son membre d'équipage est à bord. */
+export interface Bottle {
+  id: string;
+  titre: string;
+  icone: string;
+  x: number;
+  y: number;
+  membre: CrewMemberInfo;
+  lisible: boolean;
+  resolue: boolean;
+  etape: number;
+  etapes: number;
+}
+
+export interface JournalPage {
+  id: string;
+  titre: string;
+  texte: string;
+}
+
+export interface EnigmaMap {
+  bouteilles: Bottle[];
+  fragments: { trouves: number; total: number };
+  journal: JournalPage[];
+}
+
+export interface EnigmaStep {
+  id: string;
+  /** Ce que le membre d'équipage explique de son métier avant la question. */
+  culture: string;
+  tableau: { titre?: string; entetes: string[]; lignes: string[][] } | null;
+  question: Question;
+}
+
+export interface EnigmaReward {
+  texte: string;
+  or: number;
+  xp: number;
+  journal: JournalPage;
+}
+
+export interface Enigma {
+  id: string;
+  titre: string;
+  icone: string;
+  membre: CrewMemberInfo;
+  decouverte: string;
+  message: string;
+  coco: string | null;
+  etapes: EnigmaStep[];
+  /** Étape en cours (= nombre d'étapes si résolue). */
+  etape: number;
+  essais: number;
+  resolue: boolean;
+  recompense: EnigmaReward | null;
+}
+
+export interface EnigmaResult {
+  correct: boolean;
+  etape: number;
+  /** true : on passe à l'étape suivante (juste, ou correction donnée après deux essais). */
+  next: boolean;
+  diagnostic?: string | null;
+  hint?: string | null;
+  expected?: string;
+  unit?: string | null;
+  explanation?: string[];
+  recompense?: EnigmaReward;
+}
