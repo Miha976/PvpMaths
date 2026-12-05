@@ -10,6 +10,8 @@ interface Props {
   /** Touche en plus : « / » (fraction) ou « h » (durée). */
   extra?: ExtraKey | null;
   submitLabel?: string;
+  /** Pont du bateau sur téléphone : 3 rangées de 4 touches, pour laisser de la place à la question et à la mer. */
+  compact?: boolean;
 }
 
 /** La touche en plus qui a du sens pour cette question. */
@@ -23,7 +25,7 @@ export function extraKey(q: Question | null): ExtraKey | null {
 const LABELS: Record<string, string> = { back: 'Effacer', ',': 'Virgule', '/': 'Barre de fraction', h: 'heures' };
 
 /** Pavé numérique géant, pensé pour des doigts d'enfant. */
-export function Keypad({ onKey, disabled, allowComma = true, extra = null, submitLabel = 'Valider' }: Props) {
+export function Keypad({ onKey, disabled, allowComma = true, extra = null, submitLabel = 'Valider', compact = false }: Props) {
   // dernière rangée : la touche en plus prend la place de la virgule si elle ne sert pas, sinon on l'ajoute
   const last: Key[] = extra ? (allowComma ? [extra, ',', '0', 'back'] : [extra, '0', 'back']) : [',', '0', 'back'];
   const key = (k: Key) => (
@@ -38,15 +40,30 @@ export function Keypad({ onKey, disabled, allowComma = true, extra = null, submi
       {k === 'back' ? '⌫' : k}
     </button>
   );
+  const enter = (
+    <button type="button" className="key key-enter text-xl" disabled={disabled} onClick={() => onKey('enter')}>
+      {submitLabel}
+    </button>
+  );
+  if (compact) {
+    // 7 8 9 ⌫ / 4 5 6 , / 1 2 3 0 ; la touche en plus prend la place de la virgule, ou va à côté de Valider
+    const second: Key = allowComma || !extra ? ',' : extra;
+    const spare = extra && second !== extra ? extra : null;
+    const grid: Key[] = ['7', '8', '9', 'back', '4', '5', '6', second, '1', '2', '3', '0'];
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-4 gap-2" role="group" aria-label="Pavé numérique">{grid.map(key)}</div>
+        {spare ? <div className="grid grid-cols-4 gap-2">{key(spare)}<div className="col-span-3 grid">{enter}</div></div> : enter}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-2 sm:gap-3">
       <div className="flex flex-col gap-2 sm:gap-3" role="group" aria-label="Pavé numérique">
         <div className="keypad">{DIGITS.map(key)}</div>
         <div className="keypad" style={{ gridTemplateColumns: `repeat(${last.length}, minmax(0, 1fr))` }}>{last.map(key)}</div>
       </div>
-      <button type="button" className="key key-enter text-xl" disabled={disabled} onClick={() => onKey('enter')}>
-        {submitLabel}
-      </button>
+      {enter}
     </div>
   );
 }

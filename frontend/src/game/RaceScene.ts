@@ -252,7 +252,7 @@ export class RaceScene extends Phaser.Scene {
     g.fillRect(p.x - 70, p.y + 46, 140, 22);
     g.fillStyle(0x5d3a1d, 1);
     for (let x = -70; x <= 70; x += 20) g.fillRect(p.x + x - 1, p.y + 46, 2, 22);
-    this.add.text(p.x, p.y + 92, 'Départ', labelStyle(18)).setOrigin(0.5).setDepth(DEPTH.label);
+    this.add.text(p.x + 80, p.y + 57, 'Départ', labelStyle(18)).setOrigin(0, 0.5).setDepth(DEPTH.label);
   }
 
   private createGates(): void {

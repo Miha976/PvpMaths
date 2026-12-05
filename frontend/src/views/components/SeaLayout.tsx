@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { Insets } from '../../game/RaceScene';
 
 /**
@@ -19,10 +19,26 @@ export function SeaLayout({ wide, scene, header, toast, panel, deck, layoutKey }
   const scroller = useRef<HTMLDivElement>(null);
   const insets = useSeaInsets(top, side, scroller, wide, layoutKey);
 
-  // chaque nouvelle question repart du haut (téléphone : la mer, puis la page)
-  useEffect(() => {
-    scroller.current?.scrollTo({ top: 0 });
-  }, [layoutKey]);
+  const deckRef = useRef<HTMLDivElement>(null);
+
+  // Téléphone : à chaque nouvelle page, la question passe avant la mer. On fait défiler juste assez
+  // pour que la page tienne entre l'en-tête (fixe) et le pont (fixe) ; si elle est trop haute,
+  // c'est son début qui se place sous l'en-tête. La mer garde la place qui reste.
+  useLayoutEffect(() => {
+    const sc = scroller.current;
+    const page = side.current;
+    if (!sc) return;
+    if (wide || !page) {
+      sc.scrollTo({ top: 0 });
+      return;
+    }
+    const headerH = top.current?.offsetHeight ?? 0;
+    const deckH = deckRef.current?.offsetHeight ?? 0;
+    const pageTop = page.offsetTop;
+    const pageBottom = pageTop + page.offsetHeight;
+    const fit = pageBottom - (sc.clientHeight - deckH);
+    sc.scrollTo({ top: Math.max(0, Math.min(fit, pageTop - headerH)) });
+  }, [layoutKey, wide]);
 
   if (wide) {
     return (
@@ -43,13 +59,13 @@ export function SeaLayout({ wide, scene, header, toast, panel, deck, layoutKey }
     <div className="sea-stage">
       {scene(insets)}
       <div ref={scroller} className="sea-ui">
-        <div ref={top} className="sea-top px-3">{header}</div>
-        <div className="relative min-h-[9rem] flex-1">
-          <div className="absolute inset-x-0 top-1">{toast}</div>
-        </div>
+        <div ref={top} className="sea-top sticky top-0 px-3">{header}</div>
+        <div className="min-h-[9rem] flex-1" />
         <div ref={side} className="flex flex-col gap-3 px-3 pb-3">{panel}</div>
-        {deck && <div className="deck sticky bottom-0">{deck}</div>}
+        {deck && <div ref={deckRef} className="deck sticky bottom-0">{deck}</div>}
       </div>
+      {/* l'annonce reste juste sous l'en-tête, même quand la page a défilé */}
+      <div className="pointer-events-none absolute inset-x-3 z-20" style={{ top: (insets?.top ?? 64) + 4 }}>{toast}</div>
     </div>
   );
 }

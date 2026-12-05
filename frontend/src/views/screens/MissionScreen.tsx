@@ -235,7 +235,7 @@ function crossingParts(vm: MissionVM, wide: boolean): [ReactNode, ReactNode] {
   const deck = answering ? (
     <div className="flex flex-col gap-2">
       {q.choices && <ChoicePad choices={q.choices} onPick={vm.pick} disabled={false} picked={vm.picked} correct={vm.correctIndex} />}
-      {!q.choices && q.visual?.kind !== 'droite' && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} />}
+      {!q.choices && q.visual?.kind !== 'droite' && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} compact={!wide} />}
       {vm.canShowHint && (
         <button type="button" className="btn btn-ghost min-h-0 self-center py-1 text-base text-white" onClick={vm.showHint}>
           <HintLabel question={q} shown={vm.hintsShown} />

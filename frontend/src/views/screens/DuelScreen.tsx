@@ -77,7 +77,7 @@ function DuelAtSea({ vm, header, errorNote }: { vm: DuelVM; header: ReactNode; e
   } else if (status === 'finished') {
     panel = <Podium vm={vm} />;
   } else if (vm.round) {
-    [panel, deck] = roundParts(vm);
+    [panel, deck] = roundParts(vm, wide);
   }
 
   return (
@@ -286,7 +286,7 @@ function Countdown({ seconds }: { seconds: number }) {
 }
 
 // ------------------------------------------------------------------- manche
-function roundParts(vm: DuelVM): [ReactNode, ReactNode] {
+function roundParts(vm: DuelVM, wide: boolean): [ReactNode, ReactNode] {
   const round = vm.round!;
   const room = vm.room!;
   const reveal = vm.reveal;
@@ -336,7 +336,7 @@ function roundParts(vm: DuelVM): [ReactNode, ReactNode] {
     round.question.choices ? (
       <ChoicePad choices={round.question.choices} onPick={(i) => void vm.answer(String(i))} disabled={false} picked={null} correct={null} />
     ) : (
-      <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} />
+      <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} compact={!wide} />
     )
   ) : null;
   return [panel, deck];
