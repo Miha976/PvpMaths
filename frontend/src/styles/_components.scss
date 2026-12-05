@@ -311,3 +311,9 @@
   .status-solid { @apply border-ok bg-ok-light text-ok; }
   .status-none { @apply border-ink/30 bg-white text-ink-soft; }
 }
+
+@layer components {
+  .pin-input {
+    @apply w-full rounded-xl border-2 border-ink bg-white px-4 py-3 text-center font-display text-3xl font-bold tracking-[0.6em];
+  }
+}

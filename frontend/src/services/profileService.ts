@@ -1,4 +1,4 @@
-import type { BoatLook, BoatState, DailyStatus, Mistake, ParentReport, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
+import type { BoatLook, BoatState, DailyStatus, Mistake, ParentReport, ParentStatus, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
 import type { Wreck } from '../game/world';
 import { request } from './apiClient';
 import { localDay } from './localDay';
@@ -21,7 +21,13 @@ export const profileService = {
   buy: (id: number, item: string) => request<BoatState>(`/profiles/${id}/chantier/achat`, { method: 'POST', json: { item } }),
   dress: (id: number, look: BoatLook) => request<BoatState>(`/profiles/${id}/bateau`, { method: 'PUT', json: look }),
   /** Suivi des parents : la semaine, les notions solides ou fragiles, les erreurs fréquentes. */
-  report: (id: number) => request<ParentReport>(`/profiles/${id}/suivi?day=${localDay()}`),
+  report: (id: number, pin: string) =>
+    request<ParentReport & { cancelledReset: boolean }>(`/profiles/${id}/suivi`, { method: 'POST', json: { pin, day: localDay() } }),
+  /** Le code de l'espace parents : existe-t-il ? le choisir, le changer, « code oublié ». */
+  parentStatus: (id: number) => request<ParentStatus>(`/profiles/${id}/parents`),
+  setParentPin: (id: number, pin: string, current?: string) =>
+    request<ParentStatus>(`/profiles/${id}/parents/code`, { method: 'POST', json: { pin, current } }),
+  forgetParentPin: (id: number) => request<ParentStatus>(`/profiles/${id}/parents/oubli`, { method: 'POST' }),
   mistakes: (id: number) => request<Mistake[]>(`/profiles/${id}/mistakes`),
   avatars: () => request<string[]>('/avatars'),
   skills: () => request<Skill[]>('/skills'),

@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS profiles (
     gold          INTEGER NOT NULL DEFAULT 0,
     boat          TEXT,
     owned         TEXT NOT NULL DEFAULT '',
+    parent_pin    TEXT,
+    parent_fails  INTEGER NOT NULL DEFAULT 0,
+    parent_locked TEXT,
+    parent_reset  TEXT,
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -125,6 +129,10 @@ CREATE TABLE IF NOT EXISTS profiles (
     gold          INTEGER NOT NULL DEFAULT 0,
     boat          TEXT,
     owned         TEXT NOT NULL DEFAULT '',
+    parent_pin    TEXT,
+    parent_fails  INTEGER NOT NULL DEFAULT 0,
+    parent_locked TEXT,
+    parent_reset  TEXT,
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -205,6 +213,10 @@ ALTER TABLE world_state ADD COLUMN IF NOT EXISTS explored TEXT NOT NULL DEFAULT 
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS gold INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS boat TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS owned TEXT NOT NULL DEFAULT '';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_pin TEXT;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_fails INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_locked TEXT;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_reset TEXT;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_x INTEGER;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_y INTEGER;
 ALTER TABLE activity ADD COLUMN IF NOT EXISTS seconds INTEGER NOT NULL DEFAULT 0;
@@ -287,6 +299,10 @@ class SQLiteDatabase(Database):
             conn.execute("ALTER TABLE profiles ADD COLUMN boat TEXT")
         if cols and "owned" not in cols:
             conn.execute("ALTER TABLE profiles ADD COLUMN owned TEXT NOT NULL DEFAULT ''")
+        for col, kind in (("parent_pin", "TEXT"), ("parent_fails", "INTEGER NOT NULL DEFAULT 0"),
+                          ("parent_locked", "TEXT"), ("parent_reset", "TEXT")):
+            if cols and col not in cols:
+                conn.execute(f"ALTER TABLE profiles ADD COLUMN {col} {kind}")
         mistakes = {r[1] for r in conn.execute("PRAGMA table_info(mistakes)")}
         for col in ("wreck_x", "wreck_y"):
             if mistakes and col not in mistakes:

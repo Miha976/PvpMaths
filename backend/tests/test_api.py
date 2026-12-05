@@ -349,7 +349,11 @@ def test_parent_report(app, client, make_profile, public):
 
     p = make_profile("Sacha")
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    empty = client.get(f"/api/profiles/{p['id']}/suivi?day={today}", headers=auth(p)).json
+    base = f"/api/profiles/{p['id']}"
+    assert client.post(f"{base}/suivi", json={"day": today}, headers=auth(p)).status_code == 428  # pas encore de code
+    assert client.post(f"{base}/parents/code", json={"pin": "12a4"}, headers=auth(p)).status_code == 400
+    assert client.post(f"{base}/parents/code", json={"pin": "2468"}, headers=auth(p)).json["hasPin"]
+    empty = client.post(f"{base}/suivi", json={"day": today, "pin": "2468"}, headers=auth(p)).json
     assert empty["week"]["answered"] == 0 and empty["mistakes"] == [] and empty["advice"]
     assert {s["status"] for s in empty["skills"]} == {"pas_vu"} and len(empty["days"]) == 7
 
@@ -361,7 +365,7 @@ def test_parent_report(app, client, make_profile, public):
                 break
             client.post(f"/api/sessions/{sid}/answer", json={"questionId": nq["question"]["id"], "answer": "-1"})
         client.post(f"/api/sessions/{sid}/next")
-    r = client.get(f"/api/profiles/{p['id']}/suivi?day={today}", headers=auth(p)).json
+    r = client.post(f"{base}/suivi", json={"day": today, "pin": "2468"}, headers=auth(p)).json
     assert r["pseudo"] == "Sacha" and r["to"] == today
     assert r["week"]["answered"] == 20 and r["week"]["accuracy"] == 0 and r["week"]["days_played"] == 1
     assert r["days"][-1]["answered"] == 20
@@ -373,4 +377,42 @@ def test_parent_report(app, client, make_profile, public):
     assert any("« Calcul mental" in a for a in r["advice"])
     if public:
         other = make_profile("Eva")
-        assert client.get(f"/api/profiles/{p['id']}/suivi", headers=auth(other)).status_code in (401, 403)
+        assert client.post(f"{base}/suivi", json={"pin": "2468"}, headers=auth(other)).status_code in (401, 403)
+
+
+def test_parent_pin_tries_lock_and_forgotten_code(app, client, make_profile):
+    from datetime import datetime, timedelta, timezone
+    p = make_profile("Milo")
+    base = f"/api/profiles/{p['id']}"
+    repo = app.extensions["pvpmaths"]["repo"]
+    assert client.get(f"{base}/parents", headers=auth(p)).json == {"hasPin": False, "resetAt": None}
+    client.post(f"{base}/parents/code", json={"pin": "1357"}, headers=auth(p))
+    assert "1357" not in str(repo.db.one("SELECT parent_pin FROM profiles WHERE id = ?", (p["id"],)))  # jamais en clair
+    assert "parent_pin" not in client.get(base, headers=auth(p)).json
+    # changer le code sans l'ancien : refusé (et ça compte comme un essai raté)
+    assert client.post(f"{base}/parents/code", json={"pin": "0000"}, headers=auth(p)).status_code == 403
+
+    open_ = lambda pin: client.post(f"{base}/suivi", json={"pin": pin}, headers=auth(p))
+    for left in (3, 2, 1):
+        r = open_("0000")
+        assert r.status_code == 403 and f"{left} essai" in r.json["error"]
+    assert open_("0000").status_code == 429
+    assert open_("1357").status_code == 429  # bloqué, même avec le bon code
+    repo.db.execute("UPDATE profiles SET parent_locked = ? WHERE id = ?",
+                    ((datetime.now(timezone.utc) - timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%S"), p["id"]))
+    assert open_("1357").status_code == 200
+
+    # code oublié : effacé dans 24 h…
+    st = client.post(f"{base}/parents/oubli", headers=auth(p)).json
+    assert st["hasPin"] and st["resetAt"]
+    # …sauf si le parent l'utilise entre-temps : la demande est annulée, et il le voit
+    r = open_("1357").json
+    assert r["cancelledReset"] is True and client.get(f"{base}/parents", headers=auth(p)).json["resetAt"] is None
+    assert open_("1357").json["cancelledReset"] is False
+    client.post(f"{base}/parents/oubli", headers=auth(p))
+    repo.db.execute("UPDATE profiles SET parent_reset = ? WHERE id = ?",
+                    ((datetime.now(timezone.utc) - timedelta(hours=25)).strftime("%Y-%m-%dT%H:%M:%S"), p["id"]))
+    assert client.get(f"{base}/parents", headers=auth(p)).json == {"hasPin": False, "resetAt": None}
+    assert client.post(f"{base}/parents/code", json={"pin": "9999"}, headers=auth(p)).status_code == 200
+    assert client.post(f"{base}/parents/code", json={"pin": "1111", "current": "9999"}, headers=auth(p)).status_code == 200
+    assert open_("1111").status_code == 200

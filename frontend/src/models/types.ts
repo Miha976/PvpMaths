@@ -452,3 +452,8 @@ export interface ParentReport {
   }[];
   advice: string[];
 }
+export interface ParentStatus {
+  hasPin: boolean;
+  /** « Code oublié » demandé : le code sera effacé à cette date (ISO), sauf si on l'utilise d'ici là. */
+  resetAt: string | null;
+}

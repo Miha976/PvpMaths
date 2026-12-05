@@ -11,6 +11,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .db import Database, now_iso
+from werkzeug.security import check_password_hash, generate_password_hash
+
 from .pedagogy import report, shipyard, wrecks
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy.generators import SKILLS, Question
@@ -36,6 +38,30 @@ def merge_explored(a: str, b: str) -> str:
     n = max(len(a), len(b))
     a, b = a.ljust(n, "0"), b.ljust(n, "0")
     return "".join(f"{int(x, 16) | int(y, 16):x}" for x, y in zip(a, b))
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _when(value: str) -> datetime:
+    return datetime.strptime(value[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+
+
+class PinError(ValueError):
+    status = 403
+
+
+class PinWrong(PinError):
+    pass
+
+
+class PinLocked(PinError):
+    status = 429
+
+
+class PinRequired(PinError):
+    status = 428
 
 
 class ValidationError(ValueError):
@@ -102,7 +128,8 @@ class Repository:
         if not row:
             return None
         profile = dict(row)
-        profile.pop("token_hash", None)
+        for secret in ("token_hash", "parent_pin", "parent_fails", "parent_locked", "parent_reset"):
+            profile.pop(secret, None)
         profile.pop("recent_templates", None)
         boat = self.get_boat(pid)
         profile["boat"], profile["owned"], profile["boat_paint"] = boat["look"], boat["owned"], boat["paint"]
@@ -339,6 +366,62 @@ class Repository:
         """Journal des réponses, notion par notion (pour le suivi des parents)."""
         self.db.execute("INSERT INTO answer_log (profile_id, skill, correct, created_at) VALUES (?, ?, ?, ?)",
                         (pid, skill, 1 if correct else 0, now_iso()))
+
+    # ------------------------------------------------- code de l'espace parents
+    PIN_TRIES = 5                       # essais avant blocage
+    PIN_LOCK = timedelta(minutes=5)
+    PIN_RESET_DELAY = timedelta(hours=24)
+
+    def _pin_row(self, pid: int) -> dict[str, Any]:
+        row = self.db.one("SELECT parent_pin, parent_fails, parent_locked, parent_reset FROM profiles WHERE id = ?", (pid,)) or {}
+        # code oublié : il est effacé 24 h après la demande (si personne ne l'a annulée en l'utilisant)
+        if row.get("parent_pin") and row.get("parent_reset") and _when(row["parent_reset"]) + self.PIN_RESET_DELAY <= _now():
+            self.db.execute("UPDATE profiles SET parent_pin = NULL, parent_fails = 0, parent_locked = NULL, parent_reset = NULL "
+                            "WHERE id = ?", (pid,))
+            return {"parent_pin": None, "parent_fails": 0, "parent_locked": None, "parent_reset": None}
+        return row
+
+    def parent_status(self, pid: int) -> dict[str, Any]:
+        row = self._pin_row(pid)
+        reset = row.get("parent_reset")
+        return {"hasPin": bool(row.get("parent_pin")),
+                "resetAt": (_when(reset) + self.PIN_RESET_DELAY).strftime("%Y-%m-%dT%H:%M:%SZ") if reset else None}
+
+    def set_parent_pin(self, pid: int, pin: str, current: str | None = None) -> None:
+        if not (isinstance(pin, str) and len(pin) == 4 and pin.isdigit()):
+            raise ValidationError("Le code doit faire 4 chiffres.")
+        if self._pin_row(pid).get("parent_pin"):
+            self.check_parent_pin(pid, current)  # changer le code : il faut l'ancien
+        self.db.execute("UPDATE profiles SET parent_pin = ?, parent_fails = 0, parent_locked = NULL, parent_reset = NULL "
+                        "WHERE id = ?", (generate_password_hash(pin), pid))
+
+    def check_parent_pin(self, pid: int, pin: Any) -> dict[str, Any]:
+        """Vérifie le code ; renvoie {"cancelledReset": …} si une demande « code oublié » vient d'être annulée."""
+        row = self._pin_row(pid)
+        if not row.get("parent_pin"):
+            raise PinRequired("Choisissez d'abord un code parent.")
+        if row.get("parent_locked") and _when(row["parent_locked"]) > _now():
+            minutes = max(1, round((_when(row["parent_locked"]) - _now()).total_seconds() / 60))
+            raise PinLocked(f"Trop d'essais. Réessayez dans {minutes} minute{'s' if minutes > 1 else ''}.")
+        if not (isinstance(pin, str) and check_password_hash(row["parent_pin"], pin)):
+            fails = (row.get("parent_fails") or 0) + 1
+            if fails >= self.PIN_TRIES:
+                until = (_now() + self.PIN_LOCK).strftime("%Y-%m-%dT%H:%M:%S")
+                self.db.execute("UPDATE profiles SET parent_fails = 0, parent_locked = ? WHERE id = ?", (until, pid))
+                raise PinLocked("Trop d'essais. Réessayez dans 5 minutes.")
+            self.db.execute("UPDATE profiles SET parent_fails = ? WHERE id = ?", (fails, pid))
+            left = self.PIN_TRIES - fails
+            raise PinWrong(f"Code incorrect ({left} essai{'s' if left > 1 else ''} restant{'s' if left > 1 else ''}).")
+        cancelled = row.get("parent_reset") is not None
+        self.db.execute("UPDATE profiles SET parent_fails = 0, parent_locked = NULL, parent_reset = NULL WHERE id = ?", (pid,))
+        return {"cancelledReset": cancelled}
+
+    def forget_parent_pin(self, pid: int) -> dict[str, Any]:
+        """« Code oublié » : le code sera effacé dans 24 h, sauf si quelqu'un l'utilise d'ici là."""
+        row = self._pin_row(pid)
+        if row.get("parent_pin") and not row.get("parent_reset"):
+            self.db.execute("UPDATE profiles SET parent_reset = ? WHERE id = ?", (now_iso(), pid))
+        return self.parent_status(pid)
 
     # ------------------------------------------------------- suivi des parents
     def parent_report(self, pid: int, today: str) -> dict[str, Any]:

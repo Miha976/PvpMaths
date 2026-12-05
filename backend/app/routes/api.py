@@ -8,7 +8,7 @@ from flask import Blueprint, current_app, jsonify, request
 from ..pedagogy import campaigns, shipyard
 from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
-from ..repositories import AVATARS, ValidationError, local_day
+from ..repositories import AVATARS, PinError, ValidationError, local_day
 from ..sessions import SessionError
 
 api = Blueprint("api", __name__, url_prefix="/api")
@@ -164,11 +164,40 @@ def daily_status(pid: int):
     return jsonify(_repo().daily_status(pid, local_day(request.args.get("day"))))
 
 
-@api.get("/profiles/<int:pid>/suivi")
-def parent_report(pid: int):
-    """Suivi des parents : la semaine (7 jours glissants jusqu'au jour local de l'enfant), les notions, les erreurs."""
+@api.errorhandler(PinError)
+def _pin_error(e: PinError):
+    return jsonify(error=str(e), pin=type(e).__name__), e.status
+
+
+@api.get("/profiles/<int:pid>/parents")
+def parent_status(pid: int):
+    """L'espace parents a-t-il un code ? et une demande « code oublié » en cours ?"""
     require_profile(pid)
-    return jsonify(_repo().parent_report(pid, local_day(request.args.get("day"))))
+    return jsonify(_repo().parent_status(pid))
+
+
+@api.post("/profiles/<int:pid>/parents/code")
+def parent_set_pin(pid: int):
+    """Choisir le code (la première fois), ou le changer (avec l'ancien)."""
+    require_profile(pid)
+    data = _body()
+    _repo().set_parent_pin(pid, data.get("pin"), data.get("current"))
+    return jsonify(_repo().parent_status(pid))
+
+
+@api.post("/profiles/<int:pid>/parents/oubli")
+def parent_forget_pin(pid: int):
+    require_profile(pid)
+    return jsonify(_repo().forget_parent_pin(pid))
+
+
+@api.post("/profiles/<int:pid>/suivi")
+def parent_report(pid: int):
+    """Suivi des parents, avec le code : la semaine (7 jours glissants jusqu'au jour local de l'enfant), les notions…"""
+    require_profile(pid)
+    data = _body()
+    opened = _repo().check_parent_pin(pid, data.get("pin"))
+    return jsonify({**_repo().parent_report(pid, local_day(data.get("day"))), **opened})
 
 
 @api.get("/chantier")

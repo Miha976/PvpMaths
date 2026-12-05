@@ -1,5 +1,8 @@
+import { useState, type FormEvent } from 'react';
 import type { ParentReport, SkillStatus } from '../../models/types';
 import { useParentVM } from '../../viewmodels/useParentVM';
+
+type ParentVM = ReturnType<typeof useParentVM>;
 import { ErrorNote, Screen } from '../components/Screen';
 import { Stars } from '../components/Stars';
 import { TopBar } from '../components/TopBar';
@@ -22,13 +25,26 @@ export function ParentScreen() {
       <TopBar
         title="Espace parents"
         back="/progress"
-        right={r && <button type="button" className="btn btn-paper h-12 min-h-0 px-4 print:hidden" onClick={vm.print}>🖨️<span className="hidden sm:inline"> Imprimer</span></button>}
+        right={vm.step === 'open' && (
+          <span className="flex gap-2 print:hidden">
+            <button type="button" className="btn btn-paper h-12 min-h-0 px-3" onClick={vm.startChange} aria-label="Changer le code">🔑</button>
+            <button type="button" className="btn btn-paper h-12 min-h-0 px-4" onClick={vm.print}>🖨️<span className="hidden sm:inline"> Imprimer</span></button>
+          </span>
+        )}
       />
-      {vm.error && <ErrorNote message={vm.error} />}
-      {!r ? (
+      {vm.error && vm.step === 'loading' && <ErrorNote message={vm.error} />}
+      {vm.step === 'loading' ? (
         !vm.error && <p className="text-ink-soft">Chargement…</p>
+      ) : vm.step === 'create' || vm.step === 'unlock' || vm.step === 'change' || !r ? (
+        <PinGate vm={vm} />
       ) : (
         <>
+          {vm.notice && (
+            <p className="mb-4 flex items-start gap-3 rounded-xl bg-marker-soft px-4 py-3" role="status">
+              <span className="flex-1">{vm.notice}</span>
+              <button type="button" className="font-bold underline print:hidden" onClick={vm.dismissNotice}>OK</button>
+            </p>
+          )}
           <h1 className="text-2xl sm:text-3xl">Suivi de {r.pseudo}</h1>
           <p className="text-ink-soft">
             Du {day(r.from, { weekday: 'long', day: 'numeric', month: 'long' })} au {day(r.to, { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -151,5 +167,95 @@ function WeekSummary({ r, delta }: { r: ParentReport; delta: number | null }) {
         <p className="mt-1 text-sm text-ink-soft">Minutes de jeu par jour.</p>
       </div>
     </>
+  );
+}
+
+/** La porte de l'espace parents : choisir un code (première visite, ou changement), ou le taper. */
+function PinGate({ vm }: { vm: ParentVM }) {
+  const [pin, setPin] = useState('');
+  const [again, setAgain] = useState('');
+  const [mismatch, setMismatch] = useState(false);
+  const [askForget, setAskForget] = useState(false);
+  const choosing = vm.step === 'create' || vm.step === 'change';
+  const valid = /^\d{4}$/.test(pin) && (!choosing || /^\d{4}$/.test(again));
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!valid || vm.busy) return;
+    if (choosing && pin !== again) {
+      setMismatch(true);
+      return;
+    }
+    setMismatch(false);
+    void (choosing ? vm.choose(pin) : vm.open(pin)).then(() => {
+      setPin('');
+      setAgain('');
+    });
+  };
+  const resetAt = vm.status?.resetAt
+    ? new Date(vm.status.resetAt).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+    : null;
+
+  return (
+    <form onSubmit={submit} className="sheet mx-auto mt-6 flex w-full max-w-sm flex-col gap-4 p-6">
+      <span className="text-center text-5xl" aria-hidden>👪</span>
+      <h1 className="text-center text-2xl">
+        {vm.step === 'create' ? 'Un code pour les parents' : vm.step === 'change' ? 'Nouveau code' : 'Espace parents'}
+      </h1>
+      <p className="text-center text-ink-soft">
+        {vm.step === 'create'
+          ? 'Choisissez un code à 4 chiffres. Il sera demandé à chaque ouverture du suivi : gardez-le pour vous.'
+          : vm.step === 'change' ? 'Choisissez le nouveau code à 4 chiffres.' : 'Tapez votre code à 4 chiffres.'}
+      </p>
+      <PinInput label={choosing ? 'Code' : 'Code parent'} value={pin} onChange={setPin} autoFocus />
+      {choosing && <PinInput label="Le même code, encore une fois" value={again} onChange={setAgain} />}
+      {mismatch && <p className="font-bold text-redpen" role="alert">Les deux codes ne sont pas les mêmes.</p>}
+      {vm.error && <p className="font-bold text-redpen" role="alert">{vm.error}</p>}
+      <button type="submit" className="btn btn-primary w-full" disabled={!valid || vm.busy}>
+        {choosing ? 'Enregistrer le code' : 'Ouvrir le suivi'}
+      </button>
+      {vm.step === 'change' && <button type="button" className="btn btn-paper w-full" onClick={vm.cancelChange}>Annuler</button>}
+      {vm.step === 'unlock' && (
+        resetAt ? (
+          <p className="rounded-xl bg-marker-soft px-3 py-2 text-sm">
+            Code oublié : il sera effacé le {resetAt}. Vous pourrez alors en choisir un nouveau. Si quelqu’un ouvre le suivi
+            avec le code d’ici là, la demande est annulée.
+          </p>
+        ) : askForget ? (
+          <div className="flex flex-col gap-2 rounded-xl bg-marker-soft p-3 text-sm">
+            <p>Le code sera effacé dans 24 heures (ce délai évite qu’un enfant puisse le contourner). Continuer ?</p>
+            <div className="flex gap-2">
+              <button type="button" className="btn btn-primary h-10 min-h-0 flex-1" onClick={() => void vm.forget()}>Oui, l’effacer</button>
+              <button type="button" className="btn btn-paper h-10 min-h-0 flex-1" onClick={() => setAskForget(false)}>Non</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="self-center text-sm font-bold text-pen-dark underline" onClick={() => setAskForget(true)}>
+            Code oublié ?
+          </button>
+        )
+      )}
+    </form>
+  );
+}
+
+function PinInput({ label, value, onChange, autoFocus }: {
+  label: string; value: string; onChange: (v: string) => void; autoFocus?: boolean;
+}) {
+  return (
+    <label className="flex flex-col gap-1 font-bold">
+      {label}
+      <input
+        type="password"
+        inputMode="numeric"
+        autoComplete="off"
+        pattern="[0-9]*"
+        maxLength={4}
+        autoFocus={autoFocus}
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 4))}
+        className="pin-input"
+      />
+    </label>
   );
 }
