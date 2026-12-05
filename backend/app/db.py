@@ -83,6 +83,14 @@ CREATE TABLE IF NOT EXISTS world_state (
     explored    TEXT NOT NULL DEFAULT '',
     updated_at  TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS daily_challenge (
+    profile_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    day         TEXT NOT NULL,
+    correct     INTEGER NOT NULL DEFAULT 0,
+    total       INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    PRIMARY KEY (profile_id, day)
+);
 """
 
 POSTGRES_SCHEMA = """
@@ -148,6 +156,14 @@ CREATE TABLE IF NOT EXISTS world_state (
     visited     TEXT NOT NULL DEFAULT '',
     explored    TEXT NOT NULL DEFAULT '',
     updated_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS daily_challenge (
+    profile_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    day         TEXT NOT NULL,
+    correct     INTEGER NOT NULL DEFAULT 0,
+    total       INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    PRIMARY KEY (profile_id, day)
 );
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;

@@ -3,6 +3,7 @@ import { LEVEL_NAMES } from '../../models/catalog';
 import type { Profile } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
+import { DailyCard } from '../components/DailyCard';
 import { ErrorNote, Screen } from '../components/Screen';
 import { Stars } from '../components/Stars';
 
@@ -95,6 +96,9 @@ function PhoneHome({ profile }: { profile: Profile }) {
 
   return (
     <>
+      <div className="mt-5">
+        <DailyCard compact />
+      </div>
       <section aria-labelledby="modes-title" className="mt-5">
         <RowTitle id="modes-title" title="Jouer" />
         <ul className="hscroll">
@@ -163,6 +167,7 @@ function WideHome({ profile }: { profile: Profile }) {
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
       <section className="flex flex-col gap-4">
+        <DailyCard />
         <button
           type="button"
           onClick={() => navigate('/monde')}

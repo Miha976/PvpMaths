@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS } from '../../models/catalog';
-import type { PracticeMode, SkillKey } from '../../models/types';
+import type { PracticeMode, SessionSummary, SkillKey } from '../../models/types';
+import { WeekStrip } from '../components/DailyCard';
 import { usePracticeVM, type PracticeVM } from '../../viewmodels/usePracticeVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
@@ -17,6 +18,7 @@ const TITLES: Record<PracticeMode, string> = {
   training: 'Entraînement',
   chrono: 'Défi chrono',
   review: 'Cahier d’erreurs',
+  daily: 'Défi du jour',
 };
 
 export function PracticeScreen() {
@@ -98,7 +100,7 @@ function Board({ vm }: { vm: PracticeVM }) {
               explanation={r.explanation}
               diagnostic={r.diagnostic}
               schema={r.schema} schemaUnit={q.unit} guide={r.guide}
-              title={r.late ? 'Temps écoulé !' : undefined}
+              title={r.late ? 'Temps écoulé\u00a0!' : undefined}
               showSteps={vm.mode !== 'chrono' || !r.correct}
             />
           </>
@@ -139,13 +141,26 @@ function Board({ vm }: { vm: PracticeVM }) {
   );
 }
 
+/** Fin du défi du jour : la série qui grandit, la semaine, le bonus. */
+function DailyReward({ daily }: { daily: NonNullable<SessionSummary['daily']> }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-note border-2 border-ink bg-marker-soft px-5 py-4">
+      <p className="font-display text-2xl font-extrabold">
+        🔥 {daily.streak} jour{daily.streak > 1 ? 's' : ''} de suite{'\u00a0'}!
+      </p>
+      <WeekStrip week={daily.week} />
+      <p className="text-base">Bonus du défi : <strong>+{daily.bonus} XP</strong>{daily.streak < 7 ? ' (il grandit chaque jour de la série)' : ''}</p>
+    </div>
+  );
+}
+
 function Summary({ vm }: { vm: PracticeVM }) {
   const s = vm.summary ?? { ...vm.stats, mode: vm.mode, newRecord: false };
   const ratio = s.answered ? s.correct / s.answered : 0;
   const message =
     vm.mode === 'chrono'
-      ? s.newRecord ? 'Nouveau record !' : 'Temps écoulé !'
-      : ratio >= 0.8 ? 'Excellent travail !' : ratio >= 0.5 ? 'Bien joué, continue comme ça !' : 'Chaque erreur t’aide à progresser.';
+      ? s.newRecord ? 'Nouveau record\u00a0!' : 'Temps écoulé\u00a0!'
+      : ratio >= 0.8 ? 'Excellent travail\u00a0!' : ratio >= 0.5 ? 'Bien joué, continue comme ça\u00a0!' : 'Chaque erreur t’aide à progresser.';
   return (
     <section className="sheet pop-in mx-auto mt-8 flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
       <h2 className="text-3xl">{message}</h2>
@@ -157,13 +172,21 @@ function Summary({ vm }: { vm: PracticeVM }) {
         {vm.mode === 'chrono' ? 'bonnes réponses en 1 minute' : 'bonnes réponses'}
         {s.bestStreak >= 3 ? `, meilleure série : ${s.bestStreak}` : ''}
       </p>
+      {s.daily && <DailyReward daily={s.daily} />}
       <p className="tag text-base">+{s.xp} XP</p>
+      {vm.mode === 'daily' ? (
+        <div className="flex w-full flex-col gap-3 sm:flex-row">
+          <Link to="/monde" className="btn btn-primary flex-1">⛵ Prendre la mer</Link>
+          <Link to="/" className="btn btn-paper flex-1">Accueil</Link>
+        </div>
+      ) : (
       <div className="flex w-full flex-col gap-3 sm:flex-row">
         <button type="button" className="btn btn-primary flex-1" onClick={() => void vm.restart()}>
           {vm.mode === 'review' ? 'Continuer à réviser' : 'Rejouer'}
         </button>
         <Link to="/" className="btn btn-paper flex-1">Accueil</Link>
       </div>
+      )}
     </section>
   );
 }

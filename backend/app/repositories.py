@@ -129,6 +129,7 @@ class Repository:
         profile["open_mistakes"] = open_mistakes
         profile["history"] = history
         profile["total_answered"], profile["total_correct"] = totals["a"], totals["c"]
+        profile["daily_best"] = best_streak(self.daily_days(pid))
         profile["badges"] = self._badges(profile, resolved)
         return profile
 
@@ -145,6 +146,9 @@ class Repository:
             ("expert", "🎓", "Expert", "Maîtriser une compétence (5 étoiles)",
              any(s["mastered"] >= 5 for s in p["skills"])),
             ("clean", "📒", "Cahier propre", "Corriger 10 erreurs", resolved >= 10),
+            ("daily3", "🍾", "Marin fidèle", "Relever le défi du jour 3 jours de suite", p["daily_best"] >= 3),
+            ("daily7", "🧭", "Loup de mer", "Relever le défi du jour 7 jours de suite", p["daily_best"] >= 7),
+            ("daily30", "🏴‍☠️", "Capitaine", "Relever le défi du jour 30 jours de suite", p["daily_best"] >= 30),
         ]
         return [{"key": k, "icon": i, "label": l, "description": d, "earned": bool(e)} for k, i, l, d, e in rules]
 
@@ -262,3 +266,53 @@ class Repository:
         self.db.execute(
             "INSERT INTO activity (profile_id, mode, skill, answered, correct, score, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (pid, mode, skill, answered, correct, score, now_iso()))
+
+    # ----------------------------------------------------------- défi du jour
+    def daily_days(self, pid: int) -> list[str]:
+        """Les jours (date locale de l'enfant, AAAA-MM-JJ) où le défi du jour a été relevé, du plus ancien au plus récent."""
+        return [r["day"] for r in self.db.query(
+            "SELECT day FROM daily_challenge WHERE profile_id = ? ORDER BY day", (pid,))]
+
+    def daily_status(self, pid: int, today: str) -> dict[str, Any]:
+        """Défi du jour : fait aujourd'hui ? série en cours, meilleure série, et les 7 derniers jours."""
+        days = set(self.daily_days(pid))
+        t = datetime.strptime(today, "%Y-%m-%d")
+        # la série compte encore si le défi d'aujourd'hui n'est pas fait mais celui d'hier oui
+        start = t if today in days else t - timedelta(days=1)
+        streak = 0
+        while (start - timedelta(days=streak)).strftime("%Y-%m-%d") in days:
+            streak += 1
+        week = [{"day": d, "done": d in days}
+                for d in ((t - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(6, -1, -1))]
+        row = self.db.one("SELECT correct, total FROM daily_challenge WHERE profile_id = ? AND day = ?", (pid, today))
+        return {"today": today, "done": row is not None, "score": row and row["correct"], "total": row and row["total"],
+                "streak": streak, "best": best_streak(sorted(days)), "week": week}
+
+    def save_daily(self, pid: int, day: str, correct: int, total: int) -> bool:
+        """Enregistre le défi du jour ; False s'il était déjà fait ce jour-là."""
+        if self.db.one("SELECT 1 FROM daily_challenge WHERE profile_id = ? AND day = ?", (pid, day)):
+            return False
+        self.db.execute("INSERT INTO daily_challenge (profile_id, day, correct, total, created_at) VALUES (?, ?, ?, ?, ?)",
+                        (pid, day, correct, total, now_iso()))
+        return True
+
+
+def best_streak(days: list[str]) -> int:
+    """Plus longue suite de jours consécutifs (jours triés)."""
+    best = run = 0
+    prev = None
+    for d in days:
+        cur = datetime.strptime(d, "%Y-%m-%d")
+        run = run + 1 if prev is not None and cur - prev == timedelta(days=1) else 1
+        best, prev = max(best, run), cur
+    return best
+
+
+def local_day(value: Any) -> str:
+    """La date locale envoyée par l'appareil (AAAA-MM-JJ), à un jour près de la date du serveur ; sinon celle du serveur."""
+    today = datetime.now(timezone.utc)
+    try:
+        day = datetime.strptime(str(value), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return today.strftime("%Y-%m-%d")
+    return day.strftime("%Y-%m-%d") if abs((day - today).total_seconds()) <= 36 * 3600 else today.strftime("%Y-%m-%d")

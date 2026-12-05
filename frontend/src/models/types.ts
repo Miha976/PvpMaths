@@ -102,7 +102,18 @@ export interface Question {
   ask?: string | null;
 }
 
-export type PracticeMode = 'training' | 'chrono' | 'review';
+export type PracticeMode = 'training' | 'chrono' | 'review' | 'daily';
+
+/** Défi du jour : fait aujourd'hui ?, série en cours, meilleure série, et les 7 derniers jours (le dernier = aujourd'hui). */
+export interface DailyStatus {
+  today: string;
+  done: boolean;
+  score: number | null;
+  total: number | null;
+  streak: number;
+  best: number;
+  week: { day: string; done: boolean }[];
+}
 
 export interface SessionStats {
   answered: number;
@@ -162,6 +173,8 @@ export interface AnswerResult {
 export interface SessionSummary extends SessionStats {
   mode: PracticeMode | 'mission';
   newRecord: boolean;
+  /** Défi du jour réussi : la série mise à jour et le bonus d'XP. */
+  daily?: DailyStatus & { bonus: number };
   // mode mission
   etape?: string;
   arrived?: boolean;

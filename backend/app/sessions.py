@@ -20,12 +20,20 @@ from .pedagogy.forms import vary
 from .pedagogy.guide import guide_steps
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
-from .repositories import Repository
+from .repositories import Repository, local_day
 
 TRAINING_LENGTH = 10
 CHRONO_DURATION_MS = 60_000
 SESSION_TTL_S = 2 * 3600
-MODES = ("training", "chrono", "review", "mission")
+MODES = ("training", "chrono", "review", "mission", "daily")
+# défi du jour : 5 questions variées, une fois par jour
+DAILY_LENGTH = 5
+DAILY_PLAN = ("mental", "fragile", "situation", "erreur", "forme")
+
+
+def daily_bonus(streak: int) -> int:
+    """XP du défi du jour : plus la série est longue, plus le bonus grandit (plafonné à une semaine)."""
+    return 10 + 5 * min(streak, 7)
 
 
 class SessionError(Exception):
@@ -57,6 +65,8 @@ class Session:
     race: Race | None = None
     is_relance: bool = False
     relance_used: set[str] = field(default_factory=set)
+    # défi du jour : la date locale de l'enfant
+    day: str | None = None
 
 
 class SessionService:
@@ -94,7 +104,8 @@ class SessionService:
         return max(0, int((s.deadline - time.monotonic()) * 1000))
 
     # --------------------------------------------------------------- lifecycle
-    def start(self, profile_id: int, mode: str, skill: str | None, etape: str | None = None) -> dict[str, Any]:
+    def start(self, profile_id: int, mode: str, skill: str | None, etape: str | None = None,
+              day: str | None = None) -> dict[str, Any]:
         self._purge()
         if mode not in MODES:
             raise SessionError("Mode inconnu.")
@@ -112,12 +123,17 @@ class SessionService:
             skill = skill or "auto"
             if skill not in ("auto", REAL_LIFE) and skill not in SKILLS:
                 raise SessionError("Compétence inconnue.")
+        elif mode == "daily":
+            skill = "daily"
+            day = local_day(day)
+            if self.repo.daily_status(profile_id, day)["done"]:
+                raise SessionError("Tu as déjà relevé le défi du jour. Reviens demain !", 409)
         else:
             skill = "mental" if mode == "chrono" else "review"
         if mode == "review" and not self.repo.open_mistakes(profile_id, 1):
             raise SessionError("Ton cahier d'erreurs est vide, bravo !", 409)
 
-        s = Session(uuid.uuid4().hex, profile_id, mode, skill)
+        s = Session(uuid.uuid4().hex, profile_id, mode, skill, day=day if mode == "daily" else None)
         info: dict[str, Any] = {}
         if found:
             metier, mission, et = found
@@ -132,7 +148,7 @@ class SessionService:
             self._sessions[s.id] = s
         return {
             "sessionId": s.id, "mode": mode, "skill": skill,
-            "total": TRAINING_LENGTH if mode == "training" else (s.race.length if s.race else None),
+            "total": TRAINING_LENGTH if mode == "training" else DAILY_LENGTH if mode == "daily" else (s.race.length if s.race else None),
             "durationMs": CHRONO_DURATION_MS if mode == "chrono" else None,
             **info,
         }
@@ -154,6 +170,32 @@ class SessionService:
             return None
         q = instantiate_near(sit, level, self.rng)
         return q if s.is_relance else vary(q, self.rng)  # la relance reste simple
+
+    def _daily_question(self, s: Session) -> Question:
+        """Le défi du jour mélange : un calcul mental, la notion la plus fragile, une situation de la vie,
+        une erreur du cahier à corriger, et une question sous une autre forme."""
+        pid, kind = s.profile_id, DAILY_PLAN[s.answered % len(DAILY_PLAN)]
+        recent = self.repo.recent_templates(pid)
+        level = lambda k: self.repo.get_skill_state(pid, k).level  # noqa: E731
+        s.mistake_id = None
+        if kind == "erreur":
+            pending = self.repo.open_mistakes(pid, 20)
+            if pending:
+                s.mistake_id, q = self.rng.choice(pending)
+                return q
+            kind = "situation"
+        if kind == "mental":
+            skill = self.rng.choice(MENTAL_SKILLS)
+            return pick_question(skill, level(skill), self.rng, mode="classic")
+        if kind == "fragile":
+            skill = self._pick_auto_skill(pid)
+            return pick_question(skill, level(skill), self.rng, recent)
+        if kind == "forme":
+            levels = {k: level(k) for k in SKILLS}
+            q = pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__)
+            return vary(q, self.rng, share=1)
+        levels = {k: level(k) for k in SKILLS}
+        return pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__)
 
     def next_question(self, sid: str) -> dict[str, Any]:
         s = self._get(sid)
@@ -181,6 +223,12 @@ class SessionService:
                 level = self.repo.get_skill_state(s.profile_id, skill).level
                 s.question = pick_question(skill, level, self.rng, recent)
             s.question = vary(s.question, self.rng)
+            if s.question.template:
+                self.repo.remember_template(s.profile_id, s.question.template)
+        elif s.mode == "daily":
+            if s.answered >= DAILY_LENGTH:
+                return {"done": True, "summary": self.finish(sid)}
+            s.question = self._daily_question(s)
             if s.question.template:
                 self.repo.remember_template(s.profile_id, s.question.template)
         elif s.mode == "mission":
@@ -229,14 +277,16 @@ class SessionService:
         else:
             s.streak = 0
 
-        if s.mode in ("training", "mission"):
+        if s.mode == "daily" and correct and s.mistake_id is not None:
+            self.repo.resolve_mistake(s.mistake_id)  # une erreur du cahier corrigée pendant le défi
+        if s.mode in ("training", "mission", "daily"):
             # en mission aussi, chaque réponse fait progresser la notion et alimente le cahier d'erreurs
             state = self.repo.get_skill_state(s.profile_id, q.skill)
             t = apply_answer(state, correct)
             self.repo.save_skill_state(s.profile_id, q.skill, state)
             result.update(leveledUp=t.leveled_up, leveledDown=t.leveled_down, starGained=t.star_gained,
                           level=state.level, mastered=state.mastered)
-            if not correct:
+            if not correct and s.mistake_id is None:
                 self.repo.add_mistake(s.profile_id, q, raw_answer)
         elif s.mode == "chrono":
             if not correct and not late:
@@ -277,6 +327,12 @@ class SessionService:
         self.repo.update_best_streak(s.profile_id, s.best_streak)
         self.repo.add_activity(s.profile_id, s.mode, s.etape or s.skill, s.answered, s.correct, s.correct)
         s.summary = {**self._stats(s), "mode": s.mode, "newRecord": new_record}
+        if s.mode == "daily" and s.day and s.answered >= DAILY_LENGTH and self.repo.save_daily(s.profile_id, s.day, s.correct, s.answered):
+            status = self.repo.daily_status(s.profile_id, s.day)
+            bonus = daily_bonus(status["streak"])
+            self.repo.add_xp(s.profile_id, bonus)
+            s.xp += bonus
+            s.summary.update(xp=s.xp, daily={**status, "bonus": bonus})
         if s.race and s.etape:
             # une étape abandonnée en route n'est pas enregistrée et ne débloque rien
             arrived = s.race.arrived

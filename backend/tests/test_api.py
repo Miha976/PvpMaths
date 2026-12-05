@@ -171,3 +171,46 @@ def test_world_state_follows_the_profile(client, make_profile, public):
     # supprimer le profil efface aussi son bateau
     assert client.delete(f"/api/profiles/{p['id']}", headers=h).status_code == 204
     assert client.get(url, headers=h).status_code == 404
+
+
+def test_daily_challenge_once_a_day_with_streak(app, client, make_profile):
+    from datetime import datetime, timedelta, timezone
+    p = make_profile("Nour")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%d")
+    st = client.get(f"/api/profiles/{p['id']}/defi?day={today}", headers=auth(p)).json
+    assert st["done"] is False and st["streak"] == 0 and len(st["week"]) == 7
+
+    # une erreur au cahier : elle revient dans le défi
+    sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "training", "skill": "addition"}, headers=auth(p)).json["sessionId"]
+    q = client.post(f"/api/sessions/{sid}/next").json["question"]
+    client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": "-1"})
+
+    app.extensions["pvpmaths"]["repo"].save_daily(p["id"], yesterday, 4, 5)  # hier : déjà fait
+    start = client.post("/api/sessions", json={"profileId": p["id"], "mode": "daily", "day": today}, headers=auth(p))
+    assert start.status_code == 201 and start.json["total"] == 5
+    sid = start.json["sessionId"]
+    prompts = []
+    for _ in range(5):
+        nq = client.post(f"/api/sessions/{sid}/next").json["question"]
+        prompts.append(nq["prompt"])
+        good = _answer_from_server(app, sid)
+        assert client.post(f"/api/sessions/{sid}/answer", json={"questionId": nq["id"], "answer": good}).json["correct"]
+    assert q["prompt"] in prompts
+    end = client.post(f"/api/sessions/{sid}/next").json
+    assert end["done"] and end["summary"]["daily"]["streak"] == 2 and end["summary"]["daily"]["bonus"] == 20
+    assert client.get(f"/api/profiles/{p['id']}/mistakes", headers=auth(p)).json == []
+
+    st = client.get(f"/api/profiles/{p['id']}/defi?day={today}", headers=auth(p)).json
+    assert st["done"] and st["score"] == 5 and st["streak"] == 2 and st["week"][-2:] == [
+        {"day": yesterday, "done": True}, {"day": today, "done": True}]
+    again = client.post("/api/sessions", json={"profileId": p["id"], "mode": "daily", "day": today}, headers=auth(p))
+    assert again.status_code == 409
+
+
+def test_best_streak_and_local_day():
+    from app.repositories import best_streak, local_day
+    assert best_streak([]) == 0
+    assert best_streak(["2026-01-01", "2026-01-02", "2026-01-04", "2026-01-05", "2026-01-06"]) == 3
+    assert local_day("pas une date") == local_day(None)
+    assert local_day("1999-01-01") == local_day(None)  # trop loin : la date du serveur

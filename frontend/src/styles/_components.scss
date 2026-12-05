@@ -273,3 +273,13 @@
     @apply mx-1 inline-block min-w-[3ch] border-b-4 border-pen px-1 text-center font-display text-xl font-extrabold text-pen-dark;
   }
 }
+
+// ---------------------------------------------------------------- défi du jour
+@layer components {
+  .daily-card { background: linear-gradient(135deg, #{$marker} 0%, #FFE88A 100%); }
+  .daily-dot {
+    @apply flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink/40 bg-white text-sm font-extrabold;
+    &.is-done { @apply border-ink bg-ok text-white; }
+    &.is-today { @apply ring-2 ring-pen ring-offset-1; }
+  }
+}

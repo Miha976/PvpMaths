@@ -8,7 +8,7 @@ from flask import Blueprint, current_app, jsonify, request
 from ..pedagogy import campaigns
 from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
-from ..repositories import AVATARS, ValidationError
+from ..repositories import AVATARS, ValidationError, local_day
 from ..sessions import SessionError
 
 api = Blueprint("api", __name__, url_prefix="/api")
@@ -157,6 +157,13 @@ def delete_profile(pid: int):
     return "", 204
 
 
+@api.get("/profiles/<int:pid>/defi")
+def daily_status(pid: int):
+    """Défi du jour : fait aujourd'hui ?, série, 7 derniers jours. `day` : la date locale de l'appareil."""
+    require_profile(pid)
+    return jsonify(_repo().daily_status(pid, local_day(request.args.get("day"))))
+
+
 @api.get("/profiles/<int:pid>/mistakes")
 def list_mistakes(pid: int):
     require_profile(pid)
@@ -198,7 +205,8 @@ def start_session():
     except (TypeError, ValueError):
         raise SessionError("profileId manquant.")
     require_profile(pid)
-    return jsonify(_sessions().start(pid, data.get("mode", "training"), data.get("skill"), data.get("etape"))), 201
+    return jsonify(_sessions().start(pid, data.get("mode", "training"), data.get("skill"), data.get("etape"),
+                                     data.get("day"))), 201
 
 
 @api.post("/sessions/<sid>/next")
