@@ -1,5 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
-import type { Ack, DuelSettings, RankingEntry, RoomState, RoundQuestion, RoundReveal } from '../models/types';
+import type { Ack, CrewState, DuelSettings, RankingEntry, RoomState, RoundQuestion, RoundReveal } from '../models/types';
 import { socketUrl } from './serverConfig';
 
 export interface DuelHandlers {
@@ -7,7 +7,8 @@ export interface DuelHandlers {
   onCountdown: (seconds: number) => void;
   onQuestion: (q: RoundQuestion) => void;
   onReveal: (r: RoundReveal) => void;
-  onOver: (ranking: RankingEntry[]) => void;
+  onOver: (ranking: RankingEntry[], crew: CrewState | null) => void;
+  onCheer: (cheer: { id: number; emoji: string }) => void;
   onConnection: (connected: boolean) => void;
 }
 
@@ -23,7 +24,8 @@ export class DuelSocket {
     this.socket.on('game:countdown', (d: { seconds: number }) => handlers.onCountdown(d.seconds));
     this.socket.on('round:question', handlers.onQuestion);
     this.socket.on('round:reveal', handlers.onReveal);
-    this.socket.on('game:over', (d: { ranking: RankingEntry[] }) => handlers.onOver(d.ranking));
+    this.socket.on('game:over', (d: { ranking: RankingEntry[]; crew?: CrewState | null }) => handlers.onOver(d.ranking, d.crew ?? null));
+    this.socket.on('room:cheer', handlers.onCheer);
   }
 
   private call(event: string, payload: object = {}): Promise<Ack> {
@@ -46,6 +48,7 @@ export class DuelSocket {
   start = () => this.call('room:start');
   rematch = () => this.call('room:rematch');
   answer = (answer: string) => this.call('round:answer', { answer });
+  cheer = (emoji: string) => this.call('room:cheer', { emoji });
 
   dispose() {
     this.socket.removeAllListeners();

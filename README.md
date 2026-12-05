@@ -227,6 +227,13 @@ Le bouton retour d'une page ouverte depuis plusieurs onglets (chantier, équipag
 - **Duel** (de 2 à 6 joueurs, par code de partie) : l'hôte choisit la notion ou un thème, la difficulté,
   le nombre de questions et le temps de réponse. Tout le monde reçoit la même question en même temps. Une bonne réponse rapporte 100 points,
   plus un bonus de vitesse et un bonus de série. Revanche en un clic.
+- **Équipage** (coopération, de 2 à 6 joueurs, même salle et même code que le duel) : tout le monde est sur
+  le même bateau, en route vers une île choisie par l'hôte, avec l'un des poursuivants de cette île aux trousses.
+  Après chaque question, si au moins la moitié de l'équipage a trouvé, le bateau prend de l'avance ; si personne
+  n'a trouvé, le poursuivant se rapproche ; sinon rien ne bouge. Pas de scores individuels ni de vainqueur, et,
+  comme en solo, être rattrapé ne fait jamais perdre : l'équipage arrive toujours. Chacun gagne 5 XP par bonne
+  réponse, plus un bonus d'arrivée (15 XP avec de l'avance, 10 sinon). On s'encourage avec quelques emojis choisis
+  (👏 💪 🔥 😂 🙌 🤔 ; jamais de texte libre, au plus un par seconde et par joueur), dans le duel aussi.
 - **Profil** : un pseudo et un avatar. Le profil garde le niveau et l'XP, les étoiles par notion, les badges,
   l'activité des 14 derniers jours et les statistiques de duel.
 

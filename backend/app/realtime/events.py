@@ -3,25 +3,27 @@
 Client → serveur (avec accusé de réception {ok, error?, ...}) :
   room:create {profileId, settings}   room:join {code, profileId}   room:leave
   room:settings {settings}            room:start                    room:rematch
-  round:answer {answer}
+  round:answer {answer}               room:cheer {emoji}   (encouragement, un emoji de CHEERS)
 
 Serveur → clients de la salle :
   room:state       état complet de la salle (joueurs, scores, statut)
   game:countdown   {seconds}
   round:question   {index, total, question, durationMs}
   round:reveal     {expected, explanation, results[]}
-  game:over        {ranking[]}
+  game:over        {ranking[], crew?}
+  room:cheer       {id, emoji}
 """
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any, Callable
 
 from flask import request
 from flask_socketio import SocketIO, join_room, leave_room
 
 from ..repositories import Repository
-from .rooms import Room, RoomError, RoomManager, sanitize_settings
+from .rooms import CHEER_COOLDOWN_S, CHEERS, Room, RoomError, RoomManager, sanitize_settings
 
 log = logging.getLogger(__name__)
 
@@ -106,18 +108,24 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
         with rooms.lock:
             ranking = room.finish()
             players = list(room.players.values())
+            coop = room.coop
+            crew = room.crew_public() if coop else None
         for p in players:
             won = any(r["id"] == p.profile_id and r["winner"] for r in ranking)
             try:
-                repo.record_duel(p.profile_id, won)
-                repo.add_xp(p.profile_id, 5 * p.correct_count + (20 if won else 0))
-                repo.add_activity(p.profile_id, "duel", room.settings["skill"],
+                if coop:
+                    # équipage : chacun gagne ses bonnes réponses, et tout le monde le bonus d'arrivée
+                    repo.add_xp(p.profile_id, 5 * p.correct_count + (15 if crew["gap"] > 0 else 10))
+                else:
+                    repo.record_duel(p.profile_id, won)
+                    repo.add_xp(p.profile_id, 5 * p.correct_count + (20 if won else 0))
+                repo.add_activity(p.profile_id, "coop" if coop else "duel", room.settings["skill"],
                                   room.settings["rounds"], p.correct_count, p.score)
                 for q, given in p.wrong_questions[:10]:
                     repo.add_mistake(p.profile_id, q, given)
             except Exception:  # base momentanément injoignable : le classement est quand même annoncé
                 log.exception("Enregistrement du duel impossible pour le profil %s", p.profile_id)
-        socketio.emit("game:over", {"ranking": ranking}, to=code)
+        socketio.emit("game:over", {"ranking": ranking, "crew": crew}, to=code)
         broadcast(room)
 
     # ------------------------------------------------------------- handlers
@@ -174,8 +182,11 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
             if room.status != "lobby":
                 raise RoomError("La partie a déjà commencé.")
             if len(room.connected_players()) < 2:
-                raise RoomError("Il faut au moins 2 joueurs pour lancer un duel.")
+                raise RoomError("Il faut au moins 2 joueurs pour lancer un duel."
+                                if not room.coop else "Il faut au moins 2 matelots pour partir en équipage.")
             room.status = "countdown"
+            if room.coop:
+                room.start_crew(rooms.rng)
             room.game_id += 1
             game_id = room.game_id
         broadcast(room)
@@ -203,6 +214,23 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
         with rooms.lock:
             room.submit(player.profile_id, data.get("answer"))
         broadcast(room)
+        return {}
+
+    @socketio.on("room:cheer")
+    @guarded
+    def on_cheer(data):
+        found = rooms.by_sid(request.sid)
+        if not found:
+            raise RoomError("Tu n'es dans aucune partie.")
+        room, player = found
+        emoji = data.get("emoji")
+        if emoji not in CHEERS:
+            raise RoomError("Encouragement inconnu.")
+        now = time.monotonic()
+        if now - player.last_cheer < CHEER_COOLDOWN_S:
+            return {}  # trop vite : ignoré sans bruit
+        player.last_cheer = now
+        socketio.emit("room:cheer", {"id": player.profile_id, "emoji": emoji}, to=room.code)
         return {}
 
     @socketio.on("disconnect")

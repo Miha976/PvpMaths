@@ -30,7 +30,7 @@ function rivalOf(mode: PracticeMode, home: Metier | undefined): PracticeSea['riv
   return null; // review, épave, carnet
 }
 
-function islandOf(m: Metier): WorldIsland {
+export function islandOf(m: Metier): WorldIsland {
   return {
     key: m.key, nom: m.ile.nom, titre: m.titre, icone: m.icone, biome: m.ile.biome, climat: m.ile.climat,
     x: m.ile.x, y: m.ile.y, etoiles: m.ile.etoiles, unlocked: m.ile.unlocked, stars: 0, maxStars: 0,

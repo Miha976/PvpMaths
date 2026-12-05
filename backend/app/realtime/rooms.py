@@ -1,4 +1,11 @@
-"""État des duels en réseau local, gardé en mémoire (source de vérité unique, côté serveur)."""
+"""État des parties à plusieurs, gardé en mémoire (source de vérité unique, côté serveur).
+
+Deux façons de jouer dans une salle :
+- `duel` : chacun son bateau, le plus de bonnes réponses gagne la régate ;
+- `coop` (équipage) : tout le monde sur le même bateau, face au poursuivant d'une île. Après chaque question,
+  si au moins la moitié de l'équipage a trouvé, le bateau prend de l'avance ; si personne n'a trouvé, le
+  poursuivant se rapproche. Comme en solo, être rattrapé ne fait jamais perdre : on arrive toujours à l'île.
+"""
 from __future__ import annotations
 
 import random
@@ -10,6 +17,7 @@ from typing import Any
 from collections import deque
 
 from ..pedagogy.bank import THEMES
+from ..pedagogy.campaigns import METIERS
 from ..pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer
 from ..pedagogy.questions import REAL_LIFE, pick_question
 
@@ -19,7 +27,13 @@ TIME_CHOICES = (10, 15, 20, 30, 45, 60)
 BASE_POINTS = 100
 SPEED_BONUS = 100
 
-DEFAULT_SETTINGS = {"skill": "mental", "level": 2, "rounds": 10, "roundTime": 20, "theme": None}
+DEFAULT_SETTINGS = {"skill": "mental", "level": 2, "rounds": 10, "roundTime": 20, "theme": None,
+                    "mode": "duel", "island": None}
+MODES = ("duel", "coop")
+CREW_MAX_GAP = 3
+# encouragements entre coéquipiers : des emojis choisis, jamais de texte libre
+CHEERS = ("👏", "💪", "🔥", "😂", "🙌", "🤔")
+CHEER_COOLDOWN_S = 1.2
 
 
 class RoomError(Exception):
@@ -39,6 +53,7 @@ class Player:
     answer: str | None = None
     answer_ms: int | None = None
     wrong_questions: list[tuple[Question, str]] = field(default_factory=list)
+    last_cheer: float = 0.0
 
     def public(self, host_id: int) -> dict[str, Any]:
         return {
@@ -63,6 +78,15 @@ class Room:
     last_reveal: dict[str, Any] | None = None
     ranking: list[dict[str, Any]] | None = None
     recent: deque = field(default_factory=lambda: deque(maxlen=60))  # situations déjà jouées
+    # équipage : l'avance commune sur le poursuivant, et qui poursuit (tiré au départ parmi ceux de l'île)
+    crew_gap: int = CREW_MAX_GAP - 1
+    crew_rival: dict[str, str] | None = None
+    crew_island: str | None = None
+    crew_caught: int = 0
+
+    @property
+    def coop(self) -> bool:
+        return self.settings.get("mode") == "coop"
 
     # --------------------------------------------------------------- lecture
     def public(self) -> dict[str, Any]:
@@ -73,7 +97,21 @@ class Room:
             "totalRounds": self.settings["rounds"],
             "players": [p.public(self.host_id) for p in players],
             "ranking": self.ranking,
+            "crew": self.crew_public() if self.coop else None,
         }
+
+    def crew_public(self) -> dict[str, Any]:
+        return {"gap": self.crew_gap, "maxGap": CREW_MAX_GAP, "island": self.crew_island,
+                "rival": self.crew_rival, "caught": self.crew_caught,
+                "correct": sum(p.correct_count for p in self.players.values())}
+
+    def start_crew(self, rng: random.Random) -> None:
+        """Départ de l'équipage : l'île choisie (ou une au hasard) et l'un de ses poursuivants."""
+        key = self.settings.get("island") if self.settings.get("island") in METIERS else rng.choice(sorted(METIERS))
+        metier = METIERS[key]
+        p = rng.choice(metier.missions).poursuivant
+        self.crew_island, self.crew_rival = key, {"nom": p["nom"], "icone": p["icone"]}
+        self.crew_gap, self.crew_caught = CREW_MAX_GAP - 1, 0
 
     def connected_players(self) -> list[Player]:
         return [p for p in self.players.values() if p.connected]
@@ -149,11 +187,28 @@ class Room:
             "index": self.round_index, "expected": q.expected_label(), "unit": None if q.choices else q.unit,
             "prompt": q.prompt, "explanation": q.explanation, "results": results,
         }
+        if self.coop:
+            self.last_reveal["crew"] = self.crew_move(results)
         return self.last_reveal
+
+    def crew_move(self, results: list[dict[str, Any]]) -> dict[str, Any]:
+        """L'équipage avance ensemble : la moitié qui trouve suffit, personne ne trouve et on se fait rattraper."""
+        crew = [r for r in results if self.players[r["id"]].connected] or results
+        found = sum(1 for r in crew if r["correct"])
+        move = 1 if found * 2 >= len(crew) and found else -1 if found == 0 else 0
+        self.crew_gap = max(0, min(CREW_MAX_GAP, self.crew_gap + move))
+        if move < 0 and self.crew_gap == 0:
+            self.crew_caught += 1
+        return {"found": found, "of": len(crew), "move": move, "gap": self.crew_gap}
 
     def finish(self) -> list[dict[str, Any]]:
         self.status = "finished"
         self.question = None
+        if self.coop:  # équipage : pas de classement, tout le monde arrive ensemble
+            self.ranking = [{"id": p.profile_id, "pseudo": p.pseudo, "avatar": p.avatar, "score": p.score,
+                             "correctCount": p.correct_count, "rank": 1, "winner": False}
+                            for p in self.players.values()]
+            return self.ranking
         ordered = sorted(self.players.values(), key=lambda p: (-p.score, -p.correct_count))
         top = ordered[0].score if ordered else 0
         ranking, prev_score, rank = [], None, 0
@@ -169,6 +224,7 @@ class Room:
     def reset_for_rematch(self) -> None:
         self.status, self.round_index, self.question = "lobby", 0, None
         self.last_reveal, self.ranking = None, None
+        self.crew_rival, self.crew_island, self.crew_gap, self.crew_caught = None, None, CREW_MAX_GAP - 1, 0
         self.game_id += 1
         for pid in [pid for pid, p in self.players.items() if not p.connected]:
             del self.players[pid]
@@ -194,6 +250,10 @@ def sanitize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = 
         s["rounds"] = raw["rounds"]
     if raw.get("roundTime") in TIME_CHOICES:
         s["roundTime"] = raw["roundTime"]
+    if raw.get("mode") in MODES:
+        s["mode"] = raw["mode"]
+    if "island" in raw:
+        s["island"] = raw["island"] if raw["island"] in METIERS else None
     return s
 
 

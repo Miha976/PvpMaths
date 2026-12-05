@@ -114,3 +114,45 @@ def test_themed_duel_uses_only_that_theme(app, make_profile):
     assert _wait(lambda: any(e["name"] == "game:over" for e in ca.get_received()))
     assert themes == {"espace"} and len(set(room.recent)) == 5
     assert ca.emit("room:settings", {"settings": {"theme": "inconnu"}}, callback=True)["ok"] is False  # partie finie/en cours
+
+
+def test_crew_sails_together(app, client, make_profile):
+    """Équipage : un seul écart pour tout le monde, un poursuivant de l'île choisie, pas de vainqueur."""
+    sio = app.extensions["pvpmaths"]["socketio"]
+    rooms = app.extensions["pvpmaths"]["rooms"]
+    a, b = make_profile("Nour"), make_profile("Jules")
+    ca, cb = sio.test_client(app), sio.test_client(app)
+    ack = ca.emit("room:create", {"profileId": a["id"], "token": a["token"],
+                                  "settings": {"rounds": 5, "roundTime": 10, "level": 1, "mode": "coop", "island": "pecheur"}},
+                  callback=True)
+    code = ack["code"]
+    assert cb.emit("room:join", {"code": code, "profileId": b["id"], "token": b["token"]}, callback=True)["ok"]
+    room = rooms.rooms[code]
+    assert room.settings["mode"] == "coop" and room.settings["island"] == "pecheur"
+    assert ca.emit("room:start", {}, callback=True)["ok"]
+    state = _events(ca, "room:state")[-1]
+    assert state["crew"]["island"] == "pecheur" and state["crew"]["rival"]["nom"]
+
+    # manche 1 : les deux trouvent (+1) ; manche 2 : un sur deux (+1) ; manches 3 à 5 : personne (-1 chaque fois)
+    plan = [(True, True), (True, False), (False, False), (False, False), (False, False)]
+    for rnd, (oka, okb) in enumerate(plan):
+        assert _wait(lambda: room.status == "question" and room.round_index == rnd + 1)
+        good = str(room.question.answer)
+        ca.emit("round:answer", {"answer": good if oka else "-1"}, callback=True)
+        cb.emit("round:answer", {"answer": good if okb else "-1"}, callback=True)
+        assert _wait(lambda: room.status in ("reveal", "finished"))
+    reveals = _events(cb, "round:reveal")
+    assert [r["crew"]["move"] for r in reveals] == [1, 1, -1, -1, -1]
+    assert [r["crew"]["gap"] for r in reveals] == [3, 3, 2, 1, 0]
+
+    over = []
+    assert _wait(lambda: over.extend(_events(ca, "game:over")) or bool(over))
+    assert over[0]["crew"]["caught"] == 1 and not any(r["winner"] for r in over[0]["ranking"])
+    pa = client.get(f"/api/profiles/{a['id']}", headers=auth(a)).json
+    assert pa["duels_played"] == 0 and pa["xp"] == 5 * 2 + 10
+
+    # encouragements : un emoji connu, pas plus d'un par seconde
+    assert cb.emit("room:cheer", {"emoji": "👏"}, callback=True)["ok"]
+    assert cb.emit("room:cheer", {"emoji": "bonjour"}, callback=True)["ok"] is False
+    cb.emit("room:cheer", {"emoji": "🔥"}, callback=True)
+    assert [c["emoji"] for c in _events(ca, "room:cheer")] == ["👏"]

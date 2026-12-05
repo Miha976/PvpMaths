@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { DUEL_SKILLS, LEVEL_NAMES, THEMES } from '../../models/catalog';
-import type { DuelPlayer, DuelSettings, ThemeKey } from '../../models/types';
+import type { DuelPlayer, DuelSettings, Metier, ThemeKey } from '../../models/types';
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
@@ -16,17 +16,20 @@ import { useHideTabBar } from '../components/TabBar';
 import { DuelSea } from '../components/DuelSea';
 import { SeaLayout } from '../components/SeaLayout';
 import { ROOMY, useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
+import { useCrewSea, useIslands } from '../../viewmodels/useCrewSea';
+import { SeaRace } from '../components/SeaRace';
 
 export function DuelScreen() {
   const { code = '' } = useParams<{ code?: string }>();
   const vm = useDuelVM(code);
+  const islands = useIslands();
   const status = vm.room?.status;
   // en partie, pas de menu : on ne quitte pas un duel d'un toucher par erreur
   useHideTabBar(!!vm.room);
 
   const header = (
     <TopBar
-      title={vm.room ? <>Partie <span className="marker tracking-widest">{vm.room.code}</span></> : 'Duel en famille'}
+      title={vm.room ? <>{vm.coop ? 'Équipage' : 'Partie'} <span className="marker tracking-widest">{vm.room.code}</span></> : 'Jouer à plusieurs'}
       back={vm.room ? '/duel' : false}
       onBack={() => void vm.leave()}
       right={
@@ -44,14 +47,16 @@ export function DuelScreen() {
 
   // en partie : la régate sur toute la mer
   if (status === 'countdown' || status === 'question' || status === 'reveal' || status === 'finished') {
-    return <DuelAtSea vm={vm} header={header} errorNote={errorNote} />;
+    return vm.coop
+      ? <CrewAtSea vm={vm} metiers={islands.metiers} header={header} errorNote={errorNote} />
+      : <DuelAtSea vm={vm} header={header} errorNote={errorNote} />;
   }
   return (
     <Screen wide>
       {header}
       {errorNote}
-      {!vm.room && <Entrance vm={vm} />}
-      {status === 'lobby' && <Lobby vm={vm} />}
+      {!vm.room && <Entrance vm={vm} islands={islands} />}
+      {status === 'lobby' && <Lobby vm={vm} metiers={islands.metiers} />}
     </Screen>
   );
 }
@@ -94,11 +99,151 @@ function DuelAtSea({ vm, header, errorNote }: { vm: DuelVM; header: ReactNode; e
   );
 }
 
+/** L'équipage : un seul bateau pour tous, face au poursuivant de l'île. */
+function CrewAtSea({ vm, metiers, header, errorNote }: { vm: DuelVM; metiers: Metier[] | null; header: ReactNode; errorNote: ReactNode }) {
+  const wide = useMediaQuery(WIDE);
+  const roomy = useMediaQuery(ROOMY);
+  const room = vm.room!;
+  const status = room.status;
+  const sea = useCrewSea(vm, metiers);
+  const [voyage] = useState(() => `${room.code}:${Date.now()}`);
+
+  let panel: ReactNode = null;
+  let deck: ReactNode = null;
+  if (status === 'countdown') {
+    panel = <Countdown seconds={Math.ceil(vm.countdownRemaining / 1000)} crew={sea ? `Cap sur ${sea.island.nom} ! ${sea.rival ? `${sea.rival.icone} ${sea.rival.nom} est à vos trousses.` : ''}` : undefined} />;
+  } else if (status === 'finished') {
+    panel = <CrewArrival vm={vm} island={sea?.island.nom ?? 'l’île'} />;
+  } else if (vm.round) {
+    [panel, deck] = roundParts(vm, roomy);
+  }
+
+  return (
+    <SeaLayout
+      wide={wide}
+      scene={(insets) => sea && (
+        <SeaRace race={sea.race} island={sea.island} rival={sea.rival} sceneKey={`${voyage}:${room.totalRounds}`} label={sea.label} insets={insets} />
+      )}
+      header={header}
+      toast={errorNote}
+      panel={panel}
+      deck={deck}
+      layoutKey={`${status}:${vm.round?.index ?? ''}`}
+    />
+  );
+}
+
+/** Ce que la manche change pour l'équipage, dit avec bonne humeur. */
+function crewLine(found: number, of: number, move: number, rival?: string): string {
+  if (move > 0) return found === of ? `Tout l’équipage a trouvé : on file !` : `${found} sur ${of} ont trouvé : ça suffit pour prendre de l’avance !`;
+  if (move < 0) return `Personne n’a trouvé… ${rival ?? 'Le poursuivant'} se rapproche. Pas grave, on continue !`;
+  return `${found} sur ${of} ont trouvé : le bateau garde son avance.`;
+}
+
+/** Les encouragements : un emoji pour les copains (jamais de texte libre). */
+function Cheers({ vm }: { vm: DuelVM }) {
+  return (
+    <div className="flex items-center justify-center gap-1" role="group" aria-label="Encourager l’équipage">
+      {['👏', '💪', '🔥', '😂', '🙌', '🤔'].map((e) => (
+        <button key={e} type="button" className="btn btn-paper h-10 min-h-0 w-10 p-0 text-xl" onClick={() => void vm.cheer(e)} aria-label={`Envoyer ${e}`}>
+          {e}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function CrewArrival({ vm, island }: { vm: DuelVM; island: string }) {
+  const crew = vm.room?.crew;
+  const rounds = vm.room?.totalRounds ?? 0;
+  const sailors = vm.room?.players.length ?? 1;
+  const title = !crew ? 'Terre !' : crew.gap > 0 ? `Terre en vue : ${island} !` : `${island}, de justesse !`;
+  const detail = !crew
+    ? ''
+    : crew.caught === 0
+      ? `${crew.rival?.nom ?? 'Le poursuivant'} ne vous a jamais rattrapés. Bravo l’équipage !`
+      : `${crew.rival?.nom ?? 'Le poursuivant'} vous a rattrapés ${crew.caught === 1 ? 'une fois' : `${crew.caught} fois`}, mais vous êtes arrivés quand même.`;
+  return (
+    <section className="sheet pop-in mx-auto flex w-full max-w-xl flex-col gap-4 p-6 sm:p-8">
+      <h2 className="text-center text-3xl"><span className="marker">{title}</span></h2>
+      <p className="text-center">{detail}</p>
+      {crew && (
+        <p className="text-center font-bold">
+          {crew.correct} bonne{crew.correct > 1 ? 's' : ''} réponse{crew.correct > 1 ? 's' : ''} sur {rounds * sailors} pour tout l’équipage
+        </p>
+      )}
+      <ul className="flex flex-wrap justify-center gap-2">
+        {(vm.room?.players ?? []).map((p) => (
+          <li key={p.id} className="flex items-center gap-2 rounded-full border-2 border-ink/15 bg-white px-3 py-1">
+            <span className="text-xl" aria-hidden>{p.avatar}</span>
+            <span className="font-bold">{p.pseudo}</span>
+            <CheerBubble vm={vm} id={p.id} />
+          </li>
+        ))}
+      </ul>
+      <Cheers vm={vm} />
+      <p className="text-center text-sm text-ink-soft">Chacun gagne de l’XP pour ses bonnes réponses, plus le bonus d’arrivée. Les questions ratées vont dans ton cahier d’erreurs.</p>
+      <div className="flex flex-col gap-3">
+        {vm.isHost ? (
+          <button className="btn btn-primary" onClick={() => void vm.rematch()}>Nouvelle traversée</button>
+        ) : (
+          <p className="self-center text-center font-bold text-pen-dark">L’hôte peut lancer une nouvelle traversée.</p>
+        )}
+        <button className="btn btn-paper" onClick={() => void vm.leave()}>Quitter l’équipage</button>
+      </div>
+    </section>
+  );
+}
+
+/** Le dernier encouragement envoyé par ce joueur, qui s'envole. */
+function CheerBubble({ vm, id }: { vm: DuelVM; id: number }) {
+  const last = [...vm.cheers].reverse().find((c) => c.id === id);
+  if (!last) return null;
+  return <span key={last.key} className="cheer-pop text-xl" aria-label={`encouragement ${last.emoji}`}>{last.emoji}</span>;
+}
+
 // ------------------------------------------------------------------ entrée
-function SettingsForm({ value, onChange, disabled }: { value: DuelSettings; onChange: (s: DuelSettings) => void; disabled?: boolean }) {
+function SettingsForm({ value, onChange, disabled, metiers }: {
+  value: DuelSettings;
+  onChange: (s: DuelSettings) => void;
+  disabled?: boolean;
+  metiers: Metier[] | null;
+}) {
   const set = <K extends keyof DuelSettings>(k: K, v: DuelSettings[K]) => onChange({ ...value, [k]: v });
   return (
     <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-1 sm:col-span-2">
+        <span id="mode-title" className="font-bold">On joue…</span>
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="mode-title">
+          {([
+            ['duel', '⚔️ Duel', 'Chacun son bateau'],
+            ['coop', '🤝 Équipage', 'Tous sur le même bateau'],
+          ] as const).map(([k, label, hint]) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={value.mode === k}
+              disabled={disabled}
+              className={`btn flex h-auto flex-col gap-0 px-2 py-2 leading-tight ${value.mode === k ? 'btn-marker' : 'btn-paper'}`}
+              onClick={() => set('mode', k)}
+            >
+              <span>{label}</span>
+              <span className="text-sm font-normal">{hint}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {value.mode === 'coop' && (
+        <label className="flex flex-col gap-1 sm:col-span-2">
+          <span className="font-bold">Destination</span>
+          <select className="field" disabled={disabled} value={value.island ?? ''} onChange={(e) => set('island', e.target.value || null)}>
+            <option value="">Une île au hasard</option>
+            {(metiers ?? []).map((m) => <option key={m.key} value={m.key}>{m.icone} {m.ile.nom}</option>)}
+          </select>
+          <span className="text-sm text-ink-soft">Un des poursuivants de l’île vous prendra en chasse.</span>
+        </label>
+      )}
       <label className="flex flex-col gap-1 sm:col-span-2">
         <span className="font-bold">Notion</span>
         <select className="field" disabled={disabled} value={value.skill} onChange={(e) => set('skill', e.target.value as DuelSettings['skill'])}>
@@ -142,17 +287,19 @@ function SettingsForm({ value, onChange, disabled }: { value: DuelSettings; onCh
   );
 }
 
-function Entrance({ vm }: { vm: DuelVM }) {
-  const [settings, setSettings] = useState<DuelSettings>({ skill: 'mental', level: 2, rounds: 10, roundTime: 20, theme: null });
+function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useIslands> }) {
+  const [settings, setSettings] = useState<DuelSettings>({ skill: 'mental', level: 2, rounds: 10, roundTime: 20, theme: null, mode: 'duel', island: null });
+  // en équipage, on part par défaut vers l'île où mon bateau est amarré
+  const pick = (s: DuelSettings) => setSettings(s.mode === 'coop' && settings.mode !== 'coop' && !s.island ? { ...s, island: islands.dock } : s);
   return (
     <div className="mt-2 grid gap-6 lg:grid-cols-2">
       <section className="sheet flex flex-col gap-4 p-5 sm:p-6">
         <h2 className="text-2xl">Créer une partie</h2>
         <p className="text-ink-soft">Tu choisis les règles, les autres te rejoignent avec le code.</p>
-        <SettingsForm value={settings} onChange={setSettings} />
+        <SettingsForm value={settings} onChange={pick} metiers={islands.metiers} />
         <p className="text-sm text-ink-soft">Astuce : pour les problèmes, prévois 45 secondes ou plus.</p>
         <button className="btn btn-primary" disabled={!vm.connected} onClick={() => void vm.create(settings)}>
-          Créer la partie
+          {settings.mode === 'coop' ? 'Former l’équipage' : 'Créer la partie'}
         </button>
       </section>
       <section className="sheet flex flex-col gap-4 self-start p-5 sm:p-6">
@@ -184,7 +331,14 @@ function Entrance({ vm }: { vm: DuelVM }) {
 }
 
 // ------------------------------------------------------------------- salon
-function PlayerList({ players, showAnswered = false, compact = false }: { players: DuelPlayer[]; showAnswered?: boolean; compact?: boolean }) {
+function PlayerList({ players, showAnswered = false, compact = false, scores = true, vm }: {
+  players: DuelPlayer[];
+  showAnswered?: boolean;
+  compact?: boolean;
+  /** En équipage, pas de scores individuels : on avance ensemble. */
+  scores?: boolean;
+  vm?: DuelVM;
+}) {
   return (
     <ul className="flex flex-col gap-2">
       {players.map((p) => (
@@ -195,8 +349,9 @@ function PlayerList({ players, showAnswered = false, compact = false }: { player
             {p.isHost && <span className="ml-2 text-sm font-normal text-ink-soft">(hôte)</span>}
             {!p.connected && <span className="ml-2 text-sm font-normal text-redpen">déconnecté</span>}
           </span>
+          {vm && <CheerBubble vm={vm} id={p.id} />}
           {showAnswered && <span aria-label={p.hasAnswered ? 'a répondu' : 'réfléchit'}>{p.hasAnswered ? '✅' : '🤔'}</span>}
-          <span className="font-display text-xl font-bold tabular-nums">{p.score}</span>
+          {scores && <span className="font-display text-xl font-bold tabular-nums">{p.score}</span>}
         </li>
       ))}
     </ul>
@@ -229,7 +384,7 @@ function ShareButton({ code }: { code: string }) {
   );
 }
 
-function Lobby({ vm }: { vm: DuelVM }) {
+function Lobby({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
   const room = vm.room!;
   const { publicMode } = useApp();
   const otherUrl = vm.serverInfo?.urls[0];
@@ -244,7 +399,7 @@ function Lobby({ vm }: { vm: DuelVM }) {
         {online ? (
           <>
             <p className="max-w-[36ch] text-ink-soft">
-              Envoie le lien à tes adversaires, ou donne-leur le code : dans PvpMaths, « Duel » puis « Rejoindre ».
+              Envoie le lien à tes {vm.coop ? 'coéquipiers' : 'adversaires'}, ou donne-leur le code : dans PvpMaths, « Duel » puis « Rejoindre ».
             </p>
             <ShareButton code={room.code} />
           </>
@@ -255,17 +410,20 @@ function Lobby({ vm }: { vm: DuelVM }) {
           </p>
         )}
         <h2 className="mt-4 self-start text-xl">Joueurs ({room.players.length})</h2>
-        <div className="w-full text-left"><PlayerList players={room.players} /></div>
+        <div className="w-full text-left"><PlayerList players={room.players} scores={!vm.coop} vm={vm} /></div>
+        <Cheers vm={vm} />
       </section>
       <section className="sheet flex flex-col gap-4 self-start p-5 sm:p-6">
         <h2 className="text-xl">Règles</h2>
-        <SettingsForm value={room.settings} disabled={!vm.isHost} onChange={(s) => void vm.updateSettings(s)} />
+        <SettingsForm value={room.settings} disabled={!vm.isHost} metiers={metiers} onChange={(s) => void vm.updateSettings(s)} />
         <p className="text-sm text-ink-soft">
-          Bonne réponse : 100 points, plus un bonus si tu réponds vite. Trois bonnes réponses de suite : +20.
+          {vm.coop
+            ? 'Tout le monde répond à la même question. Si au moins la moitié de l’équipage trouve, le bateau prend de l’avance ; si personne ne trouve, le poursuivant se rapproche. Et même rattrapés, on arrive toujours à l’île !'
+            : 'Bonne réponse : 100 points, plus un bonus si tu réponds vite. Trois bonnes réponses de suite : +20.'}
         </p>
         {vm.isHost ? (
           <button className="btn btn-primary" disabled={room.players.length < 2} onClick={() => void vm.start()}>
-            {room.players.length < 2 ? 'En attente d’un autre joueur…' : 'Lancer le duel'}
+            {room.players.length < 2 ? 'En attente d’un autre joueur…' : vm.coop ? 'Larguer les amarres' : 'Lancer le duel'}
           </button>
         ) : (
           <p className="rounded-xl bg-pen-light px-4 py-3 font-bold text-pen-dark">L’hôte va lancer la partie…</p>
@@ -275,9 +433,10 @@ function Lobby({ vm }: { vm: DuelVM }) {
   );
 }
 
-function Countdown({ seconds }: { seconds: number }) {
+function Countdown({ seconds, crew }: { seconds: number; crew?: string }) {
   return (
     <div className="page-card flex flex-col items-center justify-center gap-2 p-6" aria-live="assertive">
+      {crew && <p className="text-center text-lg">{crew}</p>}
       <p className="text-xl font-bold">Prêts ?</p>
       <p key={seconds} className="pop-in font-display text-[8rem] font-extrabold leading-none">
         <span className="marker">{Math.max(1, seconds)}</span>
@@ -314,8 +473,15 @@ function roundParts(vm: DuelVM, roomy: boolean): [ReactNode, ReactNode] {
             expected={reveal.expected}
             unit={reveal.unit}
             explanation={reveal.explanation}
-            title={mine?.correct ? `Juste ! +${mine.gained} points` : mine?.answer ? 'Raté !' : 'Pas de réponse à temps'}
+            title={vm.coop
+              ? (mine?.correct ? 'Juste ! Un coup de rame pour l’équipage' : mine?.answer ? 'Raté, les copains sont là !' : 'Pas de réponse à temps')
+              : (mine?.correct ? `Juste ! +${mine.gained} points` : mine?.answer ? 'Raté !' : 'Pas de réponse à temps')}
           />
+        )}
+        {reveal?.crew && (
+          <p className="rounded-xl bg-pen-light px-3 py-2 text-center font-bold text-pen-dark" role="status">
+            {crewLine(reveal.crew.found, reveal.crew.of, reveal.crew.move, room.crew?.rival?.nom)}
+          </p>
         )}
       </section>
       {round.question.choices && !vm.canAnswer && (
@@ -328,8 +494,9 @@ function roundParts(vm: DuelVM, roomy: boolean): [ReactNode, ReactNode] {
         />
       )}
       <div className="page-card p-3">
-        <h2 className="sr-only">Scores</h2>
-        <PlayerList players={room.players} showAnswered={!reveal} compact />
+        <h2 className="sr-only">{vm.coop ? 'L’équipage' : 'Scores'}</h2>
+        <PlayerList players={room.players} showAnswered={!reveal} compact scores={!vm.coop} vm={vm} />
+        {(reveal || vm.myAnswer !== null) && <div className="mt-2"><Cheers vm={vm} /></div>}
       </div>
     </>
   );

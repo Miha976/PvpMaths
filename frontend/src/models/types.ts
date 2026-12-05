@@ -389,6 +389,22 @@ export interface DuelSettings {
   rounds: number;
   roundTime: number;
   theme: ThemeKey | null;
+  /** `duel` : chacun son bateau ; `coop` : tout l'équipage sur le même bateau, face au poursuivant d'une île. */
+  mode: 'duel' | 'coop';
+  /** Équipage : l'île à rejoindre (sinon tirée au hasard). */
+  island: string | null;
+}
+
+/** L'équipage en mer : l'avance commune sur le poursuivant. */
+export interface CrewState {
+  gap: number;
+  maxGap: number;
+  island: string | null;
+  rival: { nom: string; icone: string } | null;
+  /** Fois où le poursuivant a rattrapé le bateau (on repart quand même). */
+  caught: number;
+  /** Bonnes réponses de tout l'équipage. */
+  correct: number;
 }
 
 export interface DuelPlayer {
@@ -424,6 +440,7 @@ export interface RoomState {
   totalRounds: number;
   players: DuelPlayer[];
   ranking: RankingEntry[] | null;
+  crew: CrewState | null;
 }
 
 export interface RoundQuestion {
@@ -440,6 +457,8 @@ export interface RoundReveal {
   prompt: string;
   explanation: string[];
   results: { id: number; answer: string | null; correct: boolean; timeMs: number | null; gained: number }[];
+  /** Équipage : combien ont trouvé, et ce que ça change à l'avance (+1, 0, −1). */
+  crew?: { found: number; of: number; move: number; gap: number };
 }
 
 export interface Ack {

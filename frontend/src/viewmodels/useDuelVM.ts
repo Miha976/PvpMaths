@@ -23,6 +23,9 @@ export function useDuelVM(initialCode = '') {
   const [error, setError] = useState<string | null>(null);
   const [joinCode, setJoinCode] = useState(initialCode.toUpperCase().slice(0, 4));
   const [serverInfo, setServerInfo] = useState<ServerInfo | null>(null);
+  /** Encouragements reçus (ils s'envolent au bout de quelques secondes). */
+  const [cheers, setCheers] = useState<{ key: number; id: number; emoji: string }[]>([]);
+  const cheerSeq = useRef(0);
 
   useEffect(() => {
     const s = new DuelSocket({
@@ -40,6 +43,11 @@ export function useDuelVM(initialCode = '') {
         setRound({ ...q, endAt: Date.now() + q.durationMs });
       },
       onReveal: setReveal,
+      onCheer: ({ id, emoji }) => {
+        const key = ++cheerSeq.current;
+        setCheers((all) => [...all.slice(-7), { key, id, emoji }]);
+        window.setTimeout(() => setCheers((all) => all.filter((c) => c.key !== key)), 2600);
+      },
       onOver: (r) => {
         setRanking(r);
         setRound(null);
@@ -95,10 +103,12 @@ export function useDuelVM(initialCode = '') {
 
   const me = room?.players.find((p) => p.id === profileId) ?? null;
   const isHost = !!room && room.hostId === profileId;
+  const coop = room?.settings.mode === 'coop';
   const myResult = reveal?.results.find((r) => r.id === profileId) ?? null;
 
   return {
-    connected, room, round, reveal, ranking, error, me, isHost, myAnswer, myResult, serverInfo,
+    connected, room, round, reveal, ranking, error, me, isHost, myAnswer, myResult, serverInfo, coop, cheers,
+    cheer: (emoji: string) => run((s) => s.cheer(emoji)),
     joinCode, setJoinCode: (v: string) => setJoinCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4)),
     roundRemaining, countdownRemaining, input, canAnswer, answer,
     create: (settings: Partial<DuelSettings>) => run((s) => s.create(profileId!, profileToken, settings)),
