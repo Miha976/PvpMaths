@@ -217,7 +217,7 @@ export function useWorldVM(dockParam: string | null) {
       start: saved && !saved.dock ? { x: saved.x, y: saved.y } : null,
       explored: saved?.explored ?? '',
       wrecks,
-      bottles: bottles.map(({ id, x, y }) => ({ id, x, y })),
+      bottles: bottles.map(({ id, x, y, aide }) => ({ id, x, y, duo: aide !== null })),
       boat: profile?.boat_paint,
       crew: profile?.crew.map((c) => c.icone),
     });

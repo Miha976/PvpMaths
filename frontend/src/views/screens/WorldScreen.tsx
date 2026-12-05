@@ -201,22 +201,33 @@ function LogbookOffer({ cm, onOpen, onClose }: { cm: number; onOpen: () => void;
 }
 
 /** Le bateau est près d'une bouteille à la mer : on la lit si le bon membre d'équipage est à bord. */
+/** « Gwen, la matelote » → « Gwen ». */
+const short = (nom: string) => nom.split(',')[0];
+
 function BottlePanel({ bottle, onOpen, onClose }: { bottle: Bottle; onOpen: () => void; onClose: () => void }) {
   const { membre } = bottle;
   const started = bottle.etape > 0;
   // « des mots de marin-pêcheur », « des mots d’architecte »
   const metier = membre.metierTitre.toLowerCase().split('·')[0];
   const deMetier = /^[aeéèiîouy]/.test(metier) ? `d’${metier}` : `de ${metier}`;
+  const aide = bottle.aide;
+  const duo = aide && `${membre.icone} ${short(membre.nom)} et ${aide.icone} ${short(aide.nom)}`;
   return (
     <section className="sheet pop-in absolute inset-x-3 bottom-3 mx-auto flex max-w-md flex-col gap-3 p-4" role="dialog" aria-labelledby="bottle-title">
       <div className="flex items-start gap-3">
         <span className="text-4xl" aria-hidden>{bottle.icone}</span>
         <div>
-          <h2 id="bottle-title" className="font-display text-xl font-extrabold">Une bouteille à la mer{'\u00a0'}!</h2>
+          <h2 id="bottle-title" className="font-display text-xl font-extrabold">
+            {duo ? 'Une bouteille à deux bouchons\u00a0!' : <>Une bouteille à la mer{'\u00a0'}!</>}
+          </h2>
           <p className="text-sm leading-snug sm:text-base">
-            {bottle.lisible
-              ? <>Dedans, un message tout taché d’encre. {membre.icone} {membre.nom} {started ? 't’attend pour continuer.' : 'reconnaît l’écriture…'}</>
-              : <>Le message est écrit avec des mots {deMetier}. Personne à bord ne sait le lire… Termine son île pour que {membre.icone} {membre.nom} monte à bord !</>}
+            {duo
+              ? bottle.lisible
+                ? <>Dedans, deux papiers roulés ensemble. {duo} {started ? 't’attendent pour continuer.' : 'vont devoir les lire à deux…'}</>
+                : <>Dedans, deux papiers roulés ensemble, écrits avec des mots de deux métiers différents. Il faudra {duo} à bord, en même temps. Termine leurs îles !</>
+              : bottle.lisible
+                ? <>Dedans, un message tout taché d’encre. {membre.icone} {membre.nom} {started ? 't’attend pour continuer.' : 'reconnaît l’écriture…'}</>
+                : <>Le message est écrit avec des mots {deMetier}. Personne à bord ne sait le lire… Termine son île pour que {membre.icone} {membre.nom} monte à bord !</>}
           </p>
         </div>
       </div>

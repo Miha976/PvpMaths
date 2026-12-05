@@ -1,0 +1,101 @@
+# =========================================================================== #
+# Les secrets du brouillard : une bouteille à deux bouchons (Elsa la naturaliste et Gwen la matelote)
+#
+# Elsa lit le vent dans les relevés d'Odile, Gwen lit les vagues.
+# Notions : lire un tableau, comparer des nombres (entiers et décimaux), mètres et centimètres.
+# =========================================================================== #
+id = "bouteille-mer-calme"
+ordre = 102
+metier = "forestier"
+aide = "pecheur"
+titre = "La mer d'huile"
+icone = "📜"
+lieu = { x = 350, y = 700 }
+
+decouverte = """
+Une bouteille à deux bouchons, couverte de plumes de mouette collées avec de la cire.
+Elsa les reconnaît tout de suite : « Des plumes de goéland argenté ! Odile notait le vent avec ses oiseaux. »
+Gwen se penche par-dessus son épaule : « Et en dessous, ce sont des hauteurs de vagues. Ça, c'est pour moi. »
+"""
+
+message = """
+« L'Île Oubliée ne se laisse approcher que par une mer d'huile : une mer si calme qu'on dirait un miroir.
+Le brouillard s'y regarde, il se trouve joli, et il oublie de se fâcher.
+
+J'ai noté le vent tous les jours, avec l'aide des goélands : quand ils restent posés sur l'eau, le vent est faible.
+À vous de trouver le bon jour. »
+"""
+
+coco = "Coco ébouriffe ses plumes : « Pas de vent ! Pas de vent ! Coco a froid aux pattes ! »"
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "vent"
+par = "forestier"
+culture = """
+« Le vent se mesure en kilomètres par heure : plus le nombre est grand, plus il souffle fort.
+Odile a noté la vitesse du vent tous les jours d'une semaine. Les goélands l'ont aidée :
+au-dessus de 20 km/h, ils s'envolent tous, et ils râlent. »
+"""
+tableau = { titre = "Le vent noté par Odile (en km/h)", entetes = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"], lignes = [["12", "25", "8", "3", "30", "5", "15"]] }
+text = "Quel jour de cette semaine le vent était-il le plus faible ?"
+skill = "problemes"
+choices = ["Jeudi", "Mercredi", "Samedi", "Vendredi"]
+correct = 0
+hints = ["Le vent le plus faible, c'est le plus petit nombre du tableau.", "Compare 8, 3 et 5."]
+steps = ["Le plus petit nombre du tableau est 3.", "C'est le jeudi : 3 km/h, presque pas de vent."]
+diagnostics = { "Vendredi" = "Vendredi, c'est le jour où le vent souffle le plus fort (30 km/h) ! On cherche le plus petit nombre.", "Samedi" = "Samedi, le vent est faible (5 km/h), mais il y a un jour encore plus calme." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "vagues"
+par = "pecheur"
+culture = """
+« Pour les marins, une mer d'huile, c'est quand les vagues font moins de 10 centimètres.
+Odile mesurait les vagues en mètres, avec des virgules. Attention : 10 cm, c'est 0,1 m.
+Il faut une vague plus petite que ça. »
+"""
+text = "Laquelle de ces vagues est assez petite pour une mer d'huile (moins de 10 cm) ?"
+skill = "decimaux"
+choices = ["0,08 m", "0,8 m", "0,15 m", "0,1 m"]
+correct = 0
+hints = ["Transforme chaque mesure en centimètres : 1 m = 100 cm.", "0,08 m = 8 cm."]
+steps = ["0,08 m = 8 cm ; 0,8 m = 80 cm ; 0,15 m = 15 cm ; 0,1 m = 10 cm.", "Seule la vague de 8 cm fait moins de 10 cm."]
+diagnostics = { "0,1 m" = "0,1 m, c'est 10 cm tout pile. Il faut MOINS de 10 cm.", "0,8 m" = "0,8 m = 80 cm : c'est une belle vague, pas une mer d'huile ! Attention au chiffre juste après la virgule." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "trois-jours"
+par = "forestier"
+culture = """
+« Dernière note d'Odile : la mer ne devient pas un miroir tout de suite. Il faut que le vent reste
+sous 10 km/h trois jours de suite. Le troisième jour, la mer est d'huile. Voici ce que prévoient
+les goélands pour la semaine prochaine. »
+"""
+tableau = { titre = "Le vent prévu la semaine prochaine (en km/h)", entetes = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"], lignes = [["18", "9", "6", "4", "7", "22", "11"]] }
+text = "Quel jour la mer sera-t-elle d'huile pour la première fois (le 3e jour de suite avec moins de 10 km/h de vent) ?"
+skill = "problemes"
+choices = ["Jeudi", "Mardi", "Mercredi", "Vendredi"]
+correct = 0
+hints = ["Cherche les jours où le vent est sous 10 km/h.", "Mardi, mercredi, jeudi et vendredi sont calmes. Lequel est le 3e jour de suite ?"]
+steps = ["Lundi : 18, trop de vent. Mardi : 9, mercredi : 6, jeudi : 4… tous sous 10 km/h.", "Mardi est le 1er jour calme, mercredi le 2e, jeudi le 3e.", "La mer est d'huile dès jeudi."]
+diagnostics = { "Mardi" = "Mardi, c'est le premier jour calme. Il en faut trois de suite.", "Vendredi" = "Vendredi, la mer est encore d'huile, c'est vrai. Mais elle l'est déjà avant : compte les jours calmes à partir du premier." }
+
+# --------------------------------------------------------------------------- #
+[recompense]
+secret = { nom = "La mer d'huile", icone = "🪞" }
+or = 20
+texte = """
+Elsa et Gwen se tapent dans la main. Au même moment, un goéland se pose sur le bastingage,
+regarde l'équipage d'un air très sérieux, et repart. Elsa jure qu'il a hoché la tête.
+Il ne reste plus qu'à attendre le bon jeudi.
+"""
+
+[journal]
+titre = "Les secrets du brouillard : la mer d'huile"
+texte = """
+Feuille volante, collée avec de la cire. Le brouillard de l'île est très coquet : il passe ses journées
+à se regarder dans la mer. Quand elle est agitée, il ne se voit pas bien, et il est de mauvaise humeur.
+
+Il faut venir le troisième jour de calme, quand la mer est un vrai miroir. Les goélands le savent : ils restent posés sur l'eau.
+"""

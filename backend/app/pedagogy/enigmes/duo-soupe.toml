@@ -1,0 +1,101 @@
+# =========================================================================== #
+# Les secrets du brouillard : une bouteille à deux bouchons (Pedro le cuisinier et Inès l'agricultrice)
+#
+# Il faut les deux membres d'équipage à bord : l'un lit la recette, l'autre le carnet du potager.
+# Notions : proportionnalité (adapter une recette), fractions d'une quantité, conversions kg/g, durées.
+# =========================================================================== #
+id = "bouteille-soupe"
+ordre = 101
+metier = "cuisinier"
+aide = "agriculteur"
+titre = "La soupe pour le brouillard"
+icone = "📜"
+lieu = { x = 1450, y = 1800 }
+
+decouverte = """
+Une drôle de bouteille, avec deux bouchons : un à chaque bout. Dedans, deux papiers roulés ensemble.
+Pedro attrape le premier et renifle : « Une recette ! Ça sent encore le potiron. »
+Inès déroule l'autre : « Et ça, c'est un carnet de potager. Il faut lire les deux en même temps, on dirait. »
+"""
+
+message = """
+« Le brouillard de l'Île Oubliée a toujours froid. Une nuit, je lui ai offert un bol de ma soupe de potiron :
+il s'est écarté d'un mètre, pour me laisser passer. Un mètre ! C'est énorme, pour un brouillard.
+
+Voici ma recette, pour 4 bols. Il en faudra pour tout l'équipage, et un bol de plus pour lui.
+Les potirons, demandez à quelqu'un qui sait les faire pousser : moi, je les fais pourrir. »
+"""
+
+coco = "Coco picore une graine de potiron : « Soupe ! Soupe ! Un bol pour Coco ! »"
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "recette"
+par = "cuisinier"
+culture = """
+« En cuisine, quand on change le nombre de bols, on change toutes les quantités de la même façon.
+Deux fois plus de bols, deux fois plus de tout ! La recette d'Odile, pour 4 bols : 600 g de potiron,
+2 oignons et 1 litre d'eau. Nous, il nous faut 12 bols : l'équipage, Coco… et le brouillard. »
+"""
+text = "La recette demande 600 g de potiron pour 4 bols. Combien de grammes de potiron faut-il pour 12 bols ?"
+skill = "proportion"
+answer = 1800
+unit = "g"
+hints = ["Combien de fois 4 bols dans 12 bols ?", "12 bols, c'est 3 fois la recette."]
+steps = ["12 bols = 3 × 4 bols : on fait 3 fois la recette.", "600 g × 3 = 1 800 g de potiron."]
+diagnostics = { "1200" = "1 200 g, c'est pour 8 bols : tu as doublé la recette. Combien de fois 4 bols dans 12 bols ?", "7200" = "Tu as multiplié 600 par 12 : ça ferait 48 bols ! La recette est pour 4 bols : 12 bols, c'est 3 fois plus." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "potager"
+par = "agriculteur"
+culture = """
+« Dans le carnet, Odile a noté que ses potirons pesaient 2 kg chacun. Mais on ne met pas tout dans la soupe :
+la peau et les graines, c'est un quart du potiron. Ça part au compost, pour nourrir le potager de l'année prochaine.
+On garde les trois quarts. »
+"""
+text = "Un potiron pèse 2 kg. On en garde les trois quarts pour la soupe. Combien de grammes cela fait-il ?"
+skill = "fractions"
+answer = 1500
+unit = "g"
+hints = ["2 kg, c'est 2 000 g.", "Un quart de 2 000 g, c'est 500 g. Et on en garde trois."]
+steps = ["2 kg = 2 000 g.", "Un quart : 2 000 ÷ 4 = 500 g.", "Trois quarts : 3 × 500 = 1 500 g."]
+diagnostics = { "500" = "500 g, c'est le quart qui part au compost ! On garde les trois autres quarts.", "1,5" = "C'est juste en kilogrammes ! Mais on demande des grammes : 1 kg = 1 000 g." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "cuisson"
+par = "cuisinier"
+culture = """
+« Avec 1 500 g par potiron, il faudra en cueillir deux pour avoir nos 1 800 g. Inès, tu t'en charges !
+Maintenant, l'heure. La soupe cuit 45 minutes, et il faut encore 20 minutes pour la mixer et la verser.
+Je veux servir à 19 h 30 pile, avant que le soleil se couche. »
+"""
+text = "La soupe cuit 45 min, puis il faut 20 min pour la mixer et servir. On veut servir à 19 h 30. À quelle heure Pedro doit-il commencer ?"
+skill = "mesures"
+choices = ["18 h 25", "18 h 45", "18 h 35", "20 h 35"]
+correct = 0
+hints = ["En tout, il faut 45 + 20 = 65 minutes, c'est-à-dire 1 h 05.", "On remonte le temps : 19 h 30 moins 1 h 05."]
+steps = ["45 min + 20 min = 65 min = 1 h 05.", "19 h 30 − 1 h = 18 h 30.", "18 h 30 − 5 min = 18 h 25."]
+diagnostics = { "20 h 35" = "Tu as ajouté le temps au lieu de l'enlever : il faut commencer AVANT de servir.", "18 h 45" = "Tu as enlevé seulement les 45 minutes de cuisson. N'oublie pas les 20 minutes pour mixer et servir !" }
+
+# --------------------------------------------------------------------------- #
+[recompense]
+secret = { nom = "La soupe d'Odile", icone = "🍲" }
+or = 20
+texte = """
+À 19 h 30 pile, la marmite fume sur le pont. Pedro goûte, Inès ajoute une pincée de thym de ses bacs.
+Tout le monde est d'accord : c'est la meilleure soupe de l'archipel.
+Au fond de la bouteille, un dernier petit mot : « Gardez-en un bol bien chaud. Le jour où vous irez à l'île,
+posez-le à la proue du bateau. Et ne soufflez pas dessus : le brouillard déteste qu'on souffle. »
+"""
+
+[journal]
+titre = "Les secrets du brouillard : la soupe"
+texte = """
+Feuille volante, tachée de soupe. Le brouillard de l'île a froid, et il a faim : il sent les bonnes choses de très loin.
+Une soupe chaude, faite avec des légumes qu'on a fait pousser soi-même, c'est une façon de dire :
+« On ne vient pas te déranger, on vient partager. »
+
+Il faudra un bol bien chaud à la proue, le jour du voyage.
+"""

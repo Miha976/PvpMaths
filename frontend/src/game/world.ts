@@ -28,6 +28,8 @@ export interface BottleMark {
   id: string;
   x: number;
   y: number;
+  /** Bouteille à deux bouchons (verre ambré). */
+  duo?: boolean;
 }
 
 /** Distance à l'épave sous laquelle on peut la renflouer. */

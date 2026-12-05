@@ -22,6 +22,7 @@ export function useEnigmaVM(eid: string) {
   const [sending, setSending] = useState(false);
   const [reward, setReward] = useState<EnigmaReward | null>(null);
   const [fragments, setFragments] = useState<{ trouves: number; total: number } | null>(null);
+  const [secrets, setSecrets] = useState<{ trouves: number; total: number } | null>(null);
 
   useEffect(() => {
     if (profileId === null) return;
@@ -45,7 +46,10 @@ export function useEnigmaVM(eid: string) {
   // au trésor : où en est la carte d'Odile
   useEffect(() => {
     if (phase !== 'treasure' || profileId === null) return;
-    profileService.enigmas(profileId).then((m) => setFragments(m.fragments)).catch(() => undefined);
+    profileService.enigmas(profileId).then((m) => {
+      setFragments(m.fragments);
+      setSecrets({ trouves: m.secrets.filter((s) => s.trouve).length, total: m.secrets.length });
+    }).catch(() => undefined);
   }, [phase, profileId]);
 
   const submit = useCallback(async (value: string) => {
@@ -87,7 +91,7 @@ export function useEnigmaVM(eid: string) {
   };
 
   return {
-    enigma, error, phase, step, current, result, retry, given, sending, reward, fragments, input, canAnswer,
+    enigma, error, phase, step, current, result, retry, given, sending, reward, fragments, secrets, input, canAnswer,
     start: () => setPhase('step'),
     submit,
     pick: (i: number) => void submit(String(i)),

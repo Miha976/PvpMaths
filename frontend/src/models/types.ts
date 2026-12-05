@@ -535,6 +535,8 @@ export interface Bottle {
   x: number;
   y: number;
   membre: CrewMemberInfo;
+  /** Bouteille à deux bouchons : le deuxième membre d'équipage qu'il faut à bord. */
+  aide: CrewMemberInfo | null;
   lisible: boolean;
   resolue: boolean;
   etape: number;
@@ -545,11 +547,25 @@ export interface JournalPage {
   id: string;
   titre: string;
   texte: string;
+  /** Une page des secrets du brouillard (bouteille à deux bouchons), pas du journal d'Odile. */
+  secret: boolean;
+}
+
+/** Un secret du brouillard : ce qu'il faudra pour aborder l'Île Oubliée. */
+export interface FogSecret {
+  id: string;
+  nom: string;
+  icone: string;
+  trouve: boolean;
+  membres: CrewMemberInfo[];
 }
 
 export interface EnigmaMap {
   bouteilles: Bottle[];
-  fragments: { trouves: number; total: number };
+  /** `pieces` : les cases de la carte trouvées (1 = en haut à gauche, ligne par ligne). */
+  fragments: { trouves: number; total: number; pieces: number[] };
+  carte: { cols: number; rows: number; monde: [number, number]; ile: { x: number; y: number } };
+  secrets: FogSecret[];
   journal: JournalPage[];
 }
 
@@ -558,6 +574,8 @@ export interface EnigmaStep {
   /** Ce que le membre d'équipage explique de son métier avant la question. */
   culture: string;
   tableau: { titre?: string; entetes: string[]; lignes: string[][] } | null;
+  /** Le métier du membre d'équipage qui explique l'étape. */
+  par: string;
   question: Question;
 }
 
@@ -566,6 +584,8 @@ export interface EnigmaReward {
   or: number;
   xp: number;
   journal: JournalPage;
+  fragment: number | null;
+  secret: { nom: string; icone: string } | null;
 }
 
 export interface Enigma {
@@ -573,6 +593,7 @@ export interface Enigma {
   titre: string;
   icone: string;
   membre: CrewMemberInfo;
+  aide: CrewMemberInfo | null;
   decouverte: string;
   message: string;
   coco: string | null;

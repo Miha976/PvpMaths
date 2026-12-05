@@ -1,0 +1,98 @@
+# =========================================================================== #
+# Les secrets du brouillard : une bouteille à deux bouchons (Rosa la batteuse et Mia la coach)
+#
+# Rosa lit la partition d'Odile, Mia la transforme en rythme pour les rameurs.
+# Notions : durées des notes (fractions simples), division, multiplication par un décimal simple.
+# =========================================================================== #
+id = "bouteille-chanson"
+ordre = 103
+metier = "musicien"
+aide = "entraineur"
+titre = "La chanson des rameurs"
+icone = "📜"
+lieu = { x = 2000, y = 1550 }
+
+decouverte = """
+Une bouteille à deux bouchons, et dedans, une partition toute froissée. Au dos, des petits bonshommes
+dessinés au crayon, assis en rang dans une barque, avec des rames.
+Rosa fredonne les premières notes. Mia, elle, compte déjà : « Un, deux, trois, quatre… Ce sont des rameurs ! »
+"""
+
+message = """
+« Une chanson, ça ne se chante pas tout seul. Sur la barque, j'ai essayé : le brouillard s'est bouché les oreilles.
+Mais si tout un équipage chante en ramant, tous ensemble, au même rythme, c'est autre chose.
+Le brouillard adore qu'on fasse les choses ensemble. Il est un peu seul, vous comprenez.
+
+Voici ma chanson. Je chante faux, mais le rythme est bon. »
+"""
+
+coco = "Coco se balance de droite à gauche : « Hisse ! Ho ! Hisse ! Ho ! Coco chante juste ! » (Coco chante faux.)"
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "mesure"
+par = "musicien"
+culture = """
+« En musique, chaque note a une durée, qu'on compte en temps. Une blanche dure 2 temps, une noire 1 temps,
+et une croche un demi-temps seulement : il faut deux croches pour faire un temps.
+La chanson est coupée en mesures, comme des petites boîtes. Je te lis la première. »
+"""
+text = "La première mesure contient une blanche, une noire et deux croches. Combien de temps dure-t-elle ?"
+skill = "fractions"
+answer = 4
+unit = "temps"
+hints = ["Blanche : 2 temps. Noire : 1 temps.", "Une croche dure un demi-temps : deux croches font 1 temps."]
+steps = ["Blanche : 2 temps. Noire : 1 temps.", "Deux croches : ½ + ½ = 1 temps.", "2 + 1 + 1 = 4 temps."]
+diagnostics = { "5" = "Une croche ne dure qu'un demi-temps : deux croches font 1 temps en tout, pas 2.", "3" = "Tu as oublié les deux croches : ensemble, elles font 1 temps." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "coups-de-rame"
+par = "entraineur"
+culture = """
+« À l'entraînement, on rame en rythme, sinon les rames se cognent et tout le monde finit à l'eau.
+Le tempo de la chanson est noté en haut : 120 temps par minute. Odile a écrit qu'on donne
+un coup de rame au début de chaque mesure, donc tous les 4 temps. »
+"""
+text = "La chanson va à 120 temps par minute. On donne un coup de rame tous les 4 temps. Combien de coups de rame par minute ?"
+skill = "problemes"
+answer = 30
+unit = "coups"
+hints = ["Un coup de rame pour 4 temps.", "Combien de fois 4 dans 120 ?"]
+steps = ["Un coup de rame tous les 4 temps.", "120 ÷ 4 = 30 coups de rame par minute."]
+diagnostics = { "120" = "120, c'est le nombre de temps. Il n'y a qu'un coup de rame tous les 4 temps.", "480" = "Tu as multiplié. Il y a un seul coup de rame pour 4 temps : on divise 120 par 4." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "toute-la-chanson"
+par = "entraineur"
+culture = """
+« Bien. Maintenant l'endurance ! La chanson dure 3 minutes et demie. Je veux savoir combien de coups de rame
+on donnera en tout, pour préparer vos bras. Et ne dites pas que c'est trop, je vous vois faire des pompes tous les matins. »
+"""
+text = "On donne 30 coups de rame par minute. La chanson dure 3 minutes et demie. Combien de coups de rame en tout ?"
+skill = "problemes"
+answer = 105
+unit = "coups"
+hints = ["En 3 minutes : 3 × 30.", "Et en une demi-minute, la moitié de 30."]
+steps = ["3 minutes : 3 × 30 = 90 coups.", "Une demi-minute : 30 ÷ 2 = 15 coups.", "90 + 15 = 105 coups de rame."]
+diagnostics = { "90" = "Tu as oublié la demi-minute : elle compte aussi !", "33,5" = "Tu as additionné 30 et 3,5. Chaque minute compte 30 coups : on multiplie." }
+
+# --------------------------------------------------------------------------- #
+[recompense]
+secret = { nom = "La chanson des rameurs", icone = "🎶" }
+or = 20
+texte = """
+Rosa tape le rythme sur son tambour, Mia compte à voix haute, et tout l'équipage rame en chantant.
+105 coups de rame plus tard, le bateau a fait le tour de l'île, tout le monde est essoufflé, et tout le monde rit.
+Même Coco a chanté. Faux, mais avec beaucoup de cœur.
+"""
+
+[journal]
+titre = "Les secrets du brouillard : la chanson"
+texte = """
+Feuille volante, avec une partition au dos. Le brouillard est seul depuis très longtemps.
+Il n'a pas peur des bateaux, il a peur des gens qui crient, qui se disputent, qui veulent arriver les premiers.
+
+Mais un équipage qui chante en ramant tous ensemble, au même rythme, ça lui donne envie de faire partie de la chanson.
+"""

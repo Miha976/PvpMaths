@@ -1,0 +1,100 @@
+# =========================================================================== #
+# Les secrets du brouillard : une bouteille à deux bouchons (Noé le développeur et Jules le contrôleur)
+#
+# Noé lit le programme du phare, Jules les horaires des signaux.
+# Notions : suites de nombres (doubles), horaires (intervalles réguliers), additions.
+# =========================================================================== #
+id = "bouteille-signal"
+ordre = 104
+metier = "developpeur"
+aide = "conducteur"
+titre = "Le signal du phare"
+icone = "📜"
+lieu = { x = 2500, y = 2450 }
+
+decouverte = """
+Une bouteille à deux bouchons, qui clignote ! Dedans, une petite lampe de poche qui marche encore,
+enroulée dans deux papiers. Noé lit le premier : « C'est du code ! Le programme du phare de l'Île Néon. »
+Jules déplie le second, ajuste ses lunettes : « Et ça, c'est un tableau d'horaires. Comme pour les trains. »
+"""
+
+message = """
+« Une nuit, le phare de l'Île Néon a clignoté vers le brouillard, et une lumière a répondu, en haut de la tour blanche.
+Quelqu'un, là-bas, sait parler avec la lumière.
+
+Pour dire bonjour à l'île, il faut lui répondre dans sa langue : le bon nombre de flashs, au bon moment.
+Ni trop tôt, ni trop tard. Comme un train, quoi. »
+"""
+
+coco = "Coco ferme un œil, puis l'autre : « Flash ! Flash ! Coco fait le phare ! »"
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "suite"
+par = "developpeur"
+culture = """
+« Un programme, c'est une règle que l'ordinateur répète. Le phare de l'Île Néon clignote 3 fois,
+puis 6 fois, puis 12 fois… Il faut trouver la règle pour savoir ce qu'il fera ensuite.
+Regarde bien comment on passe d'un nombre au suivant. »
+"""
+text = "Le phare clignote 3 fois, puis 6 fois, puis 12 fois. En suivant la même règle, combien de fois clignote-t-il ensuite ?"
+skill = "problemes"
+answer = 24
+unit = "fois"
+hints = ["Comment passe-t-on de 3 à 6 ? Et de 6 à 12 ?", "Chaque nombre est le double du précédent."]
+steps = ["3 × 2 = 6, puis 6 × 2 = 12 : on double à chaque fois.", "12 × 2 = 24."]
+diagnostics = { "15" = "Tu as ajouté 3. Mais de 6 à 12, on ajoute 6 : ce n'est pas la même chose. Cherche une autre règle.", "18" = "Tu as ajouté 6. Mais de 3 à 6, on n'ajoute que 3 : ce n'est pas la même chose. Cherche une autre règle." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "horaires"
+par = "conducteur"
+culture = """
+« Sur les rails, les signaux reviennent à heures fixes : c'est comme ça qu'on sait si un train est à l'heure.
+La lumière de la tour blanche, c'est pareil. Odile a noté qu'elle répond toutes les 40 minutes,
+à partir de 21 h 10. Faisons le tableau des horaires, comme à la gare. »
+"""
+text = "La tour blanche répond toutes les 40 minutes. Sa 1re réponse est à 21 h 10. À quelle heure est sa 4e réponse ?"
+skill = "mesures"
+choices = ["23 h 10", "23 h 50", "22 h 30", "22 h 50"]
+correct = 0
+hints = ["Écris les horaires dans l'ordre : 21 h 10, puis 40 minutes plus tard…", "21 h 10, 21 h 50, 22 h 30… et la 4e ?"]
+steps = ["1re réponse : 21 h 10. 2e : 21 h 50. 3e : 22 h 30. 4e : 23 h 10.", "Entre la 1re et la 4e réponse, il n'y a que 3 attentes de 40 minutes : 2 heures."]
+diagnostics = { "23 h 50" = "Tu as ajouté 4 fois 40 minutes. Mais la 1re réponse est déjà à 21 h 10 : combien d'attentes jusqu'à la 4e ?", "22 h 30" = "22 h 30, c'est la 3e réponse. Encore 40 minutes !" }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "bonjour"
+par = "developpeur"
+culture = """
+« Odile avait inventé un code : chaque lettre devient son rang dans l'alphabet, et on fait autant de flashs.
+A = 1 flash, B = 2 flashs, C = 3… Pour dire BONJOUR à l'île, il faut faire tous les flashs de chaque lettre.
+Je t'ai préparé le tableau. Attention, compte bien toutes les lettres ! »
+"""
+tableau = { titre = "BONJOUR en flashs", entetes = ["B", "O", "N", "J", "O", "U", "R"], lignes = [["2", "15", "14", "10", "15", "21", "18"]] }
+text = "Combien de flashs en tout faut-il pour écrire BONJOUR ?"
+skill = "addition"
+answer = 95
+unit = "flashs"
+hints = ["Additionne les 7 nombres du tableau.", "Groupe ceux qui vont bien ensemble : 15 + 15 = 30, 2 + 18 = 20…"]
+steps = ["15 + 15 = 30 ; 2 + 18 = 20 ; 14 + 21 = 35.", "30 + 20 + 35 + 10 = 95 flashs."]
+diagnostics = { "80" = "Tu as compté le O une seule fois. BONJOUR a deux O : il faut ajouter encore 15." }
+
+# --------------------------------------------------------------------------- #
+[recompense]
+secret = { nom = "Le signal du phare", icone = "💡" }
+or = 20
+texte = """
+Noé reprogramme la petite lampe, Jules règle sa montre. À 23 h 10 pile, la lampe envoie ses 95 flashs vers le nord-est.
+Longtemps, il ne se passe rien. Puis, très loin, derrière le brouillard, une petite lumière clignote. Une seule fois.
+Jules note l'heure dans son carnet. Noé a les larmes aux yeux, mais il dit que c'est le vent.
+"""
+
+[journal]
+titre = "Les secrets du brouillard : le signal"
+texte = """
+Feuille volante, écrite à la lampe de poche. Il y a quelqu'un dans la tour blanche. Ou quelque chose.
+Il répond toutes les 40 minutes, comme une horloge.
+
+Avant d'aborder l'île, il faut lui dire bonjour avec la lumière. Personne n'aime qu'on débarque chez lui sans frapper.
+"""

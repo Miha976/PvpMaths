@@ -219,9 +219,11 @@ def _readable_enigme(pid: int, eid: str) -> enigmes.Enigme:
     e = enigmes.ENIGMES.get(eid)
     if not e:
         raise ValidationError("Cette bouteille n'existe pas.")
-    if not enigmes.readable(e, crew.recruited(_repo().mission_stars(pid))):
-        nom = crew.member(e.metier)["nom"]
-        raise ValidationError(f"Personne à bord ne sait lire ce message. {nom} saurait, peut-être…")
+    aboard = crew.recruited(_repo().mission_stars(pid))
+    if not enigmes.readable(e, aboard):
+        noms = enigmes.missing(e, aboard)
+        qui = f"{noms[0]} saurait" if len(noms) == 1 else f"{noms[0]} et {noms[1]} sauraient, ensemble"
+        raise ValidationError(f"Personne à bord ne sait lire ce message. {qui}, peut-être…")
     return e
 
 

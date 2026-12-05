@@ -5,7 +5,7 @@ ordre = 14
 metier = "pompier"
 titre = "La tour de guet du volcan"
 icone = "📜"
-lieu = { x = 4200, y = 1500 }
+lieu = { x = 4150, y = 1650 }
 
 decouverte = """
 Une bouteille noircie par la suie, encore tiède. La Sergente Morel l'attrape avec ses gants et l'inspecte

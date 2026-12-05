@@ -65,7 +65,7 @@ steps = ["7 cm : 7 × 20 = 140 km.", "0,5 cm : la moitié de 20 = 10 km.", "140 
 diagnostics = { "27,5" = "Tu as additionné. Chaque centimètre vaut 20 km : on multiplie 7,5 par 20.", "140" = "Tu as oublié le demi-centimètre : il vaut 10 km." }
 
 [recompense]
-fragment = 15
+fragment = 10                    # la case où se cache l'Île Oubliée (voir ILE_OUBLIEE)
 or = 30
 texte = """
 Nora pose le dernier morceau sur la table, à côté des quatorze autres. Ils s'emboîtent parfaitement.

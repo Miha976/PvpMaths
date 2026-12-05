@@ -481,8 +481,16 @@ morceaux de sa carte dans tout l'archipel. Ses messages sont écrits dans le lan
   l'énigme fait partie de l'histoire.
 - Jamais bloqué : une erreur donne une explication (erreurs prévues dans `diagnostics`) et une piste, on réessaie ;
   une deuxième erreur montre la correction et on passe à l'étape suivante.
-- La récompense : un fragment de la carte (un par membre d'équipage, 15 en tout), de l'or, de l'XP et une page du
+- La récompense : un morceau de la carte (un par membre d'équipage, 15 en tout), de l'or, de l'XP et une page du
   **journal d'Odile** (*Moi → Le journal d'Odile*), qui raconte le monde petit à petit.
+- **La carte d'Odile** se reconstitue dans le journal : un vrai plan de l'archipel découpé en 5 × 3 cases
+  (`fragment` = numéro de la case, ligne par ligne). Les cases manquantes restent des trous dans le parchemin ;
+  la dernière trouvée, celle de l'astronome, montre l'Île Oubliée (`ILE_OUBLIEE`) dans son brouillard.
+- **Les bouteilles à deux bouchons** (`enigmes/duo-*.toml`, champ `aide`) : en verre ambré sur la carte, elles ne
+  se lisent qu'avec **deux** membres d'équipage à bord, et chacun explique ses étapes (`par`). Elles rapportent
+  les 5 **secrets du brouillard**, ce qu'il faudra pour aborder l'Île Oubliée : la soupe (Pedro et Inès),
+  la mer d'huile (Elsa et Gwen), la chanson des rameurs (Rosa et Mia), le signal du phare (Noé et Jules)
+  et la nuit de la pleine lune (Nora et Gwen).
 - Serveur : `pedagogy/enigmes.py` (chargement et vérification des fichiers, correction), table `enigma_progress`,
   `GET /api/profiles/<id>/enigmes`, `GET|POST /api/profiles/<id>/enigmes/<énigme>`.
 
@@ -491,5 +499,5 @@ l'histoire) : les marées (Gwen), le pain (Chloé), le champ (Inès), la soupe (
 le rythme (Rosa), la piste du stade (Mia), les doses du vétérinaire (Théo), le plan à l'échelle (Noa), le vieux train
 (Jules), les boucles d'un programme (Noé), la symétrie d'une broderie (Lou), les engrenages (Ada), l'eau des pompiers
 (Morel) et les étoiles (Nora). Chaque page du journal donne un indice pour la suite : l'Île Oubliée ne s'ouvre qu'à
-un équipage, sur une mer calme, à la pleine lune. Restent à faire : les énigmes à deux métiers et l'Île Oubliée.
+un équipage, sur une mer calme, à la pleine lune. Reste à faire : l'Île Oubliée elle-même.
 

@@ -64,7 +64,7 @@ steps = ["Adultes : 3 × 12,50 = 37,50 €.", "Coco : 12,50 ÷ 2 = 6,25 €.", "
 diagnostics = { "50" = "Coco ne paie que la moitié du prix : 6,25 €, pas 12,50 €.", "37,5" = "C'est le prix des 3 adultes. N'oublie pas le billet de Coco !" }
 
 [recompense]
-fragment = 10
+fragment = 15                    # la case sud-est de la carte
 or = 15
 texte = """
 La vieille gare d'arrivée est couverte de lierre, mais l'horloge marche encore. Elle indique… 16 h 15.

@@ -48,6 +48,14 @@ function Bubble({ membre, text, children }: { membre: CrewMemberInfo; text: stri
   );
 }
 
+/** « Gwen, la matelote » → « Gwen ». */
+const short = (nom: string) => nom.split(',')[0];
+
+/** Qui lit la bouteille : un membre d'équipage, ou deux pour une bouteille à deux bouchons. */
+function readers(e: NonNullable<EnigmaVM['enigma']>) {
+  return e.aide ? `${short(e.membre.nom)} et ${short(e.aide.nom)}` : short(e.membre.nom);
+}
+
 function Intro({ vm }: { vm: EnigmaVM }) {
   const e = vm.enigma!;
   return (
@@ -61,7 +69,7 @@ function Intro({ vm }: { vm: EnigmaVM }) {
       </Parchment>
       {e.coco && <p className="text-center italic text-ink-soft">🦜 {e.coco}</p>}
       <button type="button" className="btn btn-primary" onClick={vm.start} autoFocus>
-        {e.membre.icone} {e.membre.nom.split(',')[0]}, aide-moi à comprendre !
+        {e.membre.icone}{e.aide?.icone} {readers(e)}, {e.aide ? 'aidez' : 'aide'}-moi à comprendre !
       </button>
     </div>
   );
@@ -110,6 +118,7 @@ function Step({ vm, step }: { vm: EnigmaVM; step: EnigmaStep }) {
   const picked = q.choices && vm.given !== null ? Number(vm.given) : null;
   const correctIndex = r && q.choices ? q.choices.indexOf(r.expected!) : null;
   const last = vm.step === e.etapes.length - 1;
+  const who = e.aide && step.par === e.aide.metier ? e.aide : e.membre;
 
   return (
     <div className="flex flex-col gap-4">
@@ -118,7 +127,7 @@ function Step({ vm, step }: { vm: EnigmaVM; step: EnigmaStep }) {
           <li key={s.id} className={`h-3 w-10 rounded-full border-2 border-ink ${i < vm.step || (i === vm.step && r) ? 'bg-ok' : i === vm.step ? 'bg-marker' : 'bg-white'}`} />
         ))}
       </ol>
-      <Bubble membre={e.membre} text={step.culture}>{step.tableau && <Table t={step.tableau} />}</Bubble>
+      <Bubble membre={who} text={step.culture}>{step.tableau && <Table t={step.tableau} />}</Bubble>
 
       <section className="page-card flex flex-col gap-4 p-4 sm:p-6">
         <QuestionView question={q} size={r ? 'muted' : 'normal'} />
@@ -165,7 +174,11 @@ function Treasure({ vm }: { vm: EnigmaVM }) {
     <div className="flex flex-col gap-4">
       {reward && <StoryText text={reward.texte} className="text-lg" />}
       <ul className="flex flex-wrap justify-center gap-2 font-bold" aria-label="Récompenses">
-        {vm.fragments && <li className="tag bg-marker-soft">🗺️ Fragment de carte {vm.fragments.trouves} / {vm.fragments.total}</li>}
+        {reward?.secret ? (
+          <li className="tag bg-marker-soft">{reward.secret.icone} Secret du brouillard{vm.secrets && <> {vm.secrets.trouves} / {vm.secrets.total}</>}</li>
+        ) : (
+          vm.fragments && <li className="tag bg-marker-soft">🗺️ Morceau de carte {vm.fragments.trouves} / {vm.fragments.total}</li>
+        )}
         {reward && reward.or > 0 && <li className="tag bg-marker-soft">+{reward.or} 🪙</li>}
         {reward && <li className="tag bg-pen-light text-pen-dark">+{reward.xp} XP</li>}
       </ul>
@@ -174,7 +187,10 @@ function Treasure({ vm }: { vm: EnigmaVM }) {
           <div className="mt-2 flex justify-end"><ReadAloud text={reward.journal.texte} /></div>
         </Parchment>
       )}
-      <p className="text-center text-ink-soft">{e.membre.icone} {e.membre.nom.split(',')[0]} range la page dans le journal du bord.</p>
+      {reward?.secret && <p className="text-center font-bold">{reward.secret.icone} Nouveau secret : {reward.secret.nom}. Il servira pour aborder l’Île Oubliée.</p>}
+      <p className="text-center text-ink-soft">
+        {e.membre.icone}{e.aide?.icone} {readers(e)} {e.aide ? 'rangent' : 'range'} la page dans le journal du bord.
+      </p>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Link className="btn btn-paper flex-1" to="/journal">📖 Le journal d’Odile</Link>
         <Link className="btn btn-primary flex-1" to="/monde">⛵ Retour en mer</Link>

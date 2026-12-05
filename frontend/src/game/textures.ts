@@ -168,10 +168,18 @@ export function createWreckTexture(scene: Phaser.Scene): void {
   });
 }
 
-/** Bouteille à la mer, vue un peu de côté : verre vert, bouchon, message roulé dedans. */
+/**
+ * Bouteilles à la mer, vues un peu de côté : verre vert, bouchon, message roulé dedans.
+ * `bottle-duo` : la bouteille à deux bouchons (verre ambré, un bouchon à chaque bout).
+ */
 export function createBottleTexture(scene: Phaser.Scene): void {
+  drawBottle(scene, 'bottle', 'rgba(88, 170, 120, 0.9)', false);
+  drawBottle(scene, 'bottle-duo', 'rgba(222, 150, 60, 0.92)', true);
+}
+
+function drawBottle(scene: Phaser.Scene, key: string, glass: string, duo: boolean): void {
   const k = 2;
-  canvas(scene, 'bottle', 90 * k, 70 * k, (ctx) => {
+  canvas(scene, key, 90 * k, 70 * k, (ctx) => {
     ctx.scale(k, k);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -184,20 +192,32 @@ export function createBottleTexture(scene: Phaser.Scene): void {
     ctx.save();
     ctx.translate(45, 40);
     ctx.rotate(-0.35);
-    // le verre
-    ctx.fillStyle = 'rgba(88, 170, 120, 0.9)';
+    // le verre (deux goulots pour la bouteille à deux bouchons)
+    ctx.fillStyle = glass;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(-26, -9);
+    if (duo) {
+      ctx.moveTo(-26, -4);
+      ctx.lineTo(-16, -4);
+      ctx.quadraticCurveTo(-14, -9, -6, -9);
+    } else {
+      ctx.moveTo(-26, -9);
+    }
     ctx.lineTo(6, -9);
     ctx.quadraticCurveTo(14, -9, 16, -4);
     ctx.lineTo(26, -4);
     ctx.lineTo(26, 4);
     ctx.lineTo(16, 4);
     ctx.quadraticCurveTo(14, 9, 6, 9);
-    ctx.lineTo(-26, 9);
-    ctx.quadraticCurveTo(-30, 0, -26, -9);
+    if (duo) {
+      ctx.lineTo(-6, 9);
+      ctx.quadraticCurveTo(-14, 9, -16, 4);
+      ctx.lineTo(-26, 4);
+    } else {
+      ctx.lineTo(-26, 9);
+      ctx.quadraticCurveTo(-30, 0, -26, -9);
+    }
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -205,13 +225,14 @@ export function createBottleTexture(scene: Phaser.Scene): void {
     ctx.fillStyle = '#f3e6c4';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.rect(-20, -4.5, 22, 9);
+    const roll = duo ? -12 : -20;
+    ctx.rect(roll, -4.5, 22, 9);
     ctx.fill();
     ctx.stroke();
     ctx.strokeStyle = '#c0392b';
     ctx.beginPath();
-    ctx.moveTo(-9, -4.5);
-    ctx.lineTo(-9, 4.5);
+    ctx.moveTo(roll + 11, -4.5);
+    ctx.lineTo(roll + 11, 4.5);
     ctx.stroke();
     // le bouchon
     ctx.fillStyle = '#b07a45';
@@ -219,13 +240,14 @@ export function createBottleTexture(scene: Phaser.Scene): void {
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.rect(26, -4.5, 7, 9);
+    if (duo) ctx.rect(-33, -4.5, 7, 9);
     ctx.fill();
     ctx.stroke();
     // reflet
     ctx.strokeStyle = 'rgba(255,255,255,0.8)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-22, -5.5);
+    ctx.moveTo(duo ? -10 : -22, -5.5);
     ctx.lineTo(-4, -5.5);
     ctx.stroke();
     ctx.restore();

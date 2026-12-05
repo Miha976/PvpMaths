@@ -1,0 +1,101 @@
+# =========================================================================== #
+# Les secrets du brouillard : une bouteille à deux bouchons (Nora l'astronome et Gwen la matelote)
+#
+# Nora lit la Lune, Gwen lit les marées qu'elle provoque.
+# Notions : calendrier (ajouter des jours), lire un tableau et comparer, durées en heures et minutes.
+# =========================================================================== #
+id = "bouteille-pleine-lune"
+ordre = 105
+metier = "astronome"
+aide = "pecheur"
+titre = "La nuit de la pleine lune"
+icone = "📜"
+lieu = { x = 4250, y = 640 }
+
+decouverte = """
+Une bouteille à deux bouchons, toute ronde, qui brille doucement sous l'eau comme une petite lune.
+Nora l'attrape la première : « Un calendrier de la Lune ! » Gwen se penche : « Et un tableau des marées.
+La Lune et la mer, ça va toujours ensemble. C'est elle qui tire l'eau. »
+"""
+
+message = """
+« Le brouillard de l'île dort presque tout le temps. Il ne se réveille vraiment que les nuits de pleine lune :
+il trouve la Lune si belle qu'il s'écarte pour mieux la regarder. C'est la seule nuit où l'on voit la tour blanche.
+
+Et cette nuit-là, la mer monte plus haut que jamais : c'est la seule façon de passer par-dessus les rochers
+qui entourent l'île. Il faut donc la bonne nuit, et la bonne heure. »
+"""
+
+coco = "Coco fixe le ciel, la tête à l'envers : « Lune ! Lune ! Coco veut la Lune ! »"
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "phase"
+par = "astronome"
+culture = """
+« La Lune change de forme tous les soirs : ce sont ses phases. À la nouvelle lune, on ne la voit pas du tout.
+Puis elle grossit un peu chaque nuit, et environ 15 jours plus tard, elle est toute ronde : c'est la pleine lune.
+Odile a noté une nouvelle lune le 6 juin. »
+"""
+text = "Il y a eu une nouvelle lune le 6 juin. La pleine lune arrive 15 jours plus tard. Quelle date sera-t-il ?"
+skill = "mesures"
+choices = ["21 juin", "20 juin", "15 juin", "6 juillet"]
+correct = 0
+hints = ["On ajoute 15 jours au 6 juin.", "6 + 15 = 21. Juin a 30 jours : on ne change pas de mois."]
+steps = ["6 + 15 = 21.", "Juin a 30 jours : le 21 existe bien. La pleine lune sera le 21 juin."]
+diagnostics = { "15 juin" = "Le 15 juin, c'est 9 jours après le 6 seulement. Il faut ajouter 15 jours au 6 juin.", "6 juillet" = "Le 6 juillet, c'est presque un mois entier plus tard : la Lune serait redevenue nouvelle. La pleine lune est à mi-chemin, 15 jours après." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "grande-maree"
+par = "pecheur"
+culture = """
+« Quand la Lune est pleine, les marées sont les plus fortes : on les appelle les grandes marées.
+Les marins notent leur force avec un nombre, le coefficient : plus il est grand, plus la mer monte haut.
+Mais la mer est un peu paresseuse : elle met souvent un jour ou deux à suivre la Lune. Voici les coefficients d'Odile. »
+"""
+tableau = { titre = "Les coefficients de marée notés par Odile", entetes = ["19 juin", "20 juin", "21 juin", "22 juin", "23 juin", "24 juin"], lignes = [["85", "98", "104", "112", "108", "95"]] }
+text = "Quel jour la marée est-elle la plus forte ?"
+skill = "problemes"
+choices = ["22 juin", "21 juin", "23 juin", "24 juin"]
+correct = 0
+hints = ["La marée la plus forte, c'est le plus grand coefficient.", "Compare 104, 112 et 108."]
+steps = ["Le plus grand coefficient du tableau est 112.", "C'est le 22 juin, le lendemain de la pleine lune : la mer a un jour de retard."]
+diagnostics = { "21 juin" = "Le 21 juin, c'est la pleine lune. Mais la mer est un peu en retard : cherche le plus grand coefficient.", "23 juin" = "Le 23 juin, la marée est encore très forte (108), mais elle a déjà commencé à baisser." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "attente"
+par = "astronome"
+culture = """
+« Le 22 juin, la Lune se lève à 21 h 47, et la mer sera au plus haut à 23 h 15.
+Il faudra partir quand la Lune se lève et arriver à la marée haute. Calcule le temps qu'on aura pour naviguer.
+Astuce d'astronome : on compte d'abord jusqu'à l'heure pile. »
+"""
+text = "La Lune se lève à 21 h 47. La marée haute est à 23 h 15. Combien de minutes y a-t-il entre les deux ?"
+skill = "mesures"
+answer = 88
+unit = "min"
+hints = ["De 21 h 47 à 22 h, il y a 13 minutes.", "De 22 h à 23 h 15, il y a 1 h 15, c'est-à-dire 75 minutes."]
+steps = ["De 21 h 47 à 22 h : 13 min.", "De 22 h à 23 h 15 : 1 h 15 = 75 min.", "13 + 75 = 88 minutes (1 h 28)."]
+diagnostics = { "168" = "Tu as soustrait 2 147 à 2 315 comme si une heure valait 100 minutes. Une heure, c'est 60 minutes : compte d'abord jusqu'à 22 h.", "128" = "1 h 28, c'est juste ! Mais on demande des minutes : 1 h, c'est 60 minutes." }
+
+# --------------------------------------------------------------------------- #
+[recompense]
+secret = { nom = "La nuit de la pleine lune", icone = "🌕" }
+or = 20
+texte = """
+Nora entoure le 22 juin sur le calendrier du bord, avec trois cercles et une étoile. Gwen écrit en dessous :
+« Départ 21 h 47, arrivée 23 h 15. Ne pas oublier la soupe. »
+Ce soir-là, toute l'équipe reste longtemps sur le pont à regarder la Lune grossir.
+"""
+
+[journal]
+titre = "Les secrets du brouillard : la pleine lune"
+texte = """
+Feuille volante, qui brille un peu dans le noir. Le brouillard ne s'écarte qu'une nuit par mois,
+pour regarder la pleine lune. Et la mer, le lendemain, monte assez haut pour passer les rochers.
+
+Il faudra de la patience : attendre la bonne nuit, partir quand la Lune se lève, arriver à la marée haute.
+Ni avant, ni après.
+"""

@@ -335,7 +335,7 @@ export class WorldScene extends Phaser.Scene {
   private nearBottle: string | null = null;
 
   private addBottle(b: BottleMark): void {
-    const img = this.add.image(b.x, b.y, 'bottle').setScale(0.55).setOrigin(0.5, 0.7).setDepth(DEPTH.island + 1);
+    const img = this.add.image(b.x, b.y, b.duo ? 'bottle-duo' : 'bottle').setScale(0.55).setOrigin(0.5, 0.7).setDepth(DEPTH.island + 1);
     this.bottles.set(b.id, img);
     if (!this.init_.reducedMotion) {
       // elle danse sur les vagues
