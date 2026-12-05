@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { DUEL_SKILLS, LEVEL_NAMES, THEMES } from '../../models/catalog';
@@ -13,6 +13,9 @@ import { ErrorNote, Screen } from '../components/Screen';
 import { TimeBar } from '../components/TimeBar';
 import { TopBar } from '../components/TopBar';
 import { useHideTabBar } from '../components/TabBar';
+import { DuelSea } from '../components/DuelSea';
+import { SeaLayout } from '../components/SeaLayout';
+import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 
 export function DuelScreen() {
   const { code = '' } = useParams<{ code?: string }>();
@@ -21,30 +24,72 @@ export function DuelScreen() {
   // en partie, pas de menu : on ne quitte pas un duel d'un toucher par erreur
   useHideTabBar(!!vm.room);
 
+  const header = (
+    <TopBar
+      title={vm.room ? <>Partie <span className="marker tracking-widest">{vm.room.code}</span></> : 'Duel en famille'}
+      back={vm.room ? '/duel' : false}
+      onBack={() => void vm.leave()}
+      right={
+        <span className={`tag ${vm.connected ? 'bg-ok-light text-ok' : 'bg-redpen-light text-redpen'}`}>
+          {vm.connected ? 'Connecté' : 'Hors ligne'}
+        </span>
+      }
+    />
+  );
+  const errorNote = vm.error && (
+    <div className="mb-4">
+      <ErrorNote message={vm.error} action={<button className="btn btn-paper self-start" onClick={vm.clearError}>OK</button>} />
+    </div>
+  );
+
+  // en partie : la régate sur toute la mer
+  if (status === 'countdown' || status === 'question' || status === 'reveal' || status === 'finished') {
+    return <DuelAtSea vm={vm} header={header} errorNote={errorNote} />;
+  }
   return (
     <Screen wide>
-      <TopBar
-        title={vm.room ? <>Partie <span className="marker tracking-widest">{vm.room.code}</span></> : 'Duel en famille'}
-        back={vm.room ? '/duel' : false}
-        onBack={() => void vm.leave()}
-        right={
-          <span className={`tag ${vm.connected ? 'bg-ok-light text-ok' : 'bg-redpen-light text-redpen'}`}>
-            {vm.connected ? 'Connecté' : 'Hors ligne'}
-          </span>
-        }
-      />
-      {vm.error && (
-        <div className="mb-4">
-          <ErrorNote message={vm.error} action={<button className="btn btn-paper self-start" onClick={vm.clearError}>OK</button>} />
-        </div>
-      )}
-
+      {header}
+      {errorNote}
       {!vm.room && <Entrance vm={vm} />}
       {status === 'lobby' && <Lobby vm={vm} />}
-      {status === 'countdown' && <Countdown seconds={Math.ceil(vm.countdownRemaining / 1000)} />}
-      {(status === 'question' || status === 'reveal') && vm.round && <Round vm={vm} />}
-      {status === 'finished' && <Podium vm={vm} />}
     </Screen>
+  );
+}
+
+/** Le duel en régate : un bateau par joueur, une bouée par bonne réponse. */
+function DuelAtSea({ vm, header, errorNote }: { vm: DuelVM; header: ReactNode; errorNote: ReactNode }) {
+  const wide = useMediaQuery(WIDE);
+  const room = vm.room!;
+  const status = room.status;
+  const players = room.players;
+  const sailors = useMemo(
+    () => players.map((p) => ({ id: p.id, pseudo: p.pseudo, avatar: p.avatar, correct: p.correctCount, me: p.id === vm.me?.id })),
+    [players, vm.me?.id],
+  );
+  // une régate par partie (revanche : on repart du ponton)
+  const [regatta] = useState(() => `${room.code}:${Date.now()}`);
+  const sceneKey = `${regatta}:${room.totalRounds}`;
+
+  let panel: ReactNode = null;
+  let deck: ReactNode = null;
+  if (status === 'countdown') {
+    panel = <Countdown seconds={Math.ceil(vm.countdownRemaining / 1000)} />;
+  } else if (status === 'finished') {
+    panel = <Podium vm={vm} />;
+  } else if (vm.round) {
+    [panel, deck] = roundParts(vm);
+  }
+
+  return (
+    <SeaLayout
+      wide={wide}
+      scene={(insets) => <DuelSea sailors={sailors} rounds={room.totalRounds} sceneKey={sceneKey} insets={insets} />}
+      header={header}
+      toast={errorNote}
+      panel={panel}
+      deck={deck}
+      layoutKey={`${status}:${vm.round?.index ?? ''}`}
+    />
   );
 }
 
@@ -231,7 +276,7 @@ function Lobby({ vm }: { vm: DuelVM }) {
 
 function Countdown({ seconds }: { seconds: number }) {
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4" aria-live="assertive">
+    <div className="page-card flex flex-col items-center justify-center gap-2 p-6" aria-live="assertive">
       <p className="text-xl font-bold">Prêts ?</p>
       <p key={seconds} className="pop-in font-display text-[8rem] font-extrabold leading-none">
         <span className="marker">{Math.max(1, seconds)}</span>
@@ -241,7 +286,7 @@ function Countdown({ seconds }: { seconds: number }) {
 }
 
 // ------------------------------------------------------------------- manche
-function Round({ vm }: { vm: DuelVM }) {
+function roundParts(vm: DuelVM): [ReactNode, ReactNode] {
   const round = vm.round!;
   const room = vm.room!;
   const reveal = vm.reveal;
@@ -249,15 +294,15 @@ function Round({ vm }: { vm: DuelVM }) {
   const shownValue = vm.myAnswer ?? vm.input.value;
   const state = reveal ? (mine?.correct ? 'correct' : 'wrong') : vm.myAnswer !== null ? 'sent' : 'idle';
 
-  return (
-    <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-8">
-      <section className="sheet flex flex-col gap-5 p-5 sm:p-8">
+  const panel = (
+    <>
+      <section key={round.index} className="page-card float-in flex flex-col gap-4 p-4 sm:p-6">
         <div className="flex items-center justify-between font-bold">
           <span>Question {round.index} / {round.total}</span>
           {!reveal && <span className="tabular-nums">{Math.ceil(vm.roundRemaining / 1000)} s</span>}
         </div>
         {!reveal && <TimeBar remaining={vm.roundRemaining} total={round.durationMs} />}
-        <QuestionView question={round.question} />
+        <QuestionView question={round.question} size={reveal ? 'muted' : 'normal'} />
         {!round.question.choices && <AnswerDisplay value={shownValue} unit={round.question.unit} state={state} />}
         {!reveal && vm.myAnswer !== null && (
           <p className="text-center font-bold text-pen-dark">Réponse envoyée, on attend les autres…</p>
@@ -272,26 +317,29 @@ function Round({ vm }: { vm: DuelVM }) {
           />
         )}
       </section>
-
-      <section className="flex flex-col gap-4">
-        {round.question.choices ? (
-          <ChoicePad
-            choices={round.question.choices}
-            onPick={(i) => void vm.answer(String(i))}
-            disabled={!vm.canAnswer}
-            picked={vm.myAnswer !== null ? Number(vm.myAnswer) : null}
-            correct={reveal ? round.question.choices.indexOf(reveal.expected) : null}
-          />
-        ) : (
-          vm.canAnswer && <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} />
-        )}
-        <div className="sheet p-4">
-          <h2 className="mb-3 text-lg">Scores</h2>
-          <PlayerList players={room.players} showAnswered={!reveal} compact />
-        </div>
-      </section>
-    </div>
+      {round.question.choices && !vm.canAnswer && (
+        <ChoicePad
+          choices={round.question.choices}
+          onPick={() => undefined}
+          disabled
+          picked={vm.myAnswer !== null ? Number(vm.myAnswer) : null}
+          correct={reveal ? round.question.choices.indexOf(reveal.expected) : null}
+        />
+      )}
+      <div className="page-card p-3">
+        <h2 className="sr-only">Scores</h2>
+        <PlayerList players={room.players} showAnswered={!reveal} compact />
+      </div>
+    </>
   );
+  const deck = vm.canAnswer ? (
+    round.question.choices ? (
+      <ChoicePad choices={round.question.choices} onPick={(i) => void vm.answer(String(i))} disabled={false} picked={null} correct={null} />
+    ) : (
+      <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} />
+    )
+  ) : null;
+  return [panel, deck];
 }
 
 // ------------------------------------------------------------------ podium
@@ -299,7 +347,7 @@ function Podium({ vm }: { vm: DuelVM }) {
   const ranking = vm.ranking ?? vm.room?.ranking ?? [];
   const winners = ranking.filter((r) => r.winner);
   return (
-    <section className="sheet pop-in mx-auto mt-4 flex w-full max-w-xl flex-col gap-5 p-6 sm:p-8">
+    <section className="sheet pop-in mx-auto flex w-full max-w-xl flex-col gap-5 p-6 sm:p-8">
       <h2 className="text-center text-3xl">
         {winners.length === 1 ? <><span className="marker">{winners[0].pseudo}</span> gagne le duel !</> : winners.length > 1 ? 'Égalité au sommet !' : 'Partie terminée'}
       </h2>
@@ -315,7 +363,7 @@ function Podium({ vm }: { vm: DuelVM }) {
         ))}
       </ol>
       <p className="text-center text-ink-soft">Les questions ratées ont été ajoutées à ton cahier d’erreurs.</p>
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3">
         {vm.isHost ? (
           <button className="btn btn-primary flex-1" onClick={() => void vm.rematch()}>Revanche</button>
         ) : (

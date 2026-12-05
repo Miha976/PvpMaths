@@ -15,7 +15,7 @@ type Ctx = CanvasRenderingContext2D;
 /** Les bateaux sont dessinés 2 fois plus grands qu'affichés, pour rester nets sur écran haute densité. */
 export const BOAT_SCALE = 0.5;
 
-function canvas(scene: Phaser.Scene, key: string, w: number, h: number, draw: (ctx: Ctx) => void): void {
+export function canvas(scene: Phaser.Scene, key: string, w: number, h: number, draw: (ctx: Ctx) => void): void {
   if (scene.textures.exists(key)) return;
   const tex = scene.textures.createCanvas(key, w, h);
   if (!tex) return;

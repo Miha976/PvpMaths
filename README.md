@@ -182,6 +182,18 @@ Pendant une mission, la course occupe tout l'écran : la question est une page d
 la page puis le pont en bas ; sur grand écran, la page et le pont forment une colonne à droite. La caméra cadre
 le bateau, la bouée suivante et le poursuivant dans la partie de mer laissée libre. La carte des métiers devient une liste où un seul métier est ouvert à la fois.
 
+Le poursuivant met la pression de quatre façons, selon son icône (`chaserBehavior`) : une **menace** qui arrive
+derrière (orage, vague), un **rival** qui fait la course, une **échéance** (le ciel change et une horloge se remplit :
+aube, nuit, fête) ou la **brume** qui se referme depuis les bords. La pression ne monte qu'avec les erreurs, jamais
+avec le temps de réflexion, et être rattrapé ne fait jamais perdre.
+
+Les autres modes se jouent aussi sur la mer (`SeaLayout`, `usePracticeSea`), purement pour le décor : on tourne
+autour de l'île où le bateau est amarré. L'entraînement a le poursuivant de cette île, le défi du jour le courant 🌊,
+et le défi chrono la nuit 🌙, qui tombe avec le temps seulement. Le cahier d'erreurs, les épaves et le carnet de bord
+se jouent en mer calme. Le **duel** devient une régate (`DuelSea`, `game/DuelScene.ts`) : un couloir par joueur, et
+le bateau avance d'une bouée à chaque bonne réponse jusqu'à la ligne d'arrivée. Chacun voit son propre bateau, avec
+les couleurs du chantier naval.
+
 ### Navigation
 
 Un menu à cinq onglets, toujours visible : en bas de l'écran sur téléphone et tablette, dans la marge du cahier sur
