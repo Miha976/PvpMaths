@@ -17,6 +17,7 @@ from .pedagogy.adaptive import apply_answer, xp_for
 from .pedagogy.diagnosis import diagnose
 from .pedagogy.generators import MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer, read_answer
 from .pedagogy.forms import vary
+from .pedagogy.guide import guide_steps
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
 from .repositories import Repository
@@ -255,6 +256,8 @@ class SessionService:
             # réponse fausse : l'erreur probable ; réponse juste écrite autrement (« 1 h 30 ») : une remarque
             diagnostic=None if late else read_answer(q, raw_answer).note if correct else diagnose(q, raw_answer),
             schema=q.schema,
+            # « On le fait ensemble ? » : le problème découpé en étapes (problèmes en plusieurs calculs)
+            guide=None if correct or late or s.mode == "chrono" else guide_steps(q),
             value=float(q.answer) if q.visual and q.visual.get("kind") == "droite" else None,
             xpGained=gained, elapsedMs=elapsed_ms, remainingMs=self._remaining_ms(s), stats=self._stats(s),
         )

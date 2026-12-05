@@ -1,4 +1,6 @@
-import type { Schema } from '../../models/types';
+import { useCallback, useState } from 'react';
+import type { GuideStep, Schema } from '../../models/types';
+import { Guided } from './Guided';
 import { BarModel } from './BarModel';
 
 interface Props {
@@ -13,10 +15,19 @@ interface Props {
   /** Schéma en barres complet, montré avec la méthode. */
   schema?: Schema | null;
   schemaUnit?: string | null;
+  /** Problème en plusieurs calculs : on propose de le refaire ensemble, étape par étape. */
+  guide?: GuideStep[] | null;
 }
 
 /** Correction au stylo rouge (ou vert) : la bonne réponse et la méthode pas à pas. */
-export function Correction({ correct, expected, unit, explanation, title, showSteps = true, diagnostic, schema, schemaUnit }: Props) {
+export function Correction({ correct, expected, unit, explanation, title, showSteps = true, diagnostic, schema, schemaUnit, guide }: Props) {
+  // offer : on propose de le faire ensemble ; guiding : étape par étape ; done : correction complète
+  const [mode, setMode] = useState<'offer' | 'guiding' | 'done'>(!correct && guide && showSteps ? 'offer' : 'done');
+  const [guided, setGuided] = useState(false);
+  const finishGuide = useCallback(() => {
+    setGuided(true);
+    setMode('done');
+  }, []);
   return (
     <div className="pop-in flex flex-col gap-3" role="status">
       <p className={`font-display text-2xl font-extrabold ${correct ? 'text-ok' : 'text-redpen'}`}>
@@ -28,7 +39,19 @@ export function Correction({ correct, expected, unit, explanation, title, showSt
           <span>{diagnostic}</span>
         </p>
       )}
-      {!correct && (
+      {mode === 'offer' && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button type="button" className="btn btn-marker flex-1" onClick={() => setMode('guiding')}>
+            🤝 On le fait ensemble ?
+          </button>
+          <button type="button" className="btn btn-paper flex-1 text-base" onClick={() => setMode('done')}>
+            Voir la correction
+          </button>
+        </div>
+      )}
+      {mode !== 'done' && guide && mode === 'guiding' && <Guided steps={guide} onDone={finishGuide} />}
+      {guided && <p className="font-bold text-ok">🤝 Bravo, tu as refait tout le problème ! Voici le résumé.</p>}
+      {mode === 'done' && !correct && (
         <p className="text-lg">
           La bonne réponse est{' '}
           <span className="marker marker-green font-display text-2xl font-bold">
@@ -37,14 +60,14 @@ export function Correction({ correct, expected, unit, explanation, title, showSt
           </span>
         </p>
       )}
-      {showSteps && explanation.length > 0 && (
+      {mode === 'done' && showSteps && explanation.length > 0 && (
         <ol className="flex flex-col gap-1.5 border-l-4 border-redpen/70 pl-4 text-base leading-snug">
           {explanation.map((line, i) => (
             <li key={i}>{line}</li>
           ))}
         </ol>
       )}
-      {showSteps && !correct && schema && <BarModel schema={schema} unit={schemaUnit ?? null} solved />}
+      {mode === 'done' && showSteps && !correct && schema && <BarModel schema={schema} unit={schemaUnit ?? null} solved />}
     </div>
   );
 }

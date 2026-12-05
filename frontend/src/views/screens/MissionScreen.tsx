@@ -202,7 +202,7 @@ function Crossing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
           <NumberLine key={q.id} visual={q.visual} onSubmit={(v) => void vm.submit(v)} disabled={!answering} answer={r?.value} />
         ) : !q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
           {answering && <Hints question={q} shown={vm.hintsShown} />}
-          {r && <Correction correct={r.correct} expected={r.expected} unit={r.unit} explanation={r.explanation} diagnostic={r.diagnostic} schema={r.schema} schemaUnit={q.unit} />}
+          {r && <Correction correct={r.correct} expected={r.expected} unit={r.unit} explanation={r.explanation} diagnostic={r.diagnostic} schema={r.schema} schemaUnit={q.unit} guide={r.guide} />}
         </section>
       </div>
 

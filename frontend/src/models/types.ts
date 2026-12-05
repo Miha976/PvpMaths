@@ -74,6 +74,15 @@ export type Schema =
   | { kind: 'groupes'; n: number | null; each: number | null; total: number | null; ask: string }
   | { kind: 'fraction'; num: number; den: number; total: number | null; part: number | null; rest: number | null; ask: string };
 
+/** Une étape guidée : un calcul à refaire (`answer`), ou une ligne d'explication (texte seul). */
+export interface GuideStep {
+  text: string;
+  answer?: number;
+  unit?: string | null;
+  /** La ligne complète de la correction, montrée une fois l'étape faite. */
+  line?: string;
+}
+
 export interface Question {
   id: string;
   skill: SkillKey;
@@ -133,6 +142,8 @@ export interface AnswerResult {
   schema?: Schema | null;
   /** Droite graduée : la bonne position. */
   value?: number | null;
+  /** « On le fait ensemble ? » : le problème découpé en étapes (problème en plusieurs calculs, réponse fausse). */
+  guide?: GuideStep[] | null;
   unit: string | null;
   explanation: string[];
   xpGained: number;

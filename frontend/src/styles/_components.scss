@@ -261,3 +261,15 @@
     }
   }
 }
+
+// ---------------------------------------------------------------- « on le fait ensemble »
+@layer components {
+  .guided-step {
+    @apply rounded-xl px-3 py-2;
+    &.is-current { @apply border-2 border-dashed border-pen bg-pen-light/40 font-bold; }
+    &.is-ok, &.is-shown { @apply bg-white; }
+  }
+  .guided-blank {
+    @apply mx-1 inline-block min-w-[3ch] border-b-4 border-pen px-1 text-center font-display text-xl font-extrabold text-pen-dark;
+  }
+}

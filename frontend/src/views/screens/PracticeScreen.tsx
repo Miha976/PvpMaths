@@ -97,7 +97,7 @@ function Board({ vm }: { vm: PracticeVM }) {
               unit={r.unit}
               explanation={r.explanation}
               diagnostic={r.diagnostic}
-              schema={r.schema} schemaUnit={q.unit}
+              schema={r.schema} schemaUnit={q.unit} guide={r.guide}
               title={r.late ? 'Temps écoulé !' : undefined}
               showSteps={vm.mode !== 'chrono' || !r.correct}
             />

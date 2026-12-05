@@ -126,3 +126,21 @@ def test_unit_typed_with_the_answer():
     assert check_answer(_q("Combien de billes ?", 12, "billes"), "12 bille")
     assert check_answer(_q("Prix ?", 0.5, "€"), "0,50 €") and check_answer(_q("Prix ?", 0.5, "€"), "0.50")
     assert check_answer(_q("Combien ?", 12000), "12 000")
+
+
+# --- « On le fait ensemble ? » (guide.py) ---
+from app.pedagogy.guide import guide_steps  # noqa: E402
+
+
+def test_guide_turns_calculation_lines_into_small_questions():
+    q = Question("problemes", 3, "Tom achète 5 cahiers à 6 € l'un et un stylo à 3 €. Combien paie-t-il ?", 33,
+                 ["Étape 1 – prix des cahiers : 5 × 6 = 30 €", "Étape 2 – on ajoute le stylo : 30 + 3 = 33 €",
+                  "Tom paie 33 €."], unit="€")
+    steps = guide_steps(q)
+    assert steps[0] == {"text": "Étape 1 – prix des cahiers : 5 × 6 = ?", "answer": 30, "unit": "€",
+                        "line": "Étape 1 – prix des cahiers : 5 × 6 = 30 €"}
+    assert steps[1]["answer"] == 33 and steps[2] == {"text": "Tom paie 33 €."}
+    assert guide_steps(Question("problemes", 1, "…", 8, ["5 + 3 = 8"])) is None  # un seul calcul
+    assert guide_steps(Question("tables", 1, "7 × 8", 56, ["7 × 8 = 56", "56 = 50 + 6"])) is None
+    big = guide_steps(Question("problemes", 4, "…", 12500, ["2 500 × 5 = 12 500", "12 500 − 0 = 12 500 g"]))
+    assert big[0]["answer"] == 12500 and big[1]["unit"] == "g"
