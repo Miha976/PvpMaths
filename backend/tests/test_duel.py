@@ -156,3 +156,17 @@ def test_crew_sails_together(app, client, make_profile):
     assert cb.emit("room:cheer", {"emoji": "bonjour"}, callback=True)["ok"] is False
     cb.emit("room:cheer", {"emoji": "🔥"}, callback=True)
     assert [c["emoji"] for c in _events(ca, "room:cheer")] == ["👏"]
+
+
+def test_regatta_ranking_follows_the_boats():
+    """Le classement suit les bateaux (bonnes réponses) ; les points ne départagent que les ex aequo."""
+    from app.realtime.rooms import Player, Room
+    room = Room("ABCD", 1)
+    for pid, name, correct, score in [(1, "perlinpin", 9, 1509), (2, "Papa", 8, 1520), (3, "Caribou", 9, 1467), (4, "Rakibitch", 9, 1427)]:
+        p = Player(pid, name, "🦊", f"s{pid}")
+        p.correct_count, p.score = correct, score
+        room.players[pid] = p
+    ranking = room.finish()
+    assert [r["pseudo"] for r in ranking] == ["perlinpin", "Caribou", "Rakibitch", "Papa"]
+    assert [r["rank"] for r in ranking] == [1, 2, 3, 4] and [r["winner"] for r in ranking] == [True, False, False, False]
+    assert [p["pseudo"] for p in room.public()["players"]] == ["perlinpin", "Caribou", "Rakibitch", "Papa"]

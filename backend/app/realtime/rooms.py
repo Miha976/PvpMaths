@@ -90,7 +90,7 @@ class Room:
 
     # --------------------------------------------------------------- lecture
     def public(self) -> dict[str, Any]:
-        players = sorted(self.players.values(), key=lambda p: -p.score)
+        players = sorted(self.players.values(), key=lambda p: (-p.correct_count, -p.score))
         return {
             "code": self.code, "hostId": self.host_id, "status": self.status,
             "settings": self.settings, "roundIndex": self.round_index,
@@ -209,15 +209,19 @@ class Room:
                              "correctCount": p.correct_count, "rank": 1, "winner": False}
                             for p in self.players.values()]
             return self.ranking
-        ordered = sorted(self.players.values(), key=lambda p: (-p.score, -p.correct_count))
-        top = ordered[0].score if ordered else 0
-        ranking, prev_score, rank = [], None, 0
+        # régate : le bateau le plus avancé (le plus de bonnes réponses) gagne ; à égalité, les points
+        # (bonus de rapidité et de série) départagent, comme une photo-finish
+        def key(p: Player) -> tuple[int, int]:
+            return (p.correct_count, p.score)
+        ordered = sorted(self.players.values(), key=key, reverse=True)
+        top = key(ordered[0]) if ordered else (0, 0)
+        ranking, prev, rank = [], None, 0
         for i, p in enumerate(ordered):
-            if p.score != prev_score:
-                rank, prev_score = i + 1, p.score
+            if key(p) != prev:
+                rank, prev = i + 1, key(p)
             ranking.append({"id": p.profile_id, "pseudo": p.pseudo, "avatar": p.avatar, "score": p.score,
                             "correctCount": p.correct_count, "rank": rank,
-                            "winner": len(ordered) > 1 and p.score == top and top > 0})
+                            "winner": len(ordered) > 1 and key(p) == top and top[0] > 0})
         self.ranking = ranking
         return ranking
 

@@ -419,7 +419,7 @@ function Lobby({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
         <p className="text-sm text-ink-soft">
           {vm.coop
             ? 'Tout le monde répond à la même question. Si au moins la moitié de l’équipage trouve, le bateau prend de l’avance ; si personne ne trouve, le poursuivant se rapproche. Et même rattrapés, on arrive toujours à l’île !'
-            : 'Bonne réponse : 100 points, plus un bonus si tu réponds vite. Trois bonnes réponses de suite : +20.'}
+            : 'Chaque bonne réponse fait avancer ton bateau d’une bouée : le plus avancé gagne. À égalité, les points départagent (100 par bonne réponse, plus un bonus si tu réponds vite et +20 pour trois bonnes réponses de suite).'}
         </p>
         {vm.isHost ? (
           <button className="btn btn-primary" disabled={room.players.length < 2} onClick={() => void vm.start()}>
@@ -524,9 +524,11 @@ function Podium({ vm }: { vm: DuelVM }) {
           <li key={r.id} className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 ${r.winner ? 'border-ink bg-marker-soft' : 'border-ink/15 bg-white'}`}>
             <span className="w-12 shrink-0 font-display text-xl font-extrabold">{r.winner ? '🏆' : r.rank === 1 ? '1er' : `${r.rank}e`}</span>
             <span className="text-2xl" aria-hidden>{r.avatar}</span>
-            <span className="flex-1 font-bold">{r.pseudo}</span>
-            <span className="text-sm text-ink-soft">{r.correctCount} juste{r.correctCount > 1 ? 's' : ''}</span>
-            <span className="font-display text-2xl font-bold tabular-nums">{r.score}</span>
+            <span className="min-w-0 flex-1 truncate font-bold">{r.pseudo}</span>
+            <span className="flex shrink-0 flex-col items-end leading-tight">
+              <span className="whitespace-nowrap font-display text-xl font-bold">{r.correctCount} juste{r.correctCount > 1 ? 's' : ''}</span>
+              <span className="whitespace-nowrap text-sm tabular-nums text-ink-soft">{r.score} pts</span>
+            </span>
           </li>
         ))}
       </ol>
