@@ -83,7 +83,10 @@ export interface Profile extends ProfileSummary {
   duels_won: number;
   best_streak: number;
   stars: number;
+  /** Erreurs à revoir aujourd'hui. */
   open_mistakes: number;
+  /** Erreurs bien revues, qui reviendront plus tard pour vérifier. */
+  waiting_mistakes: number;
   total_answered: number;
   total_correct: number;
   skills: SkillProgress[];
@@ -188,6 +191,8 @@ export interface AnswerResult {
   value?: number | null;
   /** « On le fait ensemble ? » : le problème découpé en étapes (problème en plusieurs calculs, réponse fausse). */
   guide?: GuideStep[] | null;
+  /** Révision d'une erreur du cahier : où elle en est (révisions espacées). */
+  review?: ReviewInfo;
   unit: string | null;
   explanation: string[];
   xpGained: number;
@@ -209,7 +214,7 @@ export interface SessionSummary extends SessionStats {
   /** Défi du jour réussi : la série mise à jour et le bonus d'XP. */
   daily?: DailyStatus & { bonus: number; gold: number };
   /** Épave : renflouée ? et les pièces d'or gagnées. */
-  epave?: { raised: boolean; gold: number };
+  epave?: { raised: boolean; gold: number; review?: ReviewInfo | null };
   /** Carnet de bord : la distance réelle de la traversée et l'or gagné (`paid` : encore récompensé aujourd'hui). */
   carnet?: { km: number; gold: number; paid: boolean };
   // mode mission
@@ -347,6 +352,20 @@ export interface Mistake {
   skill: SkillKey;
   level: number;
   prompt: string;
+  /** Bonnes réponses espacées déjà données (sur `ReviewInfo.steps`). */
+  box: number;
+  /** À revoir aujourd'hui ? Sinon, la date de la prochaine révision. */
+  due: boolean;
+  dueAt: string | null;
+}
+
+/** Révisions espacées : 3 bonnes réponses (aujourd'hui, 1 jour plus tard, 4 jours après) pour maîtriser une erreur. */
+export interface ReviewInfo {
+  box: number;
+  mastered: boolean;
+  steps: number;
+  /** Dans combien de jours elle revient (0 : à revoir tout de suite). */
+  inDays: number;
 }
 
 export interface ServerInfo {

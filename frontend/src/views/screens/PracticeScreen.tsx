@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS } from '../../models/catalog';
-import type { PracticeMode, SessionSummary, SkillKey } from '../../models/types';
+import type { PracticeMode, ReviewInfo, SessionSummary, SkillKey } from '../../models/types';
 import { WeekStrip } from '../components/DailyCard';
 import { sfx } from '../../services/sfx';
 import { usePracticeVM, type PracticeVM } from '../../viewmodels/usePracticeVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
+import { ReviewNote } from '../components/ReviewNote';
 import { extraKey, Keypad } from '../components/Keypad';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
@@ -98,6 +99,7 @@ function Board({ vm }: { vm: PracticeVM }) {
                 {r.leveledDown && 'On revient un peu en arrière pour bien consolider.'}
               </p>
             )}
+            {r.review && vm.mode !== 'epave' && <ReviewNote review={r.review} />}
             <Correction
               correct={r.correct}
               expected={r.expected}
@@ -188,7 +190,8 @@ function LogbookSummary({ carnet, correct, answered, xp }: {
 }
 
 /** Fin d'une épave : renflouée (trésor) ou pas encore. */
-function WreckSummary({ raised, gold, xp }: { raised: boolean; gold: number; xp: number }) {
+function WreckSummary({ raised, gold, xp, review }: { raised: boolean; gold: number; xp: number; review: ReviewInfo | null }) {
+  const mastered = !!review?.mastered;
   useEffect(() => {
     if (raised) sfx.play('treasure');
   }, [raised]);
@@ -198,9 +201,12 @@ function WreckSummary({ raised, gold, xp }: { raised: boolean; gold: number; xp:
       <h2 className="text-3xl">{raised ? 'Épave renflouée\u00a0!' : 'L’épave résiste encore…'}</h2>
       <p className="text-lg">
         {raised
-          ? 'L’erreur est corrigée : elle disparaît de ton cahier. Voici le trésor qui était à bord.'
+          ? mastered
+            ? 'L’erreur est maîtrisée : elle quitte ton cahier pour de bon. Voici le trésor qui était à bord.'
+            : 'Voici le trésor qui était à bord. L’épave coule à nouveau… elle remontera plus tard, au même endroit, pour vérifier que c’est retenu.'
           : 'Elle t’attend au même endroit. Relis la correction : tu la renfloueras la prochaine fois.'}
       </p>
+      {review && raised && <ReviewNote review={review} />}
       {raised && (
         <p className="flex gap-3">
           <span className="tag bg-marker text-base">🪙 +{gold} pièces d’or</span>
@@ -214,7 +220,7 @@ function WreckSummary({ raised, gold, xp }: { raised: boolean; gold: number; xp:
 
 function Summary({ vm }: { vm: PracticeVM }) {
   const s = vm.summary ?? { ...vm.stats, mode: vm.mode, newRecord: false };
-  if (s.epave) return <WreckSummary raised={s.epave.raised} gold={s.epave.gold} xp={s.xp} />;
+  if (s.epave) return <WreckSummary raised={s.epave.raised} gold={s.epave.gold} xp={s.xp} review={s.epave.review ?? null} />;
   if (s.carnet) return <LogbookSummary carnet={s.carnet} correct={s.correct} answered={s.answered} xp={s.xp} />;
   const ratio = s.answered ? s.correct / s.answered : 0;
   const message =

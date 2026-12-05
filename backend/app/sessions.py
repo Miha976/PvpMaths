@@ -21,6 +21,7 @@ from .pedagogy.guide import guide_steps
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
 from .pedagogy.logbook import LOGBOOK_GOLD, LOGBOOKS_PER_DAY, logbook
+from .pedagogy.spaced import twin
 from .pedagogy.shipyard import GOLD_PER_STAR, daily_gold
 from .pedagogy.wrecks import WRECK_GOLD, WRECK_XP
 from .repositories import Repository, local_day
@@ -73,6 +74,7 @@ class Session:
     # épave : la question du cahier d'erreurs qu'elle contient, et si on l'a renflouée
     wreck: Question | None = None
     wreck_raised: bool = False
+    review: dict[str, Any] | None = None    # la dernière révision d'une erreur du cahier
     # carnet de bord : les questions de la traversée, sa distance réelle, l'or gagné (seulement s'il est payé aujourd'hui)
     logbook: list[Question] = field(default_factory=list)
     logbook_km: int = 0
@@ -157,11 +159,11 @@ class SessionService:
         else:
             skill = "mental" if mode == "chrono" else "review"
         if mode == "review" and not self.repo.open_mistakes(profile_id, 1):
-            raise SessionError("Ton cahier d'erreurs est vide, bravo !", 409)
+            raise SessionError("Rien à revoir pour l'instant, bravo ! Les erreurs déjà revues reviendront au bon moment.", 409)
 
         s = Session(uuid.uuid4().hex, profile_id, mode, skill, day=day if mode == "daily" else None)
         if mode == "epave":
-            s.wreck, s.mistake_id = wreck, wreck_id
+            s.wreck, s.mistake_id = twin(wreck[0], wreck[1], self.rng), wreck_id
         if mode == "carnet":
             s.logbook, s.logbook_km = book
             s.logbook_paid = self.repo.logbooks_today(profile_id) < LOGBOOKS_PER_DAY
@@ -214,7 +216,7 @@ class SessionService:
             pending = self.repo.open_mistakes(pid, 20)
             if pending:
                 s.mistake_id, q = self.rng.choice(pending)
-                return q
+                return twin(q, self.repo.mistake_box(s.mistake_id), self.rng)
             kind = "situation"
         if kind == "mental":
             skill = self.rng.choice(MENTAL_SKILLS)
@@ -282,7 +284,8 @@ class SessionService:
             pending = [p for p in pending if p[0] != s.mistake_id] or pending
             if not pending or s.answered >= 15:
                 return {"done": True, "summary": self.finish(sid)}
-            s.mistake_id, s.question = pending[0]
+            s.mistake_id, q = pending[0]
+            s.question = twin(q, self.repo.mistake_box(s.mistake_id), self.rng)
 
         s.question_started = time.monotonic()
         out = {
@@ -317,8 +320,9 @@ class SessionService:
         else:
             s.streak = 0
 
-        if s.mode == "daily" and correct and s.mistake_id is not None:
-            self.repo.resolve_mistake(s.mistake_id)  # une erreur du cahier corrigée pendant le défi
+        if s.mode in ("daily", "epave", "review") and s.mistake_id is not None:
+            # une révision du cahier d'erreurs : elle revient plus tard (juste), ou tout de suite (faux)
+            result["review"] = s.review = self.repo.review_mistake(s.mistake_id, correct)
         self.repo.log_answer(s.profile_id, q.skill, correct)
         if s.mode == "carnet" and correct and s.logbook_paid:
             self.repo.add_gold(s.profile_id, LOGBOOK_GOLD)
@@ -337,13 +341,9 @@ class SessionService:
                 self.repo.add_mistake(s.profile_id, q, raw_answer)
         elif s.mode == "epave":
             if correct and s.mistake_id is not None:
-                # épave renflouée : l'erreur est corrigée et le trésor est à bord
-                self.repo.resolve_mistake(s.mistake_id)
+                # épave renflouée : le trésor est à bord (l'erreur reviendra peut-être, avec d'autres nombres)
                 self.repo.add_gold(s.profile_id, WRECK_GOLD)
                 s.wreck_raised = True
-        else:  # review
-            if correct and s.mistake_id is not None:
-                self.repo.resolve_mistake(s.mistake_id)
 
         gained = xp_for(correct, elapsed_ms, q.level, hints_used) + (WRECK_XP if s.wreck_raised else 0)
         if s.mode == "chrono":
@@ -382,7 +382,7 @@ class SessionService:
         if s.mode == "carnet":
             s.summary["carnet"] = {"km": s.logbook_km, "gold": s.gold, "paid": s.logbook_paid}
         if s.mode == "epave":
-            s.summary["epave"] = {"raised": s.wreck_raised, "gold": WRECK_GOLD if s.wreck_raised else 0}
+            s.summary["epave"] = {"raised": s.wreck_raised, "gold": WRECK_GOLD if s.wreck_raised else 0, "review": s.review}
         if s.mode == "daily" and s.day and s.answered >= DAILY_LENGTH and self.repo.save_daily(s.profile_id, s.day, s.correct, s.answered):
             status = self.repo.daily_status(s.profile_id, s.day)
             bonus, gold = daily_bonus(status["streak"]), daily_gold(status["streak"])

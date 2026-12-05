@@ -87,7 +87,9 @@ function PhoneHome({ profile }: { profile: Profile }) {
     { to: '/duel', icon: '⚔️', title: 'Duel', text: `Affronte d’autres joueurs. ${profile.duels_won} victoire${profile.duels_won > 1 ? 's' : ''}`, tone: 'bg-paper' },
     {
       to: profile.open_mistakes ? '/practice/review' : '/progress', icon: '📒', title: 'Mes erreurs', tone: 'bg-paper',
-      text: profile.open_mistakes ? `${profile.open_mistakes} question${profile.open_mistakes > 1 ? 's' : ''} à revoir` : 'Rien à revoir pour l’instant.',
+      text: profile.open_mistakes ? `${profile.open_mistakes} question${profile.open_mistakes > 1 ? 's' : ''} à revoir`
+        : profile.waiting_mistakes ? `Rien aujourd’hui. ${profile.waiting_mistakes} reviendr${profile.waiting_mistakes > 1 ? 'ont' : 'a'} plus tard.`
+          : 'Rien à revoir pour l’instant.',
     },
     { to: '/chantier', icon: '⛵', title: 'Chantier naval', text: `${profile.gold} 🪙 pour décorer ton bateau.`, tone: 'bg-paper' },
   ];
@@ -222,7 +224,8 @@ function WideHome({ profile }: { profile: Profile }) {
             <span className="text-3xl" aria-hidden>📒</span>
             <span>Mes erreurs</span>
             <span className={`text-sm ${profile.open_mistakes ? 'font-bold text-redpen' : 'font-normal'}`}>
-              {profile.open_mistakes ? `${profile.open_mistakes} à revoir` : 'Rien à revoir'}
+              {profile.open_mistakes ? `${profile.open_mistakes} à revoir`
+                : profile.waiting_mistakes ? `Rien aujourd’hui (${profile.waiting_mistakes} plus tard)` : 'Rien à revoir'}
             </span>
           </Link>
           <Link to="/chantier" className="btn btn-paper h-auto flex-col gap-1 py-4 text-center">

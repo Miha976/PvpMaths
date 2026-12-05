@@ -13,7 +13,7 @@ from typing import Any
 from .db import Database, now_iso
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .pedagogy import report, shipyard, wrecks
+from .pedagogy import report, shipyard, spaced, wrecks
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy.generators import SKILLS, Question
 
@@ -38,6 +38,10 @@ def merge_explored(a: str, b: str) -> str:
     n = max(len(a), len(b))
     a, b = a.ljust(n, "0"), b.ljust(n, "0")
     return "".join(f"{int(x, 16) | int(y, 16):x}" for x, y in zip(a, b))
+
+
+# une erreur à revoir aujourd'hui : pas encore maîtrisée, et sa date de révision est passée (ou jamais fixée)
+DUE = "resolved_at IS NULL AND (due_at IS NULL OR due_at <= ?)"
 
 
 def _now() -> datetime:
@@ -143,7 +147,9 @@ class Repository:
                 "accuracy": round(100 * st.correct / st.answered) if st.answered else None,
             })
         open_mistakes = self.db.one(
-            "SELECT COUNT(*) c FROM mistakes WHERE profile_id = ? AND resolved_at IS NULL", (pid,))["c"]
+            f"SELECT COUNT(*) c FROM mistakes WHERE profile_id = ? AND {DUE}", (pid, now_iso()))["c"]
+        waiting_mistakes = self.db.one(
+            "SELECT COUNT(*) c FROM mistakes WHERE profile_id = ? AND resolved_at IS NULL AND due_at > ?", (pid, now_iso()))["c"]
         resolved = self.db.one(
             "SELECT COUNT(*) c FROM mistakes WHERE profile_id = ? AND resolved_at IS NOT NULL", (pid,))["c"]
         cutoff = (datetime.now(timezone.utc) - timedelta(days=13)).strftime("%Y-%m-%d")
@@ -157,7 +163,8 @@ class Repository:
         profile.update(player_level(profile["xp"]))
         profile["skills"] = skills
         profile["stars"] = sum(s["mastered"] for s in skills)
-        profile["open_mistakes"] = open_mistakes
+        profile["open_mistakes"] = open_mistakes          # à revoir aujourd'hui
+        profile["waiting_mistakes"] = waiting_mistakes    # bien revues, elles reviendront plus tard
         profile["history"] = history
         profile["total_answered"], profile["total_correct"] = totals["a"], totals["c"]
         profile["daily_best"] = best_streak(self.daily_days(pid))
@@ -240,23 +247,53 @@ class Repository:
              None if given is None else str(given), now_iso()))
 
     def open_mistakes(self, pid: int, limit: int = 20) -> list[tuple[int, Question]]:
+        """Les erreurs à revoir aujourd'hui (les révisions espacées : voir spaced.py), les plus en retard d'abord."""
         rows = self.db.query(
-            """SELECT id, question_json FROM mistakes WHERE profile_id = ? AND resolved_at IS NULL
-               ORDER BY created_at, id LIMIT ?""", (pid, limit))
+            f"""SELECT id, question_json FROM mistakes WHERE profile_id = ? AND {DUE}
+                ORDER BY COALESCE(due_at, created_at), id LIMIT ?""", (pid, now_iso(), limit))
         return [(r["id"], Question.from_dict(json.loads(r["question_json"]))) for r in rows]
 
-    def get_mistake(self, pid: int, mistake_id: int) -> Question | None:
-        """Une erreur encore à revoir de ce profil (None sinon)."""
-        row = self.db.one("SELECT question_json FROM mistakes WHERE id = ? AND profile_id = ? AND resolved_at IS NULL",
-                          (mistake_id, pid))
-        return Question.from_dict(json.loads(row["question_json"])) if row else None
+    def all_mistakes(self, pid: int, limit: int = 100) -> list[dict[str, Any]]:
+        """Tout le cahier : à revoir maintenant, ou plus tard (date de la prochaine révision)."""
+        now = now_iso()
+        rows = self.db.query(
+            """SELECT id, question_json, box, due_at FROM mistakes WHERE profile_id = ? AND resolved_at IS NULL
+               ORDER BY COALESCE(due_at, created_at), id LIMIT ?""", (pid, limit))
+        out = []
+        for r in rows:
+            q = Question.from_dict(json.loads(r["question_json"]))
+            due = r["due_at"] is None or r["due_at"] <= now
+            out.append({"id": r["id"], "skill": q.skill, "level": q.level, "prompt": q.prompt, "box": r["box"],
+                        "due": due, "dueAt": None if due else r["due_at"] + "Z"})
+        return out
+
+    def get_mistake(self, pid: int, mistake_id: int) -> tuple[Question, int] | None:
+        """Une erreur de ce profil à revoir aujourd'hui, avec sa boîte (None sinon)."""
+        row = self.db.one(f"SELECT question_json, box FROM mistakes WHERE id = ? AND profile_id = ? AND {DUE}",
+                          (mistake_id, pid, now_iso()))
+        return (Question.from_dict(json.loads(row["question_json"])), row["box"]) if row else None
+
+    def mistake_box(self, mistake_id: int) -> int:
+        row = self.db.one("SELECT box FROM mistakes WHERE id = ?", (mistake_id,))
+        return row["box"] if row else 0
+
+    def review_mistake(self, mistake_id: int, correct: bool) -> dict[str, Any]:
+        """Une révision : la prochaine date (ou l'erreur maîtrisée, qui quitte le cahier)."""
+        box, due, mastered = spaced.after_review(self.mistake_box(mistake_id), correct, _now())
+        self.db.execute("UPDATE mistakes SET box = ?, due_at = ?, resolved_at = ? WHERE id = ?",
+                        (box, due.strftime("%Y-%m-%dT%H:%M:%S") if due else None, now_iso() if mastered else None, mistake_id))
+        return {"box": box, "mastered": mastered, "steps": spaced.MASTERED_AT,
+                "inDays": spaced.REVIEW_DAYS[box - 1] if due else 0}
 
     def wrecks(self, pid: int, rng: random.Random | None = None) -> list[dict[str, Any]]:
         """Les épaves de la carte : les plus anciennes erreurs à revoir, chacune à sa place (fixée la première fois)."""
+        # une épave renflouée trop tôt (révision prévue plus tard) disparaît, puis remonte à sa place le jour venu
         rows = self.db.query(
-            """SELECT id, skill, wreck_x, wreck_y FROM mistakes WHERE profile_id = ? AND resolved_at IS NULL
-               ORDER BY created_at, id LIMIT ?""", (pid, wrecks.MAX_WRECKS))
-        taken = [(r["wreck_x"], r["wreck_y"]) for r in rows if r["wreck_x"] is not None]
+            f"""SELECT id, skill, wreck_x, wreck_y FROM mistakes WHERE profile_id = ? AND {DUE}
+                ORDER BY COALESCE(due_at, created_at), id LIMIT ?""", (pid, now_iso(), wrecks.MAX_WRECKS))
+        placed = self.db.query("SELECT wreck_x, wreck_y FROM mistakes WHERE profile_id = ? AND resolved_at IS NULL "
+                               "AND wreck_x IS NOT NULL", (pid,))
+        taken = [(r["wreck_x"], r["wreck_y"]) for r in placed]
         missing = [r for r in rows if r["wreck_x"] is None]
         if missing:
             world = self.get_world(pid)

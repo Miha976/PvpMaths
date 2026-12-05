@@ -61,7 +61,9 @@ CREATE TABLE IF NOT EXISTS mistakes (
     created_at    TEXT NOT NULL,
     resolved_at   TEXT,
     wreck_x       INTEGER,
-    wreck_y       INTEGER
+    wreck_y       INTEGER,
+    box           INTEGER NOT NULL DEFAULT 0,
+    due_at        TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_mistakes_open ON mistakes(profile_id, resolved_at);
 CREATE TABLE IF NOT EXISTS activity (
@@ -156,7 +158,9 @@ CREATE TABLE IF NOT EXISTS mistakes (
     created_at    TEXT NOT NULL,
     resolved_at   TEXT,
     wreck_x       INTEGER,
-    wreck_y       INTEGER
+    wreck_y       INTEGER,
+    box           INTEGER NOT NULL DEFAULT 0,
+    due_at        TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_mistakes_open ON mistakes(profile_id, resolved_at);
 CREATE TABLE IF NOT EXISTS activity (
@@ -219,6 +223,8 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_locked TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_reset TEXT;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_x INTEGER;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_y INTEGER;
+ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS box INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS due_at TEXT;
 ALTER TABLE activity ADD COLUMN IF NOT EXISTS seconds INTEGER NOT NULL DEFAULT 0;
 """
 
@@ -304,9 +310,9 @@ class SQLiteDatabase(Database):
             if cols and col not in cols:
                 conn.execute(f"ALTER TABLE profiles ADD COLUMN {col} {kind}")
         mistakes = {r[1] for r in conn.execute("PRAGMA table_info(mistakes)")}
-        for col in ("wreck_x", "wreck_y"):
+        for col, kind in (("wreck_x", "INTEGER"), ("wreck_y", "INTEGER"), ("box", "INTEGER NOT NULL DEFAULT 0"), ("due_at", "TEXT")):
             if mistakes and col not in mistakes:
-                conn.execute(f"ALTER TABLE mistakes ADD COLUMN {col} INTEGER")
+                conn.execute(f"ALTER TABLE mistakes ADD COLUMN {col} {kind}")
         activity = {r[1] for r in conn.execute("PRAGMA table_info(activity)")}
         if activity and "seconds" not in activity:
             conn.execute("ALTER TABLE activity ADD COLUMN seconds INTEGER NOT NULL DEFAULT 0")

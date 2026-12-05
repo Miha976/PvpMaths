@@ -317,3 +317,11 @@
     @apply w-full rounded-xl border-2 border-ink bg-white px-4 py-3 text-center font-display text-3xl font-bold tracking-[0.6em];
   }
 }
+
+// ------------------------------------------------------ révisions espacées
+@layer components {
+  .review-dot {
+    @apply inline-block h-3.5 w-3.5 rounded-full border-2 border-ink/40 bg-white;
+    &.is-done { @apply border-ok bg-ok; }
+  }
+}

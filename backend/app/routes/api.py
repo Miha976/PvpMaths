@@ -228,9 +228,7 @@ def list_wrecks(pid: int):
 @api.get("/profiles/<int:pid>/mistakes")
 def list_mistakes(pid: int):
     require_profile(pid)
-    items = [{"id": mid, "skill": q.skill, "level": q.level, "prompt": q.prompt}
-             for mid, q in _repo().open_mistakes(pid, 100)]
-    return jsonify(items)
+    return jsonify(_repo().all_mistakes(pid, 100))
 
 
 @api.get("/profiles/<int:pid>/metiers")

@@ -76,8 +76,14 @@ def test_review_resolves_mistakes(app, client, make_profile):
     rq = client.post(f"/api/sessions/{rid}/next").json["question"]
     assert rq["prompt"] == q["prompt"]
     good = _answer_from_server(app, rid)
-    assert client.post(f"/api/sessions/{rid}/answer", json={"questionId": rq["id"], "answer": good}).json["correct"]
-    assert client.get(f"/api/profiles/{p['id']}/mistakes", headers=auth(p)).json == []
+    r = client.post(f"/api/sessions/{rid}/answer", json={"questionId": rq["id"], "answer": good}).json
+    # révisions espacées : juste une fois, elle revient demain (elle n'est plus « à revoir » aujourd'hui)
+    assert r["correct"] and r["review"] == {"box": 1, "mastered": False, "steps": 3, "inDays": 1}
+    book = client.get(f"/api/profiles/{p['id']}/mistakes", headers=auth(p)).json
+    assert len(book) == 1 and book[0]["due"] is False and book[0]["dueAt"]
+    me = client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json
+    assert me["open_mistakes"] == 0 and me["waiting_mistakes"] == 1
+    assert client.post("/api/sessions", json={"profileId": p["id"], "mode": "review"}, headers=auth(p)).status_code == 409
 
 
 def test_chrono_records_best(app, client, make_profile):
@@ -200,7 +206,7 @@ def test_daily_challenge_once_a_day_with_streak(app, client, make_profile):
     end = client.post(f"/api/sessions/{sid}/next").json
     assert end["done"] and end["summary"]["daily"]["streak"] == 2 and end["summary"]["daily"]["bonus"] == 20
     assert end["summary"]["daily"]["gold"] == 7
-    assert client.get(f"/api/profiles/{p['id']}/mistakes", headers=auth(p)).json == []
+    assert [m["due"] for m in client.get(f"/api/profiles/{p['id']}/mistakes", headers=auth(p)).json] == [False]  # revue : à demain
 
     st = client.get(f"/api/profiles/{p['id']}/defi?day={today}", headers=auth(p)).json
     assert st["done"] and st["score"] == 5 and st["streak"] == 2 and st["week"][-2:] == [
@@ -238,7 +244,8 @@ def test_wrecks_are_mistakes_placed_at_sea_and_raised(app, client, make_profile)
     q = client.post(f"/api/sessions/{sid}/next").json["question"]
     client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": "-1"})
     end = client.post(f"/api/sessions/{sid}/next").json
-    assert end["done"] and end["summary"]["epave"] == {"raised": False, "gold": 0}
+    assert end["done"] and end["summary"]["epave"]["raised"] is False and end["summary"]["epave"]["gold"] == 0
+    assert end["summary"]["epave"]["review"]["box"] == 0  # ratée : toujours à revoir
     assert len(client.get(f"/api/profiles/{p['id']}/epaves", headers=auth(p)).json) == 3
     assert len(client.get(f"/api/profiles/{p['id']}/mistakes", headers=auth(p)).json) == 3  # pas de doublon
 
@@ -247,7 +254,8 @@ def test_wrecks_are_mistakes_placed_at_sea_and_raised(app, client, make_profile)
     r = client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": _answer_from_server(app, sid)}).json
     assert r["correct"]
     end = client.post(f"/api/sessions/{sid}/next").json
-    assert end["summary"]["epave"] == {"raised": True, "gold": WRECK_GOLD}
+    assert end["summary"]["epave"]["raised"] and end["summary"]["epave"]["gold"] == WRECK_GOLD
+    assert end["summary"]["epave"]["review"] == {"box": 1, "mastered": False, "steps": 3, "inDays": 1}
     assert [w["id"] for w in client.get(f"/api/profiles/{p['id']}/epaves", headers=auth(p)).json] == [w["id"] for w in wrecks[1:]]
     assert client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json["gold"] == WRECK_GOLD
     again = client.post("/api/sessions", json={"profileId": p["id"], "mode": "epave", "skill": str(wid)}, headers=auth(p))
@@ -416,3 +424,53 @@ def test_parent_pin_tries_lock_and_forgotten_code(app, client, make_profile):
     assert client.post(f"{base}/parents/code", json={"pin": "9999"}, headers=auth(p)).status_code == 200
     assert client.post(f"{base}/parents/code", json={"pin": "1111", "current": "9999"}, headers=auth(p)).status_code == 200
     assert open_("1111").status_code == 200
+
+
+def test_spaced_review_cycle(app, client, make_profile):
+    """Juste, juste 1 jour plus tard, juste 4 jours après : l'erreur est maîtrisée. Une erreur fait tout recommencer."""
+    import random
+    from app.pedagogy.spaced import MASTERED_AT, after_review, twin
+    from app.pedagogy.questions import pick_question
+    p = make_profile("Ilan")
+    repo = app.extensions["pvpmaths"]["repo"]
+    base = f"/api/profiles/{p['id']}"
+    sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "training", "skill": "tables"}, headers=auth(p)).json["sessionId"]
+    q = client.post(f"/api/sessions/{sid}/next").json["question"]
+    client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": "-1"})
+    wreck = client.get(f"{base}/epaves", headers=auth(p)).json[0]
+
+    def review(right: bool):
+        rid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "review"}, headers=auth(p)).json["sessionId"]
+        rq = client.post(f"/api/sessions/{rid}/next").json["question"]
+        given = _answer_from_server(app, rid) if right else "-1"
+        r = client.post(f"/api/sessions/{rid}/answer", json={"questionId": rq["id"], "answer": given}).json
+        return rq, r["review"]
+
+    def time_passes():
+        repo.db.execute("UPDATE mistakes SET due_at = '2000-01-01T00:00:00' WHERE profile_id = ? AND resolved_at IS NULL", (p["id"],))
+
+    rq, rv = review(True)
+    assert rq["prompt"] == q["prompt"] and rv["inDays"] == 1  # la 1re fois : la question exacte
+    assert client.get(f"{base}/epaves", headers=auth(p)).json == []  # pas aujourd'hui : l'épave a disparu
+    time_passes()
+    assert client.get(f"{base}/epaves", headers=auth(p)).json == [wreck]  # elle remonte, à la même place
+    _, rv = review(False)
+    assert rv == {"box": 0, "mastered": False, "steps": 3, "inDays": 0}  # ratée : on recommence
+    _, rv = review(True)
+    time_passes()
+    _, rv = review(True)
+    assert rv["box"] == 2 and rv["inDays"] == 4
+    time_passes()
+    _, rv = review(True)
+    assert rv["mastered"] and client.get(f"{base}/mistakes", headers=auth(p)).json == []
+    assert client.get(base, headers=auth(p)).json["waiting_mistakes"] == 0
+
+    # les révisions suivantes : même situation ou même notion, d'autres nombres
+    rng = random.Random(3)
+    for skill in ("tables", "fractions", "problemes", "proportion"):
+        for _ in range(20):
+            orig = pick_question(skill, 2, rng)
+            assert twin(orig, 0, rng) is orig
+            other = twin(orig, 1, rng)
+            assert other.skill == orig.skill and other.template == orig.template
+    assert after_review(MASTERED_AT - 1, True, __import__("datetime").datetime.now())[2] is True

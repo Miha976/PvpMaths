@@ -9,6 +9,8 @@ import { Screen } from '../components/Screen';
 import { Stars } from '../components/Stars';
 import { TopBar } from '../components/TopBar';
 
+const shortDay = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+
 export function ProgressScreen() {
   const vm = useProgressVM();
   const p = vm.profile;
@@ -97,13 +99,22 @@ export function ProgressScreen() {
               <>
                 <ul className="mb-4 flex max-h-64 flex-col gap-1 overflow-auto rounded-xl border-2 border-ink/15 bg-white p-3">
                   {vm.mistakes.slice(0, 30).map((m) => (
-                    <li key={m.id} className="flex gap-2 text-base">
+                    <li key={m.id} className="flex items-start gap-2 text-base">
                       <span aria-hidden>{SKILL_LABELS[m.skill]?.icon}</span>
-                      <span className="marker marker-red">{m.prompt}</span>
+                      <span className={`min-w-0 flex-1 ${m.due ? 'marker marker-red' : 'text-ink-soft'}`}>{m.prompt}</span>
+                      <span className="flex shrink-0 items-center gap-1 pt-1" title={`${m.box} révision${m.box > 1 ? 's' : ''} réussie${m.box > 1 ? 's' : ''} sur 3`}>
+                        {[0, 1, 2].map((i) => <span key={i} className={`review-dot ${i < m.box ? 'is-done' : ''}`} aria-hidden />)}
+                      </span>
+                      <span className="w-24 shrink-0 text-right text-sm text-ink-soft">{m.due ? 'à revoir' : `le ${shortDay(m.dueAt!)}`}</span>
                     </li>
                   ))}
                 </ul>
-                <Link to="/practice/review" className="btn btn-primary">Réviser mes erreurs</Link>
+                <p className="mb-3 text-sm text-ink-soft">
+                  Une erreur quitte le cahier après 3 bonnes réponses espacées : aujourd’hui, 1 jour plus tard, puis 4 jours après.
+                </p>
+                {vm.mistakes.some((m) => m.due)
+                  ? <Link to="/practice/review" className="btn btn-primary">Réviser mes erreurs</Link>
+                  : <p className="font-bold">Rien à revoir aujourd’hui : reviens plus tard{'\u00a0'}!</p>}
               </>
             )}
           </div>
