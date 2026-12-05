@@ -165,3 +165,84 @@ export function createBoatTextures(scene: Phaser.Scene): void {
 }
 
 export const BOAT_KEYS = { barque: 'boat-barque', voilier: 'boat-voilier', 'hors-bord': 'boat-hors-bord' } as const;
+
+/**
+ * Épave (une question du cahier d'erreurs coulée en mer) : coque à moitié engloutie et penchée,
+ * mât cassé, pavillon déchiré, rides sur l'eau. Vue de côté, comme les « ? » des îles inconnues.
+ */
+export function createWreckTexture(scene: Phaser.Scene): void {
+  const k = 2;
+  canvas(scene, 'wreck', 120 * k, 104 * k, (ctx) => {
+    ctx.scale(k, k);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // rides sur l'eau
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(60, 84, 50, 11, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(60, 86, 58, 15, 0, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(60, 78);
+    ctx.rotate(-0.28);
+    // mât cassé et pavillon déchiré
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.fillStyle = '#7a4a2a';
+    ctx.beginPath();
+    ctx.rect(-2.5, -52, 5, 46);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e8dcc0';
+    ctx.beginPath();
+    ctx.moveTo(2.5, -50);
+    ctx.lineTo(26, -46);
+    ctx.lineTo(19, -40);
+    ctx.lineTo(25, -34);
+    ctx.lineTo(2.5, -32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // coque qui sort de l'eau (la moitié avant)
+    ctx.fillStyle = '#6b3f22';
+    ctx.beginPath();
+    ctx.moveTo(-40, -6);
+    ctx.lineTo(30, -6);
+    ctx.quadraticCurveTo(44, -8, 48, -20);
+    ctx.lineTo(42, 4);
+    ctx.lineTo(-40, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // planches et hublot
+    ctx.strokeStyle = 'rgba(29,43,83,0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-36, -1);
+    ctx.lineTo(40, -1);
+    ctx.stroke();
+    ctx.fillStyle = '#3a2414';
+    ctx.strokeStyle = INK;
+    ctx.beginPath();
+    ctx.arc(18, -2, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    // l'eau qui recouvre l'arrière de la coque
+    ctx.fillStyle = 'rgba(63,143,196,0.85)';
+    ctx.beginPath();
+    ctx.ellipse(60, 88, 54, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // bulles
+    ctx.strokeStyle = PAPER;
+    ctx.lineWidth = 1.6;
+    for (const [x, y, r] of [[24, 70, 3], [16, 60, 2.2], [98, 74, 2.6]] as const) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+}

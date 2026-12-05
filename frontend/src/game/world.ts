@@ -17,6 +17,15 @@ export interface Point {
   y: number;
 }
 
+export interface Wreck {
+  id: number;
+  x: number;
+  y: number;
+}
+
+/** Distance à l'épave sous laquelle on peut la renflouer. */
+export const WRECK_RANGE = 120;
+
 export interface WorldIsland {
   key: string;
   nom: string;
@@ -55,6 +64,10 @@ export interface WorldEvents {
   explored: { cells: string; islands: string[] };
   /** Une île sort du brouillard pour la première fois. */
   discover: { key: string };
+  /** Le bateau est arrivé à côté d'une épave : React propose de la renflouer. */
+  wreck: { id: number };
+  /** Le bateau s'est éloigné de l'épave. */
+  leaveWreck: Record<string, never>;
   /** Place prise par un panneau React (en pixels CSS) : la caméra décale le bateau dans la partie visible. */
   inset: { right: number; bottom: number };
 }
@@ -92,6 +105,8 @@ export interface WorldInit {
   start: Point | null;
   /** Carte déjà explorée, en hexadécimal (voir `Exploration`). */
   explored: string;
+  /** Épaves : les erreurs du cahier à renflouer, chacune à sa place sur la carte. */
+  wrecks: Wreck[];
   reducedMotion: boolean;
 }
 

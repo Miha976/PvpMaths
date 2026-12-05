@@ -2,9 +2,9 @@ import Phaser from 'phaser';
 import { Exploration } from './exploration';
 import { FogLayer } from './fog';
 import { NavGrid } from './navigation';
-import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createFoamTexture, createSeaTexture, islandTexture, labelStyle } from './textures';
+import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createWreckTexture, createFoamTexture, createSeaTexture, islandTexture, labelStyle } from './textures';
 import { addClimate, CLIMATE_RADIUS, createWeatherTextures, type Climate } from './weather';
-import { dockOf, ISLAND_RADIUS, WORLD, type Point, type WorldBridge, type WorldInit, type WorldIsland } from './world';
+import { dockOf, ISLAND_RADIUS, WORLD, WRECK_RANGE, type Point, type Wreck, type WorldBridge, type WorldInit, type WorldIsland } from './world';
 
 const DEPTH = { sea: 0, halo: 2, foam: 8, island: 10, boat: 20, weather: 25, clouds: 27, labels: 30, marker: 15, fog: 40, unknown: 42 };
 /** Autour des îles ouvertes dès le départ, la carte est déjà dessinée : on sait où aller. */
@@ -81,6 +81,9 @@ export class WorldScene extends Phaser.Scene {
     this.fog = new FogLayer(this, this.explored, DEPTH.fog);
     this.islands.forEach((island) => this.addUnknownMark(island));
 
+    createWreckTexture(this);
+    this.init_.wrecks.forEach((w) => this.addWreck(w));
+
     this.marker = this.add.image(0, 0, 'p-dot').setDepth(DEPTH.marker).setVisible(false).setTint(0xffffff).setScale(3);
     this.createBoat();
     this.setupInput();
@@ -128,6 +131,7 @@ export class WorldScene extends Phaser.Scene {
     } else if (this.path.length) {
       moving = this.followPath(SPEED * dt);
     }
+    if (moving) this.checkWreck();
     this.wake.emitting = moving && !this.init_.reducedMotion;
     // le bateau tangue un peu, même à l'arrêt
     this.hull.y = Math.sin(this.time.now / 450) * 1.5;
@@ -279,7 +283,44 @@ export class WorldScene extends Phaser.Scene {
     return { x: x / n, y: y / n };
   }
 
+  // ---------------------------------------------------------- épaves
+  private wrecks = new Map<number, Phaser.GameObjects.Image>();
+  /** Épave près de laquelle se trouve le bateau (déjà signalée). */
+  private nearWreck: number | null = null;
+
+  private addWreck(w: Wreck): void {
+    const img = this.add.image(w.x, w.y, 'wreck').setScale(0.5).setOrigin(0.5, 0.82).setDepth(DEPTH.island + 1);
+    this.wrecks.set(w.id, img);
+    if (!this.init_.reducedMotion) {
+      this.tweens.add({ targets: img, angle: { from: -3, to: 3 }, y: w.y + 3, duration: 2200 + (w.id % 7) * 150, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+  }
+
+  private wreckAt(p: Point, range: number): number | null {
+    for (const [id, img] of this.wrecks) {
+      if ((img.x - p.x) ** 2 + (img.y - p.y) ** 2 < range ** 2) return id;
+    }
+    return null;
+  }
+
+  /** Signale l'épave voisine à React quand le bateau arrive près d'elle, et quand il s'en va. */
+  private checkWreck(): void {
+    const near = this.wreckAt({ x: this.boat.x, y: this.boat.y }, WRECK_RANGE);
+    if (near === this.nearWreck) return;
+    this.nearWreck = near;
+    if (near !== null) this.bridge.emit('wreck', { id: near });
+    else this.bridge.emit('leaveWreck', {});
+  }
+
   private tapAt(p: Point): void {
+    const wreck = this.wreckAt(p, 60);
+    if (wreck !== null && this.explored.seen(p)) {
+      const img = this.wrecks.get(wreck)!;
+      // on s'arrête à côté de l'épave, du côté d'où l'on vient
+      const a = Math.atan2(this.boat.y - img.y, this.boat.x - img.x);
+      this.sailTo({ x: img.x + Math.cos(a) * 60, y: img.y + Math.sin(a) * 60 }, null);
+      return;
+    }
     const island = this.islands.find((i) => (i.x - p.x) ** 2 + (i.y - p.y) ** 2 < (ISLAND_RADIUS * 1.25) ** 2);
     if (island) {
       if (island.unlocked) this.sailToIsland(island.key);

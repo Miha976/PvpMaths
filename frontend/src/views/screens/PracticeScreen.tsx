@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS } from '../../models/catalog';
 import type { PracticeMode, SessionSummary, SkillKey } from '../../models/types';
 import { WeekStrip } from '../components/DailyCard';
+import { sfx } from '../../services/sfx';
 import { usePracticeVM, type PracticeVM } from '../../viewmodels/usePracticeVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
@@ -19,6 +21,7 @@ const TITLES: Record<PracticeMode, string> = {
   chrono: 'Défi chrono',
   review: 'Cahier d’erreurs',
   daily: 'Défi du jour',
+  epave: 'Une épave',
 };
 
 export function PracticeScreen() {
@@ -154,8 +157,34 @@ function DailyReward({ daily }: { daily: NonNullable<SessionSummary['daily']> })
   );
 }
 
+/** Fin d'une épave : renflouée (trésor) ou pas encore. */
+function WreckSummary({ raised, gold, xp }: { raised: boolean; gold: number; xp: number }) {
+  useEffect(() => {
+    if (raised) sfx.play('treasure');
+  }, [raised]);
+  return (
+    <section className="sheet pop-in mx-auto mt-8 flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
+      <span className="text-6xl" aria-hidden>{raised ? '🪙' : '⚓'}</span>
+      <h2 className="text-3xl">{raised ? 'Épave renflouée\u00a0!' : 'L’épave résiste encore…'}</h2>
+      <p className="text-lg">
+        {raised
+          ? 'L’erreur est corrigée : elle disparaît de ton cahier. Voici le trésor qui était à bord.'
+          : 'Elle t’attend au même endroit. Relis la correction : tu la renfloueras la prochaine fois.'}
+      </p>
+      {raised && (
+        <p className="flex gap-3">
+          <span className="tag bg-marker text-base">🪙 +{gold} pièces d’or</span>
+          <span className="tag text-base">+{xp} XP</span>
+        </p>
+      )}
+      <Link to="/monde" className="btn btn-primary w-full">⛵ Reprendre la mer</Link>
+    </section>
+  );
+}
+
 function Summary({ vm }: { vm: PracticeVM }) {
   const s = vm.summary ?? { ...vm.stats, mode: vm.mode, newRecord: false };
+  if (s.epave) return <WreckSummary raised={s.epave.raised} gold={s.epave.gold} xp={s.xp} />;
   const ratio = s.answered ? s.correct / s.answered : 0;
   const message =
     vm.mode === 'chrono'

@@ -164,6 +164,13 @@ def daily_status(pid: int):
     return jsonify(_repo().daily_status(pid, local_day(request.args.get("day"))))
 
 
+@api.get("/profiles/<int:pid>/epaves")
+def list_wrecks(pid: int):
+    """Les épaves de l'archipel : une par erreur à revoir (les plus anciennes), avec sa position sur la carte."""
+    require_profile(pid)
+    return jsonify(_repo().wrecks(pid))
+
+
 @api.get("/profiles/<int:pid>/mistakes")
 def list_mistakes(pid: int):
     require_profile(pid)

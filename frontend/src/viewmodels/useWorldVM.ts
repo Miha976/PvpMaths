@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { WorldBridge, type Point, type WorldInit, type WorldIsland } from '../game/world';
+import { WorldBridge, type Point, type WorldInit, type WorldIsland, type Wreck } from '../game/world';
 import type { Metier, WorldState } from '../models/types';
 import { missionService } from '../services/missionService';
+import { profileService } from '../services/profileService';
 import { sfx } from '../services/sfx';
 import { storage } from '../services/storage';
 import { useApp } from './AppViewModel';
@@ -83,13 +84,19 @@ export function useWorldVM(dockParam: string | null) {
   const explored = useRef('');
   /** Îles sorties du brouillard (null : le jeu n'a pas encore répondu). */
   const [discovered, setDiscovered] = useState<Set<string> | null>(null);
+  /** Épaves sur la carte (une par erreur à revoir) et celle près de laquelle se trouve le bateau. */
+  const [wrecks, setWrecks] = useState<Wreck[] | null>(null);
+  const [nearWreck, setNearWreck] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     if (profileId === null) return;
     setError(null);
     try {
-      const [list, sea] = await Promise.all([missionService.catalog(profileId), loadSea(profileId)]);
+      const [list, sea, wr] = await Promise.all([
+        missionService.catalog(profileId), loadSea(profileId), profileService.wrecks(profileId).catch(() => []),
+      ]);
       setMetiers(list);
+      setWrecks(wr);
       visited.current = sea?.visited ?? [];
       explored.current = sea?.explored ?? '';
       setSaved(sea);
@@ -152,6 +159,11 @@ export function useWorldVM(dockParam: string | null) {
         showToast(`Terre en vue : ${m.ile.nom} ${m.ile.unlocked ? m.icone : `(${m.ile.etoiles} ⭐ pour y accoster)`}`);
       }),
       bridge.on('undock', () => setDocked(null)),
+      bridge.on('wreck', ({ id }) => {
+        setNearWreck(id);
+        sfx.play('wreck');
+      }),
+      bridge.on('leaveWreck', () => setNearWreck(null)),
       bridge.on('stopped', (p: Point) => save(p, null)),
       bridge.on('locked', ({ key }) => {
         const m = metiers?.find((x) => x.key === key);
@@ -172,7 +184,7 @@ export function useWorldVM(dockParam: string | null) {
   /** Données de départ du jeu, figées au premier chargement (le jeu n'est monté qu'une fois). */
   const [init, setInit] = useState<Omit<WorldInit, 'bridge' | 'reducedMotion'> | null>(null);
   useEffect(() => {
-    if (init || !islands || saved === undefined) return;
+    if (init || !islands || saved === undefined || wrecks === null) return;
     const dock = dockParam ?? saved?.dock ?? null;
     setInit({
       islands,
@@ -180,8 +192,9 @@ export function useWorldVM(dockParam: string | null) {
       // amarré : le jeu repart du ponton de l'île ; sinon, de l'endroit où le bateau s'était arrêté
       start: saved && !saved.dock ? { x: saved.x, y: saved.y } : null,
       explored: saved?.explored ?? '',
+      wrecks,
     });
-  }, [init, islands, saved, dockParam]);
+  }, [init, islands, saved, dockParam, wrecks]);
 
   const setInset = useCallback((right: number, bottom: number) => bridge.emit('inset', { right, bottom }), [bridge]);
 
@@ -189,6 +202,9 @@ export function useWorldVM(dockParam: string | null) {
 
   return {
     bridge, init, error, reload: load, metiers, islands, totalStars, toast,
+    /** Épave près du bateau (null : aucune) et nombre d'épaves sur la carte. */
+    nearWreck, wreckCount: wrecks?.length ?? 0,
+    closeWreck: () => setNearWreck(null),
     /** Une île encore dans le brouillard garde son nom secret dans la liste. */
     isDiscovered: (key: string) => discovered === null || discovered.has(key),
     docked: dockedMetier,

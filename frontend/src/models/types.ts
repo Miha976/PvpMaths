@@ -102,7 +102,7 @@ export interface Question {
   ask?: string | null;
 }
 
-export type PracticeMode = 'training' | 'chrono' | 'review' | 'daily';
+export type PracticeMode = 'training' | 'chrono' | 'review' | 'daily' | 'epave';
 
 /** Défi du jour : fait aujourd'hui ?, série en cours, meilleure série, et les 7 derniers jours (le dernier = aujourd'hui). */
 export interface DailyStatus {
@@ -175,6 +175,8 @@ export interface SessionSummary extends SessionStats {
   newRecord: boolean;
   /** Défi du jour réussi : la série mise à jour et le bonus d'XP. */
   daily?: DailyStatus & { bonus: number };
+  /** Épave : renflouée ? et les pièces d'or gagnées. */
+  epave?: { raised: boolean; gold: number };
   // mode mission
   etape?: string;
   arrived?: boolean;

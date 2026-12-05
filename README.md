@@ -26,6 +26,7 @@ PvpMaths garde le côté ludique du quiz, avec quatre différences :
 | **Lecture à voix haute** de l'énoncé (bouton 🔈, voix française de l'appareil ; « 2/3 », « × », « m² » sont dits en mots) | Un enfant qui lit lentement fait quand même des maths. |
 | **Questions sous d'autres formes** (une sur trois) : « Quel calcul ? », ordre de grandeur, vrai ou faux, corriger le calcul d'un personnage, donnée inutile, placer un nombre sur une droite graduée (`forms.py`, sans rien écrire dans les TOML) | Choisir l'opération, estimer, vérifier et trier les informations font partie du programme autant que calculer. |
 | **Défi du jour** : 5 questions variées une fois par jour (calcul mental, notion fragile, situation de la vie, une erreur du cahier, une autre forme de question), série de jours 🔥, bonus d'XP qui grandit avec la série, badges à 3, 7 et 30 jours | L'habitude de quelques minutes par jour compte plus que de longues séances. |
+| **Épaves** : chaque erreur à revoir (les 12 plus anciennes) coule dans l'archipel, à une place fixe dans les eaux déjà explorées. On y navigue, on répond juste : l'erreur est corrigée et l'épave livre son trésor (pièces d'or et XP) | La révision devient une chasse au trésor au lieu d'un menu à part. |
 | **Cahier d'erreurs** : chaque question ratée (entraînement, chrono ou duel) est reposée plus tard jusqu'à être réussie | Les points faibles reviennent jusqu'à être acquis. |
 
 ### Notions (programme de CM2)

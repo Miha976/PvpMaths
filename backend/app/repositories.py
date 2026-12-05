@@ -4,12 +4,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import random
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .db import Database, now_iso
+from .pedagogy import wrecks
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy.generators import SKILLS, Question
 
@@ -213,6 +215,31 @@ class Repository:
             """SELECT id, question_json FROM mistakes WHERE profile_id = ? AND resolved_at IS NULL
                ORDER BY created_at, id LIMIT ?""", (pid, limit))
         return [(r["id"], Question.from_dict(json.loads(r["question_json"]))) for r in rows]
+
+    def get_mistake(self, pid: int, mistake_id: int) -> Question | None:
+        """Une erreur encore à revoir de ce profil (None sinon)."""
+        row = self.db.one("SELECT question_json FROM mistakes WHERE id = ? AND profile_id = ? AND resolved_at IS NULL",
+                          (mistake_id, pid))
+        return Question.from_dict(json.loads(row["question_json"])) if row else None
+
+    def wrecks(self, pid: int, rng: random.Random | None = None) -> list[dict[str, Any]]:
+        """Les épaves de la carte : les plus anciennes erreurs à revoir, chacune à sa place (fixée la première fois)."""
+        rows = self.db.query(
+            """SELECT id, skill, wreck_x, wreck_y FROM mistakes WHERE profile_id = ? AND resolved_at IS NULL
+               ORDER BY created_at, id LIMIT ?""", (pid, wrecks.MAX_WRECKS))
+        taken = [(r["wreck_x"], r["wreck_y"]) for r in rows if r["wreck_x"] is not None]
+        missing = [r for r in rows if r["wreck_x"] is None]
+        if missing:
+            world = self.get_world(pid)
+            rng = rng or random.Random()
+            for r in missing:
+                r["wreck_x"], r["wreck_y"] = wrecks.place(world["explored"] if world else "", taken, rng)
+                taken.append((r["wreck_x"], r["wreck_y"]))
+                self.db.execute("UPDATE mistakes SET wreck_x = ?, wreck_y = ? WHERE id = ?", (r["wreck_x"], r["wreck_y"], r["id"]))
+        return [{"id": r["id"], "skill": r["skill"], "x": r["wreck_x"], "y": r["wreck_y"]} for r in rows]
+
+    def add_gold(self, pid: int, gold: int) -> None:
+        self.db.execute("UPDATE profiles SET gold = gold + ? WHERE id = ?", (gold, pid))
 
     def resolve_mistake(self, mistake_id: int) -> None:
         self.db.execute("UPDATE mistakes SET resolved_at = ? WHERE id = ?", (now_iso(), mistake_id))

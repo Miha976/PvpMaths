@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     duels_won     INTEGER NOT NULL DEFAULT 0,
     best_streak   INTEGER NOT NULL DEFAULT 0,
     recent_templates TEXT,
+    gold          INTEGER NOT NULL DEFAULT 0,
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -52,7 +53,9 @@ CREATE TABLE IF NOT EXISTS mistakes (
     question_json TEXT NOT NULL,
     given_answer  TEXT,
     created_at    TEXT NOT NULL,
-    resolved_at   TEXT
+    resolved_at   TEXT,
+    wreck_x       INTEGER,
+    wreck_y       INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_mistakes_open ON mistakes(profile_id, resolved_at);
 CREATE TABLE IF NOT EXISTS activity (
@@ -105,6 +108,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     duels_won     INTEGER NOT NULL DEFAULT 0,
     best_streak   INTEGER NOT NULL DEFAULT 0,
     recent_templates TEXT,
+    gold          INTEGER NOT NULL DEFAULT 0,
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -126,7 +130,9 @@ CREATE TABLE IF NOT EXISTS mistakes (
     question_json TEXT NOT NULL,
     given_answer  TEXT,
     created_at    TEXT NOT NULL,
-    resolved_at   TEXT
+    resolved_at   TEXT,
+    wreck_x       INTEGER,
+    wreck_y       INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_mistakes_open ON mistakes(profile_id, resolved_at);
 CREATE TABLE IF NOT EXISTS activity (
@@ -168,6 +174,9 @@ CREATE TABLE IF NOT EXISTS daily_challenge (
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;
 ALTER TABLE world_state ADD COLUMN IF NOT EXISTS explored TEXT NOT NULL DEFAULT '';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS gold INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_x INTEGER;
+ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_y INTEGER;
 """
 
 
@@ -224,6 +233,12 @@ class SQLiteDatabase(Database):
         for col in ("token_hash", "recent_templates"):
             if cols and col not in cols:
                 conn.execute(f"ALTER TABLE profiles ADD COLUMN {col} TEXT")
+        if cols and "gold" not in cols:
+            conn.execute("ALTER TABLE profiles ADD COLUMN gold INTEGER NOT NULL DEFAULT 0")
+        mistakes = {r[1] for r in conn.execute("PRAGMA table_info(mistakes)")}
+        for col in ("wreck_x", "wreck_y"):
+            if mistakes and col not in mistakes:
+                conn.execute(f"ALTER TABLE mistakes ADD COLUMN {col} INTEGER")
         world = {r[1] for r in conn.execute("PRAGMA table_info(world_state)")}
         if world and "explored" not in world:
             conn.execute("ALTER TABLE world_state ADD COLUMN explored TEXT NOT NULL DEFAULT ''")

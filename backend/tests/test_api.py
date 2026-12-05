@@ -214,3 +214,54 @@ def test_best_streak_and_local_day():
     assert best_streak(["2026-01-01", "2026-01-02", "2026-01-04", "2026-01-05", "2026-01-06"]) == 3
     assert local_day("pas une date") == local_day(None)
     assert local_day("1999-01-01") == local_day(None)  # trop loin : la date du serveur
+
+
+def test_wrecks_are_mistakes_placed_at_sea_and_raised(app, client, make_profile):
+    import math
+    from app.pedagogy.campaigns import METIERS
+    from app.pedagogy.wrecks import CLEAR_OF_ISLANDS, WRECK_GOLD
+    p = make_profile("Malik")
+    for _ in range(3):  # trois erreurs
+        sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "training", "skill": "addition"}, headers=auth(p)).json["sessionId"]
+        q = client.post(f"/api/sessions/{sid}/next").json["question"]
+        client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": "-1"})
+    wrecks = client.get(f"/api/profiles/{p['id']}/epaves", headers=auth(p)).json
+    assert len(wrecks) == 3
+    for w in wrecks:
+        assert all(math.hypot(w["x"] - m.ile.x, w["y"] - m.ile.y) >= CLEAR_OF_ISLANDS for m in METIERS.values())
+    assert client.get(f"/api/profiles/{p['id']}/epaves", headers=auth(p)).json == wrecks  # places fixes
+
+    wid = wrecks[0]["id"]
+    # une épave ratée reste
+    sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "epave", "skill": str(wid)}, headers=auth(p)).json["sessionId"]
+    q = client.post(f"/api/sessions/{sid}/next").json["question"]
+    client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": "-1"})
+    end = client.post(f"/api/sessions/{sid}/next").json
+    assert end["done"] and end["summary"]["epave"] == {"raised": False, "gold": 0}
+    assert len(client.get(f"/api/profiles/{p['id']}/epaves", headers=auth(p)).json) == 3
+    assert len(client.get(f"/api/profiles/{p['id']}/mistakes", headers=auth(p)).json) == 3  # pas de doublon
+
+    sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "epave", "skill": str(wid)}, headers=auth(p)).json["sessionId"]
+    q = client.post(f"/api/sessions/{sid}/next").json["question"]
+    r = client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": _answer_from_server(app, sid)}).json
+    assert r["correct"]
+    end = client.post(f"/api/sessions/{sid}/next").json
+    assert end["summary"]["epave"] == {"raised": True, "gold": WRECK_GOLD}
+    assert [w["id"] for w in client.get(f"/api/profiles/{p['id']}/epaves", headers=auth(p)).json] == [w["id"] for w in wrecks[1:]]
+    assert client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json["gold"] == WRECK_GOLD
+    again = client.post("/api/sessions", json={"profileId": p["id"], "mode": "epave", "skill": str(wid)}, headers=auth(p))
+    assert again.status_code == 404
+
+
+def test_wreck_placement_prefers_explored_water():
+    import random
+    from app.pedagogy.wrecks import COLS, place
+    # seule la case (5, 20) est explorée
+    bits = ["0"] * (COLS * 26)
+    bits[20 * COLS + 5] = "1"
+    bits += ["0"] * (-len(bits) % 4)
+    hexmap = "".join(f"{int(''.join(bits[i:i + 4]), 2):x}" for i in range(0, len(bits), 4))
+    x, y = place(hexmap, [], random.Random(1))
+    assert 500 - 40 <= x <= 600 + 40 and 2000 - 40 <= y <= 2100 + 40
+    x2, y2 = place("", [], random.Random(2))  # rien d'exploré : autour d'une île de départ
+    assert 0 < x2 < 4400 and 0 < y2 < 2600

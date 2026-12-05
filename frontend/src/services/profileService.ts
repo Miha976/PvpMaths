@@ -1,4 +1,5 @@
 import type { DailyStatus, Mistake, Profile, ProfileSummary, ServerInfo, Skill } from '../models/types';
+import type { Wreck } from '../game/world';
 import { request } from './apiClient';
 import { localDay } from './localDay';
 
@@ -12,6 +13,8 @@ export const profileService = {
     request<Profile>('/profiles/me', { headers: { 'X-Profile-Id': String(id), 'X-Profile-Token': token } }),
   update: (id: number, avatar: string) => request<Profile>(`/profiles/${id}`, { method: 'PATCH', json: { avatar } }),
   remove: (id: number) => request<void>(`/profiles/${id}`, { method: 'DELETE' }),
+  /** Épaves de l'archipel : les erreurs à revoir, chacune à sa place sur la carte. */
+  wrecks: (id: number) => request<Wreck[]>(`/profiles/${id}/epaves`),
   daily: (id: number) => request<DailyStatus>(`/profiles/${id}/defi?day=${localDay()}`),
   mistakes: (id: number) => request<Mistake[]>(`/profiles/${id}/mistakes`),
   avatars: () => request<string[]>('/avatars'),

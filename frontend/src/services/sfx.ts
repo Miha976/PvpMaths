@@ -6,7 +6,7 @@ import { storage } from './storage';
  * Le choix « sons coupés » est retenu sur l'appareil.
  */
 export type Sound =
-  | 'dock' | 'discover' | 'locked' | 'meet'
+  | 'dock' | 'discover' | 'locked' | 'meet' | 'wreck' | 'treasure'
   // course en mer
   | 'gate' | 'wrong' | 'boatUp' | 'boatDown' | 'closer' | 'caught' | 'escape' | 'arrival';
 
@@ -26,6 +26,14 @@ const SOUNDS: Record<Sound, SoundDef> = {
   discover: { wave: 'triangle', notes: [[523, 0, 0.35], [659, 0.1, 0.35], [784, 0.2, 0.35], [1047, 0.3, 0.7]], volume: 0.13 },
   // deux notes graves qui descendent : pas encore
   locked: { wave: 'triangle', notes: [[330, 0, 0.25], [247, 0.14, 0.4]], volume: 0.14 },
+  // une épave : glouglou grave qui remonte
+  wreck: { wave: 'sine', notes: [[196, 0, 0.3], [247, 0.16, 0.3], [294, 0.32, 0.5]], volume: 0.13, noise: [320, 0, 0.6, 0.08] },
+  // trésor renfloué : pièces qui tintent
+  treasure: {
+    wave: 'triangle',
+    notes: [[1319, 0, 0.12], [1568, 0.08, 0.12], [1319, 0.16, 0.12], [1760, 0.24, 0.2], [2093, 0.36, 0.5]],
+    volume: 0.1, noise: [2600, 0, 0.25, 0.05],
+  },
   // bonjour d'un habitant
   meet: { wave: 'sine', notes: [[659, 0, 0.25], [880, 0.09, 0.4]], volume: 0.12 },
 

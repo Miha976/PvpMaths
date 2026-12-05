@@ -27,6 +27,7 @@ export function WorldScreen() {
   const host = useRef<HTMLDivElement>(null);
   const [gameState, setGameState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [listOpen, setListOpen] = useState(false);
+  const navigate = useNavigate();
 
   // le jeu est monté une seule fois, quand les îles sont connues
   useEffect(() => {
@@ -89,6 +90,10 @@ export function WorldScreen() {
         </p>
       )}
 
+      {vm.nearWreck !== null && !vm.docked && (
+        <WreckPanel onRaise={() => navigate(`/practice/epave/${vm.nearWreck}`)} onClose={vm.closeWreck} />
+      )}
+
       {vm.panelOpen && vm.docked ? (
         <IslandPanel m={vm.docked} wide={wide} onClose={vm.hidePanel} onInset={vm.setInset} />
       ) : vm.docked ? (
@@ -96,7 +101,7 @@ export function WorldScreen() {
           {vm.docked.icone} Missions de l’île
         </button>
       ) : (
-        gameState === 'ready' && (
+        gameState === 'ready' && vm.nearWreck === null && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
             {wide ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer.' : 'Touche une île pour y naviguer.'}
           </p>
@@ -157,6 +162,27 @@ function IslandList({ vm, onPick }: { vm: WorldVM; onPick: (key: string) => void
       </ul>
       <Link to="/metiers" className="mt-1 block px-3 py-2 text-sm font-bold text-pen-dark underline">Toutes les missions en liste</Link>
     </nav>
+  );
+}
+
+/** Le bateau est près d'une épave : on propose de la renflouer (une question du cahier d'erreurs). */
+function WreckPanel({ onRaise, onClose }: { onRaise: () => void; onClose: () => void }) {
+  return (
+    <section className="sheet pop-in absolute inset-x-3 bottom-3 mx-auto flex max-w-md flex-col gap-3 p-4" role="dialog" aria-labelledby="wreck-title">
+      <div className="flex items-start gap-3">
+        <span className="text-4xl" aria-hidden>⚓</span>
+        <div>
+          <h2 id="wreck-title" className="font-display text-xl font-extrabold">Une épave !</h2>
+          <p className="text-sm leading-snug sm:text-base">
+            Une question que tu avais ratée est coincée à bord. Réponds juste pour renflouer l’épave et récupérer son trésor.
+          </p>
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" className="btn btn-primary flex-1" onClick={onRaise} autoFocus>🪝 Renflouer</button>
+        <button type="button" className="btn btn-paper" onClick={onClose}>Plus tard</button>
+      </div>
+    </section>
   );
 }
 

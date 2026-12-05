@@ -20,12 +20,13 @@ from .pedagogy.forms import vary
 from .pedagogy.guide import guide_steps
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
+from .pedagogy.wrecks import WRECK_GOLD, WRECK_XP
 from .repositories import Repository, local_day
 
 TRAINING_LENGTH = 10
 CHRONO_DURATION_MS = 60_000
 SESSION_TTL_S = 2 * 3600
-MODES = ("training", "chrono", "review", "mission", "daily")
+MODES = ("training", "chrono", "review", "mission", "daily", "epave")
 # défi du jour : 5 questions variées, une fois par jour
 DAILY_LENGTH = 5
 DAILY_PLAN = ("mental", "fragile", "situation", "erreur", "forme")
@@ -67,6 +68,9 @@ class Session:
     relance_used: set[str] = field(default_factory=set)
     # défi du jour : la date locale de l'enfant
     day: str | None = None
+    # épave : la question du cahier d'erreurs qu'elle contient, et si on l'a renflouée
+    wreck: Question | None = None
+    wreck_raised: bool = False
 
 
 class SessionService:
@@ -123,6 +127,15 @@ class SessionService:
             skill = skill or "auto"
             if skill not in ("auto", REAL_LIFE) and skill not in SKILLS:
                 raise SessionError("Compétence inconnue.")
+        elif mode == "epave":
+            try:
+                wreck_id = int(skill or "")
+            except ValueError:
+                raise SessionError("Épave inconnue.", 404)
+            wreck = self.repo.get_mistake(profile_id, wreck_id)
+            if wreck is None:
+                raise SessionError("Cette épave a déjà été renflouée.", 404)
+            skill = "epave"
         elif mode == "daily":
             skill = "daily"
             day = local_day(day)
@@ -134,6 +147,8 @@ class SessionService:
             raise SessionError("Ton cahier d'erreurs est vide, bravo !", 409)
 
         s = Session(uuid.uuid4().hex, profile_id, mode, skill, day=day if mode == "daily" else None)
+        if mode == "epave":
+            s.wreck, s.mistake_id = wreck, wreck_id
         info: dict[str, Any] = {}
         if found:
             metier, mission, et = found
@@ -148,7 +163,8 @@ class SessionService:
             self._sessions[s.id] = s
         return {
             "sessionId": s.id, "mode": mode, "skill": skill,
-            "total": TRAINING_LENGTH if mode == "training" else DAILY_LENGTH if mode == "daily" else (s.race.length if s.race else None),
+            "total": TRAINING_LENGTH if mode == "training" else DAILY_LENGTH if mode == "daily" else 1 if mode == "epave"
+            else (s.race.length if s.race else None),
             "durationMs": CHRONO_DURATION_MS if mode == "chrono" else None,
             **info,
         }
@@ -225,6 +241,10 @@ class SessionService:
             s.question = vary(s.question, self.rng)
             if s.question.template:
                 self.repo.remember_template(s.profile_id, s.question.template)
+        elif s.mode == "epave":
+            if s.answered >= 1:
+                return {"done": True, "summary": self.finish(sid)}
+            s.question = s.wreck
         elif s.mode == "daily":
             if s.answered >= DAILY_LENGTH:
                 return {"done": True, "summary": self.finish(sid)}
@@ -291,11 +311,17 @@ class SessionService:
         elif s.mode == "chrono":
             if not correct and not late:
                 self.repo.add_mistake(s.profile_id, q, raw_answer)
+        elif s.mode == "epave":
+            if correct and s.mistake_id is not None:
+                # épave renflouée : l'erreur est corrigée et le trésor est à bord
+                self.repo.resolve_mistake(s.mistake_id)
+                self.repo.add_gold(s.profile_id, WRECK_GOLD)
+                s.wreck_raised = True
         else:  # review
             if correct and s.mistake_id is not None:
                 self.repo.resolve_mistake(s.mistake_id)
 
-        gained = xp_for(correct, elapsed_ms, q.level, hints_used)
+        gained = xp_for(correct, elapsed_ms, q.level, hints_used) + (WRECK_XP if s.wreck_raised else 0)
         if s.mode == "chrono":
             gained = 3 if correct else 0
         s.xp += gained
@@ -327,6 +353,8 @@ class SessionService:
         self.repo.update_best_streak(s.profile_id, s.best_streak)
         self.repo.add_activity(s.profile_id, s.mode, s.etape or s.skill, s.answered, s.correct, s.correct)
         s.summary = {**self._stats(s), "mode": s.mode, "newRecord": new_record}
+        if s.mode == "epave":
+            s.summary["epave"] = {"raised": s.wreck_raised, "gold": WRECK_GOLD if s.wreck_raised else 0}
         if s.mode == "daily" and s.day and s.answered >= DAILY_LENGTH and self.repo.save_daily(s.profile_id, s.day, s.correct, s.answered):
             status = self.repo.daily_status(s.profile_id, s.day)
             bonus = daily_bonus(status["streak"])
