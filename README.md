@@ -21,6 +21,7 @@ PvpMaths garde le côté ludique du quiz, avec quatre différences :
 | **Réponse saisie** sur un grand pavé numérique (virgule comprise) | Il calcule vraiment, il ne devine pas. |
 | **Difficulté adaptative** par notion (5 niveaux) : 4 réussites d'affilée → niveau suivant + une étoile ; 2 erreurs sur 3 → on redescend | Il reste dans la zone où il réussit environ 3 fois sur 4. |
 | **Correction pas à pas** après chaque erreur (retenues colonne par colonne, décomposition, étapes du problème) et **indices progressifs** à la demande | L'erreur devient une leçon, comme quand un parent explique au tableau. |
+| **Schéma en barres** (méthode de Singapour) : le dernier coup de pouce, puis complet dans la correction. Il est déduit de la formule de la réponse (parties d'un tout, groupes égaux, fraction d'une quantité) | Voir le problème aide à choisir l'opération. |
 | **Cahier d'erreurs** : chaque question ratée (entraînement, chrono ou duel) est reposée plus tard jusqu'à être réussie | Les points faibles reviennent jusqu'à être acquis. |
 
 ### Notions (programme de CM2)
@@ -71,6 +72,7 @@ erreurs = [{ valeur = "oeufs + cible - pers", texte = "Tu as ajouté autant d'œ
 ```
 
 `erreurs` (facultatif) décrit une erreur prévisible et ce qu'on dira à l'enfant s'il donne cette réponse.
+Le schéma en barres est déduit de `answer` et des `calc` ; `schema = false` le retire quand il serait trompeur.
 
 Le moteur (`bank.py`) fait ses calculs avec des fractions exactes, donc sans erreur d'arrondi, et évalue les
 formules dans un interpréteur restreint, sans `eval`. Il tire de nouvelles valeurs tant que la condition `when`

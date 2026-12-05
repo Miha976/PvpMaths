@@ -12,6 +12,7 @@ import { ErrorNote, Screen } from '../components/Screen';
 import { Stars } from '../components/Stars';
 import { SoundToggle } from '../components/SoundToggle';
 import { TopBar } from '../components/TopBar';
+import { HintLabel, Hints } from '../components/Hints';
 
 const BOAT_LABELS = { barque: '🛶 Barque', voilier: '⛵ Voilier', 'hors-bord': '🚤 Hors-bord' } as const;
 const BOAT_ICONS = { barque: '🛶', voilier: '⛵', 'hors-bord': '🚤' } as const;
@@ -197,14 +198,8 @@ function Crossing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
           )}
           <QuestionView question={q} size={wide ? 'normal' : answering ? 'compact' : 'muted'} />
           {!q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
-          {answering && vm.hintsShown > 0 && (
-            <ul className="flex flex-col gap-2">
-              {q.hints.slice(0, vm.hintsShown).map((h, i) => (
-                <li key={i} className="rounded-xl bg-marker-soft px-4 py-2">💡 {h}</li>
-              ))}
-            </ul>
-          )}
-          {r && <Correction correct={r.correct} expected={r.expected} unit={r.unit} explanation={r.explanation} diagnostic={r.diagnostic} />}
+          {answering && <Hints question={q} shown={vm.hintsShown} />}
+          {r && <Correction correct={r.correct} expected={r.expected} unit={r.unit} explanation={r.explanation} diagnostic={r.diagnostic} schema={r.schema} schemaUnit={q.unit} />}
         </section>
       </div>
 
@@ -216,7 +211,7 @@ function Crossing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
         {!q.choices && answering && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />}
         {answering && vm.canShowHint && (
           <button type="button" className="btn btn-ghost min-h-0 self-center py-1 text-base" onClick={vm.showHint}>
-            💡 Un indice ? <span className="font-normal">(moins d’XP)</span>
+            <HintLabel question={q} shown={vm.hintsShown} />
           </button>
         )}
         {!answering && (

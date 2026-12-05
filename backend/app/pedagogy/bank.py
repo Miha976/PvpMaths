@@ -49,6 +49,7 @@ from pathlib import Path
 from typing import Any
 
 from .generators import MAX_LEVEL, MIN_LEVEL, NAMES, SKILLS, Question, fmt
+from .schema import from_formula
 
 SITUATIONS_DIR = Path(__file__).parent / "situations"
 FEMININE = {"Léa", "Inès", "Nour", "Jade", "Fatima", "Zaïna", "Chloé", "Maya"}
@@ -222,6 +223,7 @@ class Situation:
     hints: list[str] = field(default_factory=list)
     steps: list[str] = field(default_factory=list)
     erreurs: list[dict[str, Any]] = field(default_factory=list)
+    schema: bool = True  # false : pas de schéma en barres (s'il serait trompeur)
 
 
 def _sample_spec(spec: Any, level: int, rng: random.Random, name: str, env: dict[str, Any]) -> None:
@@ -303,6 +305,7 @@ def instantiate(sit: Situation, level: int, rng: random.Random, max_tries: int =
             skill=sit.skill, level=level, prompt=prompt, answer=float(answer), explanation=steps,
             hints=hints, unit=render(sit.unit, env) if sit.unit else None, decimals=sit.decimals,
             choices=choices, theme=sit.theme, template=sit.id, traps=traps,
+            schema=from_formula(sit.answer, sit.calc, env, float(answer), prompt) if sit.schema and sit.answer else None,
         )
     raise BankError(f"Situation {sit.id} : aucune valeur valide trouvée au niveau {level}")
 

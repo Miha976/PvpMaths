@@ -4,6 +4,7 @@ import { sessionService } from '../services/sessionService';
 import { useApp } from './AppViewModel';
 import { useAnswerInput } from './useAnswerInput';
 import { useCountdown } from './useCountdown';
+import { hintCount } from '../views/components/Hints';
 
 export type PracticePhase = 'loading' | 'question' | 'feedback' | 'done' | 'error';
 
@@ -149,7 +150,7 @@ export function usePracticeVM(mode: PracticeMode, skill?: string) {
 
   return {
     mode, phase, error, question, index, total, result, stats, summary,
-    hintsShown, canShowHint: !!question && hintsShown < question.hints.length && mode !== 'chrono',
+    hintsShown, canShowHint: !!question && hintsShown < hintCount(question) && mode !== 'chrono',
     showHint: () => setHintsShown((h) => h + 1),
     remainingMs, durationMs,
     input, submit, next: loadNext, restart: start, quit,

@@ -196,3 +196,47 @@
   &::-webkit-scrollbar { display: none; }
   > li { @apply shrink-0 snap-start; }
 }
+
+/* ---------------------------------------------------------------- schéma en barres
+   Le problème modélisé : barres à l'encre, morceaux en bleu stylo, la valeur cherchée surlignée. */
+@layer components {
+  .bar-model {
+    @apply mx-auto flex max-w-xl flex-col gap-1 px-1 text-center font-display text-base font-bold leading-tight;
+  }
+  .bar-brace {
+    @apply relative mx-0.5 mb-1 border-x-2 border-t-2 border-ink/70 pt-0;
+    height: 0.9rem;
+    border-radius: 0.6rem 0.6rem 0 0;
+    span {
+      @apply absolute left-1/2 -translate-x-1/2 -translate-y-full whitespace-nowrap bg-paper-card px-2 pb-0.5;
+      top: 0.1rem;
+    }
+  }
+  .bar-model .bar-brace { margin-top: 1.4rem; }
+  .bar-row {
+    @apply flex min-h-[2.75rem] items-stretch;
+  }
+  .bar-seg {
+    @apply flex min-w-[1.6rem] items-center justify-center border-2 border-ink bg-pen-light px-1 text-sm sm:text-base;
+    margin-left: -2px;
+    &:first-child { @apply rounded-l-lg; margin-left: 0; }
+    &:last-child { @apply rounded-r-lg; }
+    &.is-asked { @apply bg-marker-soft; }
+    &.is-on { @apply bg-marker; }
+    &.is-off { @apply bg-white; }
+  }
+  .bar-dots {
+    @apply flex items-center px-1 text-xl text-ink-soft;
+  }
+  .bar-under {
+    @apply min-h-0 pt-1 text-sm font-bold sm:text-base;
+    span { @apply flex-1 basis-0 px-1; }
+    .is-asked { @apply text-pen-dark; }
+  }
+  .bar-caption {
+    @apply pt-1 text-sm text-ink-soft sm:text-base;
+  }
+  .bar-unknown {
+    @apply inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-marker px-1.5 font-extrabold text-ink;
+  }
+}

@@ -5,6 +5,7 @@ import { sessionService } from '../services/sessionService';
 import { useApp } from './AppViewModel';
 import { useAnswerInput } from './useAnswerInput';
 import { sfx, type Sound } from '../services/sfx';
+import { hintCount } from '../views/components/Hints';
 
 export type MissionPhase = 'loading' | 'briefing' | 'question' | 'feedback' | 'done' | 'error';
 
@@ -200,7 +201,7 @@ export function useMissionVM(etapeKey: string) {
 
   return {
     phase, error, info, race, question, relance, result, stats, summary, announcement,
-    hintsShown, canShowHint: !!question && hintsShown < question.hints.length,
+    hintsShown, canShowHint: !!question && hintsShown < hintCount(question),
     showHint: () => setHintsShown((h) => h + 1),
     input, submit, go: loadNext, next: loadNext, restart: start, quit,
     picked, correctIndex, pick: (i: number) => void submit(String(i)),

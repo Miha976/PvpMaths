@@ -10,6 +10,7 @@ import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TimeBar } from '../components/TimeBar';
 import { TopBar } from '../components/TopBar';
+import { HintLabel, Hints } from '../components/Hints';
 
 const TITLES: Record<PracticeMode, string> = {
   training: 'Entraînement',
@@ -76,13 +77,7 @@ function Board({ vm }: { vm: PracticeVM }) {
         <QuestionView question={q} />
         {!q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
 
-        {answering && vm.hintsShown > 0 && (
-          <ul className="flex flex-col gap-2">
-            {q.hints.slice(0, vm.hintsShown).map((h, i) => (
-              <li key={i} className="rounded-xl bg-marker-soft px-4 py-2">💡 {h}</li>
-            ))}
-          </ul>
-        )}
+        {answering && <Hints question={q} shown={vm.hintsShown} />}
 
         {r && (
           <>
@@ -99,6 +94,7 @@ function Board({ vm }: { vm: PracticeVM }) {
               unit={r.unit}
               explanation={r.explanation}
               diagnostic={r.diagnostic}
+              schema={r.schema} schemaUnit={q.unit}
               title={r.late ? 'Temps écoulé !' : undefined}
               showSteps={vm.mode !== 'chrono' || !r.correct}
             />
@@ -112,7 +108,7 @@ function Board({ vm }: { vm: PracticeVM }) {
             <ChoicePad choices={q.choices} onPick={vm.pick} disabled={!answering} picked={vm.picked} correct={vm.correctIndex} />
             {answering && vm.canShowHint && (
               <button type="button" className="btn btn-ghost self-center text-base" onClick={vm.showHint}>
-                💡 Un indice ? <span className="font-normal">(moins d’XP)</span>
+                <HintLabel question={q} shown={vm.hintsShown} />
               </button>
             )}
             {!answering && vm.mode !== 'chrono' && (
@@ -126,7 +122,7 @@ function Board({ vm }: { vm: PracticeVM }) {
             <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />
             {vm.canShowHint && (
               <button type="button" className="btn btn-ghost self-center text-base" onClick={vm.showHint}>
-                💡 Un indice ? <span className="font-normal">(moins d’XP)</span>
+                <HintLabel question={q} shown={vm.hintsShown} />
               </button>
             )}
           </>

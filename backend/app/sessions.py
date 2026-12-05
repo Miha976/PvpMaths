@@ -212,7 +212,7 @@ class SessionService:
         elapsed_ms = int((time.monotonic() - s.question_started) * 1000)
         late = s.mode == "chrono" and self._remaining_ms(s) == 0
         correct = check_answer(q, raw_answer) and not late
-        hints_used = max(0, min(int(hints_used or 0), len(q.hints)))
+        hints_used = max(0, min(int(hints_used or 0), len(q.hints) + (1 if q.schema else 0)))  # le schéma compte comme un indice
 
         s.question = None
         s.answered += 1
@@ -249,7 +249,7 @@ class SessionService:
 
         result.update(
             expected=q.expected_label(), unit=None if q.choices else q.unit, explanation=q.explanation,
-            diagnostic=None if correct or late else diagnose(q, raw_answer),
+            diagnostic=None if correct or late else diagnose(q, raw_answer), schema=q.schema,
             xpGained=gained, elapsedMs=elapsed_ms, remainingMs=self._remaining_ms(s), stats=self._stats(s),
         )
         if s.race:

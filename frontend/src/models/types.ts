@@ -63,6 +63,15 @@ export type Visual =
   | { kind: 'division'; dividend: number; divisor: number }
   | { kind: 'fraction'; num: number; den: number };
 
+/**
+ * Schéma en barres du problème. Avant la réponse, la valeur cherchée (`ask`) vaut null.
+ * `ask` : "total", "each", "n", "part", "rest" ou "parts.<i>".
+ */
+export type Schema =
+  | { kind: 'parties'; parts: (number | null)[]; total: number | null; ask: string }
+  | { kind: 'groupes'; n: number | null; each: number | null; total: number | null; ask: string }
+  | { kind: 'fraction'; num: number; den: number; total: number | null; part: number | null; rest: number | null; ask: string };
+
 export interface Question {
   id: string;
   skill: SkillKey;
@@ -70,6 +79,8 @@ export interface Question {
   prompt: string;
   hints: string[];
   visual: Visual | null;
+  /** Schéma en barres, proposé comme dernier coup de pouce. */
+  schema?: Schema | null;
   unit: string | null;
   decimals: number;
   /** Question à choix : on répond par l'indice du choix. */
@@ -114,6 +125,8 @@ export interface AnswerResult {
   expected: string;
   /** Réponse fausse : ce qui s'est sans doute passé (« Tu as additionné 14 et 20… »), si on le reconnaît. */
   diagnostic?: string | null;
+  /** Le schéma complet, avec la valeur cherchée. */
+  schema?: Schema | null;
   unit: string | null;
   explanation: string[];
   xpGained: number;

@@ -1,3 +1,6 @@
+import type { Schema } from '../../models/types';
+import { BarModel } from './BarModel';
+
 interface Props {
   correct: boolean;
   expected: string;
@@ -7,10 +10,13 @@ interface Props {
   showSteps?: boolean;
   /** Ce qui s'est sans doute passé, quand le serveur reconnaît l'erreur. */
   diagnostic?: string | null;
+  /** Schéma en barres complet, montré avec la méthode. */
+  schema?: Schema | null;
+  schemaUnit?: string | null;
 }
 
 /** Correction au stylo rouge (ou vert) : la bonne réponse et la méthode pas à pas. */
-export function Correction({ correct, expected, unit, explanation, title, showSteps = true, diagnostic }: Props) {
+export function Correction({ correct, expected, unit, explanation, title, showSteps = true, diagnostic, schema, schemaUnit }: Props) {
   return (
     <div className="pop-in flex flex-col gap-3" role="status">
       <p className={`font-display text-2xl font-extrabold ${correct ? 'text-ok' : 'text-redpen'}`}>
@@ -38,6 +44,7 @@ export function Correction({ correct, expected, unit, explanation, title, showSt
           ))}
         </ol>
       )}
+      {showSteps && !correct && schema && <BarModel schema={schema} unit={schemaUnit ?? null} solved />}
     </div>
   );
 }

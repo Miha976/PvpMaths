@@ -42,6 +42,8 @@ class Question:
     template: str | None = None        # identifiant de la situation, pour éviter les répétitions
     # erreurs prévues par l'auteur : [valeur fausse (ou indice du choix), explication] — jamais envoyées avant la réponse
     traps: list[list[Any]] = field(default_factory=list)
+    # schéma en barres du problème (voir schema.py) ; envoyé sans la valeur cherchée avant la réponse
+    schema: dict[str, Any] | None = None
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
 
     def expected_label(self) -> str:
@@ -53,6 +55,7 @@ class Question:
 
     def public(self, with_hints: bool = True) -> dict[str, Any]:
         """Version envoyée au client : sans la réponse ni la correction."""
+        from .schema import public_schema
         return {
             "id": self.id,
             "skill": self.skill,
@@ -64,6 +67,7 @@ class Question:
             "decimals": self.decimals,
             "choices": self.choices,
             "theme": self.theme,
+            "schema": public_schema(self.schema),
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -727,7 +731,11 @@ def generate_classic(skill: str, level: int, rng: random.Random | None = None) -
     gen = SKILLS[skill].generator
     if gen is None:
         return None
-    return gen(max(MIN_LEVEL, min(MAX_LEVEL, int(level))), rng or random.Random())
+    q = gen(max(MIN_LEVEL, min(MAX_LEVEL, int(level))), rng or random.Random())
+    if q.skill == "problemes" and not q.choices and q.schema is None:
+        from .schema import from_prompt
+        q.schema = from_prompt(q.prompt, float(q.answer))
+    return q
 
 
 def skills_catalog() -> list[dict[str, Any]]:
