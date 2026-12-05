@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS profiles (
     best_streak   INTEGER NOT NULL DEFAULT 0,
     recent_templates TEXT,
     gold          INTEGER NOT NULL DEFAULT 0,
+    boat          TEXT,
+    owned         TEXT NOT NULL DEFAULT '',
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -109,6 +111,8 @@ CREATE TABLE IF NOT EXISTS profiles (
     best_streak   INTEGER NOT NULL DEFAULT 0,
     recent_templates TEXT,
     gold          INTEGER NOT NULL DEFAULT 0,
+    boat          TEXT,
+    owned         TEXT NOT NULL DEFAULT '',
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -175,6 +179,8 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;
 ALTER TABLE world_state ADD COLUMN IF NOT EXISTS explored TEXT NOT NULL DEFAULT '';
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS gold INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS boat TEXT;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS owned TEXT NOT NULL DEFAULT '';
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_x INTEGER;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_y INTEGER;
 """
@@ -235,6 +241,10 @@ class SQLiteDatabase(Database):
                 conn.execute(f"ALTER TABLE profiles ADD COLUMN {col} TEXT")
         if cols and "gold" not in cols:
             conn.execute("ALTER TABLE profiles ADD COLUMN gold INTEGER NOT NULL DEFAULT 0")
+        if cols and "boat" not in cols:
+            conn.execute("ALTER TABLE profiles ADD COLUMN boat TEXT")
+        if cols and "owned" not in cols:
+            conn.execute("ALTER TABLE profiles ADD COLUMN owned TEXT NOT NULL DEFAULT ''")
         mistakes = {r[1] for r in conn.execute("PRAGMA table_info(mistakes)")}
         for col in ("wreck_x", "wreck_y"):
             if mistakes and col not in mistakes:

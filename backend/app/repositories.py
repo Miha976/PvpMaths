@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .db import Database, now_iso
-from .pedagogy import wrecks
+from .pedagogy import shipyard, wrecks
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy.generators import SKILLS, Question
 
@@ -104,6 +104,8 @@ class Repository:
         profile = dict(row)
         profile.pop("token_hash", None)
         profile.pop("recent_templates", None)
+        boat = self.get_boat(pid)
+        profile["boat"], profile["owned"], profile["boat_paint"] = boat["look"], boat["owned"], boat["paint"]
         skills = []
         for key, skill in SKILLS.items():
             st = self.get_skill_state(pid, key)
@@ -237,6 +239,37 @@ class Repository:
                 taken.append((r["wreck_x"], r["wreck_y"]))
                 self.db.execute("UPDATE mistakes SET wreck_x = ?, wreck_y = ? WHERE id = ?", (r["wreck_x"], r["wreck_y"], r["id"]))
         return [{"id": r["id"], "skill": r["skill"], "x": r["wreck_x"], "y": r["wreck_y"]} for r in rows]
+
+    # ------------------------------------------------------- chantier naval
+    def get_boat(self, pid: int) -> dict[str, Any]:
+        """Le bateau du joueur (une clé par catégorie), ses décorations achetées et ses pièces d'or."""
+        row = self.db.one("SELECT gold, boat, owned FROM profiles WHERE id = ?", (pid,)) or {}
+        look = {**shipyard.DEFAULT_LOOK, **(json.loads(row["boat"]) if row.get("boat") else {})}
+        owned = [i for i in (row.get("owned") or "").split(",") if i]
+        return {"gold": row.get("gold", 0), "look": look, "owned": owned, "paint": shipyard.paint(look)}
+
+    def buy(self, pid: int, item_id: str) -> dict[str, Any]:
+        item = shipyard.ITEMS.get(item_id)
+        if item is None:
+            raise ValidationError("Cette décoration n'existe pas.")
+        boat = self.get_boat(pid)
+        if item_id in boat["owned"] or item["price"] == 0:
+            return boat
+        if boat["gold"] < item["price"]:
+            raise ValidationError(f"Il te manque {item['price'] - boat['gold']} pièces d'or.")
+        # le prix n'est retiré que si le joueur a toujours assez de pièces (deux achats en même temps)
+        self.db.execute("UPDATE profiles SET gold = gold - ?, owned = ? WHERE id = ? AND gold >= ?",
+                        (item["price"], ",".join(boat["owned"] + [item_id]), pid, item["price"]))
+        return self.get_boat(pid)
+
+    def set_look(self, pid: int, raw: Any) -> dict[str, Any]:
+        boat = self.get_boat(pid)
+        try:
+            look = shipyard.clean_look(raw, set(boat["owned"]))
+        except ValueError as e:
+            raise ValidationError(str(e))
+        self.db.execute("UPDATE profiles SET boat = ? WHERE id = ?", (json.dumps(look), pid))
+        return self.get_boat(pid)
 
     def add_gold(self, pid: int, gold: int) -> None:
         self.db.execute("UPDATE profiles SET gold = gold + ? WHERE id = ?", (gold, pid))

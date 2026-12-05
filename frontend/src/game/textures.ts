@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import type { BoatPaint } from '../models/types';
+import { BOAT_SIZE, DEFAULT_PAINT, hull, paintBoat, sail } from './boatArt';
 import { ART_HALF, paintIsland } from './islandArt';
 import { INK, PAPER, paintSeaTile } from './inkStyle';
 import type { WorldIsland } from './world';
@@ -66,101 +68,20 @@ export function islandTexture(scene: Phaser.Scene, island: WorldIsland): { key: 
   return { key, scale: 1 / k };
 }
 
-/** Coque vue de dessus, proue vers le haut. */
-function hull(ctx: Ctx, w: number, h: number, wood: string, deck: string, edge: string) {
-  const cx = w / 2;
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.beginPath();
-  ctx.ellipse(cx + 2, h * 0.56, w * 0.36, h * 0.42, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = wood;
-  ctx.strokeStyle = edge;
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.moveTo(cx, 4);
-  ctx.quadraticCurveTo(w - 6, h * 0.34, w - 9, h - 14);
-  ctx.lineTo(9, h - 14);
-  ctx.quadraticCurveTo(6, h * 0.34, cx, 4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = deck;
-  ctx.beginPath();
-  ctx.moveTo(cx, 10);
-  ctx.quadraticCurveTo(w - 11, h * 0.36, w - 13, h - 18);
-  ctx.lineTo(13, h - 18);
-  ctx.quadraticCurveTo(11, h * 0.36, cx, 10);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function sail(ctx: Ctx, w: number, y: number, color: string) {
-  ctx.fillStyle = color;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(6, y);
-  ctx.quadraticCurveTo(w / 2, y - 12, w - 6, y);
-  ctx.lineTo(w - 6, y + 4);
-  ctx.quadraticCurveTo(w / 2, y - 4, 6, y + 4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#5b2e14';
-  ctx.beginPath();
-  ctx.arc(w / 2, y + 2, 3, 0, Math.PI * 2);
-  ctx.fill();
-}
-
 /**
- * Les bateaux de la course (barque, voilier, hors-bord) et celui du rival.
+ * Les bateaux de la course (barque, voilier, hors-bord), décorés au chantier naval, et celui du rival.
  * Clés : `boat-barque`, `boat-voilier`, `boat-hors-bord`, `boat-rival`.
  */
-export function createBoatTextures(scene: Phaser.Scene): void {
+export function createBoatTextures(scene: Phaser.Scene, paint: BoatPaint = DEFAULT_PAINT): void {
   const k = 2;
-  canvas(scene, 'boat-voilier', 44 * k, 76 * k, (ctx) => {
-    ctx.scale(k, k);
-    hull(ctx, 44, 76, '#b5653a', '#e6b47c', INK);
-    sail(ctx, 44, 30, '#fffdf6');
-    ctx.fillStyle = '#e63946';
-    ctx.fillRect(20, 14, 4, 6);
-  });
-  canvas(scene, 'boat-barque', 36 * k, 60 * k, (ctx) => {
-    ctx.scale(k, k);
-    // rames de chaque côté
-    ctx.strokeStyle = '#6d4c41';
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(2, 34);
-    ctx.lineTo(14, 28);
-    ctx.moveTo(34, 34);
-    ctx.lineTo(22, 28);
-    ctx.stroke();
-    hull(ctx, 36, 60, '#8d6e63', '#c9b8b0', INK);
-    ctx.fillStyle = '#6d4c41';
-    ctx.fillRect(10, 26, 16, 3);
-    ctx.fillRect(10, 36, 16, 3);
-  });
-  canvas(scene, 'boat-hors-bord', 40 * k, 74 * k, (ctx) => {
-    ctx.scale(k, k);
-    hull(ctx, 40, 74, '#f5f5f5', '#ffffff', INK);
-    ctx.fillStyle = '#e63946';
-    ctx.beginPath();
-    ctx.moveTo(20, 8);
-    ctx.lineTo(29, 30);
-    ctx.lineTo(11, 30);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#90caf9';
-    ctx.fillRect(12, 32, 16, 6);
-    ctx.fillStyle = '#263238';
-    ctx.fillRect(15, 58, 10, 8);
-  });
+  for (const kind of ['voilier', 'barque', 'hors-bord'] as const) {
+    const { w, h } = BOAT_SIZE[kind];
+    canvas(scene, BOAT_KEYS[kind], w * k, h * k, (ctx) => paintBoat(ctx, kind, paint, k));
+  }
   canvas(scene, 'boat-rival', 44 * k, 76 * k, (ctx) => {
     ctx.scale(k, k);
-    hull(ctx, 44, 76, '#37474f', '#607d8b', INK);
-    sail(ctx, 44, 30, '#e5484d');
+    hull(ctx, 44, 76, '#37474f', '#607d8b');
+    sail(ctx, 44, 30, ['#e5484d']);
   });
 }
 

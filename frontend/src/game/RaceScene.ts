@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { Boat, RaceState } from '../models/types';
+import type { Boat, BoatPaint, RaceState } from '../models/types';
 import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createSeaTexture, islandTexture, labelStyle } from './textures';
 import { addClimate, createWeatherTextures } from './weather';
 import { dockOf, type Point, type WorldIsland } from './world';
@@ -28,6 +28,8 @@ export interface RaceInit {
   island: WorldIsland;
   rival: { nom: string; icone: string };
   race: RaceState;
+  /** Les couleurs du bateau du joueur (chantier naval). */
+  boat?: BoatPaint;
   reducedMotion: boolean;
 }
 
@@ -112,7 +114,7 @@ export class RaceScene extends Phaser.Scene {
   create(): void {
     createWeatherTextures(this);
     createSeaTexture(this);
-    createBoatTextures(this);
+    createBoatTextures(this, this.data_.boat);
     this.createBuoyTexture();
     const { island } = this.data_;
     const dock = dockOf({ x: WIDTH / 2, y: ISLAND_Y });

@@ -264,3 +264,15 @@ def test_abandoned_etape_is_not_saved(app, client, make_profile):
     assert not summary["arrived"] and summary["stars"] == 0 and summary["next"] is None
     cat = client.get(f"/api/profiles/{p['id']}/metiers", headers=auth(p)).json
     assert not _dev(cat)["missions"][0]["etapes"][1]["unlocked"]
+
+
+def test_new_stars_give_gold(app, client, make_profile):
+    from app.pedagogy.shipyard import GOLD_PER_STAR
+    p = make_profile("Inès")
+    gold = lambda: client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json["gold"]
+    _, summary, _ = _play_etape(app, client, p, ETAPES[0], wrong={0, 1})  # 2 étoiles
+    assert summary["gold"] == 2 * GOLD_PER_STAR and gold() == 2 * GOLD_PER_STAR
+    _, summary, _ = _play_etape(app, client, p, ETAPES[0], wrong={0, 1})  # pas mieux : rien
+    assert summary["gold"] == 0 and gold() == 2 * GOLD_PER_STAR
+    _, summary, _ = _play_etape(app, client, p, ETAPES[0])  # la 3e étoile
+    assert summary["gold"] == GOLD_PER_STAR and gold() == 3 * GOLD_PER_STAR

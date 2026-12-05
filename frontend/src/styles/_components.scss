@@ -283,3 +283,22 @@
     &.is-today { @apply ring-2 ring-pen ring-offset-1; }
   }
 }
+
+@layer components {
+  .gold-pill {
+    @apply inline-flex items-center gap-1 rounded-full border-2 border-ink bg-marker px-3 py-1 font-display text-lg font-bold tabular-nums;
+  }
+  .shipyard-water {
+    @apply rounded-xl border-2 border-ink/20;
+    background: radial-gradient(ellipse at 50% 45%, #7cc4ea 0%, #3f8fc4 100%);
+  }
+  .shop-item {
+    @apply flex w-full flex-col items-center gap-1 rounded-2xl border-2 border-ink/30 bg-white p-3 text-center transition;
+    &:hover:not(:disabled) { @apply border-ink; }
+    &.is-worn { @apply border-ok ring-2 ring-ok; }
+    &.is-tried { @apply border-pen ring-2 ring-pen; }
+  }
+  .shop-swatch {
+    @apply flex h-12 w-16 items-center justify-center rounded-lg border-2 border-ink text-xl font-bold;
+  }
+}

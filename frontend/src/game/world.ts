@@ -1,4 +1,4 @@
-import type { Biome, Climat } from '../models/types';
+import type { Biome, BoatPaint, Climat } from '../models/types';
 
 /**
  * Données partagées entre React et le jeu Phaser. Le jeu ne connaît ni l'API ni React :
@@ -107,6 +107,8 @@ export interface WorldInit {
   explored: string;
   /** Épaves : les erreurs du cahier à renflouer, chacune à sa place sur la carte. */
   wrecks: Wreck[];
+  /** Les couleurs du bateau, décoré au chantier naval. */
+  boat?: BoatPaint;
   reducedMotion: boolean;
 }
 

@@ -68,7 +68,7 @@ function push(profileId: number, sea: SavedSea): Promise<void> {
  * `dockParam` : île où revenir après une mission (`/monde?ile=pecheur`).
  */
 export function useWorldVM(dockParam: string | null) {
-  const { profileId } = useApp();
+  const { profileId, profile } = useApp();
   const bridge = useMemo(() => new WorldBridge(), []);
   const [metiers, setMetiers] = useState<Metier[] | null>(null);
   const [saved, setSaved] = useState<SavedSea | null | undefined>(undefined);
@@ -193,8 +193,9 @@ export function useWorldVM(dockParam: string | null) {
       start: saved && !saved.dock ? { x: saved.x, y: saved.y } : null,
       explored: saved?.explored ?? '',
       wrecks,
+      boat: profile?.boat_paint,
     });
-  }, [init, islands, saved, dockParam, wrecks]);
+  }, [init, islands, saved, dockParam, wrecks, profile]);
 
   const setInset = useCallback((right: number, bottom: number) => bridge.emit('inset', { right, bottom }), [bridge]);
 

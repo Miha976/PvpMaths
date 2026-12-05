@@ -67,7 +67,7 @@ export class WorldScene extends Phaser.Scene {
   create(): void {
     createWeatherTextures(this);
     createSeaTexture(this);
-    createBoatTextures(this);
+    createBoatTextures(this, this.init_.boat);
     createFoamTexture(this);
     createUnknownTexture(this);
 

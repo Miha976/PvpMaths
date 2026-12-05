@@ -199,6 +199,7 @@ def test_daily_challenge_once_a_day_with_streak(app, client, make_profile):
     assert q["prompt"] in prompts
     end = client.post(f"/api/sessions/{sid}/next").json
     assert end["done"] and end["summary"]["daily"]["streak"] == 2 and end["summary"]["daily"]["bonus"] == 20
+    assert end["summary"]["daily"]["gold"] == 7
     assert client.get(f"/api/profiles/{p['id']}/mistakes", headers=auth(p)).json == []
 
     st = client.get(f"/api/profiles/{p['id']}/defi?day={today}", headers=auth(p)).json
@@ -265,3 +266,29 @@ def test_wreck_placement_prefers_explored_water():
     assert 500 - 40 <= x <= 600 + 40 and 2000 - 40 <= y <= 2100 + 40
     x2, y2 = place("", [], random.Random(2))  # rien d'exploré : autour d'une île de départ
     assert 0 < x2 < 4400 and 0 < y2 < 2600
+
+
+def test_shipyard_buy_and_dress_the_boat(app, client, make_profile, public):
+    p = make_profile("Yanis")
+    me = client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json
+    assert me["gold"] == 0 and me["boat"] == {"coque": "bois", "voile": "blanche", "pavillon": "rouge"} and me["owned"] == []
+    shop = client.get("/api/chantier").json
+    assert {i["category"] for i in shop["items"]} == {"coque", "voile", "pavillon"}
+
+    buy = lambda item: client.post(f"/api/profiles/{p['id']}/chantier/achat", json={"item": item}, headers=auth(p))
+    assert buy("voile:rayee").status_code == 400  # pas assez d'or
+    put = client.put(f"/api/profiles/{p['id']}/bateau", json={"voile": "rayee"}, headers=auth(p))
+    assert put.status_code == 400  # pas encore achetée
+    assert buy("voile:licorne").status_code == 400
+
+    app.extensions["pvpmaths"]["repo"].add_gold(p["id"], 30)
+    r = buy("voile:rayee").json
+    assert r["gold"] == 10 and r["owned"] == ["voile:rayee"]
+    assert buy("voile:rayee").json["gold"] == 10  # déjà achetée : rien n'est repayé
+    r = client.put(f"/api/profiles/{p['id']}/bateau", json={"coque": "bois", "voile": "rayee", "pavillon": "rouge"}, headers=auth(p)).json
+    assert r["look"]["voile"] == "rayee"
+    assert client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json["boat"]["voile"] == "rayee"
+    other = make_profile("Lou")
+    if public:
+        assert client.put(f"/api/profiles/{p['id']}/bateau", json={}, headers=auth(other)).status_code in (401, 403)
+

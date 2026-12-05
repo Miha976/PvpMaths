@@ -89,6 +89,7 @@ function PhoneHome({ profile }: { profile: Profile }) {
       to: profile.open_mistakes ? '/practice/review' : '/progress', icon: '📒', title: 'Mes erreurs', tone: 'bg-paper',
       text: profile.open_mistakes ? `${profile.open_mistakes} question${profile.open_mistakes > 1 ? 's' : ''} à revoir` : 'Rien à revoir pour l’instant.',
     },
+    { to: '/chantier', icon: '⛵', title: 'Chantier naval', text: `${profile.gold} 🪙 pour décorer ton bateau.`, tone: 'bg-paper' },
   ];
   if (SHOW_REAL_LIFE) {
     modes.splice(2, 0, { to: '/practice/training/vraie-vie', icon: '🌍', title: 'Maths de la vraie vie', text: 'Des situations de tous les jours.', tone: 'bg-marker' });
@@ -203,7 +204,7 @@ function WideHome({ profile }: { profile: Profile }) {
           </button>
         )}
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Link to="/practice/chrono" className="btn btn-marker h-auto flex-col gap-1 py-4 text-center">
             <span className="text-3xl" aria-hidden>⏱️</span>
             <span>Défi chrono</span>
@@ -223,6 +224,11 @@ function WideHome({ profile }: { profile: Profile }) {
             <span className={`text-sm ${profile.open_mistakes ? 'font-bold text-redpen' : 'font-normal'}`}>
               {profile.open_mistakes ? `${profile.open_mistakes} à revoir` : 'Rien à revoir'}
             </span>
+          </Link>
+          <Link to="/chantier" className="btn btn-paper h-auto flex-col gap-1 py-4 text-center">
+            <span className="text-3xl" aria-hidden>⛵</span>
+            <span>Chantier naval</span>
+            <span className="text-sm font-normal">{profile.gold} 🪙</span>
           </Link>
         </div>
 

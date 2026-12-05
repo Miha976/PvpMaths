@@ -20,6 +20,7 @@ from .pedagogy.forms import vary
 from .pedagogy.guide import guide_steps
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
+from .pedagogy.shipyard import GOLD_PER_STAR, daily_gold
 from .pedagogy.wrecks import WRECK_GOLD, WRECK_XP
 from .repositories import Repository, local_day
 
@@ -357,15 +358,21 @@ class SessionService:
             s.summary["epave"] = {"raised": s.wreck_raised, "gold": WRECK_GOLD if s.wreck_raised else 0}
         if s.mode == "daily" and s.day and s.answered >= DAILY_LENGTH and self.repo.save_daily(s.profile_id, s.day, s.correct, s.answered):
             status = self.repo.daily_status(s.profile_id, s.day)
-            bonus = daily_bonus(status["streak"])
+            bonus, gold = daily_bonus(status["streak"]), daily_gold(status["streak"])
             self.repo.add_xp(s.profile_id, bonus)
+            self.repo.add_gold(s.profile_id, gold)
             s.xp += bonus
-            s.summary.update(xp=s.xp, daily={**status, "bonus": bonus})
+            s.summary.update(xp=s.xp, daily={**status, "bonus": bonus, "gold": gold})
         if s.race and s.etape:
             # une étape abandonnée en route n'est pas enregistrée et ne débloque rien
             arrived = s.race.arrived
             if arrived:
+                before = self.repo.mission_stars(s.profile_id).get(s.etape, 0)
                 new_record = self.repo.save_etape_result(s.profile_id, s.etape, s.race.stars())
+                gold = GOLD_PER_STAR * max(0, s.race.stars() - before)  # chaque nouvelle étoile rapporte de l'or
+                if gold:
+                    self.repo.add_gold(s.profile_id, gold)
+                s.summary["gold"] = gold
             s.summary.update(
                 newRecord=arrived and new_record, etape=s.etape, arrived=arrived,
                 stars=s.race.stars() if arrived else 0, penalties=s.race.penalties,

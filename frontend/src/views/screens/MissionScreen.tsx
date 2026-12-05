@@ -247,6 +247,7 @@ function MissionSummary({ vm }: { vm: MissionVM }) {
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <span className="tag text-base">+{s?.xp ?? 0} XP</span>
+        {!!s?.gold && <span className="tag bg-marker text-base text-ink">🪙 +{s.gold} pièces d’or</span>}
         {s?.newRecord && <span className="tag bg-marker text-base text-ink">Nouveau record</span>}
       </div>
       <div className="flex w-full flex-col gap-3 sm:flex-row">

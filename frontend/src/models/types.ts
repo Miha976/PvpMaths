@@ -42,7 +42,40 @@ export interface Badge {
   earned: boolean;
 }
 
+/** Le chantier naval : une décoration par catégorie. */
+export type BoatPart = 'coque' | 'voile' | 'pavillon';
+export type BoatLook = Record<BoatPart, string>;
+/** Les couleurs du bateau, prêtes à dessiner. */
+export interface BoatPaint {
+  coque: { wood: string; deck: string; shine?: boolean };
+  voile: { colors: string[]; stars?: boolean };
+  pavillon: { color: string; symbol?: string; ink?: string };
+}
+export interface ShopItem {
+  id: string;
+  key: string;
+  category: BoatPart;
+  label: string;
+  price: number;
+  paint: BoatPaint[BoatPart];
+}
+export interface Shipyard {
+  categories: Record<BoatPart, string>;
+  items: ShopItem[];
+}
+export interface BoatState {
+  gold: number;
+  look: BoatLook;
+  owned: string[];
+  paint: BoatPaint;
+}
+
 export interface Profile extends ProfileSummary {
+  /** Pièces d'or (épaves, défi du jour, étoiles) : elles achètent les décorations du bateau. */
+  gold: number;
+  boat: BoatLook;
+  owned: string[];
+  boat_paint: BoatPaint;
   xp_in_level: number;
   xp_for_next: number;
   chrono_best: number;
@@ -174,13 +207,15 @@ export interface SessionSummary extends SessionStats {
   mode: PracticeMode | 'mission';
   newRecord: boolean;
   /** Défi du jour réussi : la série mise à jour et le bonus d'XP. */
-  daily?: DailyStatus & { bonus: number };
+  daily?: DailyStatus & { bonus: number; gold: number };
   /** Épave : renflouée ? et les pièces d'or gagnées. */
   epave?: { raised: boolean; gold: number };
   // mode mission
   etape?: string;
   arrived?: boolean;
   stars?: number;
+  /** Pièces d'or gagnées par les nouvelles étoiles. */
+  gold?: number;
   penalties?: number;
   /** Étape suivante du métier, si elle vient d'être débloquée. */
   next?: string | null;

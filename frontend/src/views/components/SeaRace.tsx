@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RaceHandle } from '../../game/createRace';
 import type { MissionInfo, RaceState } from '../../models/types';
+import { useApp } from '../../viewmodels/AppViewModel';
 import { useMediaQuery } from '../../viewmodels/useMediaQuery';
 
 /**
@@ -14,6 +15,7 @@ import { useMediaQuery } from '../../viewmodels/useMediaQuery';
 export function SeaRace({ race, info, compact, visible = true }: {
   race: RaceState; info: MissionInfo; compact: boolean; visible?: boolean;
 }) {
+  const boat = useApp().profile?.boat_paint;
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<RaceHandle | null>(null);
   const shown = useRef<RaceState>(race);
@@ -39,6 +41,7 @@ export function SeaRace({ race, info, compact, visible = true }: {
           },
           rival: info.poursuivant,
           race: shown.current,
+          boat,
           reducedMotion,
         });
       } catch {

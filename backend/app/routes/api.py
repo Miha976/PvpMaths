@@ -5,7 +5,7 @@ import socket
 
 from flask import Blueprint, current_app, jsonify, request
 
-from ..pedagogy import campaigns
+from ..pedagogy import campaigns, shipyard
 from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
 from ..repositories import AVATARS, ValidationError, local_day
@@ -162,6 +162,24 @@ def daily_status(pid: int):
     """Défi du jour : fait aujourd'hui ?, série, 7 derniers jours. `day` : la date locale de l'appareil."""
     require_profile(pid)
     return jsonify(_repo().daily_status(pid, local_day(request.args.get("day"))))
+
+
+@api.get("/chantier")
+def shipyard_catalog():
+    """Le catalogue du chantier naval : décorations du bateau, prix en pièces d'or et couleurs."""
+    return jsonify({"categories": shipyard.CATEGORIES, "items": shipyard.catalog()})
+
+
+@api.post("/profiles/<int:pid>/chantier/achat")
+def buy(pid: int):
+    require_profile(pid)
+    return jsonify(_repo().buy(pid, str(_body().get("item", ""))))
+
+
+@api.put("/profiles/<int:pid>/bateau")
+def set_boat(pid: int):
+    require_profile(pid)
+    return jsonify(_repo().set_look(pid, _body()))
 
 
 @api.get("/profiles/<int:pid>/epaves")

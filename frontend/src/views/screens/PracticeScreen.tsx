@@ -152,7 +152,10 @@ function DailyReward({ daily }: { daily: NonNullable<SessionSummary['daily']> })
         🔥 {daily.streak} jour{daily.streak > 1 ? 's' : ''} de suite{'\u00a0'}!
       </p>
       <WeekStrip week={daily.week} />
-      <p className="text-base">Bonus du défi : <strong>+{daily.bonus} XP</strong>{daily.streak < 7 ? ' (il grandit chaque jour de la série)' : ''}</p>
+      <p className="text-base">
+        Bonus du défi : <strong>+{daily.bonus} XP</strong> et <strong>🪙 +{daily.gold}</strong>
+        {daily.streak < 7 ? ' (il grandit chaque jour de la série)' : ''}
+      </p>
     </div>
   );
 }

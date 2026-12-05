@@ -9,6 +9,7 @@ import { IslandScreen } from './views/screens/IslandScreen';
 import { PracticeScreen } from './views/screens/PracticeScreen';
 import { ProfilesScreen } from './views/screens/ProfilesScreen';
 import { ProgressScreen } from './views/screens/ProgressScreen';
+import { ShipyardScreen } from './views/screens/ShipyardScreen';
 import { SettingsScreen } from './views/screens/SettingsScreen';
 import { JoinScreen } from './views/screens/JoinScreen';
 
@@ -63,6 +64,7 @@ function Router() {
           <Route path="/metiers" element={<MetiersScreen />} />
           <Route path="/mission/:metier/:mission/:etape" element={<MissionScreen />} />
           <Route path="/progress" element={<ProgressScreen />} />
+          <Route path="/chantier" element={<ShipyardScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </>
       )}

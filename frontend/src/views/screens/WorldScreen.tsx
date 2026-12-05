@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { WorldHandle } from '../../game/createWorld';
 import type { Climat, Metier } from '../../models/types';
+import { useApp } from '../../viewmodels/AppViewModel';
 import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { useWorldVM, type WorldVM } from '../../viewmodels/useWorldVM';
 import { ErrorNote } from '../components/Screen';
@@ -114,6 +115,7 @@ export function WorldScreen() {
 /** Bandeau du haut : retour, étoiles gagnées, liste des îles. */
 function Hud({ vm, onList, listOpen }: { vm: WorldVM; onList: () => void; listOpen: boolean }) {
   const navigate = useNavigate();
+  const gold = useApp().profile?.gold ?? 0;
   return (
     <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-2 p-3 sm:flex-nowrap sm:gap-3">
       <button type="button" className="btn btn-paper h-12 min-h-0 w-12 shrink-0 px-0 text-xl" onClick={() => navigate('/')} aria-label="Retour à l’accueil">
@@ -125,6 +127,9 @@ function Hud({ vm, onList, listOpen }: { vm: WorldVM; onList: () => void; listOp
       <span className="tag ml-auto shrink-0 sm:ml-0 border-2 border-ink bg-marker text-base text-ink" aria-label={`${vm.totalStars} étoiles gagnées`}>
         {vm.totalStars} ⭐
       </span>
+      <Link to="/chantier" className="btn btn-paper h-12 min-h-0 shrink-0 px-3 tabular-nums" aria-label={`Chantier naval : ${gold} pièces d’or`}>
+        🪙 {gold}<span className="hidden sm:inline"> Chantier</span>
+      </Link>
       <SoundToggle />
       <button type="button" className="btn btn-paper h-12 min-h-0 shrink-0 px-3" onClick={onList} aria-expanded={listOpen}>
         🗺️<span className="hidden sm:inline"> Îles</span>
