@@ -14,6 +14,8 @@ import { dockOf, type Point, type WorldIsland } from './world';
  * - la caméra cadre le bateau, la porte suivante et le poursuivant, et zoome quand il se rapproche.
  */
 
+export interface Insets { top: number; right: number; bottom: number; left: number }
+
 export type ChaserKind = 'nuage' | 'vague' | 'lueur' | 'bateau';
 
 /** Forme du poursuivant, d'après son icône : un orage est un nuage, un concurrent est un bateau… */
@@ -101,6 +103,8 @@ export class RaceScene extends Phaser.Scene {
   private s = { boat: 0, chaser: -2 * NOTCH, side: 0 };
   private heading = -Math.PI / 2;
   private moving = false;
+  /** Bords de l'écran couverts par l'interface (en px CSS) : on cadre la course dans ce qui reste. */
+  private insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
   constructor() {
     super('race');
@@ -147,6 +151,11 @@ export class RaceScene extends Phaser.Scene {
     this.refreshGates();
     this.placeActors();
     this.frameCamera(true);
+  }
+
+  /** L'interface (question, pavé…) couvre ces bords de l'écran : la caméra recadre la course à côté. */
+  setInsets(insets: Insets): void {
+    this.insets = insets;
   }
 
   /** Nouvel état envoyé par le serveur après une réponse. */
@@ -334,20 +343,26 @@ export class RaceScene extends Phaser.Scene {
     const dpr = this.registry.get('dpr') as number;
     const viewW = this.scale.width / dpr;
     const viewH = this.scale.height / dpr;
+    // la partie de l'écran laissée libre par l'interface
+    const { top: it, right: ir, bottom: ib, left: il } = this.insets;
+    const focusW = Math.max(120, viewW - il - ir);
+    const focusH = Math.max(100, viewH - it - ib);
     const boat = this.course.point(this.s.boat);
     const chaser = this.course.point(this.s.chaser);
-    const ahead = this.race.position >= this.race.length - 1 ? 400 : GATE * 1.2;
+    // fenêtre basse (téléphone) : on cadre plus serré, la porte suivante juste devant
+    const ahead = this.race.position >= this.race.length - 1 ? 400 : GATE * (focusH < 260 ? 0.7 : 1.2);
     const top = boat.y - ahead;
-    const bottom = Math.max(boat.y, chaser.y) + 100;
+    const bottom = Math.max(boat.y, chaser.y) + (focusH < 260 ? 60 : 100);
     const needH = bottom - top;
-    const zoom = Phaser.Math.Clamp(Math.min(viewW / 520, viewH / needH), 0.5, 1.5);
-    const cx = WIDTH / 2 + (boat.x - WIDTH / 2) * 0.5;
-    const cy = (top + bottom) / 2;
+    const zoom = Phaser.Math.Clamp(Math.min(focusW / 520, focusH / needH), 0.3, 1.5);
     const k = instant ? 1 : 0.06;
     const z = cam.zoom / dpr + (zoom - cam.zoom / dpr) * k;
     cam.setZoom(z * dpr);
+    // le centre du cadrage tombe au centre de la partie libre, pas au centre de l'écran
+    const cx = WIDTH / 2 + (boat.x - WIDTH / 2) * 0.5 - (il + focusW / 2 - viewW / 2) / z;
+    const cy = (top + bottom) / 2 - (it + focusH / 2 - viewH / 2) / z;
     const mid = cam.midPoint;
-    cam.centerOn(mid.x + (cx - mid.x) * (instant ? 1 : k), mid.y + (cy - mid.y) * (instant ? 1 : k));
+    cam.centerOn(mid.x + (cx - mid.x) * k, mid.y + (cy - mid.y) * k);
     this.fixHud();
   }
 
@@ -370,7 +385,7 @@ export class RaceScene extends Phaser.Scene {
     this.behind.setVisible(out);
     if (out) {
       const sx = Phaser.Math.Clamp((c.x - view.x) * z, 40, w - 40);
-      const p = fixed(sx, h - 6);
+      const p = fixed(sx, h - (this.insets.bottom * (this.registry.get('dpr') as number)) - 6);
       const dpr = this.registry.get('dpr') as number;
       this.behind.setPosition(p.x, p.y).setScale(dpr / z);
     }

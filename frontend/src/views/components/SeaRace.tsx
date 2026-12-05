@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RaceHandle } from '../../game/createRace';
+import type { Insets } from '../../game/RaceScene';
 import type { MissionInfo, RaceState } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { useMediaQuery } from '../../viewmodels/useMediaQuery';
@@ -9,18 +10,18 @@ import { useMediaQuery } from '../../viewmodels/useMediaQuery';
  * du métier, avec le poursuivant derrière. Purement visuel : l'état vient du serveur (`race`).
  * L'annonce en texte de chaque événement reste affichée par l'écran de mission.
  *
- * `visible` : sur téléphone, la scène est cachée pendant la question ; elle reste montée (pour que
- * les animations s'enchaînent) mais arrête de dessiner.
+ * La scène remplit son parent (tout l'écran). `insets` : les bords couverts par l'interface
+ * (question, pavé…), pour que la caméra cadre le bateau et le poursuivant dans la partie libre.
  */
-export function SeaRace({ race, info, compact, visible = true }: {
-  race: RaceState; info: MissionInfo; compact: boolean; visible?: boolean;
-}) {
+export function SeaRace({ race, info, insets }: { race: RaceState; info: MissionInfo; insets?: Insets }) {
   const boat = useApp().profile?.boat_paint;
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<RaceHandle | null>(null);
   const shown = useRef<RaceState>(race);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [failed, setFailed] = useState(false);
+  const lastInsets = useRef(insets);
+  lastInsets.current = insets;
 
   useEffect(() => {
     const el = host.current;
@@ -44,6 +45,8 @@ export function SeaRace({ race, info, compact, visible = true }: {
           boat,
           reducedMotion,
         });
+        // la scène peut démarrer après la première mesure de l'interface
+        if (lastInsets.current) handle.current.setInsets(lastInsets.current);
       } catch {
         if (!cancelled) setFailed(true);
       }
@@ -63,12 +66,11 @@ export function SeaRace({ race, info, compact, visible = true }: {
   }, [race]);
 
   useEffect(() => {
-    handle.current?.setVisible(visible);
-  }, [visible]);
-
+    if (insets) handle.current?.setInsets(insets);
+  }, [insets]);
   return (
     <div
-      className={`sea-race ${compact ? 'is-compact' : ''} ${visible ? '' : 'hidden'}`}
+      className="sea-race"
       role="img"
       aria-label={`Course en mer vers ${info.ile.nom} : bouée ${Math.min(race.position + 1, race.length)} sur ${race.length}, poursuivi par ${info.poursuivant.nom}.`}
     >

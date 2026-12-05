@@ -177,9 +177,10 @@ et l'écran tremble. On voit aussi le bateau changer : barque, voilier, hors-bor
 flottant, en gros caractères, au-dessus du pavé numérique. Si l'appareil demande moins de mouvements, il n'y a plus
 d'animations, et chaque événement de la course est aussi annoncé en texte.
 
-Sur téléphone, l'écran montre une chose à la fois. Pendant la question, la course se réduit à une bande d'état
-(bateau, avance, progression) pour laisser la place à l'énoncé et au pavé. Après la réponse, la scène revient,
-avec le bouton « Continuer » fixé en bas. La carte des métiers devient une liste où un seul métier est ouvert à la fois.
+Pendant une mission, la course occupe tout l'écran : la question est une page du cahier qui flotte sur la mer
+(immobile pendant qu'on réfléchit), et le pavé de réponse est le pont du bateau. Sur téléphone, la mer est en haut,
+la page puis le pont en bas ; sur grand écran, la page et le pont forment une colonne à droite. La caméra cadre
+le bateau, la bouée suivante et le poursuivant dans la partie de mer laissée libre. La carte des métiers devient une liste où un seul métier est ouvert à la fois.
 
 ### Navigation
 

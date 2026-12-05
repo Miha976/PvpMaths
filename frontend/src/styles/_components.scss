@@ -138,25 +138,62 @@
 }
 
 // ------------------------------------------------------------ missions : la course en mer
-// Le canevas du jeu (Phaser) remplit le cadre ; la question flotte dessous sur son panneau.
-.sea-race {
-  @apply relative w-full overflow-hidden rounded-note border-2 border-ink bg-[#1f7fbf];
-  box-shadow: 0 4px 0 0 $ink;
-  height: clamp(200px, 44vh, 460px);
-  // téléphone : scène plus basse, pour garder la question et le bouton à l'écran
-  &.is-compact { height: clamp(160px, 27vh, 230px); }
+// ---------------------------------------------------------------- course plein écran (missions)
+// La mer occupe tout l'écran ; la question est une page du cahier qui flotte dessus,
+// le pavé de réponse est le pont du bateau.
+:root { --sea-side: min(480px, 42vw); }
+.sea-stage {
+  @apply fixed inset-0 overflow-hidden bg-[#3F8FC4];
+}
+.sea-race { @apply absolute inset-0; }
+.sea-ui {
+  @apply absolute inset-0 flex flex-col overflow-y-auto overscroll-contain;
+  padding-top: env(safe-area-inset-top);
+}
+// en-tête : un bandeau de papier en haut de la mer, pour rester lisible
+.sea-top {
+  @apply relative z-10 border-b-2 border-ink pb-2;
+  background: rgba($paper, 0.94);
+  > header { @apply pb-1; }
+}
+.sea-side {
+  @apply absolute bottom-0 right-0 top-0 z-10 overflow-y-auto;
+  width: var(--sea-side);
+  background: linear-gradient(to right, rgba(#0b3a5c, 0), rgba(#0b3a5c, 0.35) 2rem);
+}
+// la page du cahier : papier quadrillé, toujours opaque et immobile pendant qu'on réfléchit
+.page-card {
+  @apply relative rounded-note border-2 border-ink;
+  background-color: #fff;
+  background-image:
+    linear-gradient(rgba($paper-line, 0.7) 1px, transparent 1px),
+    linear-gradient(90deg, rgba($paper-line, 0.7) 1px, transparent 1px);
+  background-size: $grid $grid;
+  box-shadow: 0 4px 0 0 $ink, 0 14px 24px -8px rgba(#0b3a5c, 0.55);
+}
+// une nouvelle page arrive en flottant, puis ne bouge plus
+@keyframes float-in {
+  from { opacity: 0; transform: translateX(2.5rem) rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+.float-in { animation: float-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+// le pont du bateau : des planches, sous le pavé
+.deck {
+  @apply relative z-10 border-t-[3px] border-ink px-3 pt-3;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background-color: #b97c45;
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(#5d3a1d, 0) 0 30px, rgba(#5d3a1d, 0.55) 30px 32px),
+    linear-gradient(90deg, rgba(#000, 0.06), rgba(#fff, 0.05) 50%, rgba(#000, 0.06));
+  @media (min-width: 1024px) {
+    @apply rounded-note border-[3px] p-3;
+    box-shadow: 0 4px 0 0 $ink;
+  }
 }
 
-// panneau flottant : la question posée sur l'eau, au bas de la scène
-.panneau {
-  @apply relative z-10 mx-2 -mt-3 rounded-note border-2 border-ink bg-white sm:mx-6;
-  box-shadow: 0 4px 0 0 $ink;
-  border-top: 10px solid #B9773A;
-}
-
-// annonce d'un événement de course (bateau, rattrapage…)
+// annonce d'un événement de course (bateau, rattrapage…), posée sur la mer
 .lake-announce {
-  @apply absolute inset-x-3 top-2 z-10 rounded-xl border-2 border-ink px-3 py-1.5 text-center text-sm font-bold sm:py-2 sm:text-base;
+  @apply relative z-10 mx-auto max-w-md rounded-xl border-2 border-ink px-3 py-1.5 text-center text-sm font-bold sm:py-2 sm:text-base;
   box-shadow: 0 3px 0 0 $ink;
   &.tone-good { @apply bg-ok-light; }
   &.tone-bad { @apply bg-redpen-light; }
