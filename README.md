@@ -91,7 +91,8 @@ d'étoiles qu'il faut pour y accoster.
 
 La carte ressemble à un **carnet de bord** : aquarelle, contours à l'encre, grain du papier. Ce qu'on n'a jamais exploré
 est encore la page blanche du cahier : le bateau dessine la carte en naviguant, et un « ? » signale une île cachée.
-De petits sons (cloche au ponton, carillon « terre en vue ») se coupent avec le bouton 🔊.
+De petits sons (cloche au ponton, carillon « terre en vue », bouées et poursuivant pendant la course) se coupent avec
+le bouton 🔊.
 
 La carte (`/monde`) est un jeu **Phaser 4**, chargé à la demande. Les îles, le bateau et la météo sont dessinés par le code,
 sans images. Les questions et les menus restent en React. Pour ajouter une île, on ajoute une ligne `ile = { … }` dans le TOML

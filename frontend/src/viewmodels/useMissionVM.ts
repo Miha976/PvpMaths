@@ -4,6 +4,7 @@ import { missionService } from '../services/missionService';
 import { sessionService } from '../services/sessionService';
 import { useApp } from './AppViewModel';
 import { useAnswerInput } from './useAnswerInput';
+import { sfx, type Sound } from '../services/sfx';
 
 export type MissionPhase = 'loading' | 'briefing' | 'question' | 'feedback' | 'done' | 'error';
 
@@ -43,6 +44,25 @@ export function describeEvents(events: string[], before: Boat | null, rival: str
   if (!parts.length) return null;
   const tone = parts.some((p) => p.tone === 'bad') ? 'bad' : parts.some((p) => p.tone === 'good') ? 'good' : 'info';
   return { text: parts.map((p) => p.text).join(' '), tone, id: Date.now() };
+}
+
+/**
+ * Le son qui accompagne une réponse pendant la course : un seul, le plus important.
+ * Arrivée > rattrapé > on repart > changement de bateau > le poursuivant se rapproche > juste ou faux.
+ */
+export function raceSound(events: string[], before: RaceState | null, after: RaceState, correct: boolean): Sound {
+  const has = (kind: string) => events.some((e) => e.split(':')[0] === kind);
+  if (has('arrivee')) return 'arrival';
+  if (has('rattrape')) return 'caught';
+  if (has('echappe')) return 'escape';
+  const boat = events.find((e) => e.startsWith('bateau:') || e.startsWith('embarque:'));
+  if (boat) {
+    const to = boat.split(':')[1] as Boat;
+    const from = before?.boat ?? null;
+    return (from === null ? to === 'hors-bord' : BOAT_RANK[to] > BOAT_RANK[from]) ? 'boatUp' : 'boatDown';
+  }
+  if (before && after.phase === 'traversee' && after.gap < before.gap && after.gap <= 1) return 'closer';
+  return correct ? 'gate' : 'wrong';
 }
 
 /**
@@ -110,6 +130,7 @@ export function useMissionVM(etapeKey: string) {
         setStats(r.stats);
         if (r.race) {
           setAnnouncement(describeEvents(r.race.events, race?.boat ?? null, info?.poursuivant.nom ?? 'Le poursuivant', r.race));
+          sfx.play(raceSound(r.race.events, race, r.race, r.correct));
           setRace(r.race);
         }
         setPhase('feedback');

@@ -10,6 +10,7 @@ import { SeaRace } from '../components/SeaRace';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { Stars } from '../components/Stars';
+import { SoundToggle } from '../components/SoundToggle';
 import { TopBar } from '../components/TopBar';
 
 const BOAT_LABELS = { barque: '🛶 Barque', voilier: '⛵ Voilier', 'hors-bord': '🚤 Hors-bord' } as const;
@@ -39,7 +40,12 @@ export function MissionScreen() {
         title={vm.info ? `${vm.info.metierIcone} ${vm.info.etapeTitre}` : 'Mission'}
         back={`/ile/${metier}?etape=${metier}/${mission}/${etape}`}
         onBack={() => void vm.quit()}
-        right={vm.race && vm.phase !== 'done' && wide ? <RaceInfo vm={vm} /> : null}
+        right={
+          <div className="flex items-center gap-3">
+            {vm.race && vm.phase !== 'done' && wide && <RaceInfo vm={vm} />}
+            <SoundToggle />
+          </div>
+        }
       />
 
       {vm.phase === 'error' && (
