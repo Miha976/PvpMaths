@@ -47,7 +47,7 @@ function DivisionLayout({ dividend, divisor }: { dividend: number; divisor: numb
   );
 }
 
-function VisualView({ visual }: { visual: Visual }) {
+function VisualView({ visual }: { visual: Exclude<Visual, { kind: 'droite' }> }) {
   if (visual.kind === 'posed') return <PosedOperation op={visual.op} operands={visual.operands} />;
   if (visual.kind === 'division') return <DivisionLayout dividend={visual.dividend} divisor={visual.divisor} />;
   return (
@@ -80,7 +80,7 @@ export function QuestionView({ question, size = 'normal' }: { question: Question
       {isWordy ? (
         <p className={`max-w-[34ch] font-body leading-snug ${wordy}`}>
           {question.prompt}
-          {size !== 'muted' && <ReadAloud text={question.prompt} />}
+          {size !== 'muted' && <ReadAloud text={question.ask ? `${question.prompt} ${question.ask}` : question.prompt} />}
         </p>
       ) : (
         <p className="font-display text-4xl font-extrabold tabular-nums sm:text-5xl">
@@ -88,7 +88,12 @@ export function QuestionView({ question, size = 'normal' }: { question: Question
           <span className="text-ink-faint"> = ?</span>
         </p>
       )}
-      {question.visual && <VisualView visual={question.visual} />}
+      {question.ask && (
+        <p className={`max-w-[34ch] font-display font-extrabold text-pen-dark ${size === 'muted' ? 'text-base' : 'text-lg sm:text-xl'}`}>
+          {question.ask}
+        </p>
+      )}
+      {question.visual && question.visual.kind !== 'droite' && <VisualView visual={question.visual} />}
     </div>
   );
 }

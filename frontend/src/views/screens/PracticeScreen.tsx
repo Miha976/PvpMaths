@@ -11,6 +11,7 @@ import { ErrorNote, Screen } from '../components/Screen';
 import { TimeBar } from '../components/TimeBar';
 import { TopBar } from '../components/TopBar';
 import { HintLabel, Hints } from '../components/Hints';
+import { NumberLine } from '../components/NumberLine';
 
 const TITLES: Record<PracticeMode, string> = {
   training: 'Entraînement',
@@ -75,7 +76,9 @@ function Board({ vm }: { vm: PracticeVM }) {
     <div className="mt-4 grid gap-5 lg:mt-8 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-10">
       <section className="sheet flex flex-col gap-6 p-5 sm:p-8" aria-live="polite">
         <QuestionView question={q} />
-        {!q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
+        {q.visual?.kind === 'droite' ? (
+          <NumberLine key={q.id} visual={q.visual} onSubmit={(v) => void vm.submit(v)} disabled={!answering} answer={r?.value} />
+        ) : !q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
 
         {answering && <Hints question={q} shown={vm.hintsShown} />}
 
@@ -119,7 +122,7 @@ function Board({ vm }: { vm: PracticeVM }) {
           </>
         ) : answering ? (
           <>
-            <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />
+            {q.visual?.kind !== 'droite' && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />}
             {vm.canShowHint && (
               <button type="button" className="btn btn-ghost self-center text-base" onClick={vm.showHint}>
                 <HintLabel question={q} shown={vm.hintsShown} />

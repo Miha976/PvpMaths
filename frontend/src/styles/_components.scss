@@ -240,3 +240,23 @@
     @apply inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-marker px-1.5 font-extrabold text-ink;
   }
 }
+
+// ---------------------------------------------------------------- droite graduée
+@layer components {
+  .number-line {
+    max-height: 9rem;
+    outline: none;
+    &:focus-visible { @apply rounded-xl ring-4 ring-pen-light; }
+    .nl-axis { stroke: $ink; stroke-width: 3; stroke-linecap: round; }
+    .nl-major { stroke: $ink; stroke-width: 3; }
+    .nl-tick { stroke: $ink-soft; stroke-width: 2; }
+    .nl-label { fill: $ink; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 26px; }
+    .nl-marker {
+      path { stroke: $ink; stroke-width: 2.5; stroke-linejoin: round; }
+      line { stroke-width: 4; stroke-linecap: round; }
+      &.is-pick { path { fill: $pen; } line { stroke: $pen; } }
+      &.is-right { path { fill: $ok; } line { stroke: $ok; } }
+      &.is-wrong { path { fill: $redpen; } line { stroke: $redpen; } }
+    }
+  }
+}

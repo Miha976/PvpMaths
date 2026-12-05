@@ -87,7 +87,7 @@ export function usePracticeVM(mode: PracticeMode, skill?: string) {
     [question, hintsShown, mode, loadNext],
   );
 
-  const input = useAnswerInput(submit, phase === 'question' && !question?.choices);
+  const input = useAnswerInput(submit, phase === 'question' && !question?.choices && question?.visual?.kind !== 'droite');
   const correctIndex = result && question?.choices ? question.choices.indexOf(result.expected) : null;
 
   useEffect(() => {

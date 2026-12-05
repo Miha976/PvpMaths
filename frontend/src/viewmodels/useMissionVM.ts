@@ -144,7 +144,7 @@ export function useMissionVM(etapeKey: string) {
     [question, hintsShown, race, info],
   );
 
-  const input = useAnswerInput(submit, phase === 'question' && !question?.choices);
+  const input = useAnswerInput(submit, phase === 'question' && !question?.choices && question?.visual?.kind !== 'droite');
   const correctIndex = result && question?.choices ? question.choices.indexOf(result.expected) : null;
 
   useEffect(() => {

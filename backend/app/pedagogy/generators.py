@@ -44,11 +44,15 @@ class Question:
     traps: list[list[Any]] = field(default_factory=list)
     # schéma en barres du problème (voir schema.py) ; envoyé sans la valeur cherchée avant la réponse
     schema: dict[str, Any] | None = None
+    ask: str | None = None             # consigne sous l'énoncé (« Quel calcul permet de répondre ? »), voir forms.py
+    answer_label: str | None = None    # réponse écrite autrement qu'en décimal (« 3/4 » sur une droite graduée)
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
 
     def expected_label(self) -> str:
         if self.choices:
             return self.choices[int(self.answer)]
+        if self.answer_label:
+            return self.answer_label
         if self.unit == "€" and self.answer != int(self.answer):
             return f"{self.answer:.2f}".replace(".", ",")  # 6,10 et non 6,1 pour un prix
         return fmt(self.answer)
@@ -68,6 +72,7 @@ class Question:
             "choices": self.choices,
             "theme": self.theme,
             "schema": public_schema(self.schema),
+            "ask": self.ask,
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -120,6 +125,9 @@ def check_answer(question: Question, raw: Any) -> bool:
     value = parse_answer(raw)
     if value is None:
         return False
+    if question.visual and question.visual.get("kind") == "droite":
+        # curseur sur une droite graduée : la graduation la plus proche
+        return abs(value - float(question.answer)) < question.visual["step"] / 2
     return abs(value - float(question.answer)) < 1e-6
 
 

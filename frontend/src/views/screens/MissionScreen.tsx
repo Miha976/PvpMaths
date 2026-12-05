@@ -13,6 +13,7 @@ import { Stars } from '../components/Stars';
 import { SoundToggle } from '../components/SoundToggle';
 import { TopBar } from '../components/TopBar';
 import { HintLabel, Hints } from '../components/Hints';
+import { NumberLine } from '../components/NumberLine';
 
 const BOAT_LABELS = { barque: '🛶 Barque', voilier: '⛵ Voilier', 'hors-bord': '🚤 Hors-bord' } as const;
 const BOAT_ICONS = { barque: '🛶', voilier: '⛵', 'hors-bord': '🚤' } as const;
@@ -197,7 +198,9 @@ function Crossing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
             </p>
           )}
           <QuestionView question={q} size={wide ? 'normal' : answering ? 'compact' : 'muted'} />
-          {!q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
+          {q.visual?.kind === 'droite' ? (
+          <NumberLine key={q.id} visual={q.visual} onSubmit={(v) => void vm.submit(v)} disabled={!answering} answer={r?.value} />
+        ) : !q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
           {answering && <Hints question={q} shown={vm.hintsShown} />}
           {r && <Correction correct={r.correct} expected={r.expected} unit={r.unit} explanation={r.explanation} diagnostic={r.diagnostic} schema={r.schema} schemaUnit={q.unit} />}
         </section>
@@ -208,7 +211,7 @@ function Crossing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
         {q.choices && (
           <ChoicePad choices={q.choices} onPick={vm.pick} disabled={!answering} picked={vm.picked} correct={vm.correctIndex} />
         )}
-        {!q.choices && answering && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />}
+        {!q.choices && q.visual?.kind !== 'droite' && answering && <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} />}
         {answering && vm.canShowHint && (
           <button type="button" className="btn btn-ghost min-h-0 self-center py-1 text-base" onClick={vm.showHint}>
             <HintLabel question={q} shown={vm.hintsShown} />

@@ -124,6 +124,17 @@ def _one_digit_off(given: float, expected: float) -> int | None:
     return len(g) - 1 - diff[0] if len(diff) == 1 else None
 
 
+def _number_line(q: Question, value: float, expected: float) -> str:
+    v = q.visual or {}
+    step = v["step"]
+    if abs(abs(value - expected) - 1) < step / 2:
+        return "Tu es à 1 unité près : regarde bien les nombres écrits sous la droite."
+    label = f"1/{round(1 / step)}" if v.get("fractions") else fmt(step)
+    if abs(abs(value - expected) - step) < step / 2:
+        return f"Presque : tu es à un trait près. Chaque petit trait vaut {label}."
+    return f"Chaque petit trait vaut {label}. Compte les traits à partir de {fmt(v['min'])}."
+
+
 def diagnose(q: Question, raw: Any) -> str | None:
     """Phrase qui explique l'erreur probable, ou None si on ne la reconnaît pas."""
     value = parse_answer(raw)
@@ -137,6 +148,8 @@ def diagnose(q: Question, raw: Any) -> str | None:
     expected = float(q.answer)
     if _close(value, expected):
         return None
+    if q.visual and q.visual.get("kind") == "droite":
+        return _number_line(q, value, expected)
 
     # 1. erreurs prévues par l'auteur de la question
     for trap, text in q.traps:

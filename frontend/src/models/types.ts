@@ -61,7 +61,9 @@ export interface Profile extends ProfileSummary {
 export type Visual =
   | { kind: 'posed'; op: string; operands: number[] }
   | { kind: 'division'; dividend: number; divisor: number }
-  | { kind: 'fraction'; num: number; den: number };
+  | { kind: 'fraction'; num: number; den: number }
+  /** Droite graduée : on y place le nombre demandé (la réponse est la graduation choisie). */
+  | { kind: 'droite'; min: number; max: number; step: number; labels: number[]; fractions: boolean };
 
 /**
  * Schéma en barres du problème. Avant la réponse, la valeur cherchée (`ask`) vaut null.
@@ -87,6 +89,8 @@ export interface Question {
   choices: string[] | null;
   /** Thème de la situation de la vie courante (null pour un calcul « nu »). */
   theme: ThemeKey | null;
+  /** Consigne sous l'énoncé, quand la question prend une autre forme (« Quel calcul permet de répondre ? »). */
+  ask?: string | null;
 }
 
 export type PracticeMode = 'training' | 'chrono' | 'review';
@@ -127,6 +131,8 @@ export interface AnswerResult {
   diagnostic?: string | null;
   /** Le schéma complet, avec la valeur cherchée. */
   schema?: Schema | null;
+  /** Droite graduée : la bonne position. */
+  value?: number | null;
   unit: string | null;
   explanation: string[];
   xpGained: number;

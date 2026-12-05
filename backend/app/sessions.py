@@ -16,6 +16,7 @@ from .pedagogy import campaigns
 from .pedagogy.adaptive import apply_answer, xp_for
 from .pedagogy.diagnosis import diagnose
 from .pedagogy.generators import MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer
+from .pedagogy.forms import vary
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
 from .repositories import Repository
@@ -150,7 +151,8 @@ class SessionService:
             level = self.repo.get_skill_state(s.profile_id, sit.skill).level
         else:
             return None
-        return instantiate_near(sit, level, self.rng)
+        q = instantiate_near(sit, level, self.rng)
+        return q if s.is_relance else vary(q, self.rng)  # la relance reste simple
 
     def next_question(self, sid: str) -> dict[str, Any]:
         s = self._get(sid)
@@ -177,6 +179,7 @@ class SessionService:
                 skill = self._pick_auto_skill(s.profile_id) if s.skill == "auto" else s.skill
                 level = self.repo.get_skill_state(s.profile_id, skill).level
                 s.question = pick_question(skill, level, self.rng, recent)
+            s.question = vary(s.question, self.rng)
             if s.question.template:
                 self.repo.remember_template(s.profile_id, s.question.template)
         elif s.mode == "mission":
@@ -250,6 +253,7 @@ class SessionService:
         result.update(
             expected=q.expected_label(), unit=None if q.choices else q.unit, explanation=q.explanation,
             diagnostic=None if correct or late else diagnose(q, raw_answer), schema=q.schema,
+            value=float(q.answer) if q.visual and q.visual.get("kind") == "droite" else None,
             xpGained=gained, elapsedMs=elapsed_ms, remainingMs=self._remaining_ms(s), stats=self._stats(s),
         )
         if s.race:
