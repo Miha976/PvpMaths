@@ -112,6 +112,8 @@ export interface AnswerResult {
   correct: boolean;
   late: boolean;
   expected: string;
+  /** Réponse fausse : ce qui s'est sans doute passé (« Tu as additionné 14 et 20… »), si on le reconnaît. */
+  diagnostic?: string | null;
   unit: string | null;
   explanation: string[];
   xpGained: number;

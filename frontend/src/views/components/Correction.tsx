@@ -5,15 +5,23 @@ interface Props {
   explanation: string[];
   title?: string;
   showSteps?: boolean;
+  /** Ce qui s'est sans doute passé, quand le serveur reconnaît l'erreur. */
+  diagnostic?: string | null;
 }
 
 /** Correction au stylo rouge (ou vert) : la bonne réponse et la méthode pas à pas. */
-export function Correction({ correct, expected, unit, explanation, title, showSteps = true }: Props) {
+export function Correction({ correct, expected, unit, explanation, title, showSteps = true, diagnostic }: Props) {
   return (
     <div className="pop-in flex flex-col gap-3" role="status">
       <p className={`font-display text-2xl font-extrabold ${correct ? 'text-ok' : 'text-redpen'}`}>
         {title ?? (correct ? 'Bravo, c’est juste !' : 'Pas tout à fait…')}
       </p>
+      {!correct && diagnostic && (
+        <p className="flex gap-2 rounded-xl border-2 border-ink bg-marker-soft px-3 py-2 text-base font-bold leading-snug">
+          <span aria-hidden>💡</span>
+          <span>{diagnostic}</span>
+        </p>
+      )}
       {!correct && (
         <p className="text-lg">
           La bonne réponse est{' '}

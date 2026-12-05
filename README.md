@@ -42,6 +42,11 @@ maison et jardin, heures et histoire, musique et cinéma, corps et santé, écol
 - **Plusieurs formes de questions** : saisie d'un nombre, comparaison d'offres (« quel lot est le plus
   avantageux ? »), estimation (« environ combien ? »), vrai/faux (« A-t-il raison ? »), lecture d'heure, problème
   à l'envers, division avec reste à interpréter.
+- **Une correction qui explique l'erreur** (`diagnosis.py`) : en plus de la bonne réponse et des étapes, on dit à
+  l'enfant ce qui s'est sans doute passé. Par exemple : « On dirait que tu as additionné 14 et 20 (34). Ici, il
+  fallait multiplier », « Tu as trouvé 1/3 de 84. Pour les 2/3, il faut encore multiplier par 2 », « Ta réponse est
+  10 fois trop grande. As-tu bien converti en kg ? », « Un seul chiffre est faux, celui des dizaines : vérifie la
+  retenue ». Quand l'erreur n'est pas reconnue, on ne devine pas.
 - **Pas de répétition** : le profil garde les 80 dernières situations vues, en base, donc d'une séance à l'autre.
   Le tirage choisit d'abord un thème (jamais le même deux fois de suite), puis une situation.
 - **Mode « Maths de la vraie vie »** : uniquement des situations, chaque notion à son propre niveau.
@@ -62,7 +67,10 @@ answer = "total"                      # ou : choices = [...] + correct = …
 unit = "œufs"
 hints = ["{cible} personnes, c'est combien de fois {pers} personnes ?"]
 steps = ["{cible} personnes, c'est {k} fois plus.", "{oeufs} × {k} = {total} œufs."]
+erreurs = [{ valeur = "oeufs + cible - pers", texte = "Tu as ajouté autant d'œufs que de personnes en plus…" }]
 ```
+
+`erreurs` (facultatif) décrit une erreur prévisible et ce qu'on dira à l'enfant s'il donne cette réponse.
 
 Le moteur (`bank.py`) fait ses calculs avec des fractions exactes, donc sans erreur d'arrondi, et évalue les
 formules dans un interpréteur restreint, sans `eval`. Il tire de nouvelles valeurs tant que la condition `when`

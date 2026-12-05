@@ -204,7 +204,7 @@ function Crossing({ vm, wide }: { vm: MissionVM; wide: boolean }) {
               ))}
             </ul>
           )}
-          {r && <Correction correct={r.correct} expected={r.expected} unit={r.unit} explanation={r.explanation} />}
+          {r && <Correction correct={r.correct} expected={r.expected} unit={r.unit} explanation={r.explanation} diagnostic={r.diagnostic} />}
         </section>
       </div>
 

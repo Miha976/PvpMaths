@@ -11,6 +11,7 @@ answer = "total"
 unit = "œufs"
 hints = ["{cible} personnes, c'est combien de fois {pers} personnes ?"]
 steps = ["{cible} personnes, c'est {k} fois plus que {pers} personnes.", "Il faut donc {k} fois plus d'œufs : {oeufs} × {k} = {total} œufs."]
+erreurs = [{ valeur = "oeufs + cible - pers", texte = "Tu as ajouté autant d'œufs que de personnes en plus. Mais {cible} personnes, c'est {k} fois plus que {pers} : il faut donc {k} fois plus d'œufs." }]
 
 [[q]]
 id = "cuisine-gateau-farine"
@@ -24,6 +25,7 @@ answer = "total"
 unit = "g"
 hints = ["Cherche d'abord la quantité pour 1 personne.", "Puis multiplie par {cible}."]
 steps = ["Pour 1 personne : {farine} ÷ {pers} = {u} g.", "Pour {cible} personnes : {u} × {cible} = {total} g."]
+erreurs = [{ valeur = "farine * cible", texte = "Tu as multiplié {farine} g par {cible}. Mais {farine} g, c'est déjà pour {pers} personnes : cherche d'abord la quantité pour 1 personne." }]
 
 [[q]]
 id = "cuisine-pizza-reste"

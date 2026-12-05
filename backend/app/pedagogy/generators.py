@@ -40,6 +40,8 @@ class Question:
     choices: list[str] | None = None   # question à choix : `answer` est l'indice de la bonne réponse
     theme: str | None = None           # thème de la situation (cuisine, sport…), None pour un calcul « nu »
     template: str | None = None        # identifiant de la situation, pour éviter les répétitions
+    # erreurs prévues par l'auteur : [valeur fausse (ou indice du choix), explication] — jamais envoyées avant la réponse
+    traps: list[list[Any]] = field(default_factory=list)
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
 
     def expected_label(self) -> str:

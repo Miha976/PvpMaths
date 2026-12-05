@@ -16,6 +16,8 @@ aucun code : on écrit l'énoncé, les variables, la réponse et les étapes de 
     unit = "œufs"
     hints = ["…"]
     steps = ["{oeufs} œufs pour {pers}, donc …"]
+    erreurs = [{ valeur = "oeufs * cible", texte = "Tu as multiplié par {cible} : mais {oeufs} œufs, c'est pour {pers} personnes, pas pour 1." }]
+    # pour une question à choix : erreurs = [{ choix = 1, texte = "…" }] (indice dans `choices`, avant mélange)
 
 Variables :
 - "a..b" ou "a..b step s" : nombre au hasard (s peut être décimal : "0.5..3 step 0.5") ;
@@ -23,6 +25,9 @@ Variables :
 - "@prenom" : un prénom, avec {nom_il} / {nom_Il} (« il »/« elle ») et {nom_e} (« » / « e ») ;
 - { 1 = "2..5", 4 = "10..50" } : plage qui dépend du niveau (la plus proche en dessous) ;
 - pick = [{ animal = "guépard", v = 110 }, …] : une ligne au hasard, dont chaque champ devient une variable.
+
+`erreurs` : les erreurs prévisibles et ce qu'on dira à l'enfant s'il donne cette réponse. Sans elles, le diagnostic
+automatique (`diagnosis.py`) reconnaît déjà les erreurs courantes : mauvaise opération, virgule, conversion…
 
 Formats dans les textes : {x} nombre à la française, {x:n} année (2014), {x:€} prix, {x:h} heure (minutes depuis minuit →
 « 14 h 05 »), {x:d} durée (minutes → « 1 h 05 min »), {x:2} deux décimales.
@@ -216,6 +221,7 @@ class Situation:
     decimals: int = 0
     hints: list[str] = field(default_factory=list)
     steps: list[str] = field(default_factory=list)
+    erreurs: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _sample_spec(spec: Any, level: int, rng: random.Random, name: str, env: dict[str, Any]) -> None:
@@ -280,10 +286,23 @@ def instantiate(sit: Situation, level: int, rng: random.Random, max_tries: int =
                 continue
             answer, choices = value, None
 
+        traps: list[list[Any]] = []
+        try:
+            for err in sit.erreurs:
+                text = render(err["texte"], env)
+                if "choix" in err:
+                    traps.append([float(order.index(int(err["choix"]))), text])
+                else:
+                    wrong = evaluate(err["valeur"], env)
+                    if wrong != answer:
+                        traps.append([float(wrong), text])
+        except ZeroDivisionError:
+            pass
+
         return Question(
             skill=sit.skill, level=level, prompt=prompt, answer=float(answer), explanation=steps,
             hints=hints, unit=render(sit.unit, env) if sit.unit else None, decimals=sit.decimals,
-            choices=choices, theme=sit.theme, template=sit.id,
+            choices=choices, theme=sit.theme, template=sit.id, traps=traps,
         )
     raise BankError(f"Situation {sit.id} : aucune valeur valide trouvée au niveau {level}")
 
@@ -314,6 +333,11 @@ def parse_situations(entries: list[dict[str, Any]], default_theme: str, source: 
             raise BankError(f"{sit.id} : il faut soit `answer`, soit `choices`")
         if not sit.levels or not all(MIN_LEVEL <= lv <= MAX_LEVEL for lv in sit.levels):
             raise BankError(f"{sit.id} : niveaux invalides")
+        for err in sit.erreurs:
+            if not isinstance(err, dict) or "texte" not in err or (("valeur" in err) == ("choix" in err)):
+                raise BankError(f"{sit.id} : une erreur prévue a besoin de `texte` et de `valeur` (ou `choix` pour un QCM)")
+            if "choix" in err and (sit.choices is None or not 0 <= int(err["choix"]) < len(sit.choices)):
+                raise BankError(f"{sit.id} : `choix` d'une erreur prévue hors des choix")
         seen.add(sit.id)
         situations.append(sit)
     return situations

@@ -98,6 +98,7 @@ function Board({ vm }: { vm: PracticeVM }) {
               expected={r.expected}
               unit={r.unit}
               explanation={r.explanation}
+              diagnostic={r.diagnostic}
               title={r.late ? 'Temps écoulé !' : undefined}
               showSteps={vm.mode !== 'chrono' || !r.correct}
             />

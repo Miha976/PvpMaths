@@ -14,6 +14,7 @@ from typing import Any
 
 from .pedagogy import campaigns
 from .pedagogy.adaptive import apply_answer, xp_for
+from .pedagogy.diagnosis import diagnose
 from .pedagogy.generators import MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
@@ -248,6 +249,7 @@ class SessionService:
 
         result.update(
             expected=q.expected_label(), unit=None if q.choices else q.unit, explanation=q.explanation,
+            diagnostic=None if correct or late else diagnose(q, raw_answer),
             xpGained=gained, elapsedMs=elapsed_ms, remainingMs=self._remaining_ms(s), stats=self._stats(s),
         )
         if s.race:
