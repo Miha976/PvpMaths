@@ -1,4 +1,4 @@
-import type { BoatLook, BoatState, DailyStatus, Mistake, ParentReport, ParentStatus, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
+import type { BoatLook, BoatState, CrewSlot, DailyStatus, Mistake, ParentReport, ParentStatus, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
 import type { Wreck } from '../game/world';
 import { request } from './apiClient';
 import { localDay } from './localDay';
@@ -16,6 +16,8 @@ export const profileService = {
   /** Épaves de l'archipel : les erreurs à revoir, chacune à sa place sur la carte. */
   wrecks: (id: number) => request<Wreck[]>(`/profiles/${id}/epaves`),
   daily: (id: number) => request<DailyStatus>(`/profiles/${id}/defi?day=${localDay()}`),
+  /** L'équipage : 15 places, une par île. */
+  crew: (id: number) => request<CrewSlot[]>(`/profiles/${id}/equipage`),
   /** Chantier naval : le catalogue, un achat (en pièces d'or) et le bateau choisi. */
   shipyard: () => request<Shipyard>('/chantier'),
   buy: (id: number, item: string) => request<BoatState>(`/profiles/${id}/chantier/achat`, { method: 'POST', json: { item } }),

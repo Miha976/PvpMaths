@@ -245,6 +245,16 @@ function MissionSummary({ vm }: { vm: MissionVM }) {
         {s ? `${s.correct} bonne${s.correct > 1 ? 's' : ''} réponse${s.correct > 1 ? 's' : ''} sur ${s.answered}` : ''}
         {s?.penalties ? ` · ${s.penalties} rattrapage${s.penalties > 1 ? 's' : ''}` : ' · aucun rattrapage'}
       </p>
+      {s?.recrue && (
+        <div className="pop-in flex w-full items-center gap-3 rounded-note border-2 border-ink bg-ok-light p-4 text-left" role="status">
+          <span className="text-5xl" aria-hidden>{s.recrue.icone}</span>
+          <div>
+            <p className="font-bold">Île terminée ! {s.recrue.nom}, rejoint ton équipage.</p>
+            <p className="text-sm text-ink-soft">{s.recrue.nom.split(',')[0]} {s.recrue.role}. +{s.recrue.gold} 🪙</p>
+            <Link to="/equipage" className="text-sm font-bold text-pen-dark underline">Voir mon équipage</Link>
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap justify-center gap-2">
         <span className="tag text-base">+{s?.xp ?? 0} XP</span>
         {!!s?.gold && <span className="tag bg-marker text-base text-ink">🪙 +{s.gold} pièces d’or</span>}

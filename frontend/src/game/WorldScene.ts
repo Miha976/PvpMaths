@@ -24,12 +24,16 @@ const DOCK_RANGE = 44;
  *
  * La scène ne fait aucun appel réseau : elle reçoit les îles et parle à React par le `WorldBridge`.
  */
+/** Places de l'équipage sur le pont (repère du bateau, proue vers le haut) : derrière la voile, autour du pavillon. */
+const CREW_SPOTS: [number, number][] = [[-7, 2], [7, 0], [-6, 15]];
+
 export class WorldScene extends Phaser.Scene {
   private islands: WorldIsland[] = [];
   private bridge!: WorldBridge;
   private init_!: WorldInit;
   private nav!: NavGrid;
   private boat!: Phaser.GameObjects.Container;
+  private crew: Phaser.GameObjects.Text[] = [];
   private hull!: Phaser.GameObjects.Image;
   private wake!: Phaser.GameObjects.Particles.ParticleEmitter;
   private sea!: Phaser.GameObjects.TileSprite;
@@ -135,6 +139,10 @@ export class WorldScene extends Phaser.Scene {
     this.wake.emitting = moving && !this.init_.reducedMotion;
     // le bateau tangue un peu, même à l'arrêt
     this.hull.y = Math.sin(this.time.now / 450) * 1.5;
+    for (const [i, c] of this.crew.entries()) {
+      c.rotation = -this.boat.rotation;
+      c.y = CREW_SPOTS[i][1] + this.hull.y;
+    }
 
     this.exploreTimer -= delta;
     if (this.exploreTimer <= 0) {
@@ -230,7 +238,12 @@ export class WorldScene extends Phaser.Scene {
   private createBoat(): void {
     const start = this.startPoint();
     this.hull = this.add.image(0, 0, BOAT_KEYS.voilier).setScale(BOAT_SCALE);
-    this.boat = this.add.container(start.x, start.y, [this.hull]).setDepth(DEPTH.boat);
+    // l'équipage sur le pont (les 3 derniers arrivés), toujours debout quelle que soit la direction du bateau
+    this.crew = (this.init_.crew ?? []).slice(-3).map((icone, i) => {
+      const [x, y] = CREW_SPOTS[i];
+      return this.add.text(x, y, icone, { fontSize: '11px', padding: { top: 2 } }).setOrigin(0.5);
+    });
+    this.boat = this.add.container(start.x, start.y, [this.hull, ...this.crew]).setDepth(DEPTH.boat);
     this.boat.rotation = this.heading + Math.PI / 2;
     this.wake = this.add.particles(0, 0, 'p-dot', {
       lifespan: 900, frequency: 45, speed: { min: 4, max: 14 },

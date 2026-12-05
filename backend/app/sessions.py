@@ -21,6 +21,7 @@ from .pedagogy.guide import guide_steps
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
 from .pedagogy.race import Race
 from .pedagogy.logbook import LOGBOOK_GOLD, LOGBOOKS_PER_DAY, logbook
+from .pedagogy import crew
 from .pedagogy.spaced import twin
 from .pedagogy.shipyard import GOLD_PER_STAR, daily_gold
 from .pedagogy.wrecks import WRECK_GOLD, WRECK_XP
@@ -394,8 +395,15 @@ class SessionService:
             # une étape abandonnée en route n'est pas enregistrée et ne débloque rien
             arrived = s.race.arrived
             if arrived:
-                before = self.repo.mission_stars(s.profile_id).get(s.etape, 0)
+                stars_before = self.repo.mission_stars(s.profile_id)
+                before = stars_before.get(s.etape, 0)
                 new_record = self.repo.save_etape_result(s.profile_id, s.etape, s.race.stars())
+                # île terminée : un nouveau membre d'équipage monte à bord
+                crew_before = set(crew.recruited(stars_before))
+                recrues = [k for k in crew.recruited(self.repo.mission_stars(s.profile_id)) if k not in crew_before]
+                if recrues:
+                    self.repo.add_gold(s.profile_id, crew.RECRUIT_GOLD * len(recrues))
+                    s.summary["recrue"] = {**crew.member(recrues[0]), "gold": crew.RECRUIT_GOLD}
                 gold = GOLD_PER_STAR * max(0, s.race.stars() - before)  # chaque nouvelle étoile rapporte de l'or
                 if gold:
                     self.repo.add_gold(s.profile_id, gold)

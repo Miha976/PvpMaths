@@ -76,6 +76,8 @@ export interface Profile extends ProfileSummary {
   boat: BoatLook;
   owned: string[];
   boat_paint: BoatPaint;
+  /** L'équipage à bord : un membre par île terminée. */
+  crew: { metier: string; icone: string }[];
   xp_in_level: number;
   xp_for_next: number;
   chrono_best: number;
@@ -223,6 +225,8 @@ export interface SessionSummary extends SessionStats {
   stars?: number;
   /** Pièces d'or gagnées par les nouvelles étoiles. */
   gold?: number;
+  /** Île terminée : le membre d'équipage qui monte à bord. */
+  recrue?: CrewMember & { gold: number };
   penalties?: number;
   /** Étape suivante du métier, si elle vient d'être débloquée. */
   next?: string | null;
@@ -475,4 +479,21 @@ export interface ParentStatus {
   hasPin: boolean;
   /** « Code oublié » demandé : le code sera effacé à cette date (ISO), sauf si on l'utilise d'ici là. */
   resetAt: string | null;
+}
+
+// ------------------------------------------------------------------ équipage
+export interface CrewMember {
+  metier: string;
+  nom: string;
+  icone: string;
+  /** Ce qu'il fait à bord. */
+  role: string;
+  metierTitre: string;
+  metierIcone: string;
+}
+export interface CrewSlot extends CrewMember {
+  recruited: boolean;
+  done: number;
+  total: number;
+  ile: { nom: string; unlocked: boolean; etoiles: number };
 }

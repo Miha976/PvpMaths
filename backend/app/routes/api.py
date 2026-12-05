@@ -5,7 +5,7 @@ import socket
 
 from flask import Blueprint, current_app, jsonify, request
 
-from ..pedagogy import campaigns, shipyard
+from ..pedagogy import campaigns, crew, shipyard
 from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
 from ..repositories import AVATARS, PinError, ValidationError, local_day
@@ -198,6 +198,13 @@ def parent_report(pid: int):
     data = _body()
     opened = _repo().check_parent_pin(pid, data.get("pin"))
     return jsonify({**_repo().parent_report(pid, local_day(data.get("day"))), **opened})
+
+
+@api.get("/profiles/<int:pid>/equipage")
+def crew_roster(pid: int):
+    """L'équipage : les 15 membres possibles, qui est à bord, et où en est chaque île."""
+    require_profile(pid)
+    return jsonify(crew.roster(_repo().mission_stars(pid)))
 
 
 @api.get("/chantier")

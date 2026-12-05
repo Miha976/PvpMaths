@@ -13,7 +13,7 @@ from typing import Any
 from .db import Database, now_iso
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .pedagogy import report, shipyard, spaced, wrecks
+from .pedagogy import crew, report, shipyard, spaced, wrecks
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy.generators import SKILLS, Question
 
@@ -137,6 +137,8 @@ class Repository:
         profile.pop("recent_templates", None)
         boat = self.get_boat(pid)
         profile["boat"], profile["owned"], profile["boat_paint"] = boat["look"], boat["owned"], boat["paint"]
+        # l'équipage à bord (du premier recruté au dernier : l'ordre des îles)
+        profile["crew"] = [{"metier": k, "icone": crew.CREW[k][1]} for k in crew.recruited(self.mission_stars(pid))]
         skills = []
         for key, skill in SKILLS.items():
             st = self.get_skill_state(pid, key)

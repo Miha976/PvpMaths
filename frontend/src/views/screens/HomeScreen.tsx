@@ -78,6 +78,11 @@ function ProfileHeader({ profile }: { profile: Profile }) {
 // --------------------------------------------------------------------------- //
 // Téléphone : deux rangées qui défilent de côté
 // --------------------------------------------------------------------------- //
+function crewText(profile: Profile) {
+  const n = profile.crew.length;
+  return n ? `${profile.crew.map((c) => c.icone).join(' ')} ${n} à bord` : 'Termine une île pour recruter ton premier matelot.';
+}
+
 function PhoneHome({ profile }: { profile: Profile }) {
   const navigate = useNavigate();
   const modes: ModeCard[] = [
@@ -92,6 +97,7 @@ function PhoneHome({ profile }: { profile: Profile }) {
           : 'Rien à revoir pour l’instant.',
     },
     { to: '/chantier', icon: '⛵', title: 'Chantier naval', text: `${profile.gold} 🪙 pour décorer ton bateau.`, tone: 'bg-paper' },
+    { to: '/equipage', icon: '🧑‍✈️', title: 'Mon équipage', text: crewText(profile), tone: 'bg-paper' },
   ];
   if (SHOW_REAL_LIFE) {
     modes.splice(2, 0, { to: '/practice/training/vraie-vie', icon: '🌍', title: 'Maths de la vraie vie', text: 'Des situations de tous les jours.', tone: 'bg-marker' });
@@ -232,6 +238,11 @@ function WideHome({ profile }: { profile: Profile }) {
             <span className="text-3xl" aria-hidden>⛵</span>
             <span>Chantier naval</span>
             <span className="text-sm font-normal">{profile.gold} 🪙</span>
+          </Link>
+          <Link to="/equipage" className="btn btn-paper h-auto flex-col gap-1 py-4 text-center">
+            <span className="text-3xl" aria-hidden>🧑‍✈️</span>
+            <span>Mon équipage</span>
+            <span className="text-sm font-normal">{profile.crew.length ? profile.crew.map((c) => c.icone).join(' ') : 'À recruter'}</span>
           </Link>
         </div>
 

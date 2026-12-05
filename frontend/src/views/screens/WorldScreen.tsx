@@ -138,6 +138,9 @@ function Hud({ vm, onList, listOpen }: { vm: WorldVM; onList: () => void; listOp
       <Link to="/chantier" className="btn btn-paper h-12 min-h-0 shrink-0 px-3 tabular-nums" aria-label={`Chantier naval : ${gold} pièces d’or`}>
         🪙 {gold}<span className="hidden sm:inline"> Chantier</span>
       </Link>
+      <Link to="/equipage" className="btn btn-paper h-12 min-h-0 shrink-0 px-3" aria-label="Mon équipage">
+        🧑‍✈️<span className="hidden sm:inline"> Équipage</span>
+      </Link>
       <SoundToggle />
       <button type="button" className="btn btn-paper h-12 min-h-0 shrink-0 px-3" onClick={onList} aria-expanded={listOpen}>
         🗺️<span className="hidden sm:inline"> Îles</span>

@@ -208,6 +208,7 @@ export function useWorldVM(dockParam: string | null) {
       explored: saved?.explored ?? '',
       wrecks,
       boat: profile?.boat_paint,
+      crew: profile?.crew.map((c) => c.icone),
     });
   }, [init, islands, saved, dockParam, wrecks, profile]);
 

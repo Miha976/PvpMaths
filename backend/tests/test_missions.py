@@ -276,3 +276,27 @@ def test_new_stars_give_gold(app, client, make_profile):
     assert summary["gold"] == 0 and gold() == 2 * GOLD_PER_STAR
     _, summary, _ = _play_etape(app, client, p, ETAPES[0])  # la 3e étoile
     assert summary["gold"] == GOLD_PER_STAR and gold() == 3 * GOLD_PER_STAR
+
+
+def test_finishing_an_island_recruits_a_crew_member(app, client, make_profile):
+    from app.pedagogy.crew import CREW, RECRUIT_GOLD
+    p = make_profile("Gaël")
+    base = f"/api/profiles/{p['id']}"
+    roster = client.get(f"{base}/equipage", headers=auth(p)).json
+    assert len(roster) == 15 and not any(m["recruited"] for m in roster)
+    me = next(m for m in roster if m["metier"] == DEV)
+    assert me["done"] == 0 and me["total"] == len(ETAPES) and me["ile"]["unlocked"]
+    for i, etape in enumerate(ETAPES):
+        _, summary, _ = _play_etape(app, client, p, etape)
+        last = i == len(ETAPES) - 1
+        assert ("recrue" in summary) == last
+    assert summary["recrue"]["metier"] == DEV and summary["recrue"]["nom"] == CREW[DEV][0]
+    assert summary["recrue"]["gold"] == RECRUIT_GOLD
+    prof = client.get(base, headers=auth(p)).json
+    assert prof["crew"] == [{"metier": DEV, "icone": CREW[DEV][1]}]
+    assert prof["gold"] == RECRUIT_GOLD + 3 * 2 * len(ETAPES)  # + 3 étoiles × 2 🪙 par étape
+    roster = client.get(f"{base}/equipage", headers=auth(p)).json
+    assert [m["metier"] for m in roster if m["recruited"]] == [DEV]
+    # rejouer une étape ne recrute personne de plus
+    _, summary, _ = _play_etape(app, client, p, ETAPES[0])
+    assert "recrue" not in summary

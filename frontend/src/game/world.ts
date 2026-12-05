@@ -109,6 +109,8 @@ export interface WorldInit {
   wrecks: Wreck[];
   /** Les couleurs du bateau, décoré au chantier naval. */
   boat?: BoatPaint;
+  /** L'équipage recruté (icônes), affiché sur le pont. */
+  crew?: string[];
   reducedMotion: boolean;
 }
 
