@@ -27,6 +27,15 @@ MIN_LEVEL, MAX_LEVEL = 1, 5
 # --------------------------------------------------------------------------- #
 # Modèle
 # --------------------------------------------------------------------------- #
+# « de » / « que » devant une voyelle (pas devant « onze », ni devant un h : aspiré ou non, on laisse l'auteur décider)
+_ELISION = re.compile(r"\b([Dd]e|[Qq]ue) (?!onze\b)(?=[AEIOUYÉÈÊËÂÀÎÏÔÛaeiouéèêëâàîïôû])(?![Yy][aeiouéèê])")
+
+
+def elide(text: str) -> str:
+    """« de Inès » → « d'Inès », « que Anli » → « qu'Anli », « de élèves » → « d'élèves »."""
+    return _ELISION.sub(lambda m: m.group(1)[:-1] + "'", text)
+
+
 @dataclass
 class Question:
     skill: str
@@ -48,6 +57,16 @@ class Question:
     ask: str | None = None             # consigne sous l'énoncé (« Quel calcul permet de répondre ? »), voir forms.py
     answer_label: str | None = None    # réponse écrite autrement qu'en décimal (« 3/4 » sur une droite graduée)
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+
+    def __post_init__(self) -> None:
+        # « de Inès », « de élèves » : les prénoms et les mots insérés au hasard peuvent commencer par une voyelle
+        self.prompt = elide(self.prompt)
+        self.ask = elide(self.ask) if self.ask else self.ask
+        self.explanation = [elide(t) for t in self.explanation]
+        self.hints = [elide(t) for t in self.hints]
+        self.traps = [[v, elide(t) if isinstance(t, str) else t] for v, t in self.traps]
+        if self.choices:
+            self.choices = [elide(c) for c in self.choices]
 
     def expected_label(self) -> str:
         if self.choices:

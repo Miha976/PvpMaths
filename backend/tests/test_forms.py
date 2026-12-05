@@ -84,3 +84,28 @@ def test_vary_on_the_whole_bank_gives_answerable_questions():
             if q.choices:
                 assert 0 <= int(q.answer) < len(q.choices)
     assert len(seen) >= 5
+
+
+def test_no_missing_elision_in_any_question():
+    """« de Inès », « de élèves » : jamais, quelle que soit la situation, le prénom ou la forme."""
+    import random
+    import re
+    from app.pedagogy import bank
+    from app.pedagogy.bank import instantiate
+    from app.pedagogy.forms import vary
+    from app.pedagogy.generators import SKILLS, elide, generate_classic
+    bad = re.compile(r"\b([Dd]e|[Qq]ue) (?!onze\b)[AEIOUÉÈÊÂÎÔÛaeiouéèêâîôû]")
+    assert elide("Le thermomètre de Inès") == "Le thermomètre d'Inès" and elide("de Yanis") == "de Yanis"
+    rng = random.Random(7)
+    questions = []
+    for sit in bank.BANK:
+        for lv in (1, 3, 5):
+            try:
+                q = instantiate(sit, lv, rng)
+            except Exception:
+                continue
+            questions += [q, vary(q, rng, share=1)]
+    questions += [generate_classic(k, lv, rng) for k, s in SKILLS.items() if s.generator for lv in (1, 3, 5) for _ in range(20)]
+    for q in questions:
+        for text in [q.prompt, q.ask or "", *q.explanation, *q.hints, *(t[1] for t in q.traps), *(q.choices or [])]:
+            assert not bad.search(text), text
