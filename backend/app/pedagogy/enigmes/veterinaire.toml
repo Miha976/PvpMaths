@@ -1,0 +1,85 @@
+# Le secret de l'archipel : la bouteille de Théo, l'assistant vétérinaire (Île Sauvage)
+# Notions : proportionnalité (mg par kg), grammes et kilogrammes, multiplier un décimal.
+id = "bouteille-sauvage"
+ordre = 8
+metier = "veterinaire"
+titre = "Le carnet de santé de Coco"
+icone = "📜"
+lieu = { x = 2150, y = 1950 }
+
+decouverte = """
+Dans cette bouteille, il n'y a pas une lettre, mais un vieux carnet de santé d'animal. Sur la couverture :
+un dessin de perroquet. Théo ouvre le carnet et devient tout pâle.
+« Attends… Perroquet vert, tache rouge sur la tête, dit « douzièmes » tout le temps… Coco ? C'est le carnet de Coco ! »
+"""
+
+message = """
+« Si vous lisez ceci, prenez soin de mon perroquet : il oublie de manger quand il réfléchit.
+Le huitième morceau est chez la vétérinaire de l'Île Sauvage. Elle le rendra à qui saura soigner Coco
+sans se tromper de dose. Les perroquets, c'est fragile. Coco, c'est très fragile. »
+"""
+
+coco = "Coco, vexé : « Pas fragile ! Coco costaud ! Coco… a un peu faim. »"
+
+[[etape]]
+id = "chien"
+culture = """
+« Chez le vétérinaire, un médicament se donne selon le poids de l'animal : tant de milligrammes par kilogramme.
+Un éléphant n'a pas la même dose qu'un hamster ! Ce vermifuge, c'est 5 mg pour chaque kilogramme.
+On s'entraîne d'abord sur Biscotte, le chien de la vétérinaire. »
+"""
+text = "Le vermifuge se donne à 5 mg par kilogramme. Biscotte, le chien, pèse 12 kg. Quelle dose lui faut-il ?"
+skill = "proportion"
+answer = 60
+unit = "mg"
+hints = ["5 mg pour chacun des 12 kilogrammes.", "Calcule 12 × 5."]
+steps = ["12 × 5 = 60.", "Biscotte a besoin de 60 mg."]
+diagnostics = { "17" = "Tu as additionné 12 et 5. Il faut 5 mg pour chaque kilogramme : 12 fois 5 mg." }
+
+[[etape]]
+id = "poids-coco"
+culture = """
+« Coco, on le pèse sur une petite balance de cuisine : 400 grammes. Pour calculer la dose, il faut son poids
+en kilogrammes. Rappel : 1 kg = 1 000 g. Un perroquet pèse bien moins d'un kilo ! »
+"""
+text = "Coco pèse 400 g. Combien de kilogrammes cela fait-il ?"
+skill = "mesures"
+answer = 0.4
+unit = "kg"
+hints = ["1 kg = 1 000 g, donc Coco pèse moins d'un kilo.", "400 g, c'est 4 dixièmes de 1 000 g."]
+steps = ["1 kg = 1 000 g.", "400 g = 0,4 kg (4 dixièmes de kilogramme)."]
+diagnostics = { "4" = "4 kg, ce serait un perroquet énorme ! 400 g, c'est moins d'un kilo : 0,4 kg.", "40" = "Attention : 1 kg = 1 000 g. 400 g, c'est 0,4 kg.", "0,04" = "Presque : 400 g sur 1 000 g, c'est 4 dixièmes, donc 0,4 kg." }
+
+[[etape]]
+id = "dose-coco"
+culture = """
+« Même médicament, même règle : 5 mg par kilogramme. Mais Coco pèse 0,4 kg : sa dose sera toute petite.
+On vérifie toujours deux fois avant de soigner un animal. »
+"""
+text = "Le vermifuge se donne à 5 mg par kilogramme, et Coco pèse 0,4 kg. Quelle dose faut-il à Coco ?"
+skill = "decimaux"
+answer = 2
+unit = "mg"
+hints = ["Calcule 0,4 × 5.", "4 dixièmes, 5 fois : 20 dixièmes."]
+steps = ["0,4 × 5 = 2.", "Coco a besoin de 2 mg. Bien moins que Biscotte !"]
+diagnostics = { "2000" = "Tu as utilisé 400 (en grammes) : la règle est en kilogrammes. Coco pèse 0,4 kg.", "20" = "Attention à la virgule : 0,4 × 5 = 2, pas 20." }
+
+[recompense]
+fragment = 8
+or = 15
+texte = """
+La vétérinaire vérifie ton calcul, hoche la tête, et donne à Coco son médicament dans une graine de tournesol.
+Coco l'avale, fait « Beurk ! », puis réclame une autre graine. Le huitième morceau de carte était dans le carnet de santé.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 8"
+texte = """
+Jour 52. Un perroquet vert est tombé du ciel sur mon bateau, trempé, ce matin. Il a dit son premier mot :
+« Douzièmes ». Il m'a sûrement entendue réviser mes marées.
+
+Je l'appelle Coco. Il répète tout ce que j'oublie, ce qui en fait le perroquet le plus bavard du monde.
+
+Les vétérinaires disent qu'un perroquet peut vivre plus de 80 ans. Alors, si un jour je ne suis plus là,
+Coco se souviendra du chemin. Coco, tu te souviendras, hein ?
+"""

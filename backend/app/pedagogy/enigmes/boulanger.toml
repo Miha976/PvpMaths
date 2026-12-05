@@ -1,0 +1,84 @@
+# Le secret de l'archipel : la bouteille de Chloé, l'apprentie boulangère (Île Dorée)
+# Notions : proportionnalité, pourcentages simples (pour 100 g), heures et durées.
+id = "bouteille-doree"
+ordre = 2
+metier = "boulanger"
+titre = "Le four du vieux moulin"
+icone = "📜"
+lieu = { x = 900, y = 620 }
+
+decouverte = """
+Une bouteille pleine de farine flotte près de l'Île Dorée. Chloé la secoue : un nuage blanc s'envole,
+et Coco éternue trois fois. Dedans, une recette… avec des pâtés d'encre partout.
+« Une recette de pain ! Je reconnais les étapes. Laisse-moi faire, je vais la déchiffrer. »
+"""
+
+message = """
+« Le deuxième morceau de ma carte dort dans le four du vieux moulin. Le four ne s'ouvre que si l'on y fait cuire
+le pain des marins, ma recette à moi : 3 kg de farine, de l'eau, du sel, et beaucoup de patience.
+Les quantités ? Je les ai écrites… quelque part. Désolée. »
+"""
+
+coco = "Coco, tout blanc de farine : « Atchoum ! Patience ! Atchoum ! »"
+
+[[etape]]
+id = "eau"
+culture = """
+« Dans une boulangerie, on pèse tout, même l'eau ! Les boulangers comptent l'eau par rapport à la farine :
+pour ce pain-là, il faut 600 g d'eau pour 1 kg de farine. Si on double la farine, on double l'eau. »
+"""
+text = "Il faut 600 g d'eau pour 1 kg de farine. La recette d'Odile utilise 3 kg de farine. Combien de grammes d'eau faut-il ?"
+skill = "proportion"
+answer = 1800
+unit = "g"
+hints = ["Pour 1 kg : 600 g. Pour 3 kg, il en faut 3 fois plus.", "Calcule 600 × 3."]
+steps = ["3 kg, c'est 3 fois 1 kg.", "600 × 3 = 1 800.", "Il faut 1 800 g d'eau (1,8 litre)."]
+diagnostics = { "603" = "Tu as ajouté 3 au lieu de multiplier par 3 : 3 kg de farine, c'est 3 fois plus d'eau.", "200" = "Tu as divisé par 3. Mais avec plus de farine, il faut plus d'eau, pas moins !" }
+
+[[etape]]
+id = "sel"
+culture = """
+« Le sel, c'est encore plus précis. Trop peu, le pain est fade ; trop, il ne lève plus.
+La règle des boulangers : 2 g de sel pour 100 g de farine. »
+"""
+text = "Il faut 2 g de sel pour 100 g de farine. Combien de grammes de sel pour 3 kg de farine ?"
+skill = "proportion"
+answer = 60
+unit = "g"
+hints = ["3 kg, c'est 3 000 g.", "Dans 3 000 g, il y a combien de fois 100 g ?", "3 000 g, c'est 30 fois 100 g."]
+steps = ["3 kg = 3 000 g, c'est 30 fois 100 g.", "30 × 2 = 60.", "Il faut 60 g de sel."]
+diagnostics = { "6" = "Tu as compté 3 fois 2 g. Mais 3 kg, ce n'est pas 3 fois 100 g : c'est 30 fois 100 g.", "600" = "Presque : 3 000 g, c'est 30 fois 100 g, pas 300 fois." }
+
+[[etape]]
+id = "cuisson"
+culture = """
+« Et maintenant, la patience ! La pâte doit lever 1 h 30, c'est le pointage. Ensuite, le pain cuit 45 minutes.
+Odile a commencé son pain à 5 h 15 du matin : les boulangers se lèvent tôt ! »
+"""
+text = "La pâte est prête à 5 h 15. Elle lève 1 h 30, puis cuit 45 minutes. À quelle heure le pain sort-il du four ?"
+skill = "mesures"
+choices = ["7 h 30", "6 h 90", "7 h 00", "8 h 30"]
+correct = 0
+hints = ["D'abord 5 h 15 + 1 h 30.", "Puis ajoute 45 minutes : 60 minutes font une heure de plus."]
+steps = ["5 h 15 + 1 h 30 = 6 h 45.", "6 h 45 + 45 min = 6 h 90, c'est-à-dire 7 h 30 (90 min = 1 h 30)."]
+diagnostics = { "6 h 90" = "Le calcul est juste, mais une heure n'a que 60 minutes : 6 h 90, ça s'écrit 7 h 30.", "7 h 00" = "Tu as oublié une partie : la pâte lève 1 h 30, puis cuit encore 45 minutes." }
+
+[recompense]
+fragment = 2
+or = 15
+texte = """
+À 7 h 30 pile, le pain des marins sort du four, doré et craquant. Clac ! Une brique du four pivote :
+derrière, le deuxième morceau de carte, roulé dans un torchon qui sent encore le pain chaud.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 2"
+texte = """
+Jour 9. Chloé, la boulangère de l'Île Dorée, m'a appris à faire le pain. J'ai raté les quatre premiers.
+Le cinquième était presque mangeable : même les mouettes l'ont refusé, mais poliment.
+
+La boulangère dit qu'on ne peut pas forcer une pâte à lever. Il faut lui laisser le temps.
+Je crois que l'Île Oubliée est pareille : elle ne se montre pas à ceux qui sont pressés.
+
+PS : Chloé est la grand-grand-grand-mère de l'apprentie qui lit sûrement ceci. Coucou, Chloé !
+"""

@@ -1,0 +1,83 @@
+# Le secret de l'archipel : la bouteille de Mia, la coach (Île du Grand Stade)
+# Notions : division (tours de piste), minutes et secondes, durées.
+id = "bouteille-stade"
+ordre = 7
+metier = "entraineur"
+titre = "Les 2 kilomètres d'Odile"
+icone = "📜"
+lieu = { x = 2250, y = 1180 }
+
+decouverte = """
+La bouteille est attachée à un sifflet. Mia souffle dedans par réflexe : toutes les mouettes du coin décollent.
+« Un plan d'entraînement ! Des tours de piste, des temps… La capitaine faisait du sport ? »
+"""
+
+message = """
+« Mon septième morceau est enterré sous la ligne d'arrivée du stade, mais seulement là où l'on arrive
+après 2 kilomètres de course. J'ai couru 2 km tous les matins pendant un mois pour devenir assez forte
+pour ramer jusqu'à l'Île Oubliée. Pour ce que ça a servi… »
+"""
+
+coco = "Coco fait des tours de mât : « Encore un tour ! Encore un tour ! Pfiou ! »"
+
+[[etape]]
+id = "tours"
+culture = """
+« Une piste d'athlétisme, c'est toujours la même : un tour fait 400 mètres, dans le couloir du bord.
+Les coureurs comptent en tours ! Et rappelle-toi : 1 kilomètre, c'est 1 000 mètres. »
+"""
+text = "Un tour de piste fait 400 m. Combien de tours faut-il faire pour courir 2 km ?"
+skill = "mesures"
+answer = 5
+unit = "tours"
+hints = ["2 km, c'est 2 000 m.", "Dans 2 000 m, combien de fois 400 m ?"]
+steps = ["2 km = 2 000 m.", "2 000 ÷ 400 = 5.", "Il faut faire 5 tours."]
+diagnostics = { "50" = "Attention aux zéros : 2 000 ÷ 400 = 5, pas 50.", "0,5" = "Attention : 2 km, c'est 2 000 m. On cherche combien de fois 400 m rentrent dans 2 000 m." }
+
+[[etape]]
+id = "chrono"
+culture = """
+« Sur un chronomètre, on lit les minutes et les secondes. Attention, piège classique : une minute fait 60 secondes,
+pas 100 ! Odile a écrit son temps pour un tour : 1 min 20 s. »
+"""
+text = "Odile court un tour en 1 min 20 s. Combien de secondes cela fait-il ?"
+skill = "mesures"
+answer = 80
+unit = "s"
+hints = ["1 minute, c'est 60 secondes.", "60 + 20."]
+steps = ["1 min = 60 s.", "60 + 20 = 80 secondes."]
+diagnostics = { "120" = "Une minute fait 60 secondes, pas 100 : 1 min 20 s, c'est 60 + 20.", "21" = "Il faut tout mettre en secondes : 1 minute, c'est 60 secondes." }
+
+[[etape]]
+id = "course"
+culture = """
+« Maintenant, toute la course : 5 tours, à 80 secondes chacun. Pour lire un temps long, on le remet en minutes
+et en secondes : on cherche combien de paquets de 60 secondes il y a dedans. »
+"""
+text = "Odile court 5 tours de 80 secondes chacun. Combien de temps dure sa course ?"
+skill = "mesures"
+choices = ["6 min 40 s", "4 min", "6 min 20 s", "5 min 40 s"]
+correct = 0
+hints = ["D'abord en secondes : 5 × 80.", "400 secondes : combien de paquets de 60 secondes ?"]
+steps = ["5 × 80 = 400 secondes.", "6 minutes, c'est 6 × 60 = 360 secondes. Il en reste 400 − 360 = 40.", "La course dure 6 min 40 s."]
+diagnostics = { "4 min" = "400 secondes, ce n'est pas 4 minutes : une minute fait 60 secondes, pas 100." }
+
+[recompense]
+fragment = 7
+or = 15
+texte = """
+Tu cours (enfin, tu marches vite) tes 5 tours, et au bout des 2 kilomètres, une dalle de la ligne d'arrivée bouge.
+Dessous : le septième morceau de carte, et une vieille médaille marquée « Odile, 6 min 40, record du stade ».
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 7"
+texte = """
+Jour 45. Je suis assez forte. J'ai pris une barque, et j'ai ramé vers l'Île Oubliée de toutes mes forces.
+
+Jour 48. Après trois jours de rame, je suis revenue exactement à mon point de départ. Dans le brouillard,
+j'ai tourné en rond. Les mouettes riaient. Même les poissons riaient, je crois.
+
+Leçon du jour : ramer plus fort ne sert à rien si on ne sait pas où l'on va.
+Il me faut une vraie carte. Avec des vrais nombres dessus.
+"""

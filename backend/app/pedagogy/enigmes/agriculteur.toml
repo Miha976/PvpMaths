@@ -1,0 +1,84 @@
+# Le secret de l'archipel : la bouteille d'Inès, l'apprentie agricultrice (Île des Saisons)
+# Notions : périmètre, aire du rectangle, moitié d'une longueur.
+id = "bouteille-saisons"
+ordre = 3
+metier = "agriculteur"
+titre = "L'épouvantail d'Odile"
+icone = "📜"
+lieu = { x = 950, y = 2050 }
+
+decouverte = """
+Cette bouteille-là a germé : une petite pousse de tomate sort du goulot ! Inès la met à l'abri dans un bac,
+sur le pont, puis récupère le papier coincé entre les racines.
+« Des mesures de champ ! Clôture, semis… c'est mon métier. Voyons ce qu'elle a fait, la capitaine. »
+"""
+
+message = """
+« J'ai caché le troisième morceau sous mon épouvantail, au beau milieu de mon champ. Mon champ est un rectangle
+de 48 mètres sur 30 mètres. Je l'avais clôturé et semé, mais le vent a tout emporté, même l'épouvantail
+(il s'appelait Gaston). Il reste un trou au milieu. Bonne chance. »
+"""
+
+coco = "Coco, perché sur la pousse de tomate : « Gaston ! Gaston ! Au milieu ! »"
+
+[[etape]]
+id = "cloture"
+culture = """
+« Avant de semer, on clôture le champ, sinon les chèvres mangent tout. La clôture fait tout le tour du champ :
+sa longueur, c'est le périmètre. Pour un rectangle, on additionne les quatre côtés. »
+"""
+text = "Le champ d'Odile est un rectangle de 48 m sur 30 m. Quelle longueur de clôture faut-il pour en faire le tour ?"
+skill = "mesures"
+answer = 156
+unit = "m"
+hints = ["Un rectangle a deux longueurs et deux largeurs.", "48 + 30 + 48 + 30."]
+steps = ["48 + 30 = 78 : c'est une longueur et une largeur.", "Le tour, c'est deux fois ça : 78 × 2 = 156.", "Il faut 156 m de clôture."]
+diagnostics = { "78" = "Tu as fait la moitié du tour : il y a deux longueurs et deux largeurs.", "1440" = "Tu as calculé l'aire (la surface). La clôture, c'est le tour du champ : le périmètre." }
+
+[[etape]]
+id = "semis"
+culture = """
+« Pour semer, c'est la surface qui compte : l'aire. On la mesure en mètres carrés : un carré d'un mètre de côté.
+Ici, on sème 4 graines de radis par mètre carré, pas plus, sinon elles se gênent pour pousser. »
+"""
+text = "On sème 4 graines par mètre carré dans le champ de 48 m sur 30 m. Combien de graines faut-il ?"
+skill = "mesures"
+answer = 5760
+unit = "graines"
+hints = ["D'abord l'aire du champ : longueur × largeur.", "48 × 30 = 1 440 m². Ensuite, 4 graines par m²."]
+steps = ["Aire : 48 × 30 = 1 440 m².", "1 440 × 4 = 5 760.", "Il faut 5 760 graines."]
+diagnostics = { "624" = "Tu as utilisé le périmètre (156 m). Pour semer, il faut l'aire : 48 × 30.", "1440" = "C'est l'aire du champ, bravo ! Mais il faut 4 graines par mètre carré : multiplie encore par 4." }
+
+[[etape]]
+id = "milieu"
+culture = """
+« L'épouvantail était au beau milieu du champ. Au milieu, on est à la même distance des deux bords d'en face :
+c'est la moitié de la distance entre eux. »
+"""
+text = "Le champ mesure 48 m de long et 30 m de large. Le milieu est à combien de mètres du grand côté (celui de 48 m) ?"
+skill = "mesures"
+answer = 15
+unit = "m"
+hints = ["Depuis le grand côté, on avance vers le côté d'en face : 30 m plus loin.", "Le milieu, c'est à la moitié de 30 m."]
+steps = ["Les deux grands côtés sont à 30 m l'un de l'autre.", "La moitié de 30, c'est 15.", "Le trou de Gaston est à 15 m du grand côté."]
+diagnostics = { "24" = "24 m, c'est la distance jusqu'au petit côté. Depuis le grand côté, on traverse la largeur : la moitié de 30.", "30" = "30 m, c'est toute la largeur. Le milieu est à la moitié." }
+
+[recompense]
+fragment = 3
+or = 15
+texte = """
+À 15 mètres du bord, juste où Coco criait, la pelle tinte sur une boîte en fer. Dedans : le troisième morceau
+de carte, et un chapeau de paille. Celui de Gaston, sans doute.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 3"
+texte = """
+Jour 14. Du haut de la colline de l'Île des Saisons, j'ai regardé le brouillard de l'Île Oubliée toute la journée.
+Le vent a soufflé de l'ouest, puis du nord, puis de partout. Le brouillard n'a pas bougé d'un centimètre.
+
+Ce n'est pas un brouillard normal. Un brouillard normal s'en va quand il y a du vent.
+Celui-là, on dirait qu'il garde quelque chose.
+
+Jour 15. Gaston s'est envolé. Je ne lui en veux pas : moi aussi, j'aurais voulu voir l'île de plus près.
+"""

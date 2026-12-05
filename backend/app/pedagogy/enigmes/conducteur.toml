@@ -1,0 +1,84 @@
+# Le secret de l'archipel : la bouteille de Jules, le contrôleur (Île des Cimes)
+# Notions : heures et durées, vitesse (1 km par minute), prix avec des décimaux, moitié.
+id = "bouteille-cimes"
+ordre = 10
+metier = "conducteur"
+titre = "Le train du Brouillard"
+icone = "📜"
+lieu = { x = 2700, y = 1450 }
+
+decouverte = """
+Dans la bouteille : un vieux billet de train, jauni, poinçonné. Jules le regarde par transparence,
+comme un vrai contrôleur, puis siffle d'admiration.
+« Un billet pour le train du Brouillard ! Ce train ne roule plus depuis cent ans. Au dos, il y a l'horaire… »
+"""
+
+message = """
+« J'ai pris le dernier train du Brouillard, celui qui longeait la côte de l'Île des Cimes. Le dixième morceau
+est dans le casier de la gare d'arrivée, au nom de Coco (il voyageait à moitié prix).
+L'horaire est au dos. Arrivez à l'heure : le chef de gare déteste les retards, même cent ans après. »
+"""
+
+coco = "Coco, sur le ton d'un chef de gare : « En voiture ! En voiture ! Tchou-tchou ! »"
+
+[[etape]]
+id = "horaire"
+culture = """
+« Dans les trains, l'horaire, c'est sacré : on calcule l'heure d'arrivée à la minute près.
+Le train d'Odile partait à 14 h 50, et le trajet durait 1 h 25. »
+"""
+text = "Le train part à 14 h 50. Le trajet dure 1 h 25. À quelle heure arrive-t-il ?"
+skill = "mesures"
+choices = ["16 h 15", "15 h 75", "16 h 75", "15 h 15"]
+correct = 0
+hints = ["D'abord l'heure : 14 h 50 + 1 h = 15 h 50.", "Puis 25 minutes : 15 h 50 + 10 min = 16 h, il reste 15 minutes."]
+steps = ["14 h 50 + 1 h = 15 h 50.", "15 h 50 + 10 min = 16 h 00.", "16 h 00 + 15 min = 16 h 15."]
+diagnostics = { "15 h 75" = "Une heure n'a que 60 minutes : 15 h 75, ça s'écrit 16 h 15.", "15 h 15" = "Tu as oublié une heure : 14 h 50 + 1 h 25, on passe 15 h, puis 16 h." }
+
+[[etape]]
+id = "distance"
+culture = """
+« Ce train roulait à 60 km par heure. 60 km en 60 minutes, ça fait 1 km chaque minute : facile à compter !
+Le trajet dure 1 h 25 : remets-le d'abord tout en minutes. »
+"""
+text = "Le train roule 1 km par minute. Le trajet dure 1 h 25. Combien de kilomètres parcourt-il ?"
+skill = "mesures"
+answer = 85
+unit = "km"
+hints = ["1 h 25, c'est 60 minutes + 25 minutes.", "85 minutes, à 1 km par minute."]
+steps = ["1 h 25 = 60 + 25 = 85 minutes.", "1 km par minute : 85 km."]
+diagnostics = { "125" = "1 h, ce n'est pas 100 minutes : c'est 60 minutes. 1 h 25 = 85 minutes.", "26" = "Il faut tout mettre en minutes : 1 h, c'est 60 minutes." }
+
+[[etape]]
+id = "billets"
+culture = """
+« Et les billets ! Odile voyageait avec deux amis : 3 billets adultes à 12,50 €. Et Coco ?
+À l'époque, les perroquets payaient demi-tarif, la moitié du prix d'un adulte. »
+"""
+text = "3 billets adultes à 12,50 € et 1 billet de perroquet à moitié prix. Combien Odile a-t-elle payé en tout ?"
+skill = "decimaux"
+answer = 43.75
+unit = "€"
+hints = ["3 × 12,50 € pour les adultes.", "La moitié de 12,50 €, c'est 6,25 €."]
+steps = ["Adultes : 3 × 12,50 = 37,50 €.", "Coco : 12,50 ÷ 2 = 6,25 €.", "Total : 37,50 + 6,25 = 43,75 €."]
+diagnostics = { "50" = "Coco ne paie que la moitié du prix : 6,25 €, pas 12,50 €.", "37,5" = "C'est le prix des 3 adultes. N'oublie pas le billet de Coco !" }
+
+[recompense]
+fragment = 10
+or = 15
+texte = """
+La vieille gare d'arrivée est couverte de lierre, mais l'horloge marche encore. Elle indique… 16 h 15.
+Dans le casier « Coco », il y a le dixième morceau de carte, et un paquet de graines de tournesol de cent ans.
+Coco les mange quand même.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 10"
+texte = """
+Jour 71. Le chef de gare m'a montré les horaires d'il y a très, très longtemps. Le train allait alors
+jusqu'à une gare appelée « Île Oubliée — terminus ». Il passait sur un pont de pierre, au-dessus de la mer.
+
+Le pont s'est effondré le jour où l'île s'est cachée. Il n'en reste que deux piliers, dans l'eau.
+
+Ces deux piliers sont toujours là. Ils montrent la direction, comme deux doigts pointés vers le brouillard.
+"""

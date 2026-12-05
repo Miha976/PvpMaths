@@ -1,0 +1,84 @@
+# Le secret de l'archipel : la bouteille de Pedro, le cuisinier de bord (Île des Épices)
+# Notions : proportionnalité (recette pour 4 → pour 1 → pour 10), grammes et kilogrammes, fraction d'heure.
+id = "bouteille-epices"
+ordre = 4
+metier = "cuisinier"
+titre = "La soupe de la sirène"
+icone = "📜"
+lieu = { x = 1450, y = 1450 }
+
+decouverte = """
+La bouteille sent la cannelle, le poivre et… le poisson. Pedro la renifle longuement, les yeux fermés.
+« Ça, c'est une recette de soupe. Une vieille recette de marins ! Et quelqu'un a renversé la moitié
+de la soupe sur le papier. »
+"""
+
+message = """
+« Le quatrième morceau de ma carte, je l'ai confié à la cuisinière du port des Épices. Elle ne le rend qu'à
+ceux qui lui apportent ma soupe de la sirène, faite pour tout leur équipage. Ma recette est pour 4 personnes,
+débrouillez-vous pour le reste. Et ne laissez pas brûler l'oignon. »
+"""
+
+coco = "Coco, la tête dans la casserole : « Pas brûler ! Pas brûler ! Miam ! »"
+
+[[etape]]
+id = "une-part"
+culture = """
+« En cuisine, on adapte toujours les recettes : un repas pour 2, un banquet pour 100…
+Le truc des cuisiniers : d'abord, on calcule pour une seule personne. Après, c'est facile. »
+"""
+text = "La recette pour 4 personnes demande 600 g de poisson. Combien de grammes de poisson pour 1 personne ?"
+skill = "proportion"
+answer = 150
+unit = "g"
+hints = ["Pour 1 personne, il faut 4 fois moins que pour 4.", "Calcule 600 ÷ 4."]
+steps = ["600 ÷ 4 = 150.", "Il faut 150 g de poisson par personne."]
+diagnostics = { "2400" = "Tu as multiplié par 4. Pour une seule personne, il en faut moins : on divise." }
+
+[[etape]]
+id = "equipage"
+culture = """
+« Notre équipage, avec les amis du port, ça fait 10 marins affamés. Quand les quantités deviennent grandes,
+on les écrit en kilogrammes : 1 kg, c'est 1 000 g. »
+"""
+text = "Il faut 150 g de poisson par personne. Combien de kilogrammes de poisson pour 10 marins ?"
+skill = "mesures"
+answer = 1.5
+unit = "kg"
+hints = ["D'abord en grammes : 150 × 10.", "Puis en kilogrammes : 1 000 g = 1 kg."]
+steps = ["150 × 10 = 1 500 g.", "1 500 g = 1,5 kg (1 kg et 500 g).", "Il faut 1,5 kg de poisson."]
+diagnostics = { "1500" = "C'est juste en grammes ! Mais on demande des kilogrammes : 1 500 g = 1,5 kg.", "15" = "Attention : 1 500 g, c'est 1,5 kg, pas 15 kg. Ça ferait beaucoup de poisson !" }
+
+[[etape]]
+id = "mijoter"
+culture = """
+« Dernière étape : la soupe doit mijoter, c'est-à-dire cuire tout doucement. La recette dit « trois quarts d'heure ».
+Une heure, c'est 60 minutes. Un quart d'heure, c'est une heure coupée en 4. »
+"""
+text = "La soupe doit mijoter 3/4 d'heure. Combien de minutes cela fait-il ?"
+skill = "fractions"
+answer = 45
+unit = "min"
+hints = ["Un quart d'heure, c'est 60 ÷ 4 minutes.", "Trois quarts d'heure, c'est 3 fois un quart d'heure."]
+steps = ["Un quart d'heure : 60 ÷ 4 = 15 minutes.", "Trois quarts d'heure : 15 × 3 = 45 minutes."]
+diagnostics = { "34" = "3/4 n'est pas 34 : c'est 3 parts sur 4. Un quart d'heure fait 15 minutes.", "75" = "Une heure fait 60 minutes, pas 100. Un quart d'heure, c'est 60 ÷ 4 = 15 minutes.", "15" = "15 minutes, c'est un quart d'heure. Il en faut trois !" }
+
+[recompense]
+fragment = 4
+or = 15
+texte = """
+La vieille cuisinière du port goûte la soupe, réfléchit très longtemps, puis en reprend trois fois.
+« C'est la soupe d'Odile, aucun doute. » Elle sort de son tablier le quatrième morceau de carte.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 4"
+texte = """
+Jour 21. J'ai fait la soupe de la sirène sur la plage, face au brouillard de l'Île Oubliée.
+L'odeur est montée jusqu'à lui. Et là, pour la première fois, le brouillard s'est ouvert un tout petit peu.
+
+J'ai vu une tour. Une haute tour blanche, avec quelque chose qui brillait en haut.
+Puis le brouillard s'est refermé, comme une porte qu'on claque.
+
+Conclusion scientifique : le brouillard aime les bonnes odeurs. Ou alors il avait faim.
+"""

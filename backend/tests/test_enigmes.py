@@ -64,3 +64,25 @@ def test_solving_the_tide_riddle(app, client, make_profile):
     m = client.get(f"/api/profiles/{p['id']}/enigmes", headers=auth(p)).json
     assert m["fragments"]["trouves"] == 1 and m["journal"][0]["titre"].startswith("Journal")
     assert client.get(url, headers=auth(p)).json["resolue"]
+
+
+def test_one_bottle_per_crew_member_in_story_order():
+    from app.pedagogy.crew import CREW
+    from app.pedagogy.diagnosis import diagnose
+    es = list(enigmes.ENIGMES.values())
+    assert sorted(e.metier for e in es) == sorted(CREW)
+    assert [e.ordre for e in es] == list(range(1, 16))
+    assert [e.recompense["fragment"] for e in es] == list(range(1, 16))
+    # l'histoire suit l'ordre d'ouverture des îles : une bouteille ne raconte pas la fin avant le début
+    stars = [METIERS[e.metier].ile.etoiles for e in es]
+    assert stars == sorted(stars)
+    # les bouteilles ne se marchent pas dessus
+    for i, a in enumerate(es):
+        for b in es[i + 1:]:
+            assert (a.lieu[0] - b.lieu[0]) ** 2 + (a.lieu[1] - b.lieu[1]) ** 2 > 200 ** 2, (a.id, b.id)
+    # chaque erreur prévue reçoit bien son explication
+    for e in es:
+        for s in e.etapes:
+            for trap, text in s.question.traps:
+                raw = str(int(trap)) if s.question.choices else f"{trap:g}".replace(".", ",")
+                assert diagnose(s.question, raw) == text, (e.id, s.id, raw)

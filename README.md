@@ -486,6 +486,10 @@ morceaux de sa carte dans tout l'archipel. Ses messages sont écrits dans le lan
 - Serveur : `pedagogy/enigmes.py` (chargement et vérification des fichiers, correction), table `enigma_progress`,
   `GET /api/profiles/<id>/enigmes`, `GET|POST /api/profiles/<id>/enigmes/<énigme>`.
 
-Pour l'instant, une bouteille est écrite (Gwen, la grotte du Crabe) ; les 14 autres suivront, puis les énigmes à deux
-métiers et l'Île Oubliée.
+Les 15 bouteilles sont écrites, une par membre d'équipage, dans l'ordre d'ouverture des îles (la difficulté monte avec
+l'histoire) : les marées (Gwen), le pain (Chloé), le champ (Inès), la soupe (Pedro), les cernes des arbres (Elsa),
+le rythme (Rosa), la piste du stade (Mia), les doses du vétérinaire (Théo), le plan à l'échelle (Noa), le vieux train
+(Jules), les boucles d'un programme (Noé), la symétrie d'une broderie (Lou), les engrenages (Ada), l'eau des pompiers
+(Morel) et les étoiles (Nora). Chaque page du journal donne un indice pour la suite : l'Île Oubliée ne s'ouvre qu'à
+un équipage, sur une mer calme, à la pleine lune. Restent à faire : les énigmes à deux métiers et l'Île Oubliée.
 

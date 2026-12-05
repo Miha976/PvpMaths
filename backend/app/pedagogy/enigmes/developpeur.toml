@@ -1,0 +1,84 @@
+# Le secret de l'archipel : la bouteille de Noé, le développeur (Île Néon)
+# Notions : multiplication (boucles imbriquées), suites de nombres (doubler).
+id = "bouteille-neon"
+ordre = 11
+metier = "developpeur"
+titre = "Le programme du phare"
+icone = "📜"
+lieu = { x = 3200, y = 2350 }
+
+decouverte = """
+Cette bouteille clignote ! Dedans, une petite lumière s'allume et s'éteint, et un papier couvert d'instructions :
+« avance », « répète », « tourne »… Noé le lit très vite, en hochant la tête.
+« C'est un programme ! Écrit à la main, il y a longtemps… La capitaine programmait avant tout le monde ! »
+"""
+
+message = """
+« J'ai appris au phare de l'Île Néon à clignoter tout seul, avec un petit programme. Le onzième morceau
+est dans sa salle des machines, fermée par un code. Le code, c'est la suite de mes clignotements.
+J'ai écrit le programme. Pas le code. Ce serait trop facile. »
+"""
+
+coco = "Coco clignote des yeux : « Répète ! Répète ! Répète ! … Répète ! »"
+
+[[etape]]
+id = "boucle"
+culture = """
+« En programmation, une boucle, c'est une instruction qu'on répète. Au lieu d'écrire 4 fois « avance de 25 pas »,
+on écrit : « Répète 4 fois : avance de 25 pas ». Les ordinateurs adorent ça, ils ne se fatiguent jamais. »
+"""
+text = "Le programme dit : « Répète 4 fois : avance de 25 pas ». De combien de pas le robot avance-t-il en tout ?"
+skill = "tables"
+answer = 100
+unit = "pas"
+hints = ["25 pas, 4 fois de suite.", "4 × 25."]
+steps = ["4 × 25 = 100.", "Le robot avance de 100 pas."]
+diagnostics = { "29" = "On répète 4 fois : on multiplie 25 par 4, on n'ajoute pas 4." }
+
+[[etape]]
+id = "boucles"
+culture = """
+« Plus fort : on peut mettre une boucle dans une boucle ! « Répète 3 fois : (répète 4 fois : avance de 25 pas) ».
+La boucle à l'intérieur se fait en entier, à chaque tour de la grande boucle. »
+"""
+text = "« Répète 3 fois : (répète 4 fois : avance de 25 pas) ». De combien de pas le robot avance-t-il en tout ?"
+skill = "tables"
+answer = 300
+unit = "pas"
+hints = ["La petite boucle fait 100 pas (tu viens de le calculer).", "La grande boucle la fait 3 fois."]
+steps = ["La petite boucle : 4 × 25 = 100 pas.", "La grande boucle la répète 3 fois : 3 × 100 = 300 pas."]
+diagnostics = { "175" = "Tu as compté 3 + 4 = 7 fois 25 pas. Mais la petite boucle se fait en entier à chacun des 3 tours.", "1200" = "Tu as multiplié 3 × 4 × 100. La petite boucle fait déjà 100 pas en tout : la grande la répète 3 fois." }
+
+[[etape]]
+id = "code"
+culture = """
+« Le phare clignote selon une suite. Pour trouver le nombre suivant d'une suite, on cherche la règle :
+qu'est-ce qui se passe d'un nombre au suivant ? On ajoute ? On multiplie ? »
+"""
+text = "Le phare clignote 3 fois, puis 6 fois, puis 12 fois, puis 24 fois. Combien de fois clignotera-t-il ensuite ?"
+skill = "tables"
+answer = 48
+unit = "fois"
+hints = ["Compare 3 et 6, puis 6 et 12.", "Chaque nombre est le double du précédent."]
+steps = ["3 → 6 → 12 → 24 : à chaque fois, on double (× 2).", "Le double de 24, c'est 48."]
+diagnostics = { "27" = "On n'ajoute pas toujours 3 : de 6 à 12, on ajoute 6. Chaque nombre est le double du précédent.", "36" = "Tu as ajouté 12. Mais la règle, c'est doubler : 24 × 2." }
+
+[recompense]
+fragment = 11
+or = 15
+texte = """
+Tu tapes le code 3-6-12-24-48 sur le vieux clavier. Bip, bip, biiip ! La porte de la salle des machines s'ouvre.
+Au milieu des rouages et des câbles, le onzième morceau de carte est scotché sous l'ampoule du phare.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 11"
+texte = """
+Jour 80. Mon programme marche : le phare de l'Île Néon clignote tout seul, toutes les nuits, vers le nord-est.
+3 fois, 6 fois, 12 fois… Toujours vers le brouillard.
+
+Et cette nuit, j'en suis sûre : au loin, une lumière a répondu. Une seule fois, très faible,
+en haut de la tour blanche de l'Île Oubliée.
+
+Quelqu'un, là-bas, a vu mon signal. Ou quelque chose.
+"""

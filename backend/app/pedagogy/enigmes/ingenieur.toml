@@ -1,0 +1,84 @@
+# Le secret de l'archipel : la bouteille d'Ada, la technicienne (Île des Engrenages)
+# Notions : division et multiplication (engrenages), proportionnalité.
+id = "bouteille-engrenages"
+ordre = 13
+metier = "ingenieur"
+titre = "La machine à chasser le brouillard"
+icone = "📜"
+lieu = { x = 3750, y = 2050 }
+
+decouverte = """
+La bouteille est lourde : dedans, il y a trois roues dentées en laiton et un plan de machine, plein de taches d'huile.
+Ada fait tourner les roues entre ses doigts, avec un air de connaisseuse.
+« Des engrenages ! La capitaine a construit une machine. Elle n'a pas l'air de très bien marcher, d'ailleurs. »
+"""
+
+message = """
+« Ma machine à chasser le brouillard est au fond de l'atelier de l'Île des Engrenages. Le treizième morceau
+est dans son coffre. Pour l'ouvrir, la dernière roue doit faire exactement le bon nombre de tours.
+Attention : la machine éternue quand on la fait tourner. C'est normal. Enfin, je crois. »
+"""
+
+coco = "Coco tourne la tête dans tous les sens : « Ça tourne ! Ça tourne ! Ça éternue ! »"
+
+[[etape]]
+id = "deux-roues"
+culture = """
+« Quand deux roues dentées s'engrènent, leurs dents passent une par une. Si la grande a 40 dents
+et la petite 10 dents, quand la grande fait un tour, ses 40 dents font tourner la petite… plusieurs fois !
+C'est comme ça qu'on fait tourner vite une roue de vélo. »
+"""
+text = "La grande roue a 40 dents, la petite en a 10. Quand la grande roue fait 1 tour, combien de tours fait la petite ?"
+skill = "tables"
+answer = 4
+unit = "tours"
+hints = ["Les 40 dents de la grande passent devant la petite.", "Combien de fois 10 dents dans 40 dents ?"]
+steps = ["La grande fait passer 40 dents.", "La petite fait un tour toutes les 10 dents : 40 ÷ 10 = 4 tours."]
+diagnostics = { "0,25" = "C'est l'inverse : la petite roue tourne plus vite que la grande. Elle fait plusieurs tours.", "400" = "Les dents passent une par une : on divise 40 par 10, on ne multiplie pas." }
+
+[[etape]]
+id = "six-tours"
+culture = """
+« La manivelle fait tourner la grande roue 6 fois. Et à chaque tour de la grande, la petite en fait 4. »
+"""
+text = "La grande roue fait 6 tours. La petite fait 4 tours à chaque tour de la grande. Combien de tours fait la petite ?"
+skill = "tables"
+answer = 24
+unit = "tours"
+hints = ["4 tours, 6 fois.", "6 × 4."]
+steps = ["6 × 4 = 24.", "La petite roue fait 24 tours."]
+diagnostics = { "10" = "Tu as additionné 6 et 4. À chacun des 6 tours, la petite en fait 4 : on multiplie." }
+
+[[etape]]
+id = "troisieme"
+culture = """
+« Dernière roue ! La petite roue (10 dents) fait tourner une troisième roue de 20 dents. Cette fois, c'est la petite
+qui entraîne la plus grande : la troisième tournera donc plus lentement. »
+"""
+text = "La petite roue (10 dents) fait 24 tours et entraîne une roue de 20 dents. Combien de tours fait la troisième roue ?"
+skill = "proportion"
+answer = 12
+unit = "tours"
+hints = ["La troisième roue a 2 fois plus de dents que la petite.", "Elle tourne donc 2 fois moins vite : 24 ÷ 2."]
+steps = ["20 dents, c'est le double de 10 dents.", "La troisième roue tourne 2 fois moins : 24 ÷ 2 = 12 tours."]
+diagnostics = { "48" = "La troisième roue est plus grande : elle tourne moins vite, pas plus. On divise par 2." }
+
+[recompense]
+fragment = 13
+or = 15
+texte = """
+Douze tours exactement. La machine tremble, siffle, fait « Aaaa… TCHOUM ! » et crache un nuage de vapeur.
+Quand il se dissipe, le coffre est ouvert. Dedans, le treizième morceau de carte. Un peu humide.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 13"
+texte = """
+Jour 95. Ma machine à chasser le brouillard est prête. Trois roues, un soufflet géant, une manivelle.
+Je l'ai mise en marche face à l'Île Oubliée.
+
+Elle a éternué, elle a fumé, elle a perdu une roue, et le brouillard n'a même pas frissonné.
+
+J'ai compris quelque chose : le brouillard de l'île n'est pas une machine. On ne le pousse pas.
+Il faut le convaincre. Avec une soupe, une chanson, une mer calme… et de la patience.
+"""

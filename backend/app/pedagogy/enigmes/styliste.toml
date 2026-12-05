@@ -1,0 +1,82 @@
+# Le secret de l'archipel : la bouteille de Lou, le styliste (Île des Soies)
+# Notions : périmètre avec des décimaux, prix, symétrie axiale.
+id = "bouteille-soies"
+ordre = 12
+metier = "styliste"
+titre = "La voile brodée"
+icone = "📜"
+lieu = { x = 3200, y = 1000 }
+
+decouverte = """
+La bouteille est enveloppée dans un morceau de soie bleue, brodé de fils d'or. Lou le caresse du bout des doigts.
+« Quelle broderie ! Regarde : c'est la moitié d'un dessin. Et le papier dedans parle de couture… »
+"""
+
+message = """
+« J'ai brodé le douzième morceau de ma carte sur une petite voile, à l'atelier de l'Île des Soies.
+La couturière la garde. Pour l'avoir, il faut lui recoudre le galon tout autour, et compléter mon dessin :
+je n'ai brodé que la moitié, je n'avais plus de fil (et plus de patience). »
+"""
+
+coco = "Coco, emmêlé dans une bobine de fil : « Au secours ! Pas du tout symétrique ! »"
+
+[[etape]]
+id = "galon"
+culture = """
+« Le galon, c'est un ruban décoratif qu'on coud sur le bord d'un tissu. On le coud tout autour :
+il faut donc le périmètre. Les stylistes mesurent en mètres, avec des virgules : 2,4 m, c'est 2 m et 40 cm. »
+"""
+text = "La voile est un rectangle de 2,4 m sur 1,5 m. Quelle longueur de galon faut-il pour en faire le tour ?"
+skill = "decimaux"
+answer = 7.8
+unit = "m"
+hints = ["Deux longueurs et deux largeurs : 2,4 + 1,5 + 2,4 + 1,5.", "2,4 + 1,5 = 3,9. Puis le double."]
+steps = ["2,4 + 1,5 = 3,9 m.", "Le tour, c'est le double : 3,9 × 2 = 7,8 m."]
+diagnostics = { "3,9" = "C'est la moitié du tour : il y a deux longueurs et deux largeurs.", "3,6" = "Tu as calculé l'aire. Le galon fait le tour : c'est le périmètre." }
+
+[[etape]]
+id = "prix"
+culture = """
+« À la mercerie, on achète le galon au mètre, en nombre entier de mètres. Pour 7,8 m, on en prend 8 :
+il vaut mieux en avoir un peu trop que pas assez ! Ce galon doré coûte 2,50 € le mètre. »
+"""
+text = "Lou achète 8 mètres de galon à 2,50 € le mètre. Combien paie-t-il ?"
+skill = "decimaux"
+answer = 20
+unit = "€"
+hints = ["8 × 2,50 €.", "4 mètres coûtent 10 €."]
+steps = ["2,50 × 8 = 20.", "Lou paie 20 €."]
+diagnostics = { "16,5" = "Tu as multiplié 8 par 2 et ajouté 0,50 une seule fois. Chaque mètre coûte 2,50 € : 8 × 2,50.", "10,5" = "Tu as additionné 8 et 2,50. On paie 2,50 € pour chacun des 8 mètres : on multiplie." }
+
+[[etape]]
+id = "symetrie"
+culture = """
+« Un dessin symétrique, c'est un dessin qui se plie en deux, et les deux moitiés se superposent parfaitement,
+comme un papillon. La ligne du pli s'appelle l'axe de symétrie. Odile a brodé la moitié gauche : 7 étoiles,
+dont 1 posée pile sur l'axe. »
+"""
+text = "La moitié du dessin a 7 étoiles, dont 1 exactement sur l'axe de symétrie. Combien d'étoiles aura le dessin complet ?"
+skill = "problemes"
+answer = 13
+unit = "étoiles"
+hints = ["Chaque étoile qui n'est pas sur l'axe a une jumelle de l'autre côté.", "L'étoile sur l'axe, elle, reste seule : elle est des deux côtés à la fois."]
+steps = ["6 étoiles ne sont pas sur l'axe : elles ont chacune une jumelle, ça fait 12.", "L'étoile sur l'axe ne se double pas : 12 + 1 = 13."]
+diagnostics = { "14" = "Presque ! L'étoile posée sur l'axe ne se double pas : elle est déjà des deux côtés." }
+
+[recompense]
+fragment = 12
+or = 15
+texte = """
+Le galon doré est cousu, les 13 étoiles brillent. La couturière déplie la voile au soleil :
+au milieu des étoiles, il y a un morceau de carte brodé. C'est le douzième.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 12"
+texte = """
+Jour 88. J'ai brodé l'Île Oubliée telle que je l'imagine : la tour blanche, une plage, deux collines.
+La couturière a regardé ma broderie et m'a dit : « Elle est symétrique, ton île. Comme un reflet. »
+
+Elle a raison. Et si l'île n'avait que la moitié de sa forme hors de l'eau ? L'autre moitié serait son reflet.
+Pour la voir en entier, il faudra arriver par une mer très calme. Comme un miroir.
+"""

@@ -1,0 +1,83 @@
+# Le secret de l'archipel : la bouteille de Rosa, la batteuse (Île des Échos)
+# Notions : fractions (moitiés), additions de fractions de temps, proportionnalité.
+id = "bouteille-echos"
+ordre = 6
+metier = "musicien"
+titre = "La boîte à musique"
+icone = "📜"
+lieu = { x = 1600, y = 2400 }
+
+decouverte = """
+Quand Rosa débouche la bouteille, une petite mélodie s'échappe ! Dedans, un papier couvert de notes de musique,
+et une minuscule clé dorée. Rosa tapote le rythme sur le bastingage, les yeux brillants.
+« Des rondes, des blanches, des croches… c'est un rythme. Et cette clé, c'est celle d'une boîte à musique ! »
+"""
+
+message = """
+« La boîte à musique de l'Île des Échos garde mon sixième morceau. Elle ne s'ouvre que si on lui joue mon rythme,
+exactement, ni trop long ni trop court. J'ai écrit les notes. Les bonnes, j'espère. »
+"""
+
+coco = "Coco se dandine en rythme : « Boum ! Tchak ! Boum-boum ! Tchak ! »"
+
+[[etape]]
+id = "noire"
+culture = """
+« En musique, chaque note a une durée, qu'on compte en temps. La ronde dure 4 temps. La blanche dure la moitié
+d'une ronde. La noire, la moitié d'une blanche. Et la croche, la moitié d'une noire. Tout se coupe en deux ! »
+"""
+text = "Une ronde dure 4 temps. Une blanche dure la moitié d'une ronde, et une noire la moitié d'une blanche. Combien de temps dure une noire ?"
+skill = "fractions"
+answer = 1
+unit = "temps"
+hints = ["D'abord la blanche : la moitié de 4.", "Puis la noire : la moitié de la blanche."]
+steps = ["Blanche : la moitié de 4 = 2 temps.", "Noire : la moitié de 2 = 1 temps."]
+diagnostics = { "2" = "2 temps, c'est la blanche. La noire dure encore la moitié." }
+
+[[etape]]
+id = "rythme"
+culture = """
+« Le rythme d'Odile, c'est : 1 blanche, puis 2 noires, puis 4 croches. Une croche dure un demi-temps.
+Pour le jouer juste, il faut savoir combien de temps il dure en tout. »
+"""
+text = "Le rythme : 1 blanche (2 temps), 2 noires (1 temps chacune) et 4 croches (1/2 temps chacune). Combien de temps dure le rythme en tout ?"
+skill = "fractions"
+answer = 6
+unit = "temps"
+hints = ["Calcule note par note : la blanche, puis les noires, puis les croches.", "4 croches d'un demi-temps : 4 moitiés, ça fait 2 temps."]
+steps = ["La blanche : 2 temps.", "2 noires : 2 × 1 = 2 temps.", "4 croches : 4 × 1/2 = 2 temps.", "2 + 2 + 2 = 6 temps."]
+diagnostics = { "7" = "Tu as compté les notes (il y en a 7). Mais elles n'ont pas toutes la même durée !", "8" = "Les croches durent chacune un demi-temps : 4 croches font 2 temps, pas 4." }
+
+[[etape]]
+id = "secondes"
+culture = """
+« La vitesse d'un morceau s'appelle le tempo. Je joue à 120 temps par minute : ça fait 2 temps à chaque seconde.
+La boîte à musique veut le rythme ni trop vite, ni trop lentement ! »
+"""
+text = "Rosa joue 2 temps par seconde. Combien de secondes dure le rythme de 6 temps ?"
+skill = "proportion"
+answer = 3
+unit = "s"
+hints = ["En 1 seconde, Rosa joue 2 temps.", "Combien de fois 2 temps dans 6 temps ?"]
+steps = ["6 ÷ 2 = 3.", "Le rythme dure 3 secondes."]
+diagnostics = { "12" = "Tu as multiplié. Mais Rosa joue 2 temps chaque seconde : 6 temps prennent moins de 6 secondes." }
+
+[recompense]
+fragment = 6
+or = 15
+texte = """
+Rosa joue le rythme sur la boîte à musique : boum, tchak, boum-boum, tchak-tchak-tchak-tchak. Trois secondes pile.
+Le couvercle s'ouvre tout seul, une petite danseuse tourne… et sous elle, le sixième morceau de carte.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 6"
+texte = """
+Jour 38. Les musiciens de l'Île des Échos ont joué un concert sur la plage, face au brouillard.
+Le brouillard s'est mis à onduler, doucement, en rythme. On aurait dit qu'il dansait.
+
+Quand ils ont arrêté, il s'est immobilisé. Comme s'il attendait la suite.
+
+Une seule personne qui chante, le brouillard ne l'entend pas. Mais tout un équipage qui chante ensemble…
+Je note ça ici, pour ne pas l'oublier. (Je vais l'oublier.)
+"""

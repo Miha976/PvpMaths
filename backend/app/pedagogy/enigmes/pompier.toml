@@ -1,0 +1,85 @@
+# Le secret de l'archipel : la bouteille de la Sergente Morel (Île du Volcan)
+# Notions : division (débit), multiplication, arrondir au nombre entier supérieur.
+id = "bouteille-volcan"
+ordre = 14
+metier = "pompier"
+titre = "La tour de guet du volcan"
+icone = "📜"
+lieu = { x = 4200, y = 1500 }
+
+decouverte = """
+Une bouteille noircie par la suie, encore tiède. La Sergente Morel l'attrape avec ses gants et l'inspecte
+sous toutes les coutures avant de l'ouvrir.
+« Règle numéro un : on vérifie que rien ne brûle. Règle numéro deux : on lit le message. Allons-y. »
+"""
+
+message = """
+« Le quatorzième morceau est tout en haut de la tour de guet de l'Île du Volcan. Pour y monter, il faut d'abord
+protéger la forêt autour : le volcan crache des braises tous les soirs. Les pompiers vous expliqueront.
+Moi, j'ai juste couru très vite. Ce n'est pas une méthode. »
+"""
+
+coco = "Coco, avec un petit casque : « Pin-pon ! Pin-pon ! Tout le monde dehors ! »"
+
+[[etape]]
+id = "citerne"
+culture = """
+« Un camion de pompiers transporte l'eau dans une citerne. La lance envoie l'eau à un certain débit :
+le nombre de litres par minute. Avec le débit, on sait combien de temps l'eau va durer. Ça, c'est vital ! »
+"""
+text = "La citerne du camion contient 3 000 litres. La lance envoie 500 litres par minute. Au bout de combien de minutes la citerne est-elle vide ?"
+skill = "proportion"
+answer = 6
+unit = "min"
+hints = ["Chaque minute, 500 litres partent.", "Combien de fois 500 dans 3 000 ?"]
+steps = ["3 000 ÷ 500 = 6.", "La citerne est vide au bout de 6 minutes."]
+diagnostics = { "60" = "Attention aux zéros : 3 000 ÷ 500 = 6, pas 60.", "2500" = "Tu as soustrait : ce serait l'eau restante après une seule minute." }
+
+[[etape]]
+id = "arroser"
+culture = """
+« Pour protéger la lisière de la forêt avant les braises du soir, il faut arroser 15 minutes sans s'arrêter,
+toujours à 500 litres par minute. »
+"""
+text = "Il faut arroser pendant 15 minutes, à 500 litres par minute. Combien de litres d'eau faut-il ?"
+skill = "tables"
+answer = 7500
+unit = "L"
+hints = ["500 litres, 15 fois.", "15 × 500 = 15 × 5 × 100."]
+steps = ["15 × 500 = 7 500.", "Il faut 7 500 litres."]
+diagnostics = { "515" = "Tu as additionné. Chaque minute demande 500 litres : 15 fois 500.", "750" = "Il manque un zéro : 15 × 500 = 7 500." }
+
+[[etape]]
+id = "camions"
+culture = """
+« Chaque camion apporte une citerne de 3 000 litres. Attention au piège des pompiers : on ne peut pas faire venir
+la moitié d'un camion ! S'il manque un peu d'eau, il faut un camion de plus. »
+"""
+text = "Il faut 7 500 litres. Chaque camion apporte 3 000 litres. Combien de camions faut-il faire venir ?"
+skill = "problemes"
+answer = 3
+unit = "camions"
+hints = ["2 camions apportent 6 000 litres : est-ce assez ?", "Il manque encore de l'eau : il faut un camion de plus."]
+steps = ["2 camions : 6 000 litres. Il manque 1 500 litres.", "Il faut donc un 3e camion (même s'il ne sera pas plein).", "Il faut 3 camions."]
+diagnostics = { "2,5" = "On ne peut pas faire venir une moitié de camion ! Avec 2 camions il manque de l'eau : il en faut 3.", "2" = "2 camions apportent 6 000 litres : il manque encore 1 500 litres. Il faut un camion de plus." }
+
+[recompense]
+fragment = 14
+or = 15
+texte = """
+Les trois camions arrivent, la lisière est arrosée, les braises du soir s'éteignent en grésillant.
+Tu montes les 200 marches de la tour de guet. Tout en haut, dans la boîte de secours : le quatorzième morceau.
+Et de là-haut, au loin, le brouillard de l'Île Oubliée brille sous la lune.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 14"
+texte = """
+Jour 103. Du haut de la tour de guet, par une nuit de pleine lune, j'ai enfin vu l'Île Oubliée en entier.
+Juste une minute : la tour blanche, la plage, les deux collines, et son reflet parfait dans l'eau calme.
+
+J'ai noté sa place, exactement, avec les étoiles. Les étoiles ne bougent pas comme le brouillard :
+elles disent toujours la vérité.
+
+Ses coordonnées, je les ai confiées à la dernière bouteille. Celle que seule une astronome saura lire.
+"""

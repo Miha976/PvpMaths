@@ -1,0 +1,83 @@
+# Le secret de l'archipel : la bouteille de Noa, l'apprenti architecte (Île des Échafaudages)
+# Notions : échelle d'un plan (1/50), conversions cm/m, aire, pavage.
+id = "bouteille-echafaudages"
+ordre = 9
+metier = "architecte"
+titre = "La cabane de la capitaine"
+icone = "📜"
+lieu = { x = 2600, y = 250 }
+
+decouverte = """
+La bouteille contient un plan, plié en huit, avec des traits fins et des petits nombres partout. Noa le déplie
+sur la table de la cabine, pose sa règle dessus et sourit jusqu'aux oreilles.
+« Un vrai plan d'architecte ! C'est la cabane d'Odile. Et l'échelle est écrite en bas : 1/50. »
+"""
+
+message = """
+« Ma cabane est sur l'Île des Échafaudages. Le huitième… non, le neuvième morceau (je perds le compte) est
+sous une dalle du sol. Quelle dalle ? Comptez-les. Toutes. Je n'ai rien de mieux à proposer, j'étais fatiguée. »
+"""
+
+coco = "Coco picore le plan : « Un sur cinquante ! Un sur cinquante ! Croc ! »"
+
+[[etape]]
+id = "longueur"
+culture = """
+« Un plan, c'est un dessin en tout petit de la vraie maison. L'échelle dit combien de fois c'est plus petit.
+1/50, ça veut dire : 1 cm sur le plan, c'est 50 cm en vrai. Les architectes mesurent tout comme ça. »
+"""
+text = "Sur le plan à l'échelle 1/50, la cabane mesure 12 cm de long. Combien de mètres mesure-t-elle en vrai ?"
+skill = "proportion"
+answer = 6
+unit = "m"
+hints = ["1 cm sur le plan, c'est 50 cm en vrai.", "12 × 50 = 600 cm. Et 100 cm = 1 m."]
+steps = ["12 × 50 = 600 cm.", "600 cm = 6 m.", "La cabane mesure 6 m de long."]
+diagnostics = { "600" = "C'est juste en centimètres ! Mais on demande des mètres : 600 cm = 6 m.", "12" = "12 cm, c'est la mesure sur le plan. En vrai, chaque centimètre vaut 50 cm.", "62" = "Tu as ajouté 50 : mais chaque centimètre du plan vaut 50 cm, on multiplie." }
+
+[[etape]]
+id = "aire"
+culture = """
+« La cabane fait 6 m de long et 4 m de large. Pour savoir combien de dalles il faut pour le sol,
+on commence par l'aire du sol, en mètres carrés : la longueur fois la largeur. »
+"""
+text = "Le sol de la cabane est un rectangle de 6 m sur 4 m. Quelle est son aire ?"
+skill = "mesures"
+answer = 24
+unit = "m²"
+hints = ["L'aire d'un rectangle : longueur × largeur.", "6 × 4."]
+steps = ["6 × 4 = 24.", "Le sol fait 24 m²."]
+diagnostics = { "20" = "20 m, c'est le périmètre (le tour). Pour la surface du sol, on multiplie : 6 × 4.", "10" = "On n'additionne pas la longueur et la largeur : l'aire, c'est 6 × 4." }
+
+[[etape]]
+id = "dalles"
+culture = """
+« Le sol est couvert de dalles carrées de 50 cm de côté. Astuce d'architecte : dans 1 m, il y a 2 fois 50 cm.
+Donc dans 1 m², il tient 2 rangées de 2 dalles. »
+"""
+text = "Le sol fait 24 m². Il faut 4 dalles de 50 cm de côté pour couvrir 1 m². Combien y a-t-il de dalles en tout ?"
+skill = "mesures"
+answer = 96
+unit = "dalles"
+hints = ["4 dalles dans chaque mètre carré.", "24 × 4."]
+steps = ["Dans 1 m², 2 rangées de 2 dalles : 4 dalles.", "24 × 4 = 96.", "Il y a 96 dalles."]
+diagnostics = { "48" = "Dans 1 m², il y a 2 rangées de 2 dalles : 4 dalles, pas 2.", "24" = "24, c'est l'aire en m². Mais il y a 4 dalles dans chaque mètre carré." }
+
+[recompense]
+fragment = 9
+or = 15
+texte = """
+Tu soulèves les dalles une par une. La 96e, tout au fond, sous le lit, sonne creux. Évidemment, c'était la dernière.
+Dessous : le neuvième morceau de carte, et une chaussette orpheline.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 9"
+texte = """
+Jour 60. J'ai construit ma cabane avec les architectes de l'île. J'ai voulu une seule fenêtre,
+tournée vers le nord-est, vers l'Île Oubliée.
+
+Les soirs de pleine lune, le brouillard devient argenté. Et par ma fenêtre, juste avant que la Lune se lève,
+je vois parfois briller quelque chose en haut de la tour blanche. Toujours au même endroit.
+
+Il faudrait savoir exactement où. Les architectes mesurent tout. Moi, je mesure tout de travers.
+"""

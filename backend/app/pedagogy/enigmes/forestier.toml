@@ -1,0 +1,84 @@
+# Le secret de l'archipel : la bouteille d'Elsa, la naturaliste (Île des Brumes)
+# Notions : multiplication, soustraction de dates, conversion heures/minutes.
+id = "bouteille-brumes"
+ordre = 5
+metier = "forestier"
+titre = "Le chêne qui se souvient"
+icone = "📜"
+lieu = { x = 2050, y = 330 }
+
+decouverte = """
+Une bouteille couverte de mousse et de lichen, coincée dans une branche qui flotte. Elsa l'examine à la loupe.
+« Du lichen comme ça, ça met des années à pousser. Cette bouteille est très vieille…
+Et regarde : elle a dessiné une souche d'arbre, avec des cercles. »
+"""
+
+message = """
+« Le cinquième morceau est dans le creux du plus vieux chêne de l'Île des Brumes. Il a tout vu, ce chêne :
+il était déjà là quand l'Île Oubliée n'était pas encore cachée. Pour le trouver, cherchez la souche
+de son voisin, coupé il y a longtemps. Elle vous dira son âge. »
+"""
+
+coco = "Coco, très sérieux : « Cercles ! Un cercle, un an ! Un cercle, un an ! »"
+
+[[etape]]
+id = "cernes"
+culture = """
+« Quand on coupe un arbre, on voit des cercles sur la souche : les cernes. Chaque année, l'arbre fabrique
+un nouveau cerne. Compter les cernes, c'est connaître son âge ! Sur cette souche, ils sont très serrés :
+il y en a 8 dans chaque centimètre. »
+"""
+text = "La souche a un rayon de 15 cm, et il y a 8 cernes dans chaque centimètre. Quel âge avait l'arbre quand il a été coupé ?"
+skill = "tables"
+answer = 120
+unit = "ans"
+hints = ["Il y a 15 centimètres, avec 8 cernes dans chacun.", "Calcule 15 × 8."]
+steps = ["15 × 8 = 120.", "120 cernes : l'arbre avait 120 ans."]
+diagnostics = { "23" = "Tu as additionné 15 et 8. Mais il y a 8 cernes dans chacun des 15 centimètres : on multiplie." }
+
+[[etape]]
+id = "naissance"
+culture = """
+« Les gardes forestiers notent tout dans un registre. Ici, c'est écrit : ce voisin a été coupé en 2010,
+pendant une tempête. Avec son âge, on peut savoir en quelle année il a commencé à pousser. »
+"""
+text = "L'arbre a été coupé en 2010, à l'âge de 120 ans. En quelle année avait-il commencé à pousser ?"
+skill = "addition"
+answer = 1890
+hints = ["Il faut remonter le temps : on enlève les 120 ans.", "2010 − 120."]
+steps = ["2010 − 120 = 1890.", "L'arbre a commencé à pousser en 1890."]
+diagnostics = { "2130" = "Tu as ajouté 120 ans : ça nous enverrait dans le futur ! On remonte le temps : on soustrait." }
+
+[[etape]]
+id = "chemin"
+culture = """
+« Le plus vieux chêne est au bout du sentier balisé. Les randonneurs marchent à peu près à 4 km par heure.
+Attention : 1,2 km, ce n'est pas une heure de marche, c'est bien moins ! Une heure, c'est 60 minutes. »
+"""
+text = "Le chêne est à 1,2 km. On marche à 4 km par heure. Combien de minutes faut-il pour y arriver ?"
+skill = "proportion"
+answer = 18
+unit = "min"
+hints = ["4 km en 60 minutes, donc 1 km en 60 ÷ 4 = 15 minutes.", "1,2 km, c'est 1 km et 0,2 km. 0,2 km prend 3 minutes."]
+steps = ["1 km prend 60 ÷ 4 = 15 minutes.", "0,2 km prend 15 ÷ 5 = 3 minutes.", "15 + 3 = 18 minutes."]
+diagnostics = { "30" = "On ne peut pas écrire 0,3 h = 30 minutes : une heure fait 60 minutes. 1 km prend 15 minutes.", "48" = "C'est trop : en 48 minutes, on ferait plus de 3 km. 1 km prend 15 minutes." }
+
+[recompense]
+fragment = 5
+or = 15
+texte = """
+Au bout du sentier, le chêne est immense, tout tordu, couvert de mousse. Dans un creux, à hauteur d'enfant,
+une boîte de bois : le cinquième morceau de carte. Une chouette ouvre un œil, te regarde, et se rendort.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, page 5"
+texte = """
+Jour 30. Les forestiers m'ont raconté une vieille histoire. Autrefois, l'Île Oubliée n'était pas cachée.
+Tout le monde pouvait y aller. Puis, un jour, un homme très riche a voulu l'acheter, pour la mettre dans une
+grande boîte en verre et la montrer contre de l'argent.
+
+Le lendemain, l'île s'est enroulée dans son brouillard. Elle ne l'a plus jamais quitté.
+
+Je comprends l'île. Moi non plus, je n'aimerais pas vivre dans une boîte en verre.
+"""

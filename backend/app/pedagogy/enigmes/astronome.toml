@@ -1,0 +1,87 @@
+# Le secret de l'archipel : la bouteille de Nora, l'astronome (Île de la Nuit éternelle)
+# Notions : repérage dans un quadrillage, calendrier (jours dans un mois), échelle d'une carte.
+id = "bouteille-nuit"
+ordre = 15
+metier = "astronome"
+titre = "Les coordonnées de l'Île Oubliée"
+icone = "📜"
+lieu = { x = 4200, y = 250 }
+
+decouverte = """
+La dernière bouteille. Elle est d'un bleu très sombre, et le papier dedans brille dans le noir, couvert de points
+comme un ciel étoilé. Nora le tient à bout de bras, contre le vrai ciel, et retient son souffle.
+« Ce sont des constellations. Elle a écrit avec les étoiles… C'est magnifique. »
+"""
+
+message = """
+« Si vous lisez ceci, vous avez presque toute ma carte. Bravo : moi, je n'y suis jamais arrivée toute seule.
+Voici le dernier morceau, le plus important : où est l'Île Oubliée, et quand y aller.
+Les étoiles vous le diront. Elles ne mentent pas, elles. »
+"""
+
+coco = "Coco, la tête levée vers le ciel : « Pleine lune ! Pleine lune ! Tous ensemble ! »"
+
+[[etape]]
+id = "reperage"
+culture = """
+« Sur une carte quadrillée, on repère un point avec deux nombres : d'abord combien de carreaux vers la droite,
+puis combien vers le haut. On les écrit entre parenthèses : (droite ; haut). C'est comme ça qu'on note
+une étoile sur une carte du ciel. Odile a écrit : l'étoile Polaire est 3 carreaux à droite et 2 en haut. »
+"""
+text = "L'étoile Polaire est 3 carreaux à droite du point de départ et 2 carreaux plus haut. Comment s'écrit sa position ?"
+skill = "mesures"
+choices = ["(3 ; 2)", "(2 ; 3)", "(3 ; 3)", "(5 ; 0)"]
+correct = 0
+hints = ["On écrit d'abord le déplacement vers la droite.", "Puis le déplacement vers le haut."]
+steps = ["3 carreaux à droite : le premier nombre est 3.", "2 carreaux vers le haut : le deuxième nombre est 2.", "La position est (3 ; 2)."]
+diagnostics = { "(2 ; 3)" = "Tu as inversé : on écrit d'abord la droite (3), puis le haut (2).", "(5 ; 0)" = "Tu as additionné les deux déplacements. On garde les deux nombres séparés : (droite ; haut)." }
+
+[[etape]]
+id = "pleine-lune"
+culture = """
+« La Lune fait le tour de la Terre en à peu près 29 jours et demi. Une pleine lune revient donc environ
+tous les 29 jours. Odile a vu l'île à la pleine lune du 3 mars. Attention : le mois de mars a 31 jours ! »
+"""
+text = "Il y a eu une pleine lune le 3 mars. La suivante arrive 29 jours plus tard. Quelle date sera-t-il ?"
+skill = "mesures"
+choices = ["1er avril", "32 mars", "29 mars", "3 avril"]
+correct = 0
+hints = ["3 + 29 = 32. Mais mars n'a que 31 jours.", "Après le 31 mars vient le 1er avril."]
+steps = ["3 + 29 = 32 : on dépasse la fin de mars.", "Mars a 31 jours : le 32e jour, c'est le 1er avril."]
+diagnostics = { "32 mars" = "Le 32 mars n'existe pas : mars n'a que 31 jours. Le jour suivant le 31 mars, c'est le 1er avril.", "3 avril" = "Ce serait un mois plus tard pile, mais une lunaison dure 29 jours, et mars en a 31." }
+
+[[etape]]
+id = "distance"
+culture = """
+« Dernier calcul ! Sur la carte d'Odile, l'échelle est écrite dans un coin : 1 cm sur la carte, c'est 20 km en vrai.
+Elle a mesuré à la règle : l'Île Oubliée est à 7,5 cm du phare de l'Île Néon. »
+"""
+text = "Sur la carte, 1 cm représente 20 km. L'Île Oubliée est à 7,5 cm du phare. À combien de kilomètres est-elle en vrai ?"
+skill = "proportion"
+answer = 150
+unit = "km"
+hints = ["7 cm, c'est 7 × 20 km.", "Et le demi-centimètre, c'est la moitié de 20 km."]
+steps = ["7 cm : 7 × 20 = 140 km.", "0,5 cm : la moitié de 20 = 10 km.", "140 + 10 = 150 km."]
+diagnostics = { "27,5" = "Tu as additionné. Chaque centimètre vaut 20 km : on multiplie 7,5 par 20.", "140" = "Tu as oublié le demi-centimètre : il vaut 10 km." }
+
+[recompense]
+fragment = 15
+or = 30
+texte = """
+Nora pose le dernier morceau sur la table, à côté des quatorze autres. Ils s'emboîtent parfaitement.
+Pour la première fois depuis très longtemps, la carte d'Odile Brouillon est entière.
+Au nord-est, à 150 km du phare, au milieu d'un grand cercle de brouillard : l'Île Oubliée.
+"""
+
+[journal]
+titre = "Journal d'Odile Brouillon, dernière page"
+texte = """
+Jour 120. C'est ma dernière page. Je suis trop vieille pour ramer jusqu'à l'Île Oubliée.
+Mais toi, tu as tous les morceaux, et un équipage où chacun sait quelque chose que les autres ne savent pas.
+
+Voici ce que j'ai appris. L'île ne s'ouvre pas à un seul marin, même très fort, même très malin.
+Elle s'ouvre quand on arrive ensemble, sur une mer calme, à la pleine lune, et qu'on lui montre qu'on ne veut pas
+la mettre dans une boîte. Juste lui dire bonjour.
+
+Prends soin de Coco. Et dis bonjour à l'île de ma part. Elle s'appelle… non. Elle te le dira elle-même.
+"""
