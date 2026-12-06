@@ -227,6 +227,8 @@ export interface SessionSummary extends SessionStats {
   gold?: number;
   /** Île terminée : le membre d'équipage qui monte à bord. */
   recrue?: CrewMember & { gold: number };
+  /** L'île terminée a fait sortir une nouvelle île de la brume (false : c'était la dernière). */
+  ileSuivante?: boolean;
   penalties?: number;
   /** Étape suivante du métier, si elle vient d'être débloquée. */
   next?: string | null;
@@ -296,15 +298,28 @@ export type Climat =
   | 'soleil' | 'pluie' | 'orage' | 'neige' | 'brouillard' | 'cendres' | 'etoiles' | 'vapeur' | 'vent'
   | 'petales' | 'farine' | 'chaleur';
 
-/** Chaque métier est une île : position sur la carte et étoiles (total) à gagner pour y accoster. */
+/**
+ * Chaque métier est une île. Chaque profil a son propre voyage : une île de départ tirée au sort, puis
+ * chaque île terminée ouvre la suivante (elle aussi tirée au sort), cachée quelque part dans la brume.
+ */
 export interface Ile {
   nom: string;
   biome: Biome;
   climat: Climat;
   x: number;
   y: number;
+  /** Ancien seuil d'étoiles (ne sert plus à ouvrir l'île). */
   etoiles: number;
   unlocked: boolean;
+  /** Place de l'île dans le voyage du profil (0 : île de départ). */
+  rang?: number;
+  /** Toutes ses étapes ont au moins une étoile : son membre d'équipage est à bord. */
+  terminee?: boolean;
+  /** L'île à faire (ou à trouver) maintenant. */
+  courante?: boolean;
+  depart?: boolean;
+  /** Ouverte et abordée (ou commencée) : une île ouverte mais pas encore trouvée reste à chercher en mer. */
+  trouvee?: boolean;
 }
 
 /** Le bateau du profil dans l'archipel, retenu sur le serveur. */
@@ -510,12 +525,22 @@ export interface CrewMember {
   metierTitre: string;
   metierIcone: string;
 }
-export interface CrewSlot extends CrewMember {
+/** Une place de l'équipage, dans l'ordre du voyage. */
+export interface CrewSlotFound extends CrewMember {
   recruited: boolean;
   done: number;
   total: number;
-  ile: { nom: string; unlocked: boolean; etoiles: number };
+  ile: { nom: string; unlocked: boolean; trouvee: true; rang: number };
 }
+/** Île pas encore trouvée (dans la brume, ou sortie de la brume mais pas encore abordée) : rien ne la trahit. */
+export interface CrewSlotHidden {
+  recruited: false;
+  done: number;
+  total: number;
+  metier: null;
+  ile: { nom: null; unlocked: boolean; trouvee: false; rang: number };
+}
+export type CrewSlot = CrewSlotFound | CrewSlotHidden;
 
 // ------------------------------------------------------------------ énigmes (bouteilles à la mer)
 export interface CrewMemberInfo {

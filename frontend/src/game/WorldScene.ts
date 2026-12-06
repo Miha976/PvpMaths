@@ -9,7 +9,7 @@ import { dockOf, ISLAND_RADIUS, WORLD, WRECK_RANGE, type BottleMark, type Forgot
 /** L'Île Oubliée est plus petite qu'une île de métier. */
 const FORGOTTEN_SCALE = 0.8;
 const FORGOTTEN_R = ISLAND_RADIUS * FORGOTTEN_SCALE;
-const DEPTH = { sea: 0, halo: 2, foam: 8, island: 10, boat: 20, weather: 25, clouds: 27, labels: 30, marker: 15, fog: 40, unknown: 42 };
+const DEPTH = { sea: 0, halo: 2, foam: 8, island: 10, boat: 20, weather: 25, clouds: 27, labels: 30, marker: 15, fog: 40 };
 /** Autour des îles ouvertes dès le départ, la carte est déjà dessinée : on sait où aller. */
 const HOME_RADIUS = 480;
 /** Vitesse du bateau, en pixels du monde par seconde. */
@@ -62,8 +62,8 @@ export class WorldScene extends Phaser.Scene {
   private dockArmed = true;
   private explored!: Exploration;
   private fog!: FogLayer;
-  /** Îles encore dans le brouillard, avec le « ? » qui les signale. */
-  private unknown = new Map<string, Phaser.GameObjects.Container>();
+  /** Îles ouvertes mais pas encore aperçues : il faut les trouver en naviguant (aucune marque ne les signale). */
+  private unknown = new Set<string>();
   private exploreTimer = 0;
   private steering = false;
 
@@ -82,7 +82,6 @@ export class WorldScene extends Phaser.Scene {
     createSeaTexture(this);
     createBoatTextures(this, this.init_.boat);
     createFoamTexture(this);
-    createUnknownTexture(this);
 
     this.cameras.main.setBackgroundColor('#3F8FC4');
     this.sea = this.add.tileSprite(WORLD.width / 2, WORLD.height / 2, WORLD.width, WORLD.height, 'waves').setDepth(DEPTH.sea);
@@ -97,7 +96,9 @@ export class WorldScene extends Phaser.Scene {
 
     this.explored = Exploration.fromHex(this.init_.explored);
     this.fog = new FogLayer(this, this.explored, DEPTH.fog);
-    this.islands.forEach((island) => this.addUnknownMark(island));
+    this.islands.forEach((island) => {
+      if (island.unlocked && !this.explored.seen(island)) this.unknown.add(island.key);
+    });
 
     createWreckTexture(this);
     this.init_.wrecks.forEach((w) => this.addWreck(w));
@@ -125,8 +126,8 @@ export class WorldScene extends Phaser.Scene {
       if (island) this.dock(island.key);
     }
 
-    // les eaux de départ sont connues ; le reste se découvre en naviguant
-    this.islands.filter((i) => i.etoiles === 0).forEach((i) => this.fog.reveal(this.explored.revealAround(i, HOME_RADIUS)));
+    // les eaux de l'île de départ sont connues ; le reste se découvre en naviguant
+    this.islands.filter((i) => i.start).forEach((i) => this.fog.reveal(this.explored.revealAround(i, HOME_RADIUS)));
     this.explore(true);
     // on peut repartir d'une sauvegarde déjà devant l'Île Oubliée
     this.checkForgotten();
@@ -187,30 +188,24 @@ export class WorldScene extends Phaser.Scene {
     const found = this.explored.revealAround({ x: this.boat.x, y: this.boat.y });
     if (!found.length && !initial) return;
     this.fog.reveal(found);
-    for (const [key, mark] of this.unknown) {
+    for (const key of [...this.unknown]) {
       const island = this.islands.find((i) => i.key === key)!;
       if (!this.explored.seen(island)) continue;
       this.unknown.delete(key);
       if (!initial) this.bridge.emit('discover', { key });
-      if (this.init_.reducedMotion) mark.destroy();
-      else this.tweens.add({ targets: mark, alpha: 0, scale: 1.6, duration: 600, onComplete: () => mark.destroy() });
     }
-    const islands = this.islands.filter((i) => !this.unknown.has(i.key)).map((i) => i.key);
+    // une île encore fermée n'est qu'un banc de brume : on ne sait pas ce que c'est, même vue de près
+    const islands = this.islands.filter((i) => i.unlocked && !this.unknown.has(i.key)).map((i) => i.key);
     this.bridge.emit('explored', { cells: this.explored.toHex(), islands });
-  }
-
-  /** Au-dessus du brouillard, un « ? » montre qu'il y a une terre par là. On peut le toucher pour y aller. */
-  private addUnknownMark(island: WorldIsland): void {
-    if (this.explored.seen(island)) return;
-    const mark = this.add.container(island.x, island.y, [this.add.image(0, 0, 'unknown').setScale(0.5)]).setDepth(DEPTH.unknown);
-    if (!this.init_.reducedMotion) {
-      this.tweens.add({ targets: mark, y: island.y - 12, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    }
-    this.unknown.set(island.key, mark);
   }
 
   // ------------------------------------------------------------------ dessin
   private createIsland(island: WorldIsland): void {
+    // île pas encore ouverte : rien qu'un épais banc de brume, sans nom, qui ne dit pas ce qu'il cache
+    if (!island.unlocked) {
+      this.addClouds(island);
+      return;
+    }
     // l'écume des vagues sur la plage : deux anneaux décalés qui s'élargissent et s'effacent
     for (let k = 0; k < 2; k++) {
       const foam = this.add.image(island.x, island.y, 'foam').setDepth(DEPTH.foam).setScale((ISLAND_RADIUS * 1.02) / 64);
@@ -225,33 +220,28 @@ export class WorldScene extends Phaser.Scene {
       });
     }
     const tex = islandTexture(this, island);
-    const img = this.add.image(island.x, island.y, tex.key).setScale(tex.scale).setDepth(DEPTH.island);
+    this.add.image(island.x, island.y, tex.key).setScale(tex.scale).setDepth(DEPTH.island);
+    this.climates.push({ island, climate: addClimate(this, island, this.init_.reducedMotion, { halo: DEPTH.halo, weather: DEPTH.weather }) });
 
-    if (island.unlocked) {
-      this.climates.push({ island, climate: addClimate(this, island, this.init_.reducedMotion, { halo: DEPTH.halo, weather: DEPTH.weather }) });
-    } else {
-      img.setTint(0x9aa6b2);
-      this.addClouds(island);
-    }
-
-    const info = island.unlocked
-      ? `${island.titre} · ${island.stars}/${island.maxStars} ⭐`
-      : `🔒 ${island.etoiles} ⭐ pour y accoster`;
+    const info = `${island.titre} · ${island.stars}/${island.maxStars} ⭐`;
     // posés au-dessus de l'île, par le bas : ils peuvent grossir sans la recouvrir (voir applyZoom)
     const sub = this.add.text(island.x, island.y - ISLAND_RADIUS + 2, info, labelStyle(15)).setOrigin(0.5, 1).setDepth(DEPTH.labels);
     const name = this.add.text(island.x, 0, island.nom, labelStyle(22)).setOrigin(0.5, 1).setDepth(DEPTH.labels);
     this.labels.push({ name, sub });
   }
 
-  /** Nuages immobiles au-dessus d'une île fermée (ils bougent un peu si les animations sont permises). */
+  /**
+   * Banc de brume au-dessus d'une île pas encore ouverte (il bouge un peu si les animations sont permises).
+   * Tous les bancs se ressemblent : la forme vient d'un tirage par position, pas du nom de l'île.
+   */
   private addClouds(island: WorldIsland): void {
-    const rng = new Phaser.Math.RandomDataGenerator([island.key]);
-    for (let k = 0; k < 9; k++) {
-      const a = (k / 9) * Math.PI * 2 + rng.frac();
-      const d = ISLAND_RADIUS * (0.2 + rng.frac() * 0.75);
+    const rng = new Phaser.Math.RandomDataGenerator([`${island.x},${island.y}`]);
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2 + rng.frac() * 0.5;
+      const d = ISLAND_RADIUS * (0.1 + rng.frac() * 0.95);
       const cloud = this.add.image(island.x + Math.cos(a) * d, island.y + Math.sin(a) * d * 0.8, 'p-puff')
-        .setScale(2.2 + rng.frac() * 1.6)
-        .setAlpha(0.85)
+        .setScale(2.6 + rng.frac() * 1.8)
+        .setAlpha(0.92)
         .setTint(0xf2f5f8)
         .setDepth(DEPTH.clouds);
       if (!this.init_.reducedMotion) {
@@ -506,7 +496,7 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** Île fermée : React affiche combien d'étoiles il manque. */
+  /** Banc de brume : React dit qu'il faut d'abord terminer l'île en cours. */
   private refuse(island: WorldIsland): void {
     this.bridge.emit('locked', { key: island.key });
   }
@@ -652,28 +642,4 @@ export class WorldScene extends Phaser.Scene {
       );
     }
   }
-}
-
-/** Le « ? » des îles encore dans le brouillard : une pastille de surligneur cerclée d'encre. */
-function createUnknownTexture(scene: Phaser.Scene): void {
-  if (scene.textures.exists('unknown')) return;
-  const tex = scene.textures.createCanvas('unknown', 128, 128)!;
-  const ctx = tex.getContext();
-  ctx.fillStyle = 'rgba(29,43,83,0.18)';
-  ctx.beginPath();
-  ctx.ellipse(66, 70, 50, 50, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFD23F';
-  ctx.strokeStyle = '#1D2B53';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(62, 62, 48, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#1D2B53';
-  ctx.font = '800 72px "Baloo 2", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('?', 62, 68);
-  tex.refresh();
 }

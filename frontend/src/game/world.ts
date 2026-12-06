@@ -57,7 +57,10 @@ export interface WorldIsland {
   x: number;
   y: number;
   etoiles: number;
+  /** Ouverte dans le voyage du profil ; sinon elle reste cachée sous un banc de brume. */
   unlocked: boolean;
+  /** Île de départ du profil : les eaux autour sont connues dès le début. */
+  start?: boolean;
   stars: number;
   maxStars: number;
 }
@@ -72,7 +75,7 @@ export interface WorldEvents {
   dock: { key: string };
   /** Le bateau a quitté le ponton. */
   undock: Record<string, never>;
-  /** On a visé une île encore dans les nuages : il manque des étoiles. */
+  /** On a visé un banc de brume : une île pas encore ouverte s'y cache. */
   locked: { key: string };
   /** Le bateau s'est arrêté en pleine mer : position à retenir. */
   stopped: Point;

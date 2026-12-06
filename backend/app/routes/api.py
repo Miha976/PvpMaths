@@ -206,7 +206,9 @@ def parent_report(pid: int):
 def crew_roster(pid: int):
     """L'équipage : les 15 membres possibles, qui est à bord, et où en est chaque île."""
     require_profile(pid)
-    return jsonify(crew.roster(_repo().parcours(pid)))
+    repo = _repo()
+    world = repo.get_world(pid)
+    return jsonify(crew.roster(repo.parcours(pid), world["visited"] if world else []))
 
 
 @api.get("/profiles/<int:pid>/enigmes")
@@ -451,7 +453,9 @@ def list_mistakes(pid: int):
 def profile_metiers(pid: int):
     """Métiers avec la progression du profil : étoiles par étape et étapes débloquées."""
     require_profile(pid)
-    return jsonify(campaigns.catalog(_repo().parcours(pid)))
+    repo = _repo()
+    world = repo.get_world(pid)
+    return jsonify(campaigns.catalog(repo.parcours(pid), world["visited"] if world else []))
 
 
 @api.get("/profiles/<int:pid>/monde")

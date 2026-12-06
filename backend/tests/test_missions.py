@@ -313,9 +313,10 @@ def test_finishing_an_island_recruits_a_crew_member(app, client, make_profile):
     roster = client.get(f"{base}/equipage", headers=auth(p)).json
     assert len(roster) == 15 and not any(m["recruited"] for m in roster)
     me = next(m for m in roster if m["metier"] == DEV)
-    assert [m["metier"] for m in roster] == ORDER
+    assert roster[0]["metier"] == DEV and len(roster) == len(ORDER)
     assert me["done"] == 0 and me["total"] == len(ETAPES) and me["ile"]["unlocked"]
     assert not any(m["ile"]["unlocked"] for m in roster[1:])
+    assert roster[0]["ile"]["trouvee"] and not any(m["ile"]["trouvee"] or m["nom"] or m["metier"] for m in roster[1:])
     for i, etape in enumerate(ETAPES):
         _, summary, _ = _play_etape(app, client, p, etape)
         last = i == len(ETAPES) - 1
@@ -329,6 +330,13 @@ def test_finishing_an_island_recruits_a_crew_member(app, client, make_profile):
     assert [m["metier"] for m in roster if m["recruited"]] == [DEV]
     # l'île suivante du voyage est maintenant ouverte (elle était cachée dans le brouillard), et sa première étape
     assert roster[1]["ile"]["unlocked"] and not roster[2]["ile"]["unlocked"]
+    assert roster[1]["ile"]["nom"] is None  # ouverte, mais pas encore trouvée
+    hidden = next(m for m in client.get(f"{base}/metiers", headers=auth(p)).json if m["key"] == ORDER[1])
+    assert hidden["ile"]["unlocked"] and not hidden["ile"]["trouvee"]
+    client.put(f"{base}/monde", json={"x": 10, "y": 10, "dock": ORDER[1], "visited": [ORDER[1]]}, headers=auth(p))
+    found = client.get(f"{base}/equipage", headers=auth(p)).json[1]
+    assert found["ile"]["trouvee"] and found["ile"]["nom"] == campaigns.METIERS[ORDER[1]].ile.nom
+    assert next(m for m in client.get(f"{base}/metiers", headers=auth(p)).json if m["key"] == ORDER[1])["ile"]["trouvee"]
     nxt = next(m for m in client.get(f"{base}/metiers", headers=auth(p)).json if m["key"] == ORDER[1])
     assert nxt["ile"]["courante"] and nxt["missions"][0]["etapes"][0]["unlocked"]
     # rejouer une étape ne recrute personne de plus

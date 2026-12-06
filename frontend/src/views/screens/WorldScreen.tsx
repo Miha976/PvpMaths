@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import type { WorldHandle } from '../../game/createWorld';
 import type { Bottle, Climat, ForgottenIsland, Metier } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
@@ -57,6 +57,10 @@ export function WorldScreen() {
     // reducedMotion est lu au montage : le changer en cours de partie ne relance pas le jeu
   }, [vm.init, vm.bridge]);
 
+  // on commence sur son île de départ, et on la parcourt en entier avant de prendre la mer
+  const home = vm.metiers?.find((m) => m.ile.depart);
+  if (home && !home.ile.terminee) return <Navigate to={`/ile/${home.key}`} replace />;
+
   return (
     <div className="world-stage fixed inset-0 overflow-hidden bg-[#3F8FC4]">
       <div ref={host} className="absolute inset-0 touch-none" aria-hidden />
@@ -84,6 +88,16 @@ export function WorldScreen() {
 
       {listOpen && vm.metiers && (
         <IslandList vm={vm} onPick={(key) => { setListOpen(false); vm.sailTo(key); }} />
+      )}
+
+      {vm.quest && !vm.toast && !vm.logbook && !vm.panelOpen && (
+        <p className="sheet pop-in absolute inset-x-4 top-28 z-[5] mx-auto flex max-w-md items-center gap-3 px-4 py-2 text-sm leading-snug sm:top-20" role="status">
+          <span className="text-3xl" aria-hidden>🧭</span>
+          <span>
+            <strong className="block text-base">Une île est sortie de la brume !</strong>
+            Elle se cache quelque part vers {vm.quest.direction} de {vm.quest.from}. Pars la chercher.
+          </span>
+        </p>
       )}
 
       {vm.logbook && !vm.toast && (
@@ -163,7 +177,9 @@ function Hud({ vm, onList, listOpen }: { vm: WorldVM; onList: () => void; listOp
 
 /** Liste des îles : pour choisir sa destination sans viser sur la carte (clavier, lecteur d'écran). */
 function IslandList({ vm, onPick }: { vm: WorldVM; onPick: (key: string) => void }) {
-  const sorted = [...(vm.metiers ?? [])].sort((a, b) => a.ile.etoiles - b.ile.etoiles);
+  // dans l'ordre du voyage ; les îles encore dans la brume ne sont pas listées (on ne sait rien d'elles)
+  const sorted = (vm.metiers ?? []).filter((m) => m.ile.unlocked);
+  const hidden = (vm.metiers?.length ?? 0) - sorted.length;
   return (
     <nav className="sheet absolute right-3 top-28 z-10 sm:top-20 max-h-[70vh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto p-2" aria-label="Îles de l’archipel">
       <ul className="flex flex-col gap-1">
@@ -174,13 +190,14 @@ function IslandList({ vm, onPick }: { vm: WorldVM; onPick: (key: string) => void
             <button
               type="button"
               onClick={() => onPick(m.key)}
+              disabled={!known}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-marker-soft focus-visible:bg-marker-soft"
             >
-              <span className="text-2xl" aria-hidden>{!known ? '❔' : m.ile.unlocked ? m.icone : '🔒'}</span>
+              <span className="text-2xl" aria-hidden>{known ? m.icone : '🧭'}</span>
               <span className="min-w-0 flex-1">
-                <span className="block font-bold leading-tight">{known ? m.ile.nom : 'Terre inconnue'}</span>
+                <span className="block font-bold leading-tight">{known ? m.ile.nom : 'Île sortie de la brume'}</span>
                 <span className="text-sm text-ink-soft">
-                  {!m.ile.unlocked ? `${m.ile.etoiles} ⭐ pour y accoster` : known ? m.titre : 'Pas encore explorée : vas-y !'}
+                  {!known ? 'Pas encore trouvée : suis la boussole !' : m.ile.terminee ? `${m.titre} · terminée ✓` : m.titre}
                 </span>
               </span>
             </button>
@@ -188,6 +205,11 @@ function IslandList({ vm, onPick }: { vm: WorldVM; onPick: (key: string) => void
           );
         })}
       </ul>
+      {hidden > 0 && (
+        <p className="px-3 py-2 text-sm text-ink-soft">
+          🌫️ Encore {hidden} île{hidden > 1 ? 's' : ''} dans la brume. Chaque île terminée en fait sortir une nouvelle.
+        </p>
+      )}
       <Link to="/metiers" className="mt-1 block px-3 py-2 text-sm font-bold text-pen-dark underline">Toutes les missions en liste</Link>
     </nav>
   );

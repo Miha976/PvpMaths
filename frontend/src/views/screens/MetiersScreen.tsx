@@ -18,6 +18,9 @@ const DECOR_ICONS: Record<Decor, string> = {
 export function MetiersScreen() {
   const vm = useMetiersVM();
   const wide = useMediaQuery(WIDE);
+  // seulement les îles trouvées, dans l'ordre du voyage : les autres sont encore dans la brume (ou à chercher)
+  const shown = vm.metiers?.filter((m) => m.ile.trouvee);
+  const hidden = vm.metiers && shown ? vm.metiers.length - shown.length : 0;
 
   return (
     <Screen wide>
@@ -33,9 +36,9 @@ export function MetiersScreen() {
       )}
       {!vm.metiers && !vm.error && <p className="mt-10 text-center text-ink-soft">Chargement des missions…</p>}
 
-      {vm.metiers && (wide ? (
+      {shown && (wide ? (
         <div className="mt-6 flex flex-col gap-10">
-          {vm.metiers.map((m) => (
+          {shown.map((m) => (
             <section key={m.key} aria-labelledby={`metier-${m.key}`} className="flex flex-col gap-4">
               <MetierHeader m={m} vm={vm} />
               <div className="grid gap-4 lg:grid-cols-2">
@@ -46,13 +49,19 @@ export function MetiersScreen() {
         </div>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
-          {vm.metiers.map((m) => (
+          {shown.map((m) => (
             <li key={m.key}>
               <MetierAccordion m={m} vm={vm} />
             </li>
           ))}
         </ul>
       ))}
+      {hidden > 0 && (
+        <p className="mt-6 text-center text-ink-soft">
+          🌫️ Encore {hidden} île{hidden > 1 ? 's' : ''} à découvrir : chaque île terminée en fait sortir une nouvelle de la brume,
+          qu’il faut ensuite trouver en mer.
+        </p>
+      )}
     </Screen>
   );
 }

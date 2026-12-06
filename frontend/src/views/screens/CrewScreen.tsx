@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { CrewSlot } from '../../models/types';
+import type { CrewSlotFound } from '../../models/types';
 import { useCrewVM } from '../../viewmodels/useCrewVM';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
@@ -23,7 +23,26 @@ export function CrewScreen() {
               : 'Ton bateau attend son équipage. Termine toutes les étapes d’une île pour recruter son habitant (+10 🪙).'}
           </p>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {vm.slots.map((s) => <CrewCard key={s.metier} slot={s} />)}
+            {vm.found.map((s) => <CrewCard key={s.metier} slot={s} />)}
+            {vm.toFind > 0 && (
+              <li className="flex items-center gap-3 rounded-note border-2 border-dashed border-paper-line bg-marker-soft p-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-paper text-2xl" aria-hidden>🧭</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">Une île est sortie de la brume</p>
+                  <p className="text-sm text-ink-soft">Prends la mer pour la trouver : qui sait qui t’y attend ?</p>
+                  <Link to="/monde" className="mt-1 inline-block text-sm font-bold text-pen-dark underline">Prendre la mer</Link>
+                </div>
+              </li>
+            )}
+            {vm.inFog > 0 && (
+              <li className="flex items-center gap-3 rounded-note border-2 border-dashed border-paper-line bg-white/60 p-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-paper text-2xl" aria-hidden>🌫️</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">Encore {vm.inFog} île{vm.inFog > 1 ? 's' : ''} dans la brume</p>
+                  <p className="text-sm text-ink-soft">Chaque île terminée en fait sortir une nouvelle, et un nouvel habitant à recruter.</p>
+                </div>
+              </li>
+            )}
           </ul>
         </>
       )}
@@ -31,7 +50,7 @@ export function CrewScreen() {
   );
 }
 
-function CrewCard({ slot: s }: { slot: CrewSlot }) {
+function CrewCard({ slot: s }: { slot: CrewSlotFound }) {
   if (s.recruited) {
     return (
       <li className="sheet flex items-center gap-3 p-4">
@@ -48,21 +67,17 @@ function CrewCard({ slot: s }: { slot: CrewSlot }) {
   return (
     <li className="flex items-center gap-3 rounded-note border-2 border-dashed border-paper-line bg-white/60 p-4">
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-paper text-2xl" aria-hidden>
-        {s.ile.unlocked ? '❔' : '🔒'}
+        ❔
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-bold">{s.metierIcone} {s.ile.nom}</p>
-        {s.ile.unlocked ? (
-          <>
+        <>
             <p className="text-sm text-ink-soft">{s.done}/{s.total} étapes réussies</p>
             <div className="mt-1 h-2 overflow-hidden rounded-full bg-paper" aria-hidden>
               <div className="h-full bg-ok" style={{ width: `${pct}%` }} />
             </div>
             <Link to={`/ile/${s.metier}`} className="mt-1 inline-block text-sm font-bold text-pen-dark underline">Aller sur l’île</Link>
-          </>
-        ) : (
-          <p className="text-sm text-ink-soft">Île encore fermée : gagne des étoiles pour l’ouvrir.</p>
-        )}
+        </>
       </div>
     </li>
   );

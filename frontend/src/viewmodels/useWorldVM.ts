@@ -70,6 +70,16 @@ function push(profileId: number, sea: SavedSea): Promise<void> {
 /** Une traversée d'au moins 8 cm de carte (800 px) mérite un carnet de bord (même seuil que le serveur). */
 const LOGBOOK_MIN_CM = 8;
 
+const DIRECTIONS = ['l’est', 'le sud-est', 'le sud', 'le sud-ouest', 'l’ouest', 'le nord-ouest', 'le nord', 'le nord-est'];
+/** La direction (rose des vents) pour aller de `a` à `b` sur la carte (le nord est en haut). */
+export function heading(a: { x: number; y: number }, b: { x: number; y: number }): string {
+  const angle = Math.atan2(b.y - a.y, b.x - a.x); // 0 : est, π/2 : sud (y vers le bas)
+  return DIRECTIONS[((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8];
+}
+
+/** « Île des Marées » → « l’Île des Marées » ; « L’Île… » reste tel quel. */
+const withArticle = (nom: string) => (/^[ÎI]le/.test(nom) ? `l’${nom}` : nom);
+
 export function useWorldVM(dockParam: string | null) {
   const { profileId, profile } = useApp();
   const bridge = useMemo(() => new WorldBridge(), []);
@@ -128,7 +138,8 @@ export function useWorldVM(dockParam: string | null) {
     const p = metierProgress(m);
     return {
       key: m.key, nom: m.ile.nom, titre: m.titre, icone: m.icone, biome: m.ile.biome, climat: m.ile.climat,
-      x: m.ile.x, y: m.ile.y, etoiles: m.ile.etoiles, unlocked: m.ile.unlocked, stars: p.stars, maxStars: p.maxStars,
+      x: m.ile.x, y: m.ile.y, etoiles: m.ile.etoiles, unlocked: m.ile.unlocked, start: !!m.ile.depart,
+      stars: p.stars, maxStars: p.maxStars,
     };
   }), [metiers]);
 
@@ -176,7 +187,7 @@ export function useWorldVM(dockParam: string | null) {
         const m = metiers?.find((x) => x.key === key);
         if (!m) return;
         sfx.play('discover');
-        showToast(`Terre en vue : ${m.ile.nom} ${m.ile.unlocked ? m.icone : `(${m.ile.etoiles} ⭐ pour y accoster)`}`);
+        showToast(`Terre en vue : ${m.ile.nom} ${m.icone}${m.ile.courante ? ' Elle est sortie de la brume !' : ''}`);
       }),
       bridge.on('undock', () => {
         setDocked(null);
@@ -201,16 +212,16 @@ export function useWorldVM(dockParam: string | null) {
       bridge.on('locked', ({ key }) => {
         const m = metiers?.find((x) => x.key === key);
         if (!m) return;
-        const missing = m.ile.etoiles - totalStars;
-        const nom = m.ile.nom.startsWith('Île') ? `L’île${m.ile.nom.slice(3)}` : m.ile.nom;
         sfx.play('locked');
-        showToast(discoveredRef.current?.has(key)
-          ? `${nom} est encore dans les nuages : gagne encore ${missing} ⭐ pour y accoster.`
-          : `Cette terre est encore inconnue : gagne encore ${missing} ⭐ pour y accoster.`);
+        const current = metiers?.find((x) => x.ile.courante);
+        if (!current) return;
+        showToast(discoveredRef.current?.has(current.key)
+          ? `Un épais banc de brume : on ne voit pas ce qu’il cache. Termine d’abord ${withArticle(current.ile.nom)}, et une nouvelle île sortira de la brume.`
+          : 'Un épais banc de brume : il ne se lèvera pas encore. L’île à trouver est ailleurs, suis la boussole !');
       }),
     ];
     return () => offs.forEach((off) => off());
-  }, [bridge, metiers, totalStars, save, showToast]);
+  }, [bridge, metiers, save, showToast]);
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
@@ -244,8 +255,19 @@ export function useWorldVM(dockParam: string | null) {
 
   const dockedMetier = metiers?.find((m) => m.key === docked) ?? null;
 
+  /**
+   * L'île à trouver : sortie de la brume quand on a terminé la précédente, elle n'est signalée par rien sur la
+   * carte. Tant qu'on ne l'a pas aperçue, la boussole donne seulement sa direction depuis l'île terminée.
+   */
+  const quest = useMemo(() => {
+    const current = metiers?.find((m) => m.ile.courante);
+    if (!current || current.ile.depart || discovered === null || discovered.has(current.key)) return null;
+    const from = metiers!.find((m) => m.ile.rang === (current.ile.rang ?? 0) - 1);
+    return from ? { from: withArticle(from.ile.nom), direction: heading(from.ile, current.ile) } : null;
+  }, [metiers, discovered]);
+
   return {
-    bridge, init, error, reload: load, metiers, islands, totalStars, toast,
+    bridge, init, error, reload: load, metiers, islands, totalStars, toast, quest,
     /** Épave près du bateau (null : aucune) et nombre d'épaves sur la carte. */
     nearWreck, wreckCount: wrecks?.length ?? 0,
     /** Traversée qui vient de finir (assez longue) : son carnet de bord à remplir. */

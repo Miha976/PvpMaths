@@ -22,6 +22,7 @@ export function IslandScreen() {
   const host = useRef<HTMLDivElement>(null);
   const [gameState, setGameState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [listOpen, setListOpen] = useState(false);
+  const [stayNote, setStayNote] = useState(false);
   const locked = vm.metier && !vm.metier.ile.unlocked;
 
   useEffect(() => {
@@ -66,13 +67,20 @@ export function IslandScreen() {
       <div ref={host} className="absolute inset-0 touch-none" aria-hidden />
 
       <header className="hud">
-        <Link to={backToSea} className="hud-group hud-seg" aria-label="Reprendre la mer">
-          ⛵<span className="hidden sm:inline"> Reprendre la mer</span>
-        </Link>
+        {vm.mustStay ? (
+          <button type="button" className="hud-group hud-seg opacity-70" onClick={() => setStayNote((o) => !o)}
+            aria-expanded={stayNote} aria-label="Reprendre la mer (pas encore)">
+            ⚓<span className="hidden sm:inline"> Reprendre la mer</span>
+          </button>
+        ) : (
+          <Link to={backToSea} className="hud-group hud-seg" aria-label="Reprendre la mer">
+            ⛵<span className="hidden sm:inline"> Reprendre la mer</span>
+          </Link>
+        )}
         <h1 className="hud-heading">
           <span className="hud-title">
-            {vm.metier ? `${vm.metier.icone} ${vm.metier.ile.nom}` : 'Île'}
-            {vm.progress && (
+            {vm.metier && !locked ? `${vm.metier.icone} ${vm.metier.ile.nom}` : 'Île'}
+            {vm.progress && !locked && (
               <span className="hud-stars" aria-label={`${vm.progress.stars} étoiles sur ${vm.progress.maxStars}`}>
                 {vm.progress.stars}/{vm.progress.maxStars} ⭐
               </span>
@@ -87,6 +95,13 @@ export function IslandScreen() {
         </div>
       </header>
 
+      {stayNote && vm.mustStay > 0 && (
+        <p className="sheet pop-in absolute inset-x-4 top-28 z-10 mx-auto max-w-md bg-marker-soft px-4 py-3 text-center font-bold sm:top-20" role="status">
+          ⚓ Ton bateau est amarré ici. Aide d’abord tous les habitants de ton île de départ
+          (encore {vm.mustStay}{'\u00a0'}personne{vm.mustStay > 1 ? 's' : ''}), puis tu pourras prendre la mer.
+        </p>
+      )}
+
       {vm.error && (
         <div className="absolute inset-x-4 top-24 mx-auto max-w-md">
           <ErrorNote message={vm.error} action={<button className="btn btn-paper self-start" onClick={() => void vm.reload()}>Réessayer</button>} />
@@ -95,7 +110,8 @@ export function IslandScreen() {
       {locked && (
         <div className="absolute inset-x-4 top-24 mx-auto max-w-md">
           <ErrorNote
-            message={`${vm.metier!.ile.nom} est encore dans les nuages : il faut ${vm.metier!.ile.etoiles} ⭐ pour y accoster.`}
+            message="Cette île est encore cachée dans la brume. Termine l’île en cours : une nouvelle île en sortira."
+
             action={<Link to="/monde" className="btn btn-paper self-start">Retour en mer</Link>}
           />
         </div>

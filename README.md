@@ -105,12 +105,19 @@ nuit éternelle pour l'astronome, brume de farine sur l'Île Dorée (boulanger·
 Le bateau contourne seul les côtes. Une fois amarré au ponton, on **débarque sur l'île** avec son avatar et on marche
 jusqu'à ses habitants : il y en a un par étape (la directrice de l'école, le capitaine, la cheffe de chantier…). Chacun
 raconte sa demande, puis on accepte la mission, qui se joue en course en mer. Au-dessus de chaque habitant, un signe
-indique son état : ❗ pour l'étape à faire, ⭐ pour les étapes réussies, 🔒 pour celles qui ne sont pas encore ouvertes. Les îles se débloquent avec
-le total des étoiles gagnées (trois sont ouvertes dès le départ). Les autres restent dans les nuages, avec le nombre
-d'étoiles qu'il faut pour y accoster.
+indique son état : ❗ pour l'étape à faire, ⭐ pour les étapes réussies, 🔒 pour celles qui ne sont pas encore ouvertes.
+
+**Le voyage est différent pour chaque profil.** On commence sur une île de départ tirée au sort, qu'on parcourt en
+entier (tous ses habitants aidés) avant de pouvoir prendre la mer. Terminer une île ouvre la suivante, elle aussi tirée
+au sort : elle sort de la brume quelque part dans l'archipel, sans marque sur la carte. Une boussole donne seulement sa
+direction depuis l'île qu'on vient de finir, et il faut naviguer pour la trouver. Les îles encore fermées ne sont que
+des bancs de brume : on ne sait ni où elles sont parmi eux, ni ce qu'elles cachent (pas de nom, ni dans l'équipage,
+ni dans la liste des missions). Les îles s'allongent avec le voyage : les 5 premières n'ont que leur première mission,
+et les étapes passent de 3 questions (3 premières îles) à 4, puis 5 en fin de voyage. Les profils qui jouaient déjà
+gardent leurs îles terminées et commencées en tête de leur voyage.
 
 La carte ressemble à un **carnet de bord** : aquarelle, contours à l'encre, grain du papier. Ce qu'on n'a jamais exploré
-est encore la page blanche du cahier : le bateau dessine la carte en naviguant, et un « ? » signale une île cachée.
+est encore la page blanche du cahier : le bateau dessine la carte en naviguant.
 De petits sons (cloche au ponton, carillon « terre en vue », bouées et poursuivant pendant la course) se coupent avec
 le bouton 🔊.
 

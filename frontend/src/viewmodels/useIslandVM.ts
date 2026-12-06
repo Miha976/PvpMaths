@@ -88,6 +88,11 @@ export function useIslandVM(metierKey: string, startEtape: string | null) {
     startAt,
     avatar: profile?.avatar ?? '🙂',
     progress: metier ? metierProgress(metier) : null,
+    /**
+     * L'île de départ se parcourt en entier avant de prendre la mer : nombre d'habitants encore à aider
+     * (0 : le bateau peut partir).
+     */
+    mustStay: metier?.ile.depart && !metier.ile.terminee ? stops.filter((s) => s.etape.stars === 0).length : 0,
     meeting: meeting !== null ? stops[meeting] ?? null : null,
     closeMeeting: () => setMeeting(null),
     walkTo: (index: number) => bridge.emit('walkTo', { index }),

@@ -239,7 +239,7 @@ def clean_world(data: dict[str, Any], parcours: "Parcours") -> tuple[int, int, s
     return x, y, dock, visited, explored
 
 
-def catalog(parcours: "Parcours | None" = None) -> list[dict[str, Any]]:
+def catalog(parcours: "Parcours | None" = None, visited: list[str] | None = None) -> list[dict[str, Any]]:
     """Métiers, missions et étapes. Avec le parcours d'un profil : seulement les étapes de chaque île à sa
     longueur (les premières îles du voyage sont plus courtes), sa progression, et les îles dans l'ordre du voyage."""
     stars = parcours.stars if parcours else {}
@@ -263,7 +263,9 @@ def catalog(parcours: "Parcours | None" = None) -> list[dict[str, Any]]:
         entry = {"key": metier.key, "titre": metier.titre, "icone": metier.icone,
                  "description": metier.description, "ile": ile, "missions": missions}
         if parcours:
+            # trouvée : on y a accosté (ou commencé ses étapes) ; une île ouverte mais pas encore trouvée se cherche
+            found = parcours.unlocked(key) and (key == parcours.start or parcours.started(key) or key in (visited or []))
             ile.update(rang=parcours.rank(key), terminee=parcours.done(key), courante=parcours.current == key,
-                       depart=parcours.start == key)
+                       depart=parcours.start == key, trouvee=found)
         out.append(entry)
     return out

@@ -284,6 +284,16 @@ function MissionSummary({ vm }: { vm: MissionVM }) {
           </div>
         </div>
       )}
+      {s?.ileSuivante && (
+        <div className="pop-in flex w-full items-center gap-3 rounded-note border-2 border-ink bg-marker-soft p-4 text-left" role="status">
+          <span className="text-5xl" aria-hidden>🧭</span>
+          <div>
+            <p className="font-bold">Une nouvelle île est sortie de la brume !</p>
+            <p className="text-sm text-ink-soft">Personne ne sait encore ce qu’elle cache. Prends la mer pour la trouver.</p>
+            <Link to={`/monde?ile=${info.metier}`} className="text-sm font-bold text-pen-dark underline">⛵ Prendre la mer</Link>
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap justify-center gap-2">
         <span className="tag text-base">+{s?.xp ?? 0} XP</span>
         {!!s?.gold && <span className="tag bg-marker text-base text-ink">🪙 +{s.gold} pièces d’or</span>}

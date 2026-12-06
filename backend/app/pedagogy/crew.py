@@ -43,15 +43,22 @@ def member(key: str) -> dict[str, Any]:
     return {"metier": key, "nom": nom, "icone": icone, "role": role, "metierTitre": m.titre, "metierIcone": m.icone}
 
 
-def roster(parcours: Parcours) -> list[dict[str, Any]]:
+def roster(parcours: Parcours, visited: list[str] | None = None) -> list[dict[str, Any]]:
     """Les 15 places de l'équipage, dans l'ordre du voyage : qui est à bord, et où en est chaque île ouverte.
-    Les îles pas encore trouvées restent anonymes (on ne sait pas ce qu'elles sont avant d'y accoster)."""
+    Une île pas encore trouvée (ni commencée, ni visitée) reste anonyme : on ne sait pas ce qu'elle est avant
+    d'y accoster."""
+    visited = visited or []
     out = []
     for key in parcours.order:
         if key not in CREW:
             continue
         done, total = parcours.progress(key)
         unlocked = parcours.unlocked(key)
-        out.append({**member(key), "recruited": done == total, "done": done, "total": total,
-                    "ile": {"nom": METIERS[key].ile.nom, "unlocked": unlocked, "rang": parcours.rank(key)}})
+        found = unlocked and (done > 0 or key in visited or key == parcours.start)
+        slot = {**member(key), "recruited": done == total, "done": done, "total": total,
+                "ile": {"nom": METIERS[key].ile.nom if found else None, "unlocked": unlocked, "trouvee": found,
+                        "rang": parcours.rank(key)}}
+        if not found:  # rien ne doit trahir l'île : ni le nom de son habitant, ni son métier
+            slot.update(nom=None, icone=None, role=None, metier=None, metierTitre=None, metierIcone=None)
+        out.append(slot)
     return out

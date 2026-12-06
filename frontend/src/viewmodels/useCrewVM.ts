@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { CrewSlot } from '../models/types';
+import type { CrewSlot, CrewSlotFound } from '../models/types';
 import { profileService } from '../services/profileService';
 import { useApp } from './AppViewModel';
 
@@ -15,5 +15,9 @@ export function useCrewVM() {
   }, [profileId]);
 
   const aboard = slots?.filter((s) => s.recruited) ?? [];
-  return { slots, aboard, error };
+  /** Les îles trouvées (habitant à bord ou à recruter) ; les autres ne sont que comptées. */
+  const found = slots?.filter((s): s is CrewSlotFound => s.ile.trouvee) ?? [];
+  const toFind = slots?.filter((s) => !s.ile.trouvee && s.ile.unlocked).length ?? 0;
+  const inFog = slots?.filter((s) => !s.ile.unlocked).length ?? 0;
+  return { slots, aboard, found, toFind, inFog, error };
 }
