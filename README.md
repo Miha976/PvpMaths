@@ -299,8 +299,10 @@ de Tailwind) : un écran d'au moins 1024 px de large, **ou un téléphone tenu �
   vise entre le joueur et le centre de l'île : au ponton, on voit l'île plutôt que la mer (sur un écran en hauteur,
   elle suit encore moins le joueur verticalement : l'île tient presque entière). L'île se zoome aussi (molette, pincement) ;
   son sol est peint à la densité de l'écran, donc net même zoomé.
-- Bandeau de l'aventure sur téléphone : boutons sur une ligne, titre dessous dans une étiquette de papier ;
-  le mode d'emploi en bas s'efface au bout de quelques secondes.
+- Bandeau de l'aventure : les boutons sont regroupés par thème en barres segmentées (carte : 🪙 chantier + équipage
+  à gauche, îles + son à droite ; île : ⛵ retour à gauche, habitants + son à droite), et le titre forme une
+  étiquette avec les étoiles. Sur téléphone, l'étiquette passe sous les boutons. Le mode d'emploi en bas
+  s'efface au bout de quelques secondes.
 - Duel : sur téléphone, « Rejoindre une partie » passe avant le formulaire de création.
   Chantier naval : l'aperçu du bateau reste en haut de l'écran pendant qu'on essaie les décorations.
 

@@ -473,28 +473,68 @@
 }
 
 // ---------------------------------------------------------------- bandeau de l'aventure (carte, île)
-// Sur téléphone, le titre passe sous les boutons, dans une étiquette de papier : il reste lisible
-// au-dessus de la mer et ne se mélange plus aux habitants. Sur grand écran, simple titre ombré.
-.hud-title {
-  display: inline-block;
-  max-width: 100%;
+// Les boutons sont regroupés par thème dans des barres segmentées ; le titre et les étoiles forment
+// une seule étiquette. Téléphone : groupes aux deux bouts de la 1re ligne, étiquette en dessous.
+.hud {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.5rem;
+  padding: 0.75rem;
+  pointer-events: none;
+  > * { pointer-events: auto; }
+  @media (min-width: 640px) { flex-wrap: nowrap; gap: 0.75rem; }
+}
+.hud-heading {
+  @apply font-display text-lg font-extrabold text-ink;
+  order: 9;
+  flex-basis: 100%;
+  min-width: 0;
+  pointer-events: none;
+  @media (min-width: 640px) { order: 0; flex: 1 1 auto; font-size: 1.5rem; line-height: 2rem; }
+}
+.hud-group {
+  display: inline-flex;
+  flex-shrink: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  border: 2px solid $ink;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 3px 0 0 $ink;
+}
+.hud-seg {
+  @apply inline-flex items-center justify-center gap-1.5 font-display text-lg font-bold leading-none text-ink select-none;
+  height: 2.75rem;
+  min-width: 2.9rem;
+  padding: 0 0.7rem;
+  background: #fff;
+  & + & { border-left: 2px solid $paper-line; }
+  &:hover, &:focus-visible { background: color.adjust($marker, $lightness: 30%); }
+  &:active { background: $paper-line; }
+  &[aria-expanded='true'] { background: color.adjust($marker, $lightness: 22%); }
+  @media (min-width: 640px) { height: 3rem; padding: 0 0.9rem; }
+}
+.hud-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
   white-space: nowrap;
   vertical-align: top;
   border: 2px solid $ink;
   border-radius: 999px;
-  background: rgba($paper, 0.92);
-  padding: 0.05rem 0.85rem;
+  background: rgba($paper, 0.94);
+  padding: 0.05rem 0.3rem 0.05rem 0.85rem;
   box-shadow: 0 2px 0 rgba($ink, 0.25);
-  @media (min-width: 640px) {
-    display: inline;
-    border: 0;
-    background: none;
-    padding: 0;
-    box-shadow: none;
-    text-shadow: 0 0 3px $paper, 0 0 3px $paper, 0 0 8px $paper;
-  }
+}
+.hud-stars {
+  @apply rounded-full bg-marker px-2 text-base tabular-nums;
+  border: 2px solid $ink;
+  line-height: 1.4;
+  flex-shrink: 0;
 }
 
 // Le mode d'emploi s'efface tout seul : une fois lu, la carte est dégagée.

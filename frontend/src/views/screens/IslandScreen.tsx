@@ -65,22 +65,26 @@ export function IslandScreen() {
     <div className="fixed inset-0 overflow-hidden bg-[#3F8FC4]">
       <div ref={host} className="absolute inset-0 touch-none" aria-hidden />
 
-      <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-x-2 gap-y-1.5 p-3 sm:flex-nowrap sm:gap-3">
-        <Link to={backToSea} className="btn btn-paper h-12 min-h-0 shrink-0 px-3" aria-label="Reprendre la mer">
+      <header className="hud">
+        <Link to={backToSea} className="hud-group hud-seg" aria-label="Reprendre la mer">
           ⛵<span className="hidden sm:inline"> Reprendre la mer</span>
         </Link>
-        <h1 className="order-last min-w-0 basis-full truncate font-display text-lg font-extrabold text-ink sm:order-none sm:basis-auto sm:flex-1 sm:text-2xl">
-          <span className="hud-title">{vm.metier ? `${vm.metier.icone} ${vm.metier.ile.nom}` : 'Île'}</span>
-        </h1>
-        {vm.progress && (
-          <span className="tag ml-auto shrink-0 sm:ml-0 border-2 border-ink bg-marker text-base text-ink">
-            {vm.progress.stars}/{vm.progress.maxStars} ⭐
+        <h1 className="hud-heading">
+          <span className="hud-title">
+            {vm.metier ? `${vm.metier.icone} ${vm.metier.ile.nom}` : 'Île'}
+            {vm.progress && (
+              <span className="hud-stars" aria-label={`${vm.progress.stars} étoiles sur ${vm.progress.maxStars}`}>
+                {vm.progress.stars}/{vm.progress.maxStars} ⭐
+              </span>
+            )}
           </span>
-        )}
-        <SoundToggle />
-        <button type="button" className="btn btn-paper h-12 min-h-0 shrink-0 px-3" onClick={() => setListOpen((o) => !o)} aria-expanded={listOpen}>
-          👥<span className="hidden sm:inline"> Habitants</span>
-        </button>
+        </h1>
+        <div className="hud-group">
+          <button type="button" className="hud-seg" onClick={() => setListOpen((o) => !o)} aria-expanded={listOpen} aria-label="Habitants de l’île">
+            👥<span className="hidden sm:inline"> Habitants</span>
+          </button>
+          <SoundToggle className="hud-seg text-xl" />
+        </div>
       </header>
 
       {vm.error && (

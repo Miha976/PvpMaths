@@ -125,27 +125,34 @@ export function WorldScreen() {
   );
 }
 
-/** Bandeau du haut : retour, étoiles gagnées, liste des îles. */
+/**
+ * Bandeau du haut, en trois groupes : le bateau (or et chantier, équipage), le titre avec les étoiles
+ * gagnées, et les outils (liste des îles, son). Sur téléphone, le titre passe sur une seconde ligne.
+ */
 function Hud({ vm, onList, listOpen }: { vm: WorldVM; onList: () => void; listOpen: boolean }) {
   const gold = useApp().profile?.gold ?? 0;
   return (
-    <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-x-2 gap-y-1.5 p-3 sm:flex-nowrap sm:gap-3">
-      <h1 className="order-last min-w-0 basis-full truncate font-display text-lg font-extrabold text-ink sm:order-none sm:basis-auto sm:flex-1 sm:text-2xl">
-        <span className="hud-title">L’archipel des métiers</span>
+    <header className="hud">
+      <nav className="hud-group" aria-label="Mon bateau">
+        <Link to="/chantier" className="hud-seg tabular-nums" aria-label={`Chantier naval : ${gold} pièces d’or`}>
+          🪙 {gold}<span className="hidden sm:inline"> Chantier</span>
+        </Link>
+        <Link to="/equipage" className="hud-seg" aria-label="Mon équipage">
+          🧑‍✈️<span className="hidden sm:inline"> Équipage</span>
+        </Link>
+      </nav>
+      <h1 className="hud-heading">
+        <span className="hud-title">
+          L’archipel des métiers
+          <span className="hud-stars" aria-label={`${vm.totalStars} étoiles gagnées`}>{vm.totalStars} ⭐</span>
+        </span>
       </h1>
-      <span className="tag ml-auto shrink-0 sm:ml-0 border-2 border-ink bg-marker text-base text-ink" aria-label={`${vm.totalStars} étoiles gagnées`}>
-        {vm.totalStars} ⭐
-      </span>
-      <Link to="/chantier" className="btn btn-paper h-12 min-h-0 shrink-0 px-3 tabular-nums" aria-label={`Chantier naval : ${gold} pièces d’or`}>
-        🪙 {gold}<span className="hidden sm:inline"> Chantier</span>
-      </Link>
-      <Link to="/equipage" className="btn btn-paper h-12 min-h-0 shrink-0 px-3" aria-label="Mon équipage">
-        🧑‍✈️<span className="hidden sm:inline"> Équipage</span>
-      </Link>
-      <SoundToggle />
-      <button type="button" className="btn btn-paper h-12 min-h-0 shrink-0 px-3" onClick={onList} aria-expanded={listOpen}>
-        🗺️<span className="hidden sm:inline"> Îles</span>
-      </button>
+      <div className="hud-group">
+        <button type="button" className="hud-seg" onClick={onList} aria-expanded={listOpen} aria-label="Liste des îles">
+          🗺️<span className="hidden sm:inline"> Îles</span>
+        </button>
+        <SoundToggle className="hud-seg text-xl" />
+      </div>
     </header>
   );
 }
