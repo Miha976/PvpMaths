@@ -116,8 +116,8 @@ export function WorldScreen() {
         </button>
       ) : (
         gameState === 'ready' && vm.nearWreck === null && !vm.nearBottle && (
-          <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
-            {mouse ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer. La molette zoome.' : 'Touche une île pour y naviguer. Pince avec deux doigts pour zoomer.'}
+          <p className="hud-hint pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
+            {mouse ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer. La molette zoome.' : 'Touche une île pour y aller. Pince pour zoomer.'}
           </p>
         )
       )}
@@ -129,9 +129,9 @@ export function WorldScreen() {
 function Hud({ vm, onList, listOpen }: { vm: WorldVM; onList: () => void; listOpen: boolean }) {
   const gold = useApp().profile?.gold ?? 0;
   return (
-    <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-2 p-3 sm:flex-nowrap sm:gap-3">
-      <h1 className="order-last min-w-0 basis-full truncate font-display text-xl sm:order-none sm:basis-auto sm:flex-1 font-extrabold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-2xl">
-        L’archipel des métiers
+    <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-x-2 gap-y-1.5 p-3 sm:flex-nowrap sm:gap-3">
+      <h1 className="order-last min-w-0 basis-full truncate font-display text-lg font-extrabold text-ink sm:order-none sm:basis-auto sm:flex-1 sm:text-2xl">
+        <span className="hud-title">L’archipel des métiers</span>
       </h1>
       <span className="tag ml-auto shrink-0 sm:ml-0 border-2 border-ink bg-marker text-base text-ink" aria-label={`${vm.totalStars} étoiles gagnées`}>
         {vm.totalStars} ⭐

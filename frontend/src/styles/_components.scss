@@ -471,3 +471,37 @@
   bottom: var(--tabbar-h);
   @media #{$wide} { bottom: 0; left: var(--rail-w); }
 }
+
+// ---------------------------------------------------------------- bandeau de l'aventure (carte, île)
+// Sur téléphone, le titre passe sous les boutons, dans une étiquette de papier : il reste lisible
+// au-dessus de la mer et ne se mélange plus aux habitants. Sur grand écran, simple titre ombré.
+.hud-title {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: top;
+  border: 2px solid $ink;
+  border-radius: 999px;
+  background: rgba($paper, 0.92);
+  padding: 0.05rem 0.85rem;
+  box-shadow: 0 2px 0 rgba($ink, 0.25);
+  @media (min-width: 640px) {
+    display: inline;
+    border: 0;
+    background: none;
+    padding: 0;
+    box-shadow: none;
+    text-shadow: 0 0 3px $paper, 0 0 3px $paper, 0 0 8px $paper;
+  }
+}
+
+// Le mode d'emploi s'efface tout seul : une fois lu, la carte est dégagée.
+.hud-hint {
+  animation: hud-hint-out 0.8s ease 9s forwards;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes hud-hint-out {
+  to { opacity: 0; visibility: hidden; }
+}

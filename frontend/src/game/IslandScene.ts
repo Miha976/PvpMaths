@@ -62,6 +62,11 @@ export class IslandScene extends Phaser.Scene {
   private keys: Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key[]> | null = null;
   private walkTime = 0;
   private insetBottom = 0;
+  /** Zoom choisi par le joueur (molette, pincement), par-dessus le zoom adapté à l'écran. */
+  private baseZoom = 1;
+  private pinch: { d: number; zoom: number } | null = null;
+  /** Un pincement est en cours (ou vient de finir) : les doigts levés ne comptent pas comme un tap. */
+  private pinched = false;
   private unsubscribe: (() => void)[] = [];
 
   constructor() {
@@ -86,15 +91,19 @@ export class IslandScene extends Phaser.Scene {
     const SEA = 700;
     this.add.tileSprite(worldW / 2, worldH / 2, worldW + 2 * SEA, worldH + 2 * SEA, 'waves').setDepth(DEPTH.sea);
 
-    const key = `sol-${island.key}-${npcs.length}`;
+    // le sol est peint à la densité de l'écran (net sur téléphone, même zoomé), puis affiché à sa taille
+    const res = Math.min(2, this.registry.get('dpr') as number);
+    const key = `sol-${island.key}-${npcs.length}-${res}`;
     if (!this.textures.exists(key)) {
-      const tex = this.textures.createCanvas(key, GROUND_HALF.x * 2, GROUND_HALF.y * 2);
+      const tex = this.textures.createCanvas(key, GROUND_HALF.x * 2 * res, GROUND_HALF.y * 2 * res);
       if (tex) {
-        paintIslandGround(tex.getContext(), island, this.layout);
+        const ctx = tex.getContext();
+        ctx.scale(res, res);
+        paintIslandGround(ctx, island, this.layout);
         tex.refresh();
       }
     }
-    this.add.image(this.center.x, this.center.y, key).setDepth(DEPTH.ground);
+    this.add.image(this.center.x, this.center.y, key).setScale(1 / res).setDepth(DEPTH.ground);
     addClimate(this, { ...island, ...this.center }, this.init_.reducedMotion, { halo: DEPTH.halo, weather: DEPTH.weather }, 780);
 
     npcs.forEach((npc, i) => this.createNpc(npc, i));
@@ -121,8 +130,17 @@ export class IslandScene extends Phaser.Scene {
     if (this.init_.startAt !== null && npcs[this.init_.startAt]) this.checkMeeting();
   }
 
+  /**
+   * La caméra vise entre le joueur et le centre de l'île. Sur un écran en hauteur (téléphone),
+   * l'île tient presque entière dans la hauteur : on suit moins le joueur verticalement pour ne pas
+   * montrer la moitié de l'écran en mer quand il est au ponton.
+   */
   private updateFocus(): void {
-    this.focus.setPosition((this.player.x + this.center.x) / 2, (this.player.y + this.center.y) / 2);
+    const ky = this.scale.height > this.scale.width * 1.3 ? 0.2 : 0.5;
+    this.focus.setPosition(
+      this.center.x + (this.player.x - this.center.x) / 2,
+      this.center.y + (this.player.y - this.center.y) * ky,
+    );
   }
 
   update(_t: number, delta: number): void {
@@ -213,6 +231,11 @@ export class IslandScene extends Phaser.Scene {
       };
     }
     this.input.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
+      if (this.pinch || this.pinched) {
+        this.pinch = null;
+        if (!this.input.pointer1.isDown && !this.input.pointer2.isDown) this.pinched = false;
+        return;
+      }
       if (p.getDistance() > 14 || p.getDuration() > 600) return;
       const local = { x: p.worldX - this.center.x, y: p.worldY - this.center.y };
       // a-t-on touché un personnage ?
@@ -223,6 +246,35 @@ export class IslandScene extends Phaser.Scene {
         this.targetNpc = null;
       }
     });
+    // molette (ordinateur) et pincement à deux doigts (téléphone, tablette), comme sur la carte
+    this.input.on(Phaser.Input.Events.POINTER_WHEEL, (_p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
+      this.setBaseZoom(this.baseZoom * (dy > 0 ? 0.9 : 1.1));
+    });
+    this.input.addPointer(1);
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
+      if (this.input.pointer1.isDown && this.input.pointer2.isDown) this.pinched = true;
+    });
+    this.game.canvas.style.touchAction = 'none';
+    this.input.on(Phaser.Input.Events.POINTER_MOVE, () => {
+      const a = this.input.pointer1;
+      const b = this.input.pointer2;
+      if (!a.isDown || !b.isDown) return;
+      const d = Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y);
+      if (d < 10) return;
+      if (!this.pinch) {
+        this.pinch = { d, zoom: this.baseZoom };
+        this.pinched = true;
+        return;
+      }
+      this.setBaseZoom(this.pinch.zoom * (d / this.pinch.d));
+    });
+  }
+
+  private setBaseZoom(z: number): void {
+    // de « toute l'île » (≈ 0,4) à « tout près » (≈ 1,5 à l'écran)
+    const fit = this.fit();
+    this.baseZoom = Phaser.Math.Clamp(z, 0.4 / fit, 1.5 / fit);
+    this.applyZoom();
   }
 
   private walkToNpc(i: number): void {
@@ -298,13 +350,18 @@ export class IslandScene extends Phaser.Scene {
     return { x: this.center.x + p.x, y: this.center.y + p.y };
   }
 
-  /** On voit environ un tiers de l'île sur téléphone (habitants assez gros pour les toucher), presque toute l'île sur ordinateur. */
-  private applyZoom(): void {
+  /** On voit une bonne moitié de l'île sur téléphone (habitants assez gros pour les toucher), presque toute l'île sur ordinateur. */
+  private fit(): number {
     const dpr = this.registry.get('dpr') as number;
     const w = this.scale.width / dpr;
     const h = this.scale.height / dpr;
-    const fit = Phaser.Math.Clamp(Math.min(w / 1150, h / 880), 0.72, 1.1);
-    this.cameras.main.setZoom(fit * dpr);
-    this.cameras.main.setFollowOffset(0, -(this.insetBottom / 2) / fit);
+    return Phaser.Math.Clamp(Math.min(w / 1150, h / 880), 0.6, 1.1);
+  }
+
+  private applyZoom(): void {
+    const dpr = this.registry.get('dpr') as number;
+    const zoom = this.fit() * this.baseZoom;
+    this.cameras.main.setZoom(zoom * dpr);
+    this.cameras.main.setFollowOffset(0, -(this.insetBottom / 2) / zoom);
   }
 }

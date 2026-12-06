@@ -296,7 +296,11 @@ de Tailwind) : un écran d'au moins 1024 px de large, **ou un téléphone tenu �
 - Les textes d'aide parlent de « cliquer » et des flèches avec une souris, de « toucher » sinon (`POINTER`).
 - Carte de l'archipel : on zoome à la molette (ordinateur) ou en pinçant à deux doigts (téléphone, tablette),
   sans dépasser les bords de la carte. Les noms des îles grossissent quand on voit la carte de loin. Sur une île, la caméra
-  vise entre le joueur et le centre de l'île : au ponton, on voit l'île plutôt que la mer.
+  vise entre le joueur et le centre de l'île : au ponton, on voit l'île plutôt que la mer (sur un écran en hauteur,
+  elle suit encore moins le joueur verticalement : l'île tient presque entière). L'île se zoome aussi (molette, pincement) ;
+  son sol est peint à la densité de l'écran, donc net même zoomé.
+- Bandeau de l'aventure sur téléphone : boutons sur une ligne, titre dessous dans une étiquette de papier ;
+  le mode d'emploi en bas s'efface au bout de quelques secondes.
 - Duel : sur téléphone, « Rejoindre une partie » passe avant le formulaire de création.
   Chantier naval : l'aperçu du bateau reste en haut de l'écran pendant qu'on essaie les décorations.
 

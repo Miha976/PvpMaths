@@ -65,12 +65,12 @@ export function IslandScreen() {
     <div className="fixed inset-0 overflow-hidden bg-[#3F8FC4]">
       <div ref={host} className="absolute inset-0 touch-none" aria-hidden />
 
-      <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-2 p-3 sm:flex-nowrap sm:gap-3">
+      <header className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-x-2 gap-y-1.5 p-3 sm:flex-nowrap sm:gap-3">
         <Link to={backToSea} className="btn btn-paper h-12 min-h-0 shrink-0 px-3" aria-label="Reprendre la mer">
           ⛵<span className="hidden sm:inline"> Reprendre la mer</span>
         </Link>
-        <h1 className="order-last min-w-0 basis-full truncate font-display text-xl sm:order-none sm:basis-auto sm:flex-1 font-extrabold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-2xl">
-          {vm.metier ? `${vm.metier.icone} ${vm.metier.ile.nom}` : 'Île'}
+        <h1 className="order-last min-w-0 basis-full truncate font-display text-lg font-extrabold text-ink sm:order-none sm:basis-auto sm:flex-1 sm:text-2xl">
+          <span className="hud-title">{vm.metier ? `${vm.metier.icone} ${vm.metier.ile.nom}` : 'Île'}</span>
         </h1>
         {vm.progress && (
           <span className="tag ml-auto shrink-0 sm:ml-0 border-2 border-ink bg-marker text-base text-ink">
@@ -113,8 +113,8 @@ export function IslandScreen() {
         <Dialogue stop={vm.meeting} wide={wide} onClose={vm.closeMeeting} onInset={vm.setInset} />
       ) : (
         gameState === 'ready' && (
-          <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
-            {mouse ? 'Clique sur une personne (ou utilise les flèches / ZQSD) pour aller lui parler.' : 'Touche une personne pour aller lui parler.'}
+          <p className="hud-hint pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
+            {mouse ? 'Clique sur une personne (ou utilise les flèches / ZQSD) pour aller lui parler. La molette zoome.' : 'Touche une personne pour lui parler. Pince pour zoomer.'}
           </p>
         )
       )}

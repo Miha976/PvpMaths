@@ -718,5 +718,5 @@ export function paintIslandGround(ctx: Ctx, island: WorldIsland, layout: IslandL
   }
   spots.sort((a, b) => a.y - b.y).forEach((p, i) => style.item(ctx, p.x, p.y, 1.7 + rng() * 0.5, rng, i));
   ctx.restore();
-  paperGrain(ctx, 0, 0, ctx.canvas.width, ctx.canvas.height, rng, 0.002);
+  paperGrain(ctx, 0, 0, GROUND_HALF.x * 2, GROUND_HALF.y * 2, rng, 0.002);
 }
