@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { WorldHandle } from '../../game/createWorld';
 import type { Bottle, Climat, Metier } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
-import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
+import { POINTER, useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { useWorldVM, type WorldVM } from '../../viewmodels/useWorldVM';
 import { ErrorNote } from '../components/Screen';
 import { SoundToggle } from '../components/SoundToggle';
@@ -24,6 +24,7 @@ export function WorldScreen() {
   const [params] = useSearchParams();
   const vm = useWorldVM(params.get('ile'));
   const wide = useMediaQuery(WIDE);
+  const mouse = useMediaQuery(POINTER);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const host = useRef<HTMLDivElement>(null);
   const [gameState, setGameState] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -116,7 +117,7 @@ export function WorldScreen() {
       ) : (
         gameState === 'ready' && vm.nearWreck === null && !vm.nearBottle && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
-            {wide ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer.' : 'Touche une île pour y naviguer.'}
+            {mouse ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer.' : 'Touche une île pour y naviguer.'}
           </p>
         )
       )}

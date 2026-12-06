@@ -302,7 +302,8 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
           {settings.mode === 'coop' ? 'Former l’équipage' : 'Créer la partie'}
         </button>
       </section>
-      <section className="sheet flex flex-col gap-4 self-start p-5 sm:p-6">
+      {/* sur téléphone, rejoindre (le plus fréquent, et court) passe avant le long formulaire de création */}
+      <section className="sheet order-first flex flex-col gap-4 self-start p-5 sm:p-6 lg:order-none">
         <h2 className="text-2xl">Rejoindre une partie</h2>
         <p className="text-ink-soft">Demande le code à 4 caractères affiché sur l’écran de l’hôte.</p>
         <form

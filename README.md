@@ -283,6 +283,22 @@ pvpmaths/
   `AppViewModel` porte l'état global : profil actif sur l'appareil et adresse du serveur.
 - **View** (`views/`) : des composants sans logique métier, qui lisent le VM et relaient les actions.
 
+### Téléphone, tablette, ordinateur
+
+Une seule requête « grand écran » sert partout (`WIDE` dans `useMediaQuery.ts`, `$wide` en SCSS, l'écran `lg`
+de Tailwind) : un écran d'au moins 1024 px de large, **ou un téléphone tenu à l'horizontale** (large mais bas).
+
+- Téléphone en portrait : menu en bas, la mer en haut, la question et le pavé (le « pont ») en bas.
+  La course ne dézoome pas sous 0,75 : le bateau reste visible, un poursuivant encore loin entre par le bas.
+- Téléphone à l'horizontale : menu en colonne à gauche, la mer à gauche, l'énoncé et le pavé côte à côte
+  à droite (`$wide-short`), sans faire défiler.
+- Ordinateur : menu dans la marge du cahier, la mer en grand, la colonne de la question à droite.
+- Les textes d'aide parlent de « cliquer » et des flèches avec une souris, de « toucher » sinon (`POINTER`).
+- Carte de l'archipel : les noms des îles grossissent quand on voit la carte de loin. Sur une île, la caméra
+  vise entre le joueur et le centre de l'île : au ponton, on voit l'île plutôt que la mer.
+- Duel : sur téléphone, « Rejoindre une partie » passe avant le formulaire de création.
+  Chantier naval : l'aperçu du bateau reste en haut de l'écran pendant qu'on essaie les décorations.
+
 ### Temps réel et base de données
 
 - **Transport** : Socket.IO (WebSocket) via Flask-SocketIO en mode `threading` avec `simple-websocket`.

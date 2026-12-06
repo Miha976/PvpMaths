@@ -186,6 +186,22 @@
   width: var(--sea-side);
   background: linear-gradient(to right, rgba(#0b3a5c, 0), rgba(#0b3a5c, 0.35) 2rem);
 }
+// téléphone à l'horizontale : la question et le pavé tiennent dans la hauteur, sans défiler
+// (on y élargit la colonne et on pose le pavé à côté de la question)
+@media #{$wide-short} {
+  :root { --sea-side: min(640px, 60vw); }
+  .sea-side .sea-side-inner {
+    @apply flex-row items-center gap-2 p-2;
+    > .sea-panel { @apply min-w-0 flex-1; }
+    > .deck { @apply w-[14rem] flex-none p-2; }
+  }
+  .sea-side .page-card {
+    @apply p-3;
+    // le calcul tient sur une ligne dans la colonne étroite
+    .text-4xl { font-size: 2.1rem; }
+  }
+  .sea-side .deck .key { height: 2.4rem; }
+}
 // la page du cahier : papier quadrillé, toujours opaque et immobile pendant qu'on réfléchit
 .page-card {
   @apply relative rounded-note border-2 border-ink;
@@ -217,7 +233,7 @@
   background-image:
     repeating-linear-gradient(to bottom, rgba(#5d3a1d, 0) 0 30px, rgba(#5d3a1d, 0.55) 30px 32px),
     linear-gradient(90deg, rgba(#000, 0.06), rgba(#fff, 0.05) 50%, rgba(#000, 0.06));
-  @media (min-width: 1024px) {
+  @media #{$wide} {
     @apply rounded-note border-[3px] p-3;
     box-shadow: 0 4px 0 0 $ink;
   }
@@ -238,7 +254,7 @@
   @apply fixed inset-x-0 bottom-0 z-20 px-4 pt-6 sm:px-6 lg:static lg:p-0;
   background: linear-gradient(to bottom, rgba($paper, 0), $paper 35%);
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-  @media (min-width: 1024px) {
+  @media #{$wide} {
     background: none;
     padding-bottom: 0;
   }
@@ -423,7 +439,7 @@
     @apply absolute -right-0.5 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-redpen px-1 font-body text-[0.7rem] font-bold text-white;
   }
 
-  @media (min-width: 1024px) {
+  @media #{$wide} {
     @apply inset-y-0 left-0 right-auto border-t-0 bg-transparent pb-0;
     width: var(--rail-w);
     ul { @apply h-full flex-col justify-center gap-2 px-1.5; }
@@ -436,15 +452,22 @@
     }
     .tab-icon { @apply h-10 w-full text-3xl; }
     .tab-label { @apply text-sm; }
+    // téléphone à l'horizontale : la colonne doit tenir dans la hauteur
+    @media #{$short} {
+      ul { @apply gap-0.5; }
+      a { @apply py-1; }
+      .tab-icon { @apply h-8 text-2xl; }
+      .tab-label { @apply text-xs; }
+    }
   }
 }
 // le contenu ne passe pas sous la barre
 .with-tabbar main { padding-bottom: calc(var(--tabbar-h) + 1.5rem); }
-@media (min-width: 1024px) {
+@media #{$wide} {
   .with-tabbar main { padding-bottom: 2rem; }
 }
 // cartes plein écran (archipel) : la carte s'arrête au-dessus de la barre / à droite de la colonne
 .with-tabbar .world-stage {
   bottom: var(--tabbar-h);
-  @media (min-width: 1024px) { bottom: 0; left: var(--rail-w); }
+  @media #{$wide} { bottom: 0; left: var(--rail-w); }
 }

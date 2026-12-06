@@ -2,6 +2,15 @@
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
+    // `lg` = grand écran : ordinateur, tablette en paysage, et téléphone tenu à l'horizontale
+    // (même requête que WIDE dans useMediaQuery.ts et $wide en SCSS). `xl` et `2xl` restent des largeurs.
+    screens: {
+      sm: '640px',
+      md: '768px',
+      lg: { raw: '(min-width: 1024px), (orientation: landscape) and (min-width: 640px) and (max-height: 600px)' },
+      xl: '1280px',
+      '2xl': '1536px',
+    },
     extend: {
       colors: {
         ink: { DEFAULT: '#1D2B53', soft: '#4A5A86', faint: '#8B98BC' },

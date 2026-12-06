@@ -679,13 +679,18 @@ export class RaceScene extends Phaser.Scene {
     const behindY = this.chaser.visible ? chaser.y : boat.y + NOTCH;
     const bottom = Math.max(boat.y, behindY) + (focusH < 260 ? 60 : 100);
     const needH = bottom - top;
-    const zoom = Phaser.Math.Clamp(Math.min(focusW / 520, focusH / needH), 0.3, 1.5);
+    // fenêtre basse : on ne dézoome pas sous 0,75, le bateau reste assez gros pour être vu
+    // (un poursuivant encore loin sort alors du cadre par le bas ; il y entre en se rapprochant)
+    const tight = focusH < 300;
+    const zoom = Phaser.Math.Clamp(Math.min(focusW / 520, focusH / needH), tight ? 0.75 : 0.3, 1.5);
+    const shown = focusH / zoom;
     const k = instant ? 1 : 0.06;
     const z = cam.zoom / dpr + (zoom - cam.zoom / dpr) * k;
     cam.setZoom(z * dpr);
     // le centre du cadrage tombe au centre de la partie libre, pas au centre de l'écran
     const cx = WIDTH / 2 + (boat.x - WIDTH / 2) * 0.5 - (il + focusW / 2 - viewW / 2) / z;
-    const cy = (top + bottom) / 2 - (it + focusH / 2 - viewH / 2) / z;
+    // si tout ne tient pas, on garde le haut du cadre (la porte suivante et le bateau)
+    const cy = (needH > shown ? top + shown / 2 : (top + bottom) / 2) - (it + focusH / 2 - viewH / 2) / z;
     const mid = cam.midPoint;
     cam.centerOn(mid.x + (cx - mid.x) * k, mid.y + (cy - mid.y) * k);
     this.fixHud();

@@ -3,10 +3,12 @@ import { PARTS, useShipyardVM } from '../../viewmodels/useShipyardVM';
 import { BoatPreview } from '../components/BoatPreview';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
+import { useMediaQuery } from '../../viewmodels/useMediaQuery';
 
 /** Le chantier naval : décorer son bateau (coque, voile, pavillon) avec les pièces d'or gagnées. */
 export function ShipyardScreen() {
   const vm = useShipyardVM();
+  const big = useMediaQuery('(min-width: 768px)');
   const gold = <span className="gold-pill" aria-label={`${vm.boat?.gold ?? 0} pièces d'or`}>🪙 {vm.boat?.gold ?? '…'}</span>;
 
   return (
@@ -17,19 +19,20 @@ export function ShipyardScreen() {
         <p className="text-ink-soft">Chargement…</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-start">
-          <section className="sheet flex flex-col items-center gap-3 p-4">
+          {/* sur téléphone, l'aperçu reste en haut de l'écran : on voit l'essai même en bas de la liste */}
+          <section className="sheet sticky top-1 z-10 flex flex-col items-center gap-2 p-3 md:static md:gap-3 md:p-4">
             <div className="shipyard-water flex w-full justify-center">
-              <BoatPreview paint={vm.paint} size={280} label={vm.trying ? `Ton bateau avec : ${vm.trying.label}` : 'Ton bateau'} />
+              <BoatPreview paint={vm.paint} size={big ? 280 : 150} label={vm.trying ? `Ton bateau avec : ${vm.trying.label}` : 'Ton bateau'} />
             </div>
             {vm.trying ? (
-              <div className="flex w-full flex-col gap-2 text-center">
-                <p className="font-bold">{vm.trying.label} : {vm.trying.price} 🪙</p>
+              <div className="grid w-full grid-cols-2 gap-2 text-center md:grid-cols-1">
+                <p className="col-span-2 font-bold md:col-span-1">{vm.trying.label} : {vm.trying.price} 🪙</p>
                 {vm.canAfford(vm.trying) ? (
                   <button type="button" className="btn btn-primary w-full" disabled={vm.busy} onClick={() => void vm.buy()}>
                     Acheter et poser
                   </button>
                 ) : (
-                  <p className="text-ink-soft">
+                  <p className="text-sm text-ink-soft md:text-base">
                     Il te manque {vm.trying.price - (vm.boat?.gold ?? 0)} 🪙. Renfloue des épaves, relève le défi du jour ou gagne des étoiles !
                   </p>
                 )}

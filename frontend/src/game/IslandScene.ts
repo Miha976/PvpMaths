@@ -53,6 +53,8 @@ export class IslandScene extends Phaser.Scene {
   private layout!: IslandLayout;
   private center!: Point;
   private player!: Phaser.GameObjects.Container;
+  /** Ce que suit la caméra : à mi-chemin entre le joueur et le centre de l'île (au ponton, on voit l'île, pas la mer). */
+  private focus!: Phaser.GameObjects.Zone;
   private body_!: Phaser.GameObjects.Container;
   private target: Point | null = null;
   private targetNpc: number | null = null;
@@ -101,7 +103,9 @@ export class IslandScene extends Phaser.Scene {
 
     const cam = this.cameras.main;
     cam.setBounds(-SEA, -SEA, worldW + 2 * SEA, worldH + 2 * SEA);
-    cam.startFollow(this.player, true, 0.1, 0.1);
+    this.focus = this.add.zone(this.player.x, this.player.y, 1, 1);
+    this.updateFocus();
+    cam.startFollow(this.focus, true, 0.1, 0.1);
     this.applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, () => this.applyZoom());
 
@@ -117,7 +121,12 @@ export class IslandScene extends Phaser.Scene {
     if (this.init_.startAt !== null && npcs[this.init_.startAt]) this.checkMeeting();
   }
 
+  private updateFocus(): void {
+    this.focus.setPosition((this.player.x + this.center.x) / 2, (this.player.y + this.center.y) / 2);
+  }
+
   update(_t: number, delta: number): void {
+    if (this.focus) this.updateFocus();
     const dt = Math.min(delta, 50) / 1000;
     let moving = false;
     const dir = this.keyboardDirection();
@@ -289,12 +298,12 @@ export class IslandScene extends Phaser.Scene {
     return { x: this.center.x + p.x, y: this.center.y + p.y };
   }
 
-  /** On voit environ la moitié de l'île sur téléphone, presque toute l'île sur ordinateur. */
+  /** On voit environ un tiers de l'île sur téléphone (habitants assez gros pour les toucher), presque toute l'île sur ordinateur. */
   private applyZoom(): void {
     const dpr = this.registry.get('dpr') as number;
     const w = this.scale.width / dpr;
     const h = this.scale.height / dpr;
-    const fit = Phaser.Math.Clamp(Math.min(w / 900, h / 700), 0.55, 1.2);
+    const fit = Phaser.Math.Clamp(Math.min(w / 1150, h / 880), 0.72, 1.1);
     this.cameras.main.setZoom(fit * dpr);
     this.cameras.main.setFollowOffset(0, -(this.insetBottom / 2) / fit);
   }

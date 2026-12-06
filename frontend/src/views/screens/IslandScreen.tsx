@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { IslandHandle } from '../../game/createIsland';
-import { useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
+import { POINTER, useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { useIslandVM, type IslandStop, type IslandVM } from '../../viewmodels/useIslandVM';
 import { ErrorNote } from '../components/Screen';
 import { SoundToggle } from '../components/SoundToggle';
@@ -17,6 +17,7 @@ export function IslandScreen() {
   const [params] = useSearchParams();
   const vm = useIslandVM(metier, params.get('etape'));
   const wide = useMediaQuery(WIDE);
+  const mouse = useMediaQuery(POINTER);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const host = useRef<HTMLDivElement>(null);
   const [gameState, setGameState] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -113,7 +114,7 @@ export function IslandScreen() {
       ) : (
         gameState === 'ready' && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
-            {wide ? 'Clique sur une personne (ou utilise les flèches / ZQSD) pour aller lui parler.' : 'Touche une personne pour aller lui parler.'}
+            {mouse ? 'Clique sur une personne (ou utilise les flèches / ZQSD) pour aller lui parler.' : 'Touche une personne pour aller lui parler.'}
           </p>
         )
       )}

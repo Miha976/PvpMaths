@@ -47,8 +47,8 @@ export function SeaLayout({ wide, scene, header, toast, panel, deck, layoutKey }
         <div ref={top} className="sea-top absolute left-0 top-0 px-4" style={{ right: 'var(--sea-side)' }}>{header}</div>
         <div className="pointer-events-none absolute left-4 top-20 z-10" style={{ right: 'calc(var(--sea-side) + 1rem)' }}>{toast}</div>
         <aside ref={side} className="sea-side">
-          <div ref={scroller} className="flex min-h-full flex-col justify-center gap-3 p-4">
-            {panel}
+          <div ref={scroller} className="sea-side-inner flex min-h-full flex-col justify-center gap-3 p-4">
+            <div className="sea-panel flex flex-col gap-3">{panel}</div>
             {deck && <div className="deck">{deck}</div>}
           </div>
         </aside>

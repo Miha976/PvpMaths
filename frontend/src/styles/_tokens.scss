@@ -14,6 +14,14 @@ $grid: 26px;          // taille d'un carreau
 $cell: 2.75rem;       // case d'une opération posée
 $cell-sm: 2.15rem;
 
+// « grand écran » : ordinateur, tablette en paysage… et téléphone tenu à l'horizontale (large mais bas).
+// Même requête que `WIDE` (useMediaQuery.ts) et que l'écran `lg` de Tailwind.
+$wide: '(min-width: 1024px), (orientation: landscape) and (min-width: 640px) and (max-height: 600px)';
+// téléphone à l'horizontale : peu de hauteur, on serre
+$short: '(max-height: 600px)';
+// grand écran mais bas (téléphone à l'horizontale, petit portable)
+$wide-short: '(min-width: 1024px) and (max-height: 600px), (orientation: landscape) and (min-width: 640px) and (max-height: 600px)';
+
 :root {
   --grid: #{$grid};
   --ink: #{$ink};

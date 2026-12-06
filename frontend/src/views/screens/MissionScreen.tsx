@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ROOMY, useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
+import { ROOMY, useMediaQuery, WIDE, WIDE_SHORT } from '../../viewmodels/useMediaQuery';
 import { useMissionVM, type MissionVM } from '../../viewmodels/useMissionVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
@@ -33,6 +33,9 @@ export function MissionScreen() {
   const { metier = '', mission = '', etape = '' } = useParams();
   const vm = useMissionVM(`${metier}/${mission}/${etape}`);
   const wide = useMediaQuery(WIDE);
+  // en-tête étroit (téléphone à l'horizontale) : la bande de course compacte, comme sur téléphone
+  const wideShort = useMediaQuery(WIDE_SHORT);
+  const roomyHeader = wide && !wideShort;
   const roomy = useMediaQuery(ROOMY);
   const crossing = (vm.phase === 'question' || vm.phase === 'feedback') && !!vm.question;
 
@@ -40,12 +43,12 @@ export function MissionScreen() {
     <>
       <TopBar
         // téléphone, pendant la question : la course remplace le titre (une ligne de moins à l'écran)
-        title={!wide && crossing && vm.phase === 'question' ? <RaceStrip vm={vm} /> : vm.info ? `${vm.info.metierIcone} ${vm.info.etapeTitre}` : 'Mission'}
+        title={!roomyHeader && crossing && vm.phase === 'question' ? <RaceStrip vm={vm} /> : vm.info ? `${vm.info.metierIcone} ${vm.info.etapeTitre}` : 'Mission'}
         back={`/ile/${metier}?etape=${metier}/${mission}/${etape}`}
         onBack={() => void vm.quit()}
         right={
           <div className="flex items-center gap-3">
-            {vm.race && vm.phase !== 'done' && wide && <RaceInfo vm={vm} />}
+            {vm.race && vm.phase !== 'done' && roomyHeader && <RaceInfo vm={vm} />}
             <SoundToggle />
           </div>
         }

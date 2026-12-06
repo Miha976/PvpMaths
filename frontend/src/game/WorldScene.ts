@@ -48,6 +48,8 @@ export class WorldScene extends Phaser.Scene {
   private cullTimer = 0;
   private unsubscribe: (() => void)[] = [];
   private baseZoom = 1;
+  /** Noms des îles : agrandis quand on voit la carte de loin, pour rester lisibles sur téléphone. */
+  private labels: { name: Phaser.GameObjects.Text; sub: Phaser.GameObjects.Text }[] = [];
   private inset = { right: 0, bottom: 0 };
   /** Après avoir quitté un ponton au clavier, il faut s'en éloigner avant de pouvoir s'amarrer à nouveau. */
   private dockArmed = true;
@@ -216,11 +218,13 @@ export class WorldScene extends Phaser.Scene {
       this.addClouds(island);
     }
 
-    this.add.text(island.x, island.y - ISLAND_RADIUS - 34, island.nom, labelStyle(22)).setOrigin(0.5).setDepth(DEPTH.labels);
     const info = island.unlocked
       ? `${island.titre} · ${island.stars}/${island.maxStars} ⭐`
       : `🔒 ${island.etoiles} ⭐ pour y accoster`;
-    this.add.text(island.x, island.y - ISLAND_RADIUS - 8, info, labelStyle(15)).setOrigin(0.5).setDepth(DEPTH.labels);
+    // posés au-dessus de l'île, par le bas : ils peuvent grossir sans la recouvrir (voir applyZoom)
+    const sub = this.add.text(island.x, island.y - ISLAND_RADIUS + 2, info, labelStyle(15)).setOrigin(0.5, 1).setDepth(DEPTH.labels);
+    const name = this.add.text(island.x, 0, island.nom, labelStyle(22)).setOrigin(0.5, 1).setDepth(DEPTH.labels);
+    this.labels.push({ name, sub });
   }
 
   /** Nuages immobiles au-dessus d'une île fermée (ils bougent un peu si les animations sont permises). */
@@ -521,9 +525,16 @@ export class WorldScene extends Phaser.Scene {
     const fit = Phaser.Math.Clamp(cssMin / 820, 0.5, 1.1);
     const cssZoom = fit * this.baseZoom;
     this.cameras.main.setZoom(cssZoom * dpr);
+    // à l'écran, le nom fait au moins ~17 px et la ligne du dessous ~12 px
+    const k = Phaser.Math.Clamp(0.8 / cssZoom, 1, 2.2);
+    for (const { name, sub } of this.labels) {
+      sub.setScale(k);
+      name.setScale(k).setY(sub.y - sub.displayHeight + 4 * k);
+    }
     // le bateau se place au milieu de la partie que le panneau ne cache pas (et l'île au-dessus reste visible)
     const bottom = this.inset.bottom ? this.inset.bottom / 2 + 40 : 0;
-    this.cameras.main.setFollowOffset(-this.inset.right / 2 / cssZoom, -bottom / cssZoom);
+    // et un peu plus bas que le milieu : le nom de l'île d'à côté ne passe pas sous les boutons du haut
+    this.cameras.main.setFollowOffset(-this.inset.right / 2 / cssZoom, (50 - bottom) / cssZoom);
   }
 
   /** On n'anime la météo que des îles visibles : économise la batterie sur téléphone. */

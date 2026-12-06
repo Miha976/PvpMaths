@@ -20,7 +20,7 @@
   }
 
   // marge rouge du cahier, sur grand écran uniquement
-  @media (min-width: 1024px) {
+  @media #{$wide} {
     body::before {
       content: '';
       position: fixed;
