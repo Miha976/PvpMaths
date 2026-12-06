@@ -48,6 +48,10 @@ export class WorldScene extends Phaser.Scene {
   private cullTimer = 0;
   private unsubscribe: (() => void)[] = [];
   private baseZoom = 1;
+  /** Pincement en cours : écart des deux doigts et zoom au début du geste. */
+  private pinch: { d: number; zoom: number } | null = null;
+  /** Un pincement a eu lieu depuis que le premier doigt s'est posé : lever les doigts n'est pas un « tap ». */
+  private pinched = false;
   /** Noms des îles : agrandis quand on voit la carte de loin, pour rester lisibles sur téléphone. */
   private labels: { name: Phaser.GameObjects.Text; sub: Phaser.GameObjects.Text }[] = [];
   private inset = { right: 0, bottom: 0 };
@@ -284,14 +288,39 @@ export class WorldScene extends Phaser.Scene {
         right: [k(K.RIGHT), k(K.D)],
       };
     }
-    // un toucher qui glisse sert à zoomer ou faire défiler la page : on ne réagit qu'aux vrais « taps »
+    // un toucher qui glisse ou qui pince ne compte pas : on ne réagit qu'aux vrais « taps »
     this.input.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
+      if (this.pinch || this.pinched) {
+        // le pincement se termine quand tous les doigts sont levés
+        this.pinch = null;
+        if (!this.input.pointer1.isDown && !this.input.pointer2.isDown) this.pinched = false;
+        return;
+      }
       if (p.getDistance() > 14 || p.getDuration() > 600) return;
       this.tapAt({ x: p.worldX, y: p.worldY });
     });
+    // molette (ordinateur) et pincement à deux doigts (téléphone, tablette) : même zoom
     this.input.on(Phaser.Input.Events.POINTER_WHEEL, (_p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
-      this.baseZoom = Phaser.Math.Clamp(this.baseZoom * (dy > 0 ? 0.9 : 1.1), 0.35, 1.6);
-      this.applyZoom();
+      this.setBaseZoom(this.baseZoom * (dy > 0 ? 0.9 : 1.1));
+    });
+    this.input.addPointer(1);
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
+      if (this.input.pointer1.isDown && this.input.pointer2.isDown) this.pinched = true;
+    });
+    // le navigateur ne zoome plus toute la page quand on pince la carte : c'est la carte qui zoome
+    this.game.canvas.style.touchAction = 'none';
+    this.input.on(Phaser.Input.Events.POINTER_MOVE, () => {
+      const a = this.input.pointer1;
+      const b = this.input.pointer2;
+      if (!a.isDown || !b.isDown) return;
+      const d = Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y);
+      if (d < 10) return;
+      if (!this.pinch) {
+        this.pinch = { d, zoom: this.baseZoom };
+        this.pinched = true;
+        return;
+      }
+      this.setBaseZoom(this.pinch.zoom * (d / this.pinch.d));
     });
   }
 
@@ -519,11 +548,25 @@ export class WorldScene extends Phaser.Scene {
    * Le canevas est en pixels réels de l'écran (net sur téléphone) : la caméra multiplie donc
    * le zoom choisi par la densité de pixels. Sur un petit écran, on voit environ 2 îles de large.
    */
+  private setBaseZoom(z: number): void {
+    // on ne dézoome pas au-delà de la carte (pas de bord vide), ni au point de ne plus rien distinguer
+    const dpr = this.registry.get('dpr') as number;
+    const viewW = this.scale.width / dpr - this.inset.right;
+    const viewH = this.scale.height / dpr - this.inset.bottom;
+    const minCss = Math.max(0.3, viewW / WORLD.width, viewH / WORLD.height);
+    const fit = this.fit();
+    this.baseZoom = Phaser.Math.Clamp(z, Math.max(0.35, minCss / fit), 1.6);
+    this.applyZoom();
+  }
+
+  private fit(): number {
+    const dpr = this.registry.get('dpr') as number;
+    return Phaser.Math.Clamp(Math.min(this.scale.width, this.scale.height) / dpr / 820, 0.5, 1.1);
+  }
+
   private applyZoom(): void {
     const dpr = this.registry.get('dpr') as number;
-    const cssMin = Math.min(this.scale.width, this.scale.height) / dpr;
-    const fit = Phaser.Math.Clamp(cssMin / 820, 0.5, 1.1);
-    const cssZoom = fit * this.baseZoom;
+    const cssZoom = this.fit() * this.baseZoom;
     this.cameras.main.setZoom(cssZoom * dpr);
     // à l'écran, le nom fait au moins ~17 px et la ligne du dessous ~12 px
     const k = Phaser.Math.Clamp(0.8 / cssZoom, 1, 2.2);

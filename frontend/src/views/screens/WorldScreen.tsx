@@ -117,7 +117,7 @@ export function WorldScreen() {
       ) : (
         gameState === 'ready' && vm.nearWreck === null && !vm.nearBottle && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
-            {mouse ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer.' : 'Touche une île pour y naviguer.'}
+            {mouse ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer. La molette zoome.' : 'Touche une île pour y naviguer. Pince avec deux doigts pour zoomer.'}
           </p>
         )
       )}

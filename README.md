@@ -294,7 +294,8 @@ de Tailwind) : un écran d'au moins 1024 px de large, **ou un téléphone tenu �
   à droite (`$wide-short`), sans faire défiler.
 - Ordinateur : menu dans la marge du cahier, la mer en grand, la colonne de la question à droite.
 - Les textes d'aide parlent de « cliquer » et des flèches avec une souris, de « toucher » sinon (`POINTER`).
-- Carte de l'archipel : les noms des îles grossissent quand on voit la carte de loin. Sur une île, la caméra
+- Carte de l'archipel : on zoome à la molette (ordinateur) ou en pinçant à deux doigts (téléphone, tablette),
+  sans dépasser les bords de la carte. Les noms des îles grossissent quand on voit la carte de loin. Sur une île, la caméra
   vise entre le joueur et le centre de l'île : au ponton, on voit l'île plutôt que la mer.
 - Duel : sur téléphone, « Rejoindre une partie » passe avant le formulaire de création.
   Chantier naval : l'aperçu du bateau reste en haut de l'écran pendant qu'on essaie les décorations.
