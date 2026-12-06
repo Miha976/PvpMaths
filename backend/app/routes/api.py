@@ -295,6 +295,46 @@ def friend_stats(pid: int, fid: int):
     return jsonify(_repo().friend_stats(pid, fid))
 
 
+@api.get("/profiles/<int:pid>/defis")
+def challenges(pid: int):
+    """Mes défis entre amis : à relever, à terminer, en attente, derniers résultats."""
+    require_profile(pid)
+    return jsonify(_repo().challenges(pid))
+
+
+@api.post("/profiles/<int:pid>/defis")
+def create_challenge(pid: int):
+    """Défier un ami : {ami, reglages: {skill, theme, level, rounds, roundTime}}."""
+    require_profile(pid)
+    data = _body()
+    try:
+        friend = int(data.get("ami"))
+    except (TypeError, ValueError):
+        raise FriendError("Choisis un ami à défier.")
+    return jsonify(_repo().create_challenge(pid, friend, data.get("reglages"))), 201
+
+
+@api.get("/profiles/<int:pid>/defis/<int:cid>")
+def challenge(pid: int, cid: int):
+    require_profile(pid)
+    return jsonify(_repo().challenge(pid, cid))
+
+
+@api.post("/profiles/<int:pid>/defis/<int:cid>/question")
+def challenge_question(pid: int, cid: int):
+    """La question en cours de ma course (le chrono part au premier envoi)."""
+    require_profile(pid)
+    return jsonify(_repo().challenge_question(pid, cid))
+
+
+@api.post("/profiles/<int:pid>/defis/<int:cid>/reponse")
+def challenge_answer(pid: int, cid: int):
+    """{index, reponse} ; reponse null : le temps est écoulé."""
+    require_profile(pid)
+    data = _body()
+    return jsonify(_repo().challenge_answer(pid, cid, data.get("index"), data.get("reponse")))
+
+
 @api.get("/chantier")
 def shipyard_catalog():
     """Le catalogue du chantier naval : décorations du bateau, prix en pièces d'or et couleurs."""

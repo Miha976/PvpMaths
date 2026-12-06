@@ -663,3 +663,64 @@ export interface FriendStats {
   ami: PlayerStats;
   moi: PlayerStats;
 }
+
+/** Un défi entre amis (régate fantôme), tel qu'il apparaît dans les listes. */
+export interface ChallengeSummary {
+  id: number;
+  /** a_terminer : ma course n'est pas finie ; en_attente : l'ami n'a pas encore joué ; a_relever : à moi de jouer. */
+  statut: 'a_terminer' | 'en_attente' | 'a_relever' | 'termine' | 'expire';
+  role: 'from' | 'to';
+  ami: { id: number; pseudo: string; avatar: string };
+  reglages: DuelSettings;
+  creeLe: string;
+  gagne: boolean;
+  egalite: boolean;
+  /** Résultat pas encore regardé par celui qui a lancé le défi. */
+  nouveau: boolean;
+}
+
+export interface ChallengeList {
+  a_relever: ChallengeSummary[];
+  a_terminer: ChallengeSummary[];
+  en_attente: ChallengeSummary[];
+  resultats: ChallengeSummary[];
+}
+
+export interface ChallengeRank {
+  id: number;
+  pseudo: string;
+  avatar: string;
+  correct: number;
+  score: number;
+  winner: boolean;
+}
+
+export interface Challenge extends ChallengeSummary {
+  total: number;
+  moi: { correct: number; score: number; answered: number; fini: boolean };
+  /** La course de l'autre, s'il l'a jouée : pour chaque question, juste ou pas, et quand. */
+  fantome: { correct: boolean; ms: number }[] | null;
+  classement: ChallengeRank[] | null;
+}
+
+export interface ChallengeQuestion {
+  index: number;
+  total: number;
+  question: Question;
+  durationMs: number;
+  remainingMs: number;
+  fin: false;
+}
+
+export interface ChallengeAnswer {
+  index: number;
+  correct: boolean;
+  late: boolean;
+  gained: number;
+  expected: string;
+  unit: string | null;
+  explanation: string[];
+  fin: boolean;
+  classement?: ChallengeRank[] | null;
+  statut?: ChallengeSummary['statut'];
+}

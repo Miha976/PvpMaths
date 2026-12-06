@@ -1,4 +1,4 @@
-import type { FriendStats, FriendsState, BoatLook, BoatState, CrewSlot, Enigma, EnigmaMap, EnigmaResult, DailyStatus, Mistake, ParentReport, ParentStatus, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
+import type { Challenge, ChallengeAnswer, ChallengeList, ChallengeQuestion, DuelSettings, FriendStats, FriendsState, BoatLook, BoatState, CrewSlot, Enigma, EnigmaMap, EnigmaResult, DailyStatus, Mistake, ParentReport, ParentStatus, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
 import type { Wreck } from '../game/world';
 import { request } from './apiClient';
 import { localDay } from './localDay';
@@ -42,6 +42,15 @@ export const profileService = {
   acceptFriend: (id: number, fid: number) => request<FriendsState>(`/profiles/${id}/amis/${fid}/accepter`, { method: 'POST' }),
   removeFriend: (id: number, fid: number) => request<FriendsState>(`/profiles/${id}/amis/${fid}`, { method: 'DELETE' }),
   friend: (id: number, fid: number) => request<FriendStats>(`/profiles/${id}/amis/${fid}`),
+  /** Défis entre amis (régate fantôme) : la liste, lancer, et jouer sa course question par question. */
+  challenges: (id: number) => request<ChallengeList>(`/profiles/${id}/defis`),
+  challenge: (id: number, cid: number) => request<Challenge>(`/profiles/${id}/defis/${cid}`),
+  createChallenge: (id: number, ami: number, reglages: Partial<DuelSettings>) =>
+    request<Challenge>(`/profiles/${id}/defis`, { method: 'POST', json: { ami, reglages } }),
+  challengeQuestion: (id: number, cid: number) =>
+    request<ChallengeQuestion | (ChallengeAnswer & { fin: true })>(`/profiles/${id}/defis/${cid}/question`, { method: 'POST' }),
+  challengeAnswer: (id: number, cid: number, index: number, reponse: string | null) =>
+    request<ChallengeAnswer>(`/profiles/${id}/defis/${cid}/reponse`, { method: 'POST', json: { index, reponse } }),
   mistakes: (id: number) => request<Mistake[]>(`/profiles/${id}/mistakes`),
   avatars: () => request<string[]>('/avatars'),
   skills: () => request<Skill[]>('/skills'),

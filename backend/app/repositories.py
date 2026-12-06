@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .db import Database, now_iso
+from .challenges import ChallengeMixin
 from .friends import FriendsMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -73,7 +74,7 @@ class ValidationError(ValueError):
     pass
 
 
-class Repository(FriendsMixin):
+class Repository(FriendsMixin, ChallengeMixin):
     """`public=True` : serveur en ligne. Les profils sont privés : seul l'appareil qui détient
     le jeton du profil peut le lire ou l'utiliser, et aucune liste n'est exposée.
     `public=False` : serveur de la maison, réseau de confiance, comportement de la v1."""

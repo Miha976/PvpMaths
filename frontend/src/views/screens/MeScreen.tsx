@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { FriendsState } from '../../models/types';
+import type { ChallengeList, FriendsState } from '../../models/types';
 import { profileService } from '../../services/profileService';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { InstallCard } from '../components/InstallCard';
@@ -12,8 +12,11 @@ interface Tile { to: string; icon: string; title: string; text: string }
 export function MeScreen() {
   const { profile, profileId, selectProfile } = useApp();
   const [friends, setFriends] = useState<FriendsState | null>(null);
+  const [challenges, setChallenges] = useState<ChallengeList | null>(null);
   useEffect(() => {
-    if (profileId !== null) profileService.friends(profileId).then(setFriends).catch(() => undefined);
+    if (profileId === null) return;
+    profileService.friends(profileId).then(setFriends).catch(() => undefined);
+    profileService.challenges(profileId).then(setChallenges).catch(() => undefined);
   }, [profileId]);
   if (!profile) return <Screen><p className="pt-10 text-ink-soft">Chargement…</p></Screen>;
 
@@ -23,7 +26,7 @@ export function MeScreen() {
     { to: '/progress', icon: '📈', title: 'Ma progression', text: 'Mes notions, mes badges, mes records' },
     { to: '/chantier', icon: '⛵', title: 'Mon bateau', text: `${profile.gold} 🪙 pour le décorer au chantier naval` },
     { to: '/equipage', icon: '🧑‍✈️', title: 'Mon équipage', text: crew ? `${profile.crew.map((c) => c.icone).join(' ')} ${crew} à bord` : 'Termine une île pour recruter ton premier matelot' },
-    { to: '/amis', icon: '🤝', title: 'Mes amis', text: friendsText(friends) },
+    { to: '/amis', icon: '🤝', title: 'Mes amis', text: friendsText(friends, challenges) },
     { to: '/journal', icon: '📖', title: 'Le journal d’Odile', text: 'Les pages trouvées dans les bouteilles à la mer' },
     { to: '/voix', icon: '🔈', title: 'Voix de lecture', text: 'Choisis la voix qui te lit les énoncés' },
   ];
@@ -60,8 +63,10 @@ export function MeScreen() {
 }
 
 /** « 2 demandes à accepter », « 3 amis », ou comment commencer. */
-function friendsText(f: FriendsState | null): string {
+function friendsText(f: FriendsState | null, c: ChallengeList | null): string {
   if (!f) return 'Ajoute tes copains avec leur code d’ami';
+  if (c?.a_relever.length) return `⚔️ ${c.a_relever.length === 1 ? 'Un défi' : `${c.a_relever.length} défis`} à relever !`;
+  if (c?.resultats.some((r) => r.nouveau)) return '🆕 Le résultat d’un défi est arrivé !';
   if (f.recues.length) return `📬 ${f.recues.length === 1 ? 'Une demande' : `${f.recues.length} demandes`} à accepter !`;
   if (f.amis.length) return `${f.amis.length} ami${f.amis.length > 1 ? 's' : ''} : ${f.amis.slice(0, 5).map((a) => a.avatar).join(' ')}`;
   return 'Ajoute tes copains avec leur code d’ami';

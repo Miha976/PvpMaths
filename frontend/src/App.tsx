@@ -19,6 +19,7 @@ import { TrainingScreen } from './views/screens/TrainingScreen';
 import { MeScreen } from './views/screens/MeScreen';
 import { VoiceScreen } from './views/screens/VoiceScreen';
 import { EnigmaScreen } from './views/screens/EnigmaScreen';
+import { ChallengeNewScreen, ChallengeScreen } from './views/screens/ChallengeScreen';
 import { FriendScreen } from './views/screens/FriendScreen';
 import { FriendsScreen } from './views/screens/FriendsScreen';
 import { JournalScreen } from './views/screens/JournalScreen';
@@ -86,6 +87,8 @@ function Router() {
             <Route path="/journal" element={<JournalScreen />} />
             <Route path="/amis" element={<FriendsScreen />} />
             <Route path="/amis/:id" element={<FriendScreen />} />
+            <Route path="/defi/nouveau/:fid" element={<ChallengeNewScreen />} />
+            <Route path="/defi/:id" element={<ChallengeScreen />} />
             <Route path="/enigme/:id" element={<EnigmaScreen />} />
           </Route>
           {/* en partie : plein écran, sans menu */}

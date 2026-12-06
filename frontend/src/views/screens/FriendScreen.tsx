@@ -46,6 +46,9 @@ export function FriendScreen() {
             )}
           </section>
 
+          <Link to={`/defi/nouveau/${ami.id}`} className="btn btn-primary">⚔️ Défier {ami.pseudo}</Link>
+          <p className="-mt-3 text-center text-sm text-ink-soft">Pas besoin d’être connectés en même temps : {ami.pseudo} jouera contre ton bateau fantôme.</p>
+
           <section aria-labelledby="compare-title">
             <h2 id="compare-title" className="mb-2 text-lg">{ami.pseudo} et toi</h2>
             <table className="w-full border-separate border-spacing-y-1 text-left">

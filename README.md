@@ -481,6 +481,25 @@ se recopier sans erreur). On donne son code en vrai ; l'autre le tape et envoie 
 - Serveur : `app/friends.py` (mélangé au dépôt), tables `friend_codes` et `friendships`,
   `GET|POST /api/profiles/<id>/amis`, `POST …/amis/<ami>/accepter`, `DELETE …/amis/<ami>`, `GET …/amis/<ami>` (stats).
 
+### Défier un ami : la régate fantôme
+
+Sur la fiche d'un ami, *⚔️ Défier* : on choisit une notion, une difficulté, 5, 10 ou 15 questions et le temps par
+question (les réglages du duel). Pas besoin d'être connectés en même temps.
+
+- Celui qui défie joue d'abord sa course. Le défi n'apparaît chez l'ami qu'une fois cette course finie.
+- L'ami reçoit **les mêmes questions** et joue contre le **bateau fantôme** 👻 : il avance quand l'autre avait répondu,
+  au même moment de la question (« Lina avait déjà répondu ici… »).
+- Le plus de bonnes réponses gagne ; à égalité, les points de rapidité départagent, et sinon c'est une égalité.
+  *Revanche* relance un défi avec les mêmes réglages.
+- Le serveur chronomètre chaque question (recharger la page ne relance pas le chrono) et ne donne jamais les réponses
+  avant qu'on ait répondu. Les questions ratées vont dans le cahier d'erreurs, comme ailleurs.
+- XP : 5 par bonne réponse, +20 au gagnant. Les défis comptent dans les duels joués et gagnés.
+- Un défi reste ouvert 7 jours. 10 défis envoyés en cours au plus, dont 3 par ami.
+- *Moi* et *Mes amis* signalent les défis à relever et les résultats arrivés.
+- Serveur : `app/challenges.py`, table `challenges`, `GET|POST /api/profiles/<id>/defis`, `GET …/defis/<défi>`,
+  `POST …/defis/<défi>/question`, `POST …/defis/<défi>/reponse`. Les questions sont tirées par `round_question`,
+  la même fonction que le duel.
+
 ## Le secret de l'archipel (bouteilles à la mer)
 
 La Capitaine Odile Brouillon, cartographe de la légende, a caché une seizième île, l'Île Oubliée, et semé les

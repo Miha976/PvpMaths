@@ -125,21 +125,7 @@ class Room:
 
     # ---------------------------------------------------------- déroulement
     def next_question(self, rng: random.Random) -> Question:
-        skill, theme = self.settings["skill"], self.settings.get("theme")
-        level = int(self.settings["level"])
-        if theme:  # duel à thème : uniquement des situations de ce thème
-            target = skill if skill in SKILLS else REAL_LIFE
-            self.question = pick_question(target, level, rng, self.recent, theme=theme, mode="bank")
-        elif skill == "mental":
-            self.question = pick_question(rng.choice(MENTAL_SKILLS), level, rng, self.recent, mode="classic")
-        elif skill == "all":
-            self.question = pick_question(rng.choice(list(SKILLS)), level, rng, self.recent)
-        elif skill == REAL_LIFE:
-            self.question = pick_question(REAL_LIFE, level, rng, self.recent, mode="bank")
-        else:
-            self.question = pick_question(skill, level, rng, self.recent)
-        if self.question.template:
-            self.recent.append(self.question.template)
+        self.question = round_question(self.settings, rng, self.recent)
         self.round_index += 1
         self.round_started = time.monotonic()
         self.status = "question"
@@ -170,11 +156,8 @@ class Room:
             ok = p.answer is not None and check_answer(q, p.answer)
             gained = 0
             if ok:
-                remaining = max(0.0, 1 - (p.answer_ms or 0) / duration)
-                gained = BASE_POINTS + int(SPEED_BONUS * remaining)
                 p.streak += 1
-                if p.streak >= 3:
-                    gained += 20  # bonus de série
+                gained = points(1 - (p.answer_ms or 0) / duration, p.streak)
                 p.correct_count += 1
                 p.score += gained
             else:
@@ -236,6 +219,31 @@ class Room:
             p.score = p.correct_count = p.streak = 0
             p.answer = p.answer_ms = None
             p.wrong_questions = []
+
+
+def round_question(settings: dict[str, Any], rng: random.Random, recent: deque) -> Question:
+    """Une question de partie selon les réglages (notion, thème, difficulté). Sert aussi aux défis entre amis."""
+    skill, theme = settings["skill"], settings.get("theme")
+    level = int(settings["level"])
+    if theme:  # duel à thème : uniquement des situations de ce thème
+        target = skill if skill in SKILLS else REAL_LIFE
+        q = pick_question(target, level, rng, recent, theme=theme, mode="bank")
+    elif skill == "mental":
+        q = pick_question(rng.choice(MENTAL_SKILLS), level, rng, recent, mode="classic")
+    elif skill == "all":
+        q = pick_question(rng.choice(list(SKILLS)), level, rng, recent)
+    elif skill == REAL_LIFE:
+        q = pick_question(REAL_LIFE, level, rng, recent, mode="bank")
+    else:
+        q = pick_question(skill, level, rng, recent)
+    if q.template:
+        recent.append(q.template)
+    return q
+
+
+def points(remaining: float, streak: int) -> int:
+    """Les points d'une bonne réponse : la base, la rapidité (`remaining` : part du temps restant), la série."""
+    return BASE_POINTS + int(SPEED_BONUS * max(0.0, min(1.0, remaining))) + (20 if streak >= 3 else 0)
 
 
 def sanitize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = None) -> dict[str, Any]:

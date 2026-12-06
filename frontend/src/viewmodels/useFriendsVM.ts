@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { FriendStats, FriendsState } from '../models/types';
+import type { ChallengeList, FriendStats, FriendsState } from '../models/types';
 import { localDay } from '../services/localDay';
 import { profileService } from '../services/profileService';
 import { useApp } from './AppViewModel';
@@ -17,6 +17,7 @@ export function lastPlayed(day: string | null): string {
 export function useFriendsVM() {
   const { profileId } = useApp();
   const [state, setState] = useState<FriendsState | null>(null);
+  const [challenges, setChallenges] = useState<ChallengeList | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -25,7 +26,10 @@ export function useFriendsVM() {
   // la liste se met à jour toute seule : une demande acceptée de l'autre côté apparaît sans recharger
   useEffect(() => {
     if (profileId === null) return;
-    const load = () => profileService.friends(profileId).then(setState).catch((e: Error) => setError(e.message));
+    const load = () => Promise.all([
+      profileService.friends(profileId).then(setState),
+      profileService.challenges(profileId).then(setChallenges),
+    ]).catch((e: Error) => setError(e.message));
     void load();
     const timer = window.setInterval(() => document.visibilityState === 'visible' && void load(), 20_000);
     const onShow = () => document.visibilityState === 'visible' && void load();
@@ -70,7 +74,7 @@ export function useFriendsVM() {
   }, [profileId, code, busy]);
 
   return {
-    state, error, code, message, busy,
+    state, challenges, error, code, message, busy,
     // le code s'écrit en majuscules, avec un tiret au milieu : K7P-2QX
     setCode: (v: string) => {
       const raw = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);

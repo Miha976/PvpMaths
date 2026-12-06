@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { FriendCard } from '../../models/types';
+import type { ChallengeList, ChallengeSummary, FriendCard } from '../../models/types';
+import { challengeLabel } from './ChallengeScreen';
 import { lastPlayed, useFriendsVM, type FriendsVM } from '../../viewmodels/useFriendsVM';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
@@ -15,6 +16,8 @@ export function FriendsScreen() {
       {vm.error && <ErrorNote message={vm.error} />}
       {s && (
         <div className="flex flex-col gap-5">
+          {vm.challenges && <Challenges list={vm.challenges} />}
+
           {s.recues.length > 0 && (
             <section aria-labelledby="recues-title">
               <h2 id="recues-title" className="mb-2 text-lg">📬 {s.recues.length === 1 ? 'Une demande' : `${s.recues.length} demandes`} d’ami</h2>
@@ -135,5 +138,42 @@ function AddFriend({ vm }: { vm: FriendsVM }) {
         <p role="status" className={`rounded-xl px-3 py-2 font-bold ${vm.message.ok ? 'bg-ok/15 text-ink' : 'bg-marker-soft text-redpen'}`}>{vm.message.text}</p>
       )}
     </form>
+  );
+}
+
+/** Les défis : à relever d'abord, puis les résultats nouveaux, les courses à finir, et ceux qui attendent l'ami. */
+function Challenges({ list }: { list: ChallengeList }) {
+  const fresh = list.resultats.filter((c) => c.nouveau);
+  const old = list.resultats.filter((c) => !c.nouveau).slice(0, 5);
+  if (!list.a_relever.length && !list.a_terminer.length && !list.en_attente.length && !list.resultats.length) return null;
+  return (
+    <section aria-labelledby="defis-title" className="flex flex-col gap-2">
+      <h2 id="defis-title" className="text-lg">⚔️ Défis</h2>
+      <ul className="flex flex-col gap-2">
+        {[...list.a_relever, ...fresh, ...list.a_terminer, ...list.en_attente, ...old].map((c) => (
+          <li key={c.id}><ChallengeRow c={c} /></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ChallengeRow({ c }: { c: ChallengeSummary }) {
+  const [text, cls] = {
+    a_relever: [`${c.ami.pseudo} te défie ! À toi de jouer`, 'border-ink bg-marker-soft'],
+    a_terminer: ['Ta course n’est pas finie : le défi n’est pas encore parti', 'border-ink bg-white'],
+    en_attente: [`En attente : ${c.ami.pseudo} n’a pas encore joué`, 'border-dashed border-ink/40'],
+    termine: [c.egalite ? 'Égalité !' : c.gagne ? 'Tu as gagné ! 🏆' : `${c.ami.pseudo} a gagné`, c.nouveau ? 'border-ink bg-marker-soft' : 'border-ink/30 bg-white'],
+    expire: [`${c.ami.pseudo} n’a pas joué à temps`, 'border-ink/30 bg-white'],
+  }[c.statut];
+  return (
+    <Link to={`/defi/${c.id}`} className={`flex items-center gap-3 rounded-note border-2 p-3 transition-transform active:translate-y-0.5 ${cls}`}>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white text-3xl" aria-hidden>{c.ami.avatar}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold">{c.nouveau && '🆕 '}{text}</span>
+        <span className="block truncate text-sm text-ink-soft">{challengeLabel(c.reglages)}</span>
+      </span>
+      <span className="text-xl opacity-50" aria-hidden>›</span>
+    </Link>
   );
 }
