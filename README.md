@@ -467,6 +467,20 @@ sans serveur :
 - une voix Piper téléchargée passe en tête : c'est elle que choisit « Automatique » ; si elle ne peut pas lire
   (voix effacée, moteur indisponible), une voix de l'appareil prend le relais.
 
+## Les amis
+
+*Moi → Mes amis* : chaque joueur a un **code d'ami** (6 caractères, comme `K7P-2QX`, sans 0/O ni 1/I/L pour
+se recopier sans erreur). On donne son code en vrai ; l'autre le tape et envoie une demande, qu'il faut accepter.
+
+- Pas de recherche par pseudo : on ne peut trouver un enfant que si on a son code, et le code seul ne suffit pas.
+  Si deux joueurs s'ajoutent l'un l'autre, ils deviennent amis tout de suite.
+- La fiche d'un ami : son bateau, son équipage, ses badges, et ses stats à côté des miennes (niveau, étoiles des îles,
+  équipage, carte d'Odile, secrets, série du défi du jour, duels, record chrono). Que des choses dont on peut être fier :
+  ni erreurs, ni taux de réussite, ni notions fragiles.
+- Refuser, annuler ou retirer un ami : la relation disparaît des deux côtés. 50 amis et 20 demandes en attente au plus.
+- Serveur : `app/friends.py` (mélangé au dépôt), tables `friend_codes` et `friendships`,
+  `GET|POST /api/profiles/<id>/amis`, `POST …/amis/<ami>/accepter`, `DELETE …/amis/<ami>`, `GET …/amis/<ami>` (stats).
+
 ## Le secret de l'archipel (bouteilles à la mer)
 
 La Capitaine Odile Brouillon, cartographe de la légende, a caché une seizième île, l'Île Oubliée, et semé les

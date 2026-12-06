@@ -617,3 +617,49 @@ export interface EnigmaResult {
   explanation?: string[];
   recompense?: EnigmaReward;
 }
+
+/** Un ami (ou une demande) dans la liste : de quoi le reconnaître. */
+export interface FriendCard {
+  id: number;
+  pseudo: string;
+  avatar: string;
+  level: number;
+  /** Dernier jour où il a joué (AAAA-MM-JJ), ou null. */
+  dernierJeu: string | null;
+}
+
+export interface FriendsState {
+  /** Mon code d'ami, à donner (ex. K7P-2QX). */
+  code: string;
+  amis: FriendCard[];
+  /** Demandes reçues, à accepter ou refuser. */
+  recues: FriendCard[];
+  /** Mes demandes, en attente. */
+  envoyees: FriendCard[];
+}
+
+/** Ce qu'un ami voit d'un joueur : que des choses dont on peut être fier. */
+export interface PlayerStats {
+  id: number;
+  pseudo: string;
+  avatar: string;
+  level: number;
+  xp: number;
+  bateau: BoatPaint;
+  etoilesIles: number;
+  equipage: { metier: string; icone: string }[];
+  equipageTotal: number;
+  carte: { trouves: number; total: number };
+  secrets: { trouves: number; total: number };
+  notions: number;
+  defi: { serie: number; record: number };
+  duels: { gagnes: number; joues: number };
+  chrono: number;
+  badges: { icon: string; label: string }[];
+  dernierJeu: string | null;
+}
+
+export interface FriendStats {
+  ami: PlayerStats;
+  moi: PlayerStats;
+}

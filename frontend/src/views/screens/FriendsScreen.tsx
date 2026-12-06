@@ -1,0 +1,139 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { FriendCard } from '../../models/types';
+import { lastPlayed, useFriendsVM, type FriendsVM } from '../../viewmodels/useFriendsVM';
+import { ErrorNote, Screen } from '../components/Screen';
+import { TopBar } from '../components/TopBar';
+
+/** Mes amis : mon code à donner, ajouter un ami avec le sien, les demandes reçues, la liste des amis. */
+export function FriendsScreen() {
+  const vm = useFriendsVM();
+  const s = vm.state;
+  return (
+    <Screen>
+      <TopBar title="Mes amis" back="/moi" fromHistory />
+      {vm.error && <ErrorNote message={vm.error} />}
+      {s && (
+        <div className="flex flex-col gap-5">
+          {s.recues.length > 0 && (
+            <section aria-labelledby="recues-title">
+              <h2 id="recues-title" className="mb-2 text-lg">📬 {s.recues.length === 1 ? 'Une demande' : `${s.recues.length} demandes`} d’ami</h2>
+              <ul className="flex flex-col gap-2">
+                {s.recues.map((f) => (
+                  <li key={f.id} className="sheet flex flex-wrap items-center gap-3 p-3">
+                    <Who f={f} />
+                    <div className="flex w-full gap-2 sm:w-auto">
+                      <button type="button" className="btn btn-primary flex-1" disabled={vm.busy} onClick={() => vm.accept(f.id, f.pseudo)}>Accepter</button>
+                      <button type="button" className="btn btn-paper flex-1" disabled={vm.busy} onClick={() => vm.remove(f.id)}>Refuser</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <MyCode code={s.code} />
+          <AddFriend vm={vm} />
+
+          <section aria-labelledby="amis-title">
+            <h2 id="amis-title" className="mb-2 text-lg">
+              {s.amis.length === 0 ? 'Pas encore d’amis' : `${s.amis.length} ami${s.amis.length > 1 ? 's' : ''}`}
+            </h2>
+            {s.amis.length === 0 ? (
+              <p className="text-ink-soft">Donne ton code à un copain ou une copine qui joue aussi, ou tape le sien juste au-dessus.</p>
+            ) : (
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {s.amis.map((f) => (
+                  <li key={f.id}>
+                    <Link to={`/amis/${f.id}`} className="flex items-center gap-3 rounded-note border-2 border-ink bg-white p-3 transition-transform hover:bg-marker-soft active:translate-y-0.5">
+                      <Who f={f} />
+                      <span className="text-xl opacity-50" aria-hidden>›</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {s.envoyees.length > 0 && (
+            <section aria-labelledby="envoyees-title">
+              <h2 id="envoyees-title" className="mb-2 text-lg">⏳ En attente de réponse</h2>
+              <ul className="flex flex-col gap-2">
+                {s.envoyees.map((f) => (
+                  <li key={f.id} className="flex items-center gap-3 rounded-note border-2 border-dashed border-ink/40 p-3">
+                    <Who f={f} quiet />
+                    <button type="button" className="btn btn-paper h-10 min-h-0 px-3 text-base" disabled={vm.busy} onClick={() => vm.remove(f.id)}>Annuler</button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+    </Screen>
+  );
+}
+
+function Who({ f, quiet = false }: { f: FriendCard; quiet?: boolean }) {
+  return (
+    <span className="flex min-w-0 flex-1 items-center gap-3">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-marker text-3xl" aria-hidden>{f.avatar}</span>
+      <span className="min-w-0">
+        <span className="block truncate font-bold">{f.pseudo}</span>
+        <span className="block text-sm text-ink-soft">Niveau {f.level}{quiet ? '' : ` · ${lastPlayed(f.dernierJeu)}`}</span>
+      </span>
+    </span>
+  );
+}
+
+function MyCode({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const canCopy = typeof navigator !== 'undefined' && !!navigator.clipboard;
+  return (
+    <section className="sheet flex flex-col items-center gap-2 p-4 text-center" aria-labelledby="code-title">
+      <h2 id="code-title" className="text-lg">Mon code d’ami</h2>
+      <p className="select-all font-display text-4xl font-extrabold tracking-[0.15em] sm:text-5xl" aria-label={`Ton code : ${code.split('').join(' ')}`}>{code}</p>
+      <p className="text-sm text-ink-soft">Donne-le à un copain qui joue aussi : il pourra t’envoyer une demande. Personne ne peut te trouver sans ce code.</p>
+      {canCopy && (
+        <button
+          type="button"
+          className="btn btn-paper h-10 min-h-0 px-3 text-base"
+          onClick={() => void navigator.clipboard.writeText(code).then(() => setCopied(true)).catch(() => undefined)}
+        >
+          {copied ? '✅ Copié' : '📋 Copier'}
+        </button>
+      )}
+    </section>
+  );
+}
+
+function AddFriend({ vm }: { vm: FriendsVM }) {
+  return (
+    <form
+      className="sheet flex flex-col gap-3 p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (vm.canAdd) void vm.add();
+      }}
+    >
+      <label className="flex flex-col gap-2">
+        <span className="text-lg font-bold">Ajouter un ami</span>
+        <span className="text-sm text-ink-soft">Tape son code d’ami (il est dans son jeu, dans Moi → Mes amis).</span>
+        <input
+          className="field text-center font-display text-2xl font-bold uppercase tracking-[0.15em]"
+          value={vm.code}
+          onChange={(e) => vm.setCode(e.target.value)}
+          placeholder="K7P-2QX"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={7}
+        />
+      </label>
+      <button type="submit" className="btn btn-primary" disabled={!vm.canAdd}>📨 Envoyer la demande</button>
+      {vm.message && (
+        <p role="status" className={`rounded-xl px-3 py-2 font-bold ${vm.message.ok ? 'bg-ok/15 text-ink' : 'bg-marker-soft text-redpen'}`}>{vm.message.text}</p>
+      )}
+    </form>
+  );
+}

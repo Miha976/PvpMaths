@@ -122,6 +122,18 @@ CREATE TABLE IF NOT EXISTS enigma_progress (
     solved_at   TEXT,
     PRIMARY KEY (profile_id, enigme)
 );
+CREATE TABLE IF NOT EXISTS friend_codes (
+    profile_id  INTEGER PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+    code        TEXT NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS friendships (
+    requester_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    target_id     INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    created_at    TEXT NOT NULL,
+    accepted_at   TEXT,
+    PRIMARY KEY (requester_id, target_id)
+);
+CREATE INDEX IF NOT EXISTS idx_friendships_target ON friendships(target_id);
 """
 
 POSTGRES_SCHEMA = """
@@ -227,6 +239,18 @@ CREATE TABLE IF NOT EXISTS enigma_progress (
     solved_at   TEXT,
     PRIMARY KEY (profile_id, enigme)
 );
+CREATE TABLE IF NOT EXISTS friend_codes (
+    profile_id  INTEGER PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+    code        TEXT NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS friendships (
+    requester_id  INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    target_id     INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    created_at    TEXT NOT NULL,
+    accepted_at   TEXT,
+    PRIMARY KEY (requester_id, target_id)
+);
+CREATE INDEX IF NOT EXISTS idx_friendships_target ON friendships(target_id);
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;
 ALTER TABLE world_state ADD COLUMN IF NOT EXISTS explored TEXT NOT NULL DEFAULT '';

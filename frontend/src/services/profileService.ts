@@ -1,4 +1,4 @@
-import type { BoatLook, BoatState, CrewSlot, Enigma, EnigmaMap, EnigmaResult, DailyStatus, Mistake, ParentReport, ParentStatus, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
+import type { FriendStats, FriendsState, BoatLook, BoatState, CrewSlot, Enigma, EnigmaMap, EnigmaResult, DailyStatus, Mistake, ParentReport, ParentStatus, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
 import type { Wreck } from '../game/world';
 import { request } from './apiClient';
 import { localDay } from './localDay';
@@ -35,6 +35,13 @@ export const profileService = {
   setParentPin: (id: number, pin: string, current?: string) =>
     request<ParentStatus>(`/profiles/${id}/parents/code`, { method: 'POST', json: { pin, current } }),
   forgetParentPin: (id: number) => request<ParentStatus>(`/profiles/${id}/parents/oubli`, { method: 'POST' }),
+  /** Les amis : mon code, ajouter avec un code, accepter, refuser ou retirer, voir les stats d'un ami. */
+  friends: (id: number) => request<FriendsState>(`/profiles/${id}/amis`),
+  addFriend: (id: number, code: string) =>
+    request<FriendsState & { statut: 'envoyee' | 'amis'; ami: { pseudo: string } }>(`/profiles/${id}/amis`, { method: 'POST', json: { code } }),
+  acceptFriend: (id: number, fid: number) => request<FriendsState>(`/profiles/${id}/amis/${fid}/accepter`, { method: 'POST' }),
+  removeFriend: (id: number, fid: number) => request<FriendsState>(`/profiles/${id}/amis/${fid}`, { method: 'DELETE' }),
+  friend: (id: number, fid: number) => request<FriendStats>(`/profiles/${id}/amis/${fid}`),
   mistakes: (id: number) => request<Mistake[]>(`/profiles/${id}/mistakes`),
   avatars: () => request<string[]>('/avatars'),
   skills: () => request<Skill[]>('/skills'),

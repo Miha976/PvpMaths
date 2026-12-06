@@ -8,6 +8,7 @@ from flask import Blueprint, current_app, jsonify, request
 from ..pedagogy import campaigns, crew, enigmes, shipyard
 from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
+from ..friends import FriendError
 from ..repositories import AVATARS, PinError, ValidationError, local_day
 from ..sessions import SessionError
 
@@ -250,6 +251,48 @@ def enigma_answer(pid: int, eid: str):
         repo.add_gold(pid, e.gold)
         repo.add_xp(pid, enigmes.XP)
     return jsonify(result)
+
+
+@api.errorhandler(FriendError)
+def _friend_error(e: FriendError):
+    return jsonify(error=str(e)), 400
+
+
+@api.get("/profiles/<int:pid>/amis")
+def friends(pid: int):
+    """Mon code d'ami, mes amis, les demandes reçues et envoyées."""
+    require_profile(pid)
+    return jsonify(_repo().friends(pid))
+
+
+@api.post("/profiles/<int:pid>/amis")
+def add_friend(pid: int):
+    """Ajouter un ami avec son code : {code}. La demande doit être acceptée (sauf s'il m'avait déjà demandé)."""
+    require_profile(pid)
+    result = _repo().add_friend(pid, _body().get("code"))
+    return jsonify({**result, **_repo().friends(pid)})
+
+
+@api.post("/profiles/<int:pid>/amis/<int:fid>/accepter")
+def accept_friend(pid: int, fid: int):
+    require_profile(pid)
+    _repo().accept_friend(pid, fid)
+    return jsonify(_repo().friends(pid))
+
+
+@api.delete("/profiles/<int:pid>/amis/<int:fid>")
+def remove_friend(pid: int, fid: int):
+    """Refuser une demande, l'annuler, ou retirer un ami."""
+    require_profile(pid)
+    _repo().remove_friend(pid, fid)
+    return jsonify(_repo().friends(pid))
+
+
+@api.get("/profiles/<int:pid>/amis/<int:fid>")
+def friend_stats(pid: int, fid: int):
+    """Les stats d'un ami, à côté des miennes."""
+    require_profile(pid)
+    return jsonify(_repo().friend_stats(pid, fid))
 
 
 @api.get("/chantier")
