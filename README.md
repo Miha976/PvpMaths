@@ -558,5 +558,24 @@ l'histoire) : les marées (Gwen), le pain (Chloé), le champ (Inès), la soupe (
 le rythme (Rosa), la piste du stade (Mia), les doses du vétérinaire (Théo), le plan à l'échelle (Noa), le vieux train
 (Jules), les boucles d'un programme (Noé), la symétrie d'une broderie (Lou), les engrenages (Ada), l'eau des pompiers
 (Morel) et les étoiles (Nora). Chaque page du journal donne un indice pour la suite : l'Île Oubliée ne s'ouvre qu'à
-un équipage, sur une mer calme, à la pleine lune. Reste à faire : l'Île Oubliée elle-même.
+un équipage, sur une mer calme, à la pleine lune.
+
+### L'Île Oubliée (la grande énigme finale)
+
+- **Sur la carte**, au nord-est du phare de l'Île Néon, un banc de brouillard immobile : un obstacle, le bateau en fait
+  le tour. Devant, un panneau dit ce qui manque (les morceaux de la carte d'Odile, puis les secrets du brouillard).
+- **Elle sort du brouillard** quand la carte est complète (15 morceaux) et que les 5 secrets sont trouvés : une petite
+  île avec un grand arbre couvert de bouteilles. Le journal le signale aussi.
+- **La finale** (`backend/app/pedagogy/ile_oubliee.toml`, `ile_oubliee.py`) : l'arrivée, puis six étapes qui reprennent
+  les secrets dans l'ordre du voyage (la soupe de Pedro, la pleine lune de Nora, la chanson des rameurs avec Mia,
+  le signal de Noé, le brouillard qui s'écarte avec Gwen, puis la question de l'île avec Théo). Notions : contenances,
+  durées, conversions, suite de nombres, proportionnalité, problème en deux étapes. Mêmes règles que les bouteilles :
+  une piste, puis la correction, jamais bloqué. L'île dit alors son vrai nom (l'Île des Retrouvailles) : 50 🪙,
+  50 XP, le badge 🏝️ *Retrouvailles* et la dernière page du journal, écrite par tout l'équipage.
+- **Seul ou à deux** (`backend/app/expeditions.py`) : « elle s'ouvre quand on arrive ensemble ». Celui dont l'île est
+  sortie du brouillard invite un ami ; l'invitation apparaît dans *Moi* et *Mes amis*. Chacun joue sur son appareil,
+  à tour de rôle (le capitaine répond aux étapes 1, 3, 5, le matelot aux étapes 2, 4, 6) ; celui qui attend voit
+  la même étape, peut aider, puis voit la correction. Les deux appareils se synchronisent toutes les 2 secondes.
+  Chacun gagne l'XP ; l'or et le badge vont à ceux dont la carte était complète (un ami plus jeune dans l'aventure
+  a vu l'île, mais doit encore finir sa carte). Une expédition qui n'avance plus disparaît au bout d'un jour.
 

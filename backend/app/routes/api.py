@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import socket
+from typing import Any
 
 from flask import Blueprint, current_app, jsonify, request
 
-from ..pedagogy import campaigns, crew, enigmes, shipyard
+from ..pedagogy import campaigns, crew, enigmes, ile_oubliee, shipyard
 from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
 from ..friends import FriendError
@@ -213,7 +214,13 @@ def enigma_map(pid: int):
     """Les bouteilles à la mer (lisibles si leur membre d'équipage est à bord), les fragments et le journal."""
     require_profile(pid)
     repo = _repo()
-    return jsonify(enigmes.bottles(crew.recruited(repo.mission_stars(pid)), repo.enigma_progress(pid)))
+    progress = repo.enigma_progress(pid)
+    data = enigmes.bottles(crew.recruited(repo.mission_stars(pid)), progress)
+    finale = ile_oubliee.conditions(progress)
+    if finale["resolue"]:
+        # la dernière page du journal, écrite par tout l'équipage sous le grand arbre
+        data["journal"].append(ile_oubliee.reward()["journal"])
+    return jsonify({**data, "ileOubliee": finale})
 
 
 def _readable_enigme(pid: int, eid: str) -> enigmes.Enigme:
@@ -250,6 +257,41 @@ def enigma_answer(pid: int, eid: str):
     if "recompense" in result:
         repo.add_gold(pid, e.gold)
         repo.add_xp(pid, enigmes.XP)
+    return jsonify(result)
+
+
+def _open_finale(pid: int) -> dict[str, Any]:
+    """La progression de la finale ; refusée tant que l'île est dans le brouillard."""
+    progress = _repo().enigma_progress(pid)
+    c = ile_oubliee.conditions(progress)
+    if not c["ouverte"]:
+        raise ValidationError("L'Île Oubliée est encore cachée dans le brouillard : il faut toute la carte d'Odile "
+                              "et les cinq secrets du brouillard.")
+    return progress.get(ile_oubliee.FINALE_ID) or {}
+
+
+@api.get("/profiles/<int:pid>/ile-oubliee")
+def finale_detail(pid: int):
+    """La grande énigme finale (si l'île est sortie du brouillard)."""
+    require_profile(pid)
+    return jsonify(ile_oubliee.detail(_open_finale(pid)))
+
+
+@api.post("/profiles/<int:pid>/ile-oubliee")
+def finale_answer(pid: int):
+    """Réponse à l'étape en cours de la finale : {etape, reponse}."""
+    require_profile(pid)
+    progress = _open_finale(pid)
+    data = _body()
+    try:
+        result, p = ile_oubliee.answer(progress, int(data.get("etape", -1)), data.get("reponse"))
+    except (TypeError, ValueError) as err:
+        raise ValidationError(str(err) or "Réponse invalide.") from err
+    repo = _repo()
+    repo.save_enigma_progress(pid, ile_oubliee.FINALE_ID, p["step"], p["misses"], bool(p["solved_at"]))
+    if "recompense" in result:
+        repo.add_gold(pid, ile_oubliee.FINALE.gold)
+        repo.add_xp(pid, ile_oubliee.FINALE.xp)
     return jsonify(result)
 
 
@@ -333,6 +375,45 @@ def challenge_answer(pid: int, cid: int):
     require_profile(pid)
     data = _body()
     return jsonify(_repo().challenge_answer(pid, cid, data.get("index"), data.get("reponse")))
+
+
+@api.get("/profiles/<int:pid>/expeditions")
+def expeditions(pid: int):
+    """Mes expéditions vers l'Île Oubliée en cours (et les invitations reçues)."""
+    require_profile(pid)
+    return jsonify(_repo().expeditions(pid))
+
+
+@api.post("/profiles/<int:pid>/expeditions")
+def create_expedition(pid: int):
+    """Partir à l'Île Oubliée avec un ami : {ami}."""
+    require_profile(pid)
+    try:
+        friend = int(_body().get("ami"))
+    except (TypeError, ValueError):
+        raise FriendError("Choisis un ami à emmener.")
+    return jsonify(_repo().create_expedition(pid, friend)), 201
+
+
+@api.get("/profiles/<int:pid>/expeditions/<int:xid>")
+def expedition(pid: int, xid: int):
+    require_profile(pid)
+    return jsonify(_repo().expedition(pid, xid))
+
+
+@api.post("/profiles/<int:pid>/expeditions/<int:xid>")
+def expedition_answer(pid: int, xid: int):
+    """Réponse à l'étape en cours, si c'est mon tour : {etape, reponse}."""
+    require_profile(pid)
+    data = _body()
+    return jsonify(_repo().expedition_answer(pid, xid, data.get("etape"), data.get("reponse")))
+
+
+@api.delete("/profiles/<int:pid>/expeditions/<int:xid>")
+def cancel_expedition(pid: int, xid: int):
+    require_profile(pid)
+    _repo().cancel_expedition(pid, xid)
+    return jsonify(_repo().expeditions(pid))
 
 
 @api.get("/chantier")

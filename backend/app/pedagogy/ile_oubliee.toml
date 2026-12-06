@@ -1,0 +1,152 @@
+# =========================================================================== #
+# Le secret de l'archipel, dernier chapitre : l'Île Oubliée
+#
+# Elle sort du brouillard quand la carte d'Odile est complète (15 morceaux) et que les 5 secrets
+# du brouillard sont trouvés. La traversée reprend chaque secret, dans l'ordre du voyage :
+# la soupe, la pleine lune sur la mer d'huile, la chanson des rameurs, le signal du phare,
+# puis le brouillard qui s'ouvre, et l'île qui pose sa question.
+# Notions : contenances, durées, conversions de longueurs, suites de nombres, proportionnalité, problème en deux étapes.
+# =========================================================================== #
+titre = "L'Île Oubliée"
+icone = "🏝️"
+
+arrivee = """
+Le 22 juin, à 21 h 47, la mer est plate comme un miroir. La pleine lune se lève au-dessus du phare de l'Île Néon.
+Tout l'équipage est sur le pont, Coco perché sur la plus haute vergue. Au nord-est, le brouillard attend,
+immobile, comme un grand drap blanc tendu sur la mer.
+Odile a écrit : « Elle s'ouvre quand on arrive ensemble. » Alors on y va, ensemble.
+"""
+
+coco = "Coco chuchote, pour une fois : « Coco a un peu peur. Coco reste avec vous. »"
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "soupe"
+par = "cuisinier"
+secret = "🍲"
+culture = """
+« Odile l'a écrit : un bol de soupe bien chaude à la proue, et on ne souffle pas dessus. Mais tout l'équipage
+aura froid dans le brouillard, alors j'ai fait une grande marmite. En cuisine, on mesure les liquides en litres
+et en centilitres : 1 litre, c'est 100 centilitres. »
+"""
+text = "La marmite contient 3 L de soupe. Un bol contient 25 cL. Combien de bols peut-on servir ?"
+skill = "mesures"
+answer = 12
+unit = "bols"
+hints = ["Convertis d'abord 3 L en centilitres : 1 L = 100 cL.", "Combien de fois 25 cL dans 300 cL ?"]
+steps = ["3 L = 300 cL.", "300 ÷ 25 = 12.", "On peut servir 12 bols."]
+diagnostics = { "75" = "Tu as multiplié 3 par 25. On cherche combien de bols de 25 cL on remplit avec la marmite : c'est une division.", "0.12" = "Attention aux unités : convertis d'abord 3 L en centilitres (300 cL), puis divise par 25." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "pleine-lune"
+par = "astronome"
+secret = "🌕"
+culture = """
+« La pleine lune ne reste pas toute la nuit au bon endroit dans le ciel. Gwen et moi avons calculé l'heure
+du départ et l'heure d'arrivée. Pour connaître la durée, attention : une heure, c'est 60 minutes, pas 100 !
+Le plus simple est d'avancer par étapes jusqu'à l'heure ronde. »
+"""
+text = "Départ à 21 h 47, arrivée à 23 h 15. Combien de minutes dure la traversée ?"
+skill = "mesures"
+answer = 88
+unit = "min"
+hints = ["De 21 h 47 à 22 h, il y a 13 minutes.", "Puis de 22 h à 23 h 15 : 1 h 15 min, c'est-à-dire 75 minutes."]
+steps = ["De 21 h 47 à 22 h 00 : 13 min.", "De 22 h 00 à 23 h 15 : 75 min.", "13 + 75 = 88 minutes (1 h 28 min)."]
+diagnostics = { "168" = "Tu as soustrait 2147 à 2315 comme des nombres ordinaires. Mais une heure compte 60 minutes, pas 100 : avance plutôt par étapes, jusqu'à 22 h puis jusqu'à 23 h 15.", "128" = "Une heure, c'est 60 minutes : 1 h 28 min fait 60 + 28 minutes." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "chanson"
+par = "entraineur"
+secret = "🎶"
+culture = """
+« Le brouillard n'aime pas le bruit du moteur : pour la fin, on rame, tous ensemble, sur la chanson de Rosa.
+Un bon coup de rame, bien en rythme, fait avancer notre bateau de 4 mètres. Avant de compter les coups,
+il faut que les distances soient dans la même unité. »
+"""
+text = "Il reste 1,2 km à ramer. Chaque coup de rame fait avancer le bateau de 4 m. Combien de coups de rame faut-il ?"
+skill = "mesures"
+answer = 300
+unit = "coups"
+hints = ["Convertis 1,2 km en mètres : 1 km = 1 000 m.", "Combien de fois 4 m dans 1 200 m ?"]
+steps = ["1,2 km = 1 200 m.", "1 200 ÷ 4 = 300.", "Il faut 300 coups de rame."]
+diagnostics = { "0.3" = "Tu as divisé 1,2 par 4 sans convertir. 1,2 km, c'est 1 200 m : il faut 1 200 ÷ 4.", "4.8" = "Tu as multiplié 1,2 par 4. On cherche combien de fois 4 m tiennent dans la distance : c'est une division, en mètres.", "30" = "1,2 km, c'est 1 200 m, pas 120 m : 1 km = 1 000 m." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "signal"
+par = "developpeur"
+secret = "💡"
+culture = """
+« J'envoie le signal du phare avec la petite lampe. Et cette fois… l'île répond ! Elle clignote plusieurs fois
+de suite, avec des pauses. En programmation, quand des nombres se suivent, on cherche la règle :
+de combien on avance à chaque fois ? Je note les flashs de chaque signal. »
+"""
+text = "L'île répond : 1 flash, puis 3 flashs, puis 6, puis 10. Combien de flashs y aura-t-il au signal suivant ?"
+skill = "problemes"
+answer = 15
+unit = "flashs"
+hints = ["Regarde les écarts : de 1 à 3, de 3 à 6, de 6 à 10.", "Les écarts sont +2, +3, +4… quel est le suivant ?"]
+steps = ["Les écarts sont +2, +3, +4 : ils grandissent de 1 à chaque fois.", "L'écart suivant est +5.", "10 + 5 = 15 flashs."]
+diagnostics = { "14" = "Tu as ajouté 4 encore une fois. Mais l'écart grandit à chaque signal : +2, +3, +4, puis +5.", "20" = "Tu as doublé 10. Regarde plutôt les écarts entre les signaux : +2, +3, +4…" }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "brouillard"
+par = "pecheur"
+secret = "🪞"
+culture = """
+« Regarde la mer : pas une ride. Et devant la proue, le brouillard s'écarte, tout doucement, comme un rideau.
+Toujours à la même vitesse : la même distance, toutes les 5 minutes. En mer, on apprend à attendre.
+Quand ça va toujours au même rythme, on peut prévoir. »
+"""
+text = "Le brouillard recule de 150 m toutes les 5 minutes. Il faut qu'il recule de 900 m pour qu'on voie la plage. Combien de minutes faut-il attendre ?"
+skill = "proportion"
+answer = 30
+unit = "min"
+hints = ["Combien de fois 150 m dans 900 m ?", "Chacune de ces fois dure 5 minutes."]
+steps = ["900 ÷ 150 = 6 : le brouillard doit reculer 6 fois de 150 m.", "6 × 5 = 30.", "Il faut attendre 30 minutes."]
+diagnostics = { "6" = "6, c'est le nombre de fois où le brouillard recule de 150 m. Chacune dure 5 minutes : il reste à multiplier.", "180" = "Tu as divisé 900 par 5. Il faut d'abord trouver combien de fois 150 m tiennent dans 900 m." }
+
+# --------------------------------------------------------------------------- #
+[[etape]]
+id = "question"
+par = "veterinaire"
+culture = """
+« On a accosté ! Le sable est tout chaud, alors qu'il fait nuit. Et l'île… parle. Une voix douce, comme le vent
+dans les feuilles : « Avant de vous dire mon nom, dites-moi combien de papiers Odile m'a écrits. »
+Je relis le journal : Odile a jeté 15 bouteilles avec un seul papier, et 5 bouteilles à deux bouchons,
+où il y avait chaque fois deux papiers roulés ensemble. Coco, arrête de manger le journal ! »
+"""
+text = "Odile a écrit 15 bouteilles d'un papier, et 5 bouteilles à deux bouchons de 2 papiers chacune. Combien de papiers en tout ?"
+skill = "problemes"
+answer = 25
+unit = "papiers"
+hints = ["Les 5 bouteilles à deux bouchons contiennent chacune 2 papiers.", "Calcule 5 × 2, puis ajoute les 15 papiers."]
+steps = ["Bouteilles à deux bouchons : 5 × 2 = 10 papiers.", "15 + 10 = 25 papiers."]
+diagnostics = { "20" = "Tu as compté les bouteilles, pas les papiers : les 5 bouteilles à deux bouchons ont 2 papiers chacune.", "40" = "Seules les 5 bouteilles à deux bouchons ont 2 papiers ; les 15 autres n'en ont qu'un." }
+
+# --------------------------------------------------------------------------- #
+[recompense]
+nom = "l'Île des Retrouvailles"
+or = 50
+xp = 50
+texte = """
+« Vingt-cinq. Elle n'en a pas oublié un seul », dit la voix. Le brouillard se lève d'un coup, et la lune éclaire
+une petite île toute ronde, avec un grand arbre au milieu et, dans ses branches, des dizaines de bouteilles vides
+qui tintent dans le vent.
+« Je m'appelle l'Île des Retrouvailles. Personne ne venait plus me voir, alors je me suis cachée.
+Odile, elle, n'a jamais arrêté de m'écrire. Dites-lui que j'ai tout lu. »
+Pedro pose le bol de soupe sur le sable. Personne ne souffle dessus. Coco, lui, s'endort dans l'arbre.
+"""
+
+[journal]
+titre = "La page de l'Île des Retrouvailles"
+texte = """
+Écrit par tout l'équipage, au crayon, sous le grand arbre.
+
+On a trouvé l'Île Oubliée. Elle ne voulait pas qu'on la trouve seul : il a fallu la soupe de Pedro, la lune de Nora,
+la chanson de Rosa et Mia, la lampe de Noé et la patience de Gwen. Et toi, qui as tout calculé.
+Son vrai nom, c'est l'Île des Retrouvailles. On a promis de revenir. Coco a promis aussi, mais il dormait.
+"""

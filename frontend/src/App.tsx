@@ -19,6 +19,7 @@ import { TrainingScreen } from './views/screens/TrainingScreen';
 import { MeScreen } from './views/screens/MeScreen';
 import { VoiceScreen } from './views/screens/VoiceScreen';
 import { EnigmaScreen } from './views/screens/EnigmaScreen';
+import { ExpeditionScreen, FinaleFriendScreen, FinaleScreen } from './views/screens/FinaleScreen';
 import { ChallengeNewScreen, ChallengeScreen } from './views/screens/ChallengeScreen';
 import { FriendScreen } from './views/screens/FriendScreen';
 import { FriendsScreen } from './views/screens/FriendsScreen';
@@ -90,6 +91,9 @@ function Router() {
             <Route path="/defi/nouveau/:fid" element={<ChallengeNewScreen />} />
             <Route path="/defi/:id" element={<ChallengeScreen />} />
             <Route path="/enigme/:id" element={<EnigmaScreen />} />
+            <Route path="/ile-oubliee" element={<FinaleScreen />} />
+            <Route path="/ile-oubliee/ami" element={<FinaleFriendScreen />} />
+            <Route path="/expedition/:id" element={<ExpeditionScreen />} />
           </Route>
           {/* en partie : plein écran, sans menu */}
           <Route path="/practice/:mode/:skill?" element={<PracticeScreen />} />

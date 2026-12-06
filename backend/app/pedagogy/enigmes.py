@@ -231,8 +231,11 @@ def detail(e: Enigme, progress: dict[str, Any] | None) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- réponse
-def answer(e: Enigme, progress: dict[str, Any] | None, index: int, raw: Any) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Corrige l'étape `index`. Renvoie (résultat pour le client, nouvelle progression à enregistrer)."""
+def answer(e: Any, progress: dict[str, Any] | None, index: int, raw: Any,
+           reward: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Corrige l'étape `index` d'une énigme (ou de la finale : tout objet qui a des `etapes`).
+    Renvoie (résultat pour le client, nouvelle progression à enregistrer). `reward` : la récompense à
+    donner à la fin, si ce n'est pas celle d'une bouteille."""
     p = {"step": 0, "misses": 0, "solved_at": None, **(progress or {})}
     if p["solved_at"]:
         raise ValueError("Cette énigme est déjà résolue.")
@@ -248,7 +251,7 @@ def answer(e: Enigme, progress: dict[str, Any] | None, index: int, raw: Any) -> 
         p["step"], p["misses"] = index + 1, 0
         if p["step"] >= len(e.etapes):
             p["solved_at"] = True
-            result["recompense"] = _reward(e)
+            result["recompense"] = reward if reward is not None else _reward(e)
     else:
         # premier essai raté : une piste, et on réessaie
         p["misses"] += 1

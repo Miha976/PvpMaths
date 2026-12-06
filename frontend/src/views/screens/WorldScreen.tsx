@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { WorldHandle } from '../../game/createWorld';
-import type { Bottle, Climat, Metier } from '../../models/types';
+import type { Bottle, Climat, ForgottenIsland, Metier } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { POINTER, useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { useWorldVM, type WorldVM } from '../../viewmodels/useWorldVM';
@@ -104,7 +104,11 @@ export function WorldScreen() {
         <BottlePanel bottle={vm.nearBottle} onOpen={() => navigate(`/enigme/${vm.nearBottle!.id}`)} onClose={vm.closeBottle} />
       )}
 
-      {vm.nearWreck !== null && !vm.docked && !vm.nearBottle && (
+      {vm.nearForgotten && !vm.docked && !vm.nearBottle && (
+        <ForgottenPanel f={vm.nearForgotten} onClose={vm.closeForgotten} />
+      )}
+
+      {vm.nearWreck !== null && !vm.docked && !vm.nearBottle && !vm.nearForgotten && (
         <WreckPanel onRaise={() => navigate(`/practice/epave/${vm.nearWreck}`)} onClose={vm.closeWreck} />
       )}
 
@@ -115,7 +119,7 @@ export function WorldScreen() {
           {vm.docked.icone} Missions de l’île
         </button>
       ) : (
-        gameState === 'ready' && vm.nearWreck === null && !vm.nearBottle && (
+        gameState === 'ready' && vm.nearWreck === null && !vm.nearBottle && !vm.nearForgotten && (
           <p className="hud-hint pointer-events-none absolute inset-x-0 bottom-4 px-4 text-center text-sm font-bold text-ink [text-shadow:0_0_3px_#F7F8FC,0_0_3px_#F7F8FC,0_0_8px_#F7F8FC] sm:text-base">
             {mouse ? 'Clique sur une île (ou utilise les flèches / ZQSD) pour naviguer. La molette zoome.' : 'Touche une île pour y aller. Pince pour zoomer.'}
           </p>
@@ -244,6 +248,50 @@ function BottlePanel({ bottle, onOpen, onClose }: { bottle: Bottle; onOpen: () =
           <button type="button" className="btn btn-primary flex-1" onClick={onOpen} autoFocus>📜 {started ? 'Continuer' : 'Lire le message'}</button>
         )}
         <button type="button" className={`btn btn-paper ${bottle.lisible ? '' : 'flex-1'}`} onClick={onClose}>{bottle.lisible ? 'Plus tard' : 'D’accord'}</button>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Devant l'Île Oubliée. Tant que la carte d'Odile n'est pas finie, ce n'est qu'un mur de brouillard ;
+ * carte finie mais secrets incomplets, on devine l'île sans pouvoir passer ; ensuite, on aborde (seul ou avec un ami).
+ */
+function ForgottenPanel({ f, onClose }: { f: ForgottenIsland; onClose: () => void }) {
+  const navigate = useNavigate();
+  const mapDone = f.carte.trouves >= f.carte.total;
+  const missing = f.secrets.total - f.secrets.trouves;
+  return (
+    <section className="sheet pop-in absolute inset-x-3 bottom-3 z-10 mx-auto flex max-w-md flex-col gap-3 p-4" role="dialog" aria-labelledby="forgotten-title">
+      <div className="flex items-start gap-3">
+        <span className="text-4xl" aria-hidden>{f.ouverte ? '🏝️' : '🌫️'}</span>
+        <div>
+          <h2 id="forgotten-title" className="font-display text-xl font-extrabold">
+            {f.resolue && f.nom ? f.nom.charAt(0).toUpperCase() + f.nom.slice(1) : f.ouverte ? 'L’Île Oubliée !' : 'Un mur de brouillard'}
+          </h2>
+          <p className="text-sm leading-snug sm:text-base">
+            {f.resolue
+              ? 'Le grand arbre aux bouteilles tinte dans le vent. L’île est contente de te revoir. Tu peux y revenir avec un ami : elle aime les visites.'
+              : f.ouverte
+                ? 'Le brouillard s’écarte devant la proue : la carte est complète, tu as les cinq secrets. Odile l’a écrit : elle s’ouvre quand on arrive ensemble. Avec ton équipage, ou avec un ami ?'
+                : mapDone
+                  ? `La carte d’Odile montre une île juste ici… mais le brouillard est trop épais. Il manque encore ${missing} secret${missing > 1 ? 's' : ''} du brouillard (${f.secrets.trouves} sur ${f.secrets.total}) : ils sont dans les bouteilles à deux bouchons.`
+                  : `Un brouillard épais, immobile, qui ne se lève jamais. Odile parlait d’une île cachée par ici. Il faudrait d’abord toute sa carte : ${f.carte.trouves} morceau${f.carte.trouves > 1 ? 'x' : ''} sur ${f.carte.total}.`}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {f.ouverte ? (
+          <>
+            <button type="button" className="btn btn-primary flex-1" onClick={() => navigate('/ile-oubliee')} autoFocus>
+              {f.resolue ? '📖 Revoir l’arrivée' : '⛵ Avec mon équipage'}
+            </button>
+            <button type="button" className="btn btn-paper flex-1" onClick={() => navigate('/ile-oubliee/ami')}>🤝 Avec un ami</button>
+          </>
+        ) : (
+          <button type="button" className="btn btn-paper flex-1" onClick={() => navigate('/journal')}>📖 Le journal d’Odile</button>
+        )}
+        <button type="button" className="btn btn-paper" onClick={onClose}>Plus tard</button>
       </div>
     </section>
   );

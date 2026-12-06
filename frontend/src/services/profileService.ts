@@ -1,4 +1,4 @@
-import type { Challenge, ChallengeAnswer, ChallengeList, ChallengeQuestion, DuelSettings, FriendStats, FriendsState, BoatLook, BoatState, CrewSlot, Enigma, EnigmaMap, EnigmaResult, DailyStatus, Mistake, ParentReport, ParentStatus, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
+import type { Challenge, ChallengeAnswer, ChallengeList, ChallengeQuestion, DuelSettings, FriendStats, FriendsState, BoatLook, BoatState, CrewSlot, Enigma, EnigmaMap, EnigmaResult, Expedition, ExpeditionSummary, Finale, DailyStatus, Mistake, ParentReport, ParentStatus, Profile, ProfileSummary, ServerInfo, Shipyard, Skill } from '../models/types';
 import type { Wreck } from '../game/world';
 import { request } from './apiClient';
 import { localDay } from './localDay';
@@ -17,6 +17,16 @@ export const profileService = {
   wrecks: (id: number) => request<Wreck[]>(`/profiles/${id}/epaves`),
   /** Le secret de l'archipel : les bouteilles, les fragments de carte et le journal d'Odile. */
   enigmas: (id: number) => request<EnigmaMap>(`/profiles/${id}/enigmes`),
+  finale: (id: number) => request<Finale>(`/profiles/${id}/ile-oubliee`),
+  answerFinale: (id: number, etape: number, reponse: string) =>
+    request<EnigmaResult>(`/profiles/${id}/ile-oubliee`, { method: 'POST', json: { etape, reponse } }),
+  expeditions: (id: number) => request<ExpeditionSummary[]>(`/profiles/${id}/expeditions`),
+  createExpedition: (id: number, ami: number) => request<Expedition>(`/profiles/${id}/expeditions`, { method: 'POST', json: { ami } }),
+  expedition: (id: number, xid: number) => request<Expedition>(`/profiles/${id}/expeditions/${xid}`),
+  answerExpedition: (id: number, xid: number, etape: number, reponse: string) =>
+    request<EnigmaResult>(`/profiles/${id}/expeditions/${xid}`, { method: 'POST', json: { etape, reponse } }),
+  cancelExpedition: (id: number, xid: number) =>
+    request<ExpeditionSummary[]>(`/profiles/${id}/expeditions/${xid}`, { method: 'DELETE' }),
   enigma: (id: number, eid: string) => request<Enigma>(`/profiles/${id}/enigmes/${eid}`),
   answerEnigma: (id: number, eid: string, etape: number, reponse: string) =>
     request<EnigmaResult>(`/profiles/${id}/enigmes/${eid}`, { method: 'POST', json: { etape, reponse } }),

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { BoatPaint } from '../models/types';
 import { BOAT_SIZE, DEFAULT_PAINT, hull, paintBoat, sail } from './boatArt';
-import { ART_HALF, paintIsland } from './islandArt';
+import { ART_HALF, paintForgottenIsland, paintIsland } from './islandArt';
 import { INK, PAPER, paintSeaTile } from './inkStyle';
 import type { WorldIsland } from './world';
 
@@ -61,6 +61,12 @@ export function labelStyle(size: number): Phaser.Types.GameObjects.Text.TextStyl
 }
 
 /** Texture d'une île (dessin selon son biome), à la résolution d'affichage probable. Renvoie l'échelle à appliquer. */
+export function forgottenTexture(scene: Phaser.Scene): { key: string; scale: number } {
+  const k = Math.min(2, window.devicePixelRatio || 1) >= 1.5 ? 1.5 : 1;
+  canvas(scene, 'ile-oubliee', Math.ceil(ART_HALF * 2 * k), Math.ceil(ART_HALF * 2 * k), (ctx) => paintForgottenIsland(ctx, k));
+  return { key: 'ile-oubliee', scale: 1 / k };
+}
+
 export function islandTexture(scene: Phaser.Scene, island: WorldIsland): { key: string; scale: number } {
   const k = Math.min(2, window.devicePixelRatio || 1) >= 1.5 ? 1.5 : 1;
   const key = `ile-${island.key}`;

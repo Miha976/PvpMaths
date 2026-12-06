@@ -720,3 +720,103 @@ export function paintIslandGround(ctx: Ctx, island: WorldIsland, layout: IslandL
   ctx.restore();
   paperGrain(ctx, 0, 0, GROUND_HALF.x * 2, GROUND_HALF.y * 2, rng, 0.002);
 }
+
+/**
+ * L'Île Oubliée (l'Île des Retrouvailles) : une petite île ronde, au sable pâle et à l'herbe bleutée, avec au
+ * milieu un grand arbre dont les branches portent les bouteilles d'Odile. Même canevas qu'une île de métier.
+ */
+export function paintForgottenIsland(ctx: Ctx, k: number): void {
+  const rng = seededRandom('ile-oubliee');
+  const shape = coast([1.1, 4.2, 2.5]);
+  ctx.save();
+  ctx.scale(k, k);
+  ctx.translate(ART_HALF, ART_HALF);
+  ctx.fillStyle = 'rgba(190, 236, 244, 0.45)';
+  blob(ctx, shape, 1.24);
+  ctx.fill();
+  const sand = () => blob(ctx, shape, 1);
+  const land = () => blob(ctx, shape, 0.82);
+  ctx.fillStyle = '#f3e6c8';
+  sand();
+  ctx.fill();
+  watercolorEdge(ctx, sand, '#9c8458');
+  const g = ctx.createRadialGradient(-R * 0.2, -R * 0.3, R * 0.1, 0, 0, R);
+  g.addColorStop(0, '#9fdcc4');
+  g.addColorStop(1, '#5fa79a');
+  ctx.fillStyle = g;
+  land();
+  ctx.fill();
+  watercolorBlooms(ctx, land, rng, R, 7);
+  watercolorEdge(ctx, land, '#4f8f86');
+  inkOutline(ctx, land, 1.6, rng);
+  inkOutline(ctx, sand, 2.6, rng);
+
+  // ponton au sud
+  ctx.fillStyle = '#8a5a33';
+  ctx.fillRect(-11, R * 0.78, 22, R * 0.4 + 18);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-11, R * 0.98, 22, R * 0.2 + 18);
+
+  // fleurs pâles et petits arbres autour
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + rng() * 0.4;
+    const d = R * (0.5 + rng() * 0.2);
+    const x = Math.cos(a) * d;
+    const y = Math.sin(a) * d;
+    if (Math.abs(x) < 26 && y > 0) continue;
+    if (i % 2) tree(ctx, x, y, 0.9, '#8fd3b0', '#4e9a7e');
+    else flowers(ctx, x, y, 1, rng, ['#ffffff', '#ffd6e8', '#fff2a8']);
+  }
+
+  // le grand arbre aux bouteilles
+  shadow(ctx, 0, 22, 46);
+  ctx.fillStyle = '#7a4a26';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-9, 24);
+  ctx.lineTo(-6, -18);
+  ctx.lineTo(6, -18);
+  ctx.lineTo(10, 24);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  const crown = () => {
+    ctx.beginPath();
+    for (const [cx, cy, r] of [[-26, -34, 26], [24, -34, 26], [0, -52, 30], [-8, -26, 24], [14, -24, 22]]) {
+      ctx.moveTo(cx + r, cy);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    }
+  };
+  ctx.fillStyle = '#3f8f6e';
+  crown();
+  ctx.fill();
+  inkOutline(ctx, crown, 1.8, rng);
+  ctx.fillStyle = '#6cc29a';
+  for (const [cx, cy, r] of [[-30, -42, 12], [18, -44, 12], [-2, -62, 14]]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // les bouteilles accrochées aux branches, qui brillent un peu
+  for (const [bx, by, c] of [[-34, -22, '#6fcf97'], [-12, -40, '#e0a050'], [10, -58, '#6fcf97'], [30, -28, '#6fcf97'], [-24, -54, '#e0a050'], [20, -12, '#6fcf97']] as const) {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(bx, by - 8);
+    ctx.lineTo(bx, by - 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 250, 200, 0.55)';
+    ctx.beginPath();
+    ctx.arc(bx, by + 4, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(bx - 3, by - 2, 6, 11);
+    ctx.strokeRect(bx - 3, by - 2, 6, 11);
+  }
+  ctx.restore();
+  paperGrain(ctx, 0, 0, ctx.canvas.width, ctx.canvas.height, rng);
+}

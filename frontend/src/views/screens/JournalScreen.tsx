@@ -38,6 +38,14 @@ export function JournalScreen() {
                 : `${data.fragments.trouves} morceau${data.fragments.trouves > 1 ? 'x' : ''} sur ${data.fragments.total}. Chaque bouteille d’Odile en rapporte un.`}
             </p>
             {metiers && <div className="mt-3"><OdileMap data={data} metiers={metiers} /></div>}
+            {data.ileOubliee.ouverte && (
+              <p className="mt-3 rounded-xl bg-marker-soft px-4 py-3 font-bold">
+                {data.ileOubliee.resolue && data.ileOubliee.nom
+                  ? `🏝️ Son vrai nom : ${data.ileOubliee.nom}. Elle t’attend au nord-est du phare de l’Île Néon.`
+                  : '🏝️ L’Île Oubliée est sortie du brouillard ! '}
+                {!data.ileOubliee.resolue && <Link to="/monde?ile=developpeur" className="underline">Mettre le cap au nord-est du phare</Link>}
+              </p>
+            )}
           </section>
 
           <Secrets secrets={data.secrets} />

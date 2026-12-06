@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { ChallengeList, FriendsState } from '../../models/types';
 import { profileService } from '../../services/profileService';
 import { useApp } from '../../viewmodels/AppViewModel';
+import { ExpeditionInvites } from '../components/ExpeditionInvites';
 import { InstallCard } from '../components/InstallCard';
 import { Screen } from '../components/Screen';
 
@@ -55,6 +56,7 @@ export function MeScreen() {
         </button>
       </section>
 
+      <div className="mt-4"><ExpeditionInvites /></div>
       <TileList title="À moi" tiles={mine} />
       <TileList title="Pour les grands" tiles={grownUps} />
       <InstallCard />

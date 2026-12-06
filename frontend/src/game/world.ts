@@ -32,6 +32,18 @@ export interface BottleMark {
   duo?: boolean;
 }
 
+/**
+ * L'Île Oubliée, au nord-est du phare de l'Île Néon. `cachee` : la carte d'Odile n'est pas finie ;
+ * `brume` : la carte est finie mais il manque des secrets ; `ouverte` : elle est sortie du brouillard ;
+ * `resolue` : on connaît son vrai nom.
+ */
+export interface ForgottenMark {
+  x: number;
+  y: number;
+  state: 'cachee' | 'brume' | 'ouverte' | 'resolue';
+  nom: string | null;
+}
+
 /** Distance à l'épave sous laquelle on peut la renflouer. */
 export const WRECK_RANGE = 120;
 
@@ -80,6 +92,9 @@ export interface WorldEvents {
   /** Le bateau est arrivé à côté d'une bouteille à la mer. */
   bottle: { id: string };
   leaveBottle: Record<string, never>;
+  /** Le bateau est arrivé devant l'Île Oubliée (ou son brouillard), puis s'en est éloigné. */
+  forgotten: Record<string, never>;
+  leaveForgotten: Record<string, never>;
   /** Place prise par un panneau React (en pixels CSS) : la caméra décale le bateau dans la partie visible. */
   inset: { right: number; bottom: number };
 }
@@ -121,6 +136,8 @@ export interface WorldInit {
   wrecks: Wreck[];
   /** Bouteilles à la mer pas encore ouvertes. */
   bottles?: BottleMark[];
+  /** L'Île Oubliée et son brouillard. */
+  forgotten?: ForgottenMark;
   /** Les couleurs du bateau, décoré au chantier naval. */
   boat?: BoatPaint;
   /** L'équipage recruté (icônes), affiché sur le pont. */

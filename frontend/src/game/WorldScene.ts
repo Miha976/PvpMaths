@@ -2,10 +2,13 @@ import Phaser from 'phaser';
 import { Exploration } from './exploration';
 import { FogLayer } from './fog';
 import { NavGrid } from './navigation';
-import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createBottleTexture, createWreckTexture, createFoamTexture, createSeaTexture, islandTexture, labelStyle } from './textures';
+import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createBottleTexture, createWreckTexture, createFoamTexture, createSeaTexture, forgottenTexture, islandTexture, labelStyle } from './textures';
 import { addClimate, CLIMATE_RADIUS, createWeatherTextures, type Climate } from './weather';
-import { dockOf, ISLAND_RADIUS, WORLD, WRECK_RANGE, type BottleMark, type Point, type Wreck, type WorldBridge, type WorldInit, type WorldIsland } from './world';
+import { dockOf, ISLAND_RADIUS, WORLD, WRECK_RANGE, type BottleMark, type ForgottenMark, type Point, type Wreck, type WorldBridge, type WorldInit, type WorldIsland } from './world';
 
+/** L'Île Oubliée est plus petite qu'une île de métier. */
+const FORGOTTEN_SCALE = 0.8;
+const FORGOTTEN_R = ISLAND_RADIUS * FORGOTTEN_SCALE;
 const DEPTH = { sea: 0, halo: 2, foam: 8, island: 10, boat: 20, weather: 25, clouds: 27, labels: 30, marker: 15, fog: 40, unknown: 42 };
 /** Autour des îles ouvertes dès le départ, la carte est déjà dessinée : on sait où aller. */
 const HOME_RADIUS = 480;
@@ -84,7 +87,12 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#3F8FC4');
     this.sea = this.add.tileSprite(WORLD.width / 2, WORLD.height / 2, WORLD.width, WORLD.height, 'waves').setDepth(DEPTH.sea);
 
-    this.nav = new NavGrid(WORLD.width, WORLD.height, this.islands.map((i) => ({ x: i.x, y: i.y, r: ISLAND_RADIUS * 1.13 })));
+    // l'Île Oubliée est un obstacle : son île, ou le mur de brouillard qui la cache
+    const forgotten = this.init_.forgotten;
+    this.nav = new NavGrid(WORLD.width, WORLD.height, [
+      ...this.islands.map((i) => ({ x: i.x, y: i.y, r: ISLAND_RADIUS * 1.13 })),
+      ...(forgotten ? [{ x: forgotten.x, y: forgotten.y, r: FORGOTTEN_R * 1.15 }] : []),
+    ]);
     this.islands.forEach((island) => this.createIsland(island));
 
     this.explored = Exploration.fromHex(this.init_.explored);
@@ -95,6 +103,7 @@ export class WorldScene extends Phaser.Scene {
     this.init_.wrecks.forEach((w) => this.addWreck(w));
     createBottleTexture(this);
     (this.init_.bottles ?? []).forEach((b) => this.addBottle(b));
+    if (forgotten) this.addForgotten(forgotten);
 
     this.marker = this.add.image(0, 0, 'p-dot').setDepth(DEPTH.marker).setVisible(false).setTint(0xffffff).setScale(3);
     this.createBoat();
@@ -119,6 +128,8 @@ export class WorldScene extends Phaser.Scene {
     // les eaux de départ sont connues ; le reste se découvre en naviguant
     this.islands.filter((i) => i.etoiles === 0).forEach((i) => this.fog.reveal(this.explored.revealAround(i, HOME_RADIUS)));
     this.explore(true);
+    // on peut repartir d'une sauvegarde déjà devant l'Île Oubliée
+    this.checkForgotten();
   }
 
   update(_time: number, delta: number): void {
@@ -146,6 +157,7 @@ export class WorldScene extends Phaser.Scene {
     if (moving) {
       this.checkWreck();
       this.checkBottle();
+      this.checkForgotten();
     }
     this.wake.emitting = moving && !this.init_.reducedMotion;
     // le bateau tangue un peu, même à l'arrêt
@@ -391,7 +403,57 @@ export class WorldScene extends Phaser.Scene {
     else this.bridge.emit('leaveBottle', {});
   }
 
+  // ---------------------------------------------------------- l'Île Oubliée
+  private nearForgotten = false;
+
+  private addForgotten(f: ForgottenMark): void {
+    const visible = f.state === 'ouverte' || f.state === 'resolue';
+    if (visible) {
+      const tex = forgottenTexture(this);
+      this.add.image(f.x, f.y, tex.key).setScale(tex.scale * FORGOTTEN_SCALE).setDepth(DEPTH.island);
+      const name = f.state === 'resolue' && f.nom ? f.nom.replace(/^l'/, '') : 'L’Île Oubliée';
+      const sub = this.add.text(f.x, f.y - FORGOTTEN_R + 2, f.state === 'resolue' ? 'Ancienne Île Oubliée · 🏝️' : 'La grande énigme finale',
+        labelStyle(15)).setOrigin(0.5, 1).setDepth(DEPTH.labels);
+      const label = this.add.text(f.x, 0, name, labelStyle(22)).setOrigin(0.5, 1).setDepth(DEPTH.labels);
+      this.labels.push({ name: label, sub });
+    }
+    // le banc de brouillard : épais tant que l'île est cachée, quelques écharpes une fois qu'elle est sortie
+    const rng = new Phaser.Math.RandomDataGenerator(['ile-oubliee']);
+    const n = visible ? 6 : 16;
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + rng.frac() * 0.4;
+      const d = visible ? FORGOTTEN_R * (1.15 + rng.frac() * 0.3) : FORGOTTEN_R * (0.15 + rng.frac() * 0.85);
+      const puff = this.add.image(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.8, 'p-puff')
+        .setScale(visible ? 1.6 + rng.frac() : 2.6 + rng.frac() * 1.8)
+        .setAlpha(visible ? 0.55 : 0.92)
+        .setTint(0xf4f6fa)
+        .setDepth(DEPTH.clouds);
+      if (!this.init_.reducedMotion) {
+        this.tweens.add({ targets: puff, x: puff.x + rng.between(-30, 30), duration: rng.between(4000, 7000), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      }
+    }
+  }
+
+  private forgottenDock(): Point {
+    const f = this.init_.forgotten!;
+    return { x: f.x, y: f.y + FORGOTTEN_R * 1.15 + 30 };
+  }
+
+  private checkForgotten(): void {
+    const f = this.init_.forgotten;
+    if (!f) return;
+    const near = (f.x - this.boat.x) ** 2 + (f.y - this.boat.y) ** 2 < (FORGOTTEN_R * 1.15 + 90) ** 2;
+    if (near === this.nearForgotten) return;
+    this.nearForgotten = near;
+    this.bridge.emit(near ? 'forgotten' : 'leaveForgotten', {});
+  }
+
   private tapAt(p: Point): void {
+    const f = this.init_.forgotten;
+    if (f && (f.x - p.x) ** 2 + (f.y - p.y) ** 2 < (FORGOTTEN_R * 1.3) ** 2) {
+      this.sailTo(this.forgottenDock(), null);
+      return;
+    }
     const bottle = this.bottleAt(p, 60);
     if (bottle !== null && this.explored.seen(p)) {
       const img = this.bottles.get(bottle)!;

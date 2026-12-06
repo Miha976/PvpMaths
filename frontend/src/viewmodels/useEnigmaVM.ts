@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Enigma, EnigmaReward, EnigmaResult } from '../models/types';
 import { profileService } from '../services/profileService';
 import { useApp } from './AppViewModel';
@@ -52,6 +52,7 @@ export function useEnigmaVM(eid: string) {
     }).catch(() => undefined);
   }, [phase, profileId]);
 
+  const clearInput = useRef<() => void>(() => undefined);
   const submit = useCallback(async (value: string) => {
     if (profileId === null || sending || result) return;
     setSending(true);
@@ -68,6 +69,8 @@ export function useEnigmaVM(eid: string) {
       } else {
         setRetry({ ...r, given: value });
         setGiven(null);
+        // on réessaie dans une case vide
+        clearInput.current();
       }
     } catch (e) {
       setError((e as Error).message);
@@ -80,6 +83,7 @@ export function useEnigmaVM(eid: string) {
   const current = enigma?.etapes[Math.min(step, (enigma?.etapes.length ?? 1) - 1)] ?? null;
   const canAnswer = phase === 'step' && !result && !sending;
   const input = useAnswerInput((v) => void submit(v), canAnswer && !current?.question.choices);
+  clearInput.current = input.clear;
 
   const next = () => {
     input.clear();

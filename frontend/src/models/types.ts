@@ -567,6 +567,74 @@ export interface EnigmaMap {
   carte: { cols: number; rows: number; monde: [number, number]; ile: { x: number; y: number } };
   secrets: FogSecret[];
   journal: JournalPage[];
+  ileOubliee: ForgottenIsland;
+}
+
+/** L'Île Oubliée : ce qu'il faut pour qu'elle sorte du brouillard, et si on la connaît déjà. */
+export interface ForgottenIsland {
+  x: number;
+  y: number;
+  carte: { trouves: number; total: number };
+  secrets: { trouves: number; total: number };
+  ouverte: boolean;
+  resolue: boolean;
+  /** Son vrai nom, une fois la finale résolue. */
+  nom: string | null;
+}
+
+/** Une étape de la finale : comme une étape de bouteille, avec le membre d'équipage et le secret qui sert. */
+export interface FinaleStep extends EnigmaStep {
+  membre: CrewMemberInfo;
+  /** Icône du secret du brouillard repris à cette étape ('' : aucun). */
+  secret: string;
+}
+
+export interface FinaleReward extends EnigmaReward {
+  nom: string;
+}
+
+/** La grande énigme finale de l'Île Oubliée. */
+export interface Finale {
+  titre: string;
+  icone: string;
+  arrivee: string;
+  coco: string;
+  etapes: FinaleStep[];
+  etape: number;
+  essais: number;
+  resolue: boolean;
+  recompense: FinaleReward | null;
+}
+
+export type ExpeditionRole = 'capitaine' | 'matelot';
+
+/** La finale à deux : le capitaine répond aux étapes 1, 3, 5 ; le matelot aux étapes 2, 4, 6. */
+export interface Expedition {
+  id: number;
+  role: ExpeditionRole;
+  capitaine: FriendCard;
+  matelot: FriendCard;
+  /** Le matelot a ouvert l'invitation. */
+  aBord: boolean;
+  etape: number;
+  essais: number;
+  tour: ExpeditionRole | null;
+  /** La dernière réponse donnée (par l'un ou l'autre), avec sa correction ou sa piste. */
+  dernier: (EnigmaResult & { par: ExpeditionRole; reponse: string | null }) | null;
+  resolue: boolean;
+  recompense: FinaleReward | null;
+  /** Ce que j'ai gagné à l'arrivée (l'or et le badge seulement si ma carte était complète). */
+  gain: { xp: number; or: number; trouvee: boolean; dejaTrouvee: boolean } | null;
+  finale: Pick<Finale, 'titre' | 'icone' | 'arrivee' | 'coco' | 'etapes'>;
+}
+
+export interface ExpeditionSummary {
+  id: number;
+  role: ExpeditionRole;
+  ami: FriendCard;
+  aBord: boolean;
+  etape: number;
+  tour: ExpeditionRole;
 }
 
 export interface EnigmaStep {
@@ -615,7 +683,7 @@ export interface EnigmaResult {
   expected?: string;
   unit?: string | null;
   explanation?: string[];
-  recompense?: EnigmaReward;
+  recompense?: EnigmaReward | FinaleReward;
 }
 
 /** Un ami (ou une demande) dans la liste : de quoi le reconnaître. */

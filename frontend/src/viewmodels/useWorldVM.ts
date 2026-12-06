@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WorldBridge, type Point, type WorldInit, type WorldIsland, type Wreck } from '../game/world';
-import type { Bottle, Metier, WorldState } from '../models/types';
+import type { Bottle, ForgottenIsland, Metier, WorldState } from '../models/types';
 import { missionService } from '../services/missionService';
 import { profileService } from '../services/profileService';
 import { sfx } from '../services/sfx';
@@ -93,6 +93,9 @@ export function useWorldVM(dockParam: string | null) {
   /** Bouteilles à la mer pas encore ouvertes, et celle près du bateau. */
   const [bottles, setBottles] = useState<Bottle[] | null>(null);
   const [nearBottle, setNearBottle] = useState<string | null>(null);
+  /** L'Île Oubliée (null : pas encore chargée) et si le bateau est devant. */
+  const [forgotten, setForgotten] = useState<ForgottenIsland | null>(null);
+  const [nearForgotten, setNearForgotten] = useState(false);
 
   const load = useCallback(async () => {
     if (profileId === null) return;
@@ -105,6 +108,7 @@ export function useWorldVM(dockParam: string | null) {
       setMetiers(list);
       setWrecks(wr);
       setBottles(en?.bouteilles.filter((b) => !b.resolue) ?? []);
+      setForgotten(en?.ileOubliee ?? null);
       visited.current = sea?.visited ?? [];
       explored.current = sea?.explored ?? '';
       setSaved(sea);
@@ -188,6 +192,11 @@ export function useWorldVM(dockParam: string | null) {
         sfx.play('wreck');
       }),
       bridge.on('leaveBottle', () => setNearBottle(null)),
+      bridge.on('forgotten', () => {
+        setNearForgotten(true);
+        sfx.play('discover');
+      }),
+      bridge.on('leaveForgotten', () => setNearForgotten(false)),
       bridge.on('stopped', (p: Point) => save(p, null)),
       bridge.on('locked', ({ key }) => {
         const m = metiers?.find((x) => x.key === key);
@@ -218,10 +227,14 @@ export function useWorldVM(dockParam: string | null) {
       explored: saved?.explored ?? '',
       wrecks,
       bottles: bottles.map(({ id, x, y, aide }) => ({ id, x, y, duo: aide !== null })),
+      forgotten: forgotten ? {
+        x: forgotten.x, y: forgotten.y, nom: forgotten.nom,
+        state: forgotten.resolue ? 'resolue' : forgotten.ouverte ? 'ouverte' : forgotten.carte.trouves >= forgotten.carte.total ? 'brume' : 'cachee',
+      } : undefined,
       boat: profile?.boat_paint,
       crew: profile?.crew.map((c) => c.icone),
     });
-  }, [init, islands, saved, dockParam, wrecks, bottles, profile]);
+  }, [init, islands, saved, dockParam, wrecks, bottles, forgotten, profile]);
 
   useEffect(() => {
     if (init && lastDock.current === null) lastDock.current = init.dockedAt;
@@ -242,6 +255,9 @@ export function useWorldVM(dockParam: string | null) {
     /** Bouteille à la mer près du bateau. */
     nearBottle: bottles?.find((b) => b.id === nearBottle) ?? null,
     closeBottle: () => setNearBottle(null),
+    forgotten,
+    nearForgotten: nearForgotten ? forgotten : null,
+    closeForgotten: () => setNearForgotten(false),
     /** Une île encore dans le brouillard garde son nom secret dans la liste. */
     isDiscovered: (key: string) => discovered === null || discovered.has(key),
     docked: dockedMetier,

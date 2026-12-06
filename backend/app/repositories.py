@@ -12,6 +12,7 @@ from typing import Any
 
 from .db import Database, now_iso
 from .challenges import ChallengeMixin
+from .expeditions import ExpeditionMixin
 from .friends import FriendsMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -74,7 +75,7 @@ class ValidationError(ValueError):
     pass
 
 
-class Repository(FriendsMixin, ChallengeMixin):
+class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
     """`public=True` : serveur en ligne. Les profils sont privés : seul l'appareil qui détient
     le jeton du profil peut le lire ou l'utiliser, et aucune liste n'est exposée.
     `public=False` : serveur de la maison, réseau de confiance, comportement de la v1."""
@@ -172,6 +173,9 @@ class Repository(FriendsMixin, ChallengeMixin):
         profile["history"] = history
         profile["total_answered"], profile["total_correct"] = totals["a"], totals["c"]
         profile["daily_best"] = best_streak(self.daily_days(pid))
+        profile["ile_oubliee"] = bool(self.db.one(
+            "SELECT 1 AS ok FROM enigma_progress WHERE profile_id = ? AND enigme = 'ile-oubliee' AND solved_at IS NOT NULL",
+            (pid,)))
         profile["badges"] = self._badges(profile, resolved)
         return profile
 
@@ -191,6 +195,7 @@ class Repository(FriendsMixin, ChallengeMixin):
             ("daily3", "🍾", "Marin fidèle", "Relever le défi du jour 3 jours de suite", p["daily_best"] >= 3),
             ("daily7", "🧭", "Loup de mer", "Relever le défi du jour 7 jours de suite", p["daily_best"] >= 7),
             ("daily30", "🏴‍☠️", "Capitaine", "Relever le défi du jour 30 jours de suite", p["daily_best"] >= 30),
+            ("retrouvailles", "🏝️", "Retrouvailles", "Aborder l'Île Oubliée et apprendre son nom", p.get("ile_oubliee", False)),
         ]
         return [{"key": k, "icon": i, "label": l, "description": d, "earned": bool(e)} for k, i, l, d, e in rules]
 

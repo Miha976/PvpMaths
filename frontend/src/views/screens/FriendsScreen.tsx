@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { ChallengeList, ChallengeSummary, FriendCard } from '../../models/types';
 import { challengeLabel } from './ChallengeScreen';
 import { lastPlayed, useFriendsVM, type FriendsVM } from '../../viewmodels/useFriendsVM';
+import { ExpeditionInvites } from '../components/ExpeditionInvites';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
 
@@ -16,6 +17,7 @@ export function FriendsScreen() {
       {vm.error && <ErrorNote message={vm.error} />}
       {s && (
         <div className="flex flex-col gap-5">
+          <ExpeditionInvites />
           {vm.challenges && <Challenges list={vm.challenges} />}
 
           {s.recues.length > 0 && (
