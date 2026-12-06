@@ -55,9 +55,9 @@ def test_ghost_regatta(app, client, make_profile, clock):
     assert r.status_code == 201, r.json
     cid = r.json["id"]
     assert r.json["statut"] == "a_terminer" and r.json["total"] == 5
-    # tant qu'Ana n'a pas fini sa course, Bob ne voit rien
-    assert client.get(f"/api/profiles/{b['id']}/defis", headers=auth(b)).json["a_relever"] == []
-    assert client.get(f"/api/profiles/{b['id']}/defis/{cid}", headers=auth(b)).status_code == 400
+    # Bob voit le défi tout de suite (il pourra jouer en même temps qu'Ana)
+    assert [d["id"] for d in client.get(f"/api/profiles/{b['id']}/defis", headers=auth(b)).json["a_relever"]] == [cid]
+    assert client.get(f"/api/profiles/{b['id']}/defis/{cid}", headers=auth(b)).json["fantome"] == []
 
     answers = _answers(app, cid)
     before = client.get(f"/api/profiles/{a['id']}", headers=auth(a)).json["xp"]
@@ -141,3 +141,51 @@ def test_tie_and_rematch_settings(app, client, make_profile, clock):
     assert not any(r["winner"] for r in end["classement"])
     d = client.get(f"/api/profiles/{b['id']}/defis/{cid}", headers=auth(b)).json
     assert d["egalite"] and d["reglages"]["skill"] == "fractions" and d["reglages"]["level"] == 4 and d["reglages"]["mode"] == "duel"
+
+
+def test_playing_at_the_same_time(app, client, make_profile, clock):
+    a, b = _friends(client, make_profile)
+    cid = client.post(f"/api/profiles/{a['id']}/defis", json={"ami": b["id"], "reglages": {"skill": "tables", "rounds": 5, "roundTime": 20}}, headers=auth(a)).json["id"]
+    answers = _answers(app, cid)
+    url_a, url_b = f"/api/profiles/{a['id']}/defis/{cid}", f"/api/profiles/{b['id']}/defis/{cid}"
+    # Ana a joué 2 questions et attend la 3e : Bob la voit jouer, et son bateau jusqu'où elle en est
+    _play(client, a, cid, [(True, 3), (False, 4)], clock, answers)
+    client.post(f"{url_a}/question", headers=auth(a))
+    d = client.get(url_b, headers=auth(b)).json
+    assert d["enDirect"] and d["adversaire"] == {"fini": False, "enDirect": True, "answered": 2}
+    assert [g["correct"] for g in d["fantome"]] == [True, False]
+    lst = client.get(f"/api/profiles/{b['id']}/defis", headers=auth(b)).json["a_relever"]
+    assert lst[0]["enDirect"]
+    # Bob rejoint en cours de route ; Ana voit sa course arriver au fur et à mesure
+    _play(client, b, cid, [(True, 2)], clock, answers)
+    assert [g["correct"] for g in client.get(url_a, headers=auth(a)).json["fantome"]] == [True]
+    # chacun finit sa course : Bob d'abord (4 justes), Ana ensuite (3 justes)
+    client.post(f"{url_b}/question", headers=auth(b))
+    for i in range(1, 5):
+        if i > 1:
+            client.post(f"{url_b}/question", headers=auth(b))
+        clock.t += 2
+        end_b = client.post(f"{url_b}/reponse", json={"index": i, "reponse": answers[i] if i != 4 else "-999"}, headers=auth(b)).json
+    assert end_b["fin"] and end_b["statut"] == "en_attente" and end_b["classement"] is None
+    for i in range(2, 5):
+        if i > 2:
+            client.post(f"{url_a}/question", headers=auth(a))
+        clock.t += 2
+        end_a = client.post(f"{url_a}/reponse", json={"index": i, "reponse": answers[i] if i != 2 else "-999"}, headers=auth(a)).json
+    assert end_a["statut"] == "termine" and end_a["classement"][0]["pseudo"] == "Bob"
+    # Bob a fini le premier : c'est pour lui que le résultat est « nouveau »
+    res_b = client.get(f"/api/profiles/{b['id']}/defis", headers=auth(b)).json["resultats"][0]
+    res_a = client.get(f"/api/profiles/{a['id']}/defis", headers=auth(a)).json["resultats"][0]
+    assert res_b["nouveau"] and res_b["gagne"] and not res_a["nouveau"]
+    client.get(url_b, headers=auth(b))
+    assert not client.get(f"/api/profiles/{b['id']}/defis", headers=auth(b)).json["resultats"][0]["nouveau"]
+    assert client.get(f"/api/profiles/{b['id']}", headers=auth(b)).json["duels_won"] == 1
+
+
+def test_not_live_once_idle(app, client, make_profile, clock):
+    a, b = _friends(client, make_profile)
+    cid = client.post(f"/api/profiles/{a['id']}/defis", json={"ami": b["id"], "reglages": {"skill": "tables", "rounds": 5, "roundTime": 20}}, headers=auth(a)).json["id"]
+    client.post(f"/api/profiles/{a['id']}/defis/{cid}/question", headers=auth(a))
+    assert client.get(f"/api/profiles/{b['id']}/defis/{cid}", headers=auth(b)).json["enDirect"]
+    clock.t += 60  # Ana a posé le téléphone
+    assert not client.get(f"/api/profiles/{b['id']}/defis/{cid}", headers=auth(b)).json["enDirect"]

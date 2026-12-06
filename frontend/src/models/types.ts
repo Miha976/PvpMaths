@@ -667,7 +667,8 @@ export interface FriendStats {
 /** Un défi entre amis (régate fantôme), tel qu'il apparaît dans les listes. */
 export interface ChallengeSummary {
   id: number;
-  /** a_terminer : ma course n'est pas finie ; en_attente : l'ami n'a pas encore joué ; a_relever : à moi de jouer. */
+  /** a_terminer : j'ai lancé le défi, ma course n'est pas finie ; a_relever : on me l'a lancé, à moi de jouer ;
+   *  en_attente : j'ai fini, l'ami pas encore. */
   statut: 'a_terminer' | 'en_attente' | 'a_relever' | 'termine' | 'expire';
   role: 'from' | 'to';
   ami: { id: number; pseudo: string; avatar: string };
@@ -675,8 +676,10 @@ export interface ChallengeSummary {
   creeLe: string;
   gagne: boolean;
   egalite: boolean;
-  /** Résultat pas encore regardé par celui qui a lancé le défi. */
+  /** Résultat pas encore regardé par celui qui a fini le premier. */
   nouveau: boolean;
+  /** L'ami joue ce défi en ce moment. */
+  enDirect: boolean;
 }
 
 export interface ChallengeList {
@@ -698,8 +701,9 @@ export interface ChallengeRank {
 export interface Challenge extends ChallengeSummary {
   total: number;
   moi: { correct: number; score: number; answered: number; fini: boolean };
-  /** La course de l'autre, s'il l'a jouée : pour chaque question, juste ou pas, et quand. */
-  fantome: { correct: boolean; ms: number }[] | null;
+  /** La course de l'autre, jusqu'où il en est : pour chaque question jouée, juste ou pas, et quand. */
+  fantome: { correct: boolean; ms: number }[];
+  adversaire: { fini: boolean; enDirect: boolean; answered: number };
   classement: ChallengeRank[] | null;
 }
 

@@ -146,11 +146,14 @@ function Challenges({ list }: { list: ChallengeList }) {
   const fresh = list.resultats.filter((c) => c.nouveau);
   const old = list.resultats.filter((c) => !c.nouveau).slice(0, 5);
   if (!list.a_relever.length && !list.a_terminer.length && !list.en_attente.length && !list.resultats.length) return null;
+  // d'abord les défis où l'ami joue en ce moment (on peut le rejoindre), puis ceux à jouer, les résultats…
+  const all = [...list.a_relever, ...fresh, ...list.a_terminer, ...list.en_attente, ...old];
+  const rows = [...all.filter((c) => c.enDirect), ...all.filter((c) => !c.enDirect)];
   return (
     <section aria-labelledby="defis-title" className="flex flex-col gap-2">
       <h2 id="defis-title" className="text-lg">⚔️ Défis</h2>
       <ul className="flex flex-col gap-2">
-        {[...list.a_relever, ...fresh, ...list.a_terminer, ...list.en_attente, ...old].map((c) => (
+        {rows.map((c) => (
           <li key={c.id}><ChallengeRow c={c} /></li>
         ))}
       </ul>
@@ -159,10 +162,11 @@ function Challenges({ list }: { list: ChallengeList }) {
 }
 
 function ChallengeRow({ c }: { c: ChallengeSummary }) {
-  const [text, cls] = {
+  const live = c.enDirect && (c.statut === 'a_relever' || c.statut === 'a_terminer' || c.statut === 'en_attente');
+  const [text, cls] = live ? [`🟢 ${c.ami.pseudo} joue en ce moment ! Rejoins la course`, 'border-ok bg-ok-light'] : {
     a_relever: [`${c.ami.pseudo} te défie ! À toi de jouer`, 'border-ink bg-marker-soft'],
-    a_terminer: ['Ta course n’est pas finie : le défi n’est pas encore parti', 'border-ink bg-white'],
-    en_attente: [`En attente : ${c.ami.pseudo} n’a pas encore joué`, 'border-dashed border-ink/40'],
+    a_terminer: ['Ta course n’est pas finie : à toi de jouer', 'border-ink bg-white'],
+    en_attente: [`En attente : ${c.ami.pseudo} n’a pas encore fini`, 'border-dashed border-ink/40'],
     termine: [c.egalite ? 'Égalité !' : c.gagne ? 'Tu as gagné ! 🏆' : `${c.ami.pseudo} a gagné`, c.nouveau ? 'border-ink bg-marker-soft' : 'border-ink/30 bg-white'],
     expire: [`${c.ami.pseudo} n’a pas joué à temps`, 'border-ink/30 bg-white'],
   }[c.statut];

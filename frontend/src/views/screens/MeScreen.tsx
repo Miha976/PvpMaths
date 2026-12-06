@@ -65,6 +65,8 @@ export function MeScreen() {
 /** « 2 demandes à accepter », « 3 amis », ou comment commencer. */
 function friendsText(f: FriendsState | null, c: ChallengeList | null): string {
   if (!f) return 'Ajoute tes copains avec leur code d’ami';
+  const live = c && [...c.a_relever, ...c.a_terminer, ...c.en_attente].find((d) => d.enDirect);
+  if (live) return `🟢 ${live.ami.pseudo} joue un défi avec toi en ce moment !`;
   if (c?.a_relever.length) return `⚔️ ${c.a_relever.length === 1 ? 'Un défi' : `${c.a_relever.length} défis`} à relever !`;
   if (c?.resultats.some((r) => r.nouveau)) return '🆕 Le résultat d’un défi est arrivé !';
   if (f.recues.length) return `📬 ${f.recues.length === 1 ? 'Une demande' : `${f.recues.length} demandes`} à accepter !`;

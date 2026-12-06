@@ -498,20 +498,23 @@ se recopier sans erreur). On donne son code en vrai ; l'autre le tape et envoie 
 - Serveur : `app/friends.py` (mélangé au dépôt), tables `friend_codes` et `friendships`,
   `GET|POST /api/profiles/<id>/amis`, `POST …/amis/<ami>/accepter`, `DELETE …/amis/<ami>`, `GET …/amis/<ami>` (stats).
 
-### Défier un ami : la régate fantôme
+### Défier un ami : en même temps ou chacun à son heure
 
 Sur la fiche d'un ami, *⚔️ Défier* : on choisit une notion, une difficulté, 5, 10 ou 15 questions et le temps par
-question (les réglages du duel). Pas besoin d'être connectés en même temps.
+question (les réglages du duel). L'ami reçoit le défi tout de suite, avec **les mêmes questions**.
 
-- Celui qui défie joue d'abord sa course. Le défi n'apparaît chez l'ami qu'une fois cette course finie.
-- L'ami reçoit **les mêmes questions** et joue contre le **bateau fantôme** 👻 : il avance quand l'autre avait répondu,
-  au même moment de la question (« Lina avait déjà répondu ici… »).
+- Chacun joue sa course quand il veut. Si l'autre joue au même moment, on le voit : « 🟢 Lina joue en ce moment !
+  Rejoins la course » (Mes amis, Moi, et l'écran du défi). On peut rejoindre en cours de partie.
+- Le bateau de l'autre navigue à côté du mien. Pour chaque question qu'il a déjà jouée, il avance au moment où il
+  avait répondu (« Lina avait déjà répondu ici… ») ; s'il joue en même temps, ses réponses arrivent au fur et à
+  mesure (l'écran du défi regarde où il en est toutes les 2,5 s). S'il a fini, c'est son **bateau fantôme** 👻.
+- Celui qui finit le premier attend l'arrivée de l'autre sur l'écran du défi, ou la retrouve plus tard (🆕).
 - Le plus de bonnes réponses gagne ; à égalité, les points de rapidité départagent, et sinon c'est une égalité.
   *Revanche* relance un défi avec les mêmes réglages.
 - Le serveur chronomètre chaque question (recharger la page ne relance pas le chrono) et ne donne jamais les réponses
   avant qu'on ait répondu. Les questions ratées vont dans le cahier d'erreurs, comme ailleurs.
 - XP : 5 par bonne réponse, +20 au gagnant. Les défis comptent dans les duels joués et gagnés.
-- Un défi reste ouvert 7 jours. 10 défis envoyés en cours au plus, dont 3 par ami.
+- Un défi reste ouvert 7 jours après sa création. 10 défis envoyés en cours au plus, dont 3 par ami.
 - *Moi* et *Mes amis* signalent les défis à relever et les résultats arrivés.
 - Serveur : `app/challenges.py`, table `challenges`, `GET|POST /api/profiles/<id>/defis`, `GET …/defis/<défi>`,
   `POST …/defis/<défi>/question`, `POST …/defis/<défi>/reponse`. Les questions sont tirées par `round_question`,

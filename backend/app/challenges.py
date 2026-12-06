@@ -1,12 +1,14 @@
-"""Les défis entre amis : une régate fantôme, sans être connectés en même temps.
+"""Les défis entre amis : une régate sur les mêmes questions, en même temps ou chacun à son heure.
 
 1. Je défie un ami sur une notion (mêmes réglages qu'un duel). Les questions sont tirées une fois pour toutes.
-2. Je joue ma course : le serveur chronomètre chaque question (le minuteur part quand il me l'envoie).
-3. Mon ami reçoit le défi et le joue quand il veut, sur les mêmes questions ; mon bateau fantôme navigue
-   à côté du sien, à mon rythme (on lui envoie, pour chaque question, si j'avais juste et en combien de temps).
+2. Chacun joue sa course quand il veut, même en même temps : l'ami peut rejoindre pendant que je joue.
+   Le serveur chronomètre chaque question (le minuteur part quand il l'envoie).
+3. Le bateau de l'autre navigue à côté du mien : pour chaque question qu'il a déjà jouée, on sait s'il avait
+   juste et en combien de temps, et son bateau avance à ce moment-là de ma question (son « fantôme »).
+   S'il joue en même temps, ses réponses arrivent au fur et à mesure.
 4. Comme à la régate : le plus de bonnes réponses gagne, les points (rapidité, série) départagent.
 
-Un défi reste ouvert DAYS_OPEN jours après l'envoi. Les deux gagnent de l'XP ; le gagnant un bonus.
+Un défi reste ouvert DAYS_OPEN jours après sa création. Les deux gagnent de l'XP ; le gagnant un bonus.
 """
 from __future__ import annotations
 
@@ -61,19 +63,17 @@ class ChallengeMixin:
         return self.challenge(pid, cid)
 
     def _cleanup_challenges(self) -> None:
-        """Les courses jamais terminées par celui qui défie disparaissent au bout de DAYS_OPEN jours."""
+        """Les défis que personne n'a finis disparaissent au bout de DAYS_OPEN jours."""
         cutoff = (datetime.now(timezone.utc) - timedelta(days=DAYS_OPEN)).strftime("%Y-%m-%dT%H:%M:%S")
-        self.db.execute("DELETE FROM challenges WHERE from_done_at IS NULL AND created_at < ?", (cutoff,))
+        self.db.execute("DELETE FROM challenges WHERE from_done_at IS NULL AND to_done_at IS NULL AND created_at < ?",
+                        (cutoff,))
 
     # -------------------------------------------------------------- lecture
     def _challenge_row(self, pid: int, cid: int) -> tuple[dict[str, Any], str]:
         row = self.db.one("SELECT * FROM challenges WHERE id = ?", (cid,))
         if not row or pid not in (row["from_id"], row["to_id"]):
             raise FriendError("Ce défi n'existe pas.")
-        role = "from" if row["from_id"] == pid else "to"
-        if role == "to" and not row["from_done_at"]:
-            raise FriendError("Ce défi n'existe pas.")
-        return row, role
+        return row, ("from" if row["from_id"] == pid else "to")
 
     @staticmethod
     def _run(row: dict[str, Any], role: str) -> dict[str, Any]:
@@ -82,10 +82,18 @@ class ChallengeMixin:
 
     @staticmethod
     def _expired(row: dict[str, Any]) -> bool:
-        if row["to_done_at"] or not row["from_done_at"]:
+        if row["from_done_at"] and row["to_done_at"]:
             return False
-        sent = datetime.strptime(row["from_done_at"], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+        sent = datetime.strptime(row["created_at"], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
         return datetime.now(timezone.utc) - sent > timedelta(days=DAYS_OPEN)
+
+    @staticmethod
+    def _live(row: dict[str, Any], role: str, run: dict[str, Any]) -> bool:
+        """En train de jouer : une question lui a été envoyée il y a peu, et sa course n'est pas finie."""
+        if row[f"{role}_done_at"] or not run["served"]:
+            return False
+        limit = float(json.loads(row["settings"])["roundTime"])
+        return now() - max(run["served"].values()) < limit + 15
 
     @staticmethod
     def _totals(run: dict[str, Any]) -> dict[str, int]:
@@ -107,13 +115,14 @@ class ChallengeMixin:
         return sorted(out, key=lambda r: (r["correct"], r["score"]), reverse=True)
 
     def _status(self, row: dict[str, Any], role: str) -> str:
-        if role == "from" and not row["from_done_at"]:
-            return "a_terminer"      # ma course n'est pas finie : le défi n'est pas encore parti
-        if row["to_done_at"]:
+        if row["from_done_at"] and row["to_done_at"]:
             return "termine"
         if self._expired(row):
             return "expire"
-        return "en_attente" if role == "from" else "a_relever"
+        if row[f"{role}_done_at"]:
+            return "en_attente"      # j'ai fini, l'autre pas encore
+        # pas encore fini : j'ai lancé le défi (à terminer) ou on me l'a lancé (à relever)
+        return "a_terminer" if role == "from" else "a_relever"
 
     def _summary(self, pid: int, row: dict[str, Any], role: str) -> dict[str, Any]:
         other_role = "to" if role == "from" else "from"
@@ -126,15 +135,19 @@ class ChallengeMixin:
             "reglages": settings, "creeLe": row["created_at"],
             "gagne": bool(me and me["winner"]),
             "egalite": bool(result and not any(r["winner"] for r in result)),
-            # le résultat est « nouveau » tant que celui qui a lancé le défi ne l'a pas regardé
-            "nouveau": role == "from" and bool(row["to_done_at"]) and not row["from_seen"],
+            # le résultat est « nouveau » pour celui qui a fini le premier (l'autre l'a vu en finissant),
+            # tant qu'il ne l'a pas regardé
+            "nouveau": bool(row["from_done_at"] and row["to_done_at"]) and not row[f"{role}_seen"],
+            # l'ami est en train de jouer ce défi, là, maintenant
+            "enDirect": self._live(row, other_role, self._run(row, other_role)),
         }
+
 
     def challenges(self, pid: int) -> dict[str, list[dict[str, Any]]]:
         """Mes défis, rangés : à relever, à terminer, en attente, et les derniers résultats."""
         self._cleanup_challenges()
         rows = self.db.query(
-            "SELECT * FROM challenges WHERE from_id = ? OR (to_id = ? AND from_done_at IS NOT NULL) ORDER BY id DESC",
+            "SELECT * FROM challenges WHERE from_id = ? OR to_id = ? ORDER BY id DESC",
             (pid, pid))
         out: dict[str, list[dict[str, Any]]] = {"a_relever": [], "a_terminer": [], "en_attente": [], "resultats": []}
         for row in rows:
@@ -150,19 +163,22 @@ class ChallengeMixin:
         return out
 
     def challenge(self, pid: int, cid: int) -> dict[str, Any]:
-        """Un défi : mon avancement, le fantôme de l'autre (s'il a joué), le classement (si tout est joué)."""
+        """Un défi : mon avancement, la course de l'autre (jusqu'où il en est), le classement (si tout est joué)."""
         row, role = self._challenge_row(pid, cid)
         other_role = "to" if role == "from" else "from"
         run, other = self._run(row, role), self._run(row, other_role)
-        other_done = bool(row[f"{other_role}_done_at"])
-        if role == "from" and row["to_done_at"] and not row["from_seen"]:
-            self.db.execute("UPDATE challenges SET from_seen = 1 WHERE id = ?", (cid,))
+        summary = self._summary(pid, row, role)
+        if summary["nouveau"]:
+            self.db.execute(f"UPDATE challenges SET {role}_seen = 1 WHERE id = ?", (cid,))
         return {
-            **self._summary(pid, row, role),
+            **summary,
             "total": len(json.loads(row["questions"])),
             "moi": {**self._totals(run), "fini": bool(row[f"{role}_done_at"])},
-            # le fantôme : pour chaque question, juste ou pas, et en combien de temps (le bateau avance à ce moment)
-            "fantome": [{"correct": a["correct"], "ms": a["ms"]} for a in other["answers"]] if other_done else None,
+            # la course de l'autre, question par question : juste ou pas, et en combien de temps
+            # (son bateau avance à ce moment de ma question). Partielle s'il n'a pas fini, vide s'il n'a pas commencé.
+            "fantome": [{"correct": a["correct"], "ms": a["ms"]} for a in other["answers"]],
+            "adversaire": {"fini": bool(row[f"{other_role}_done_at"]), "enDirect": summary["enDirect"],
+                           "answered": len(other["answers"])},
             "classement": self._result(row),
         }
 
@@ -249,7 +265,8 @@ class ChallengeMixin:
                     self.add_mistake(pid, Question.from_dict(q), a["answer"] or "")
             row = self.db.one("SELECT * FROM challenges WHERE id = ?", (cid,))
             result = self._result(row)
-            if result:  # les deux ont joué : c'est un duel comme un autre
+            if result:  # les deux ont joué : c'est un duel comme un autre (et je vois le résultat en finissant)
+                self.db.execute(f"UPDATE challenges SET {role}_seen = 1 WHERE id = ?", (cid,))
                 for r in result:
                     self.record_duel(r["id"], r["winner"])
                     if r["winner"]:

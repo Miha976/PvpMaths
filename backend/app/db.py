@@ -145,6 +145,7 @@ CREATE TABLE IF NOT EXISTS challenges (
     from_done_at  TEXT,
     to_done_at    TEXT,
     from_seen     INTEGER NOT NULL DEFAULT 0,
+    to_seen       INTEGER NOT NULL DEFAULT 0,
     created_at    TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_challenges_from ON challenges(from_id);
@@ -277,11 +278,13 @@ CREATE TABLE IF NOT EXISTS challenges (
     from_done_at  TEXT,
     to_done_at    TEXT,
     from_seen     INTEGER NOT NULL DEFAULT 0,
+    to_seen       INTEGER NOT NULL DEFAULT 0,
     created_at    TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_challenges_from ON challenges(from_id);
 CREATE INDEX IF NOT EXISTS idx_challenges_to ON challenges(to_id);
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS token_hash TEXT;
+ALTER TABLE challenges ADD COLUMN IF NOT EXISTS to_seen INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS recent_templates TEXT;
 ALTER TABLE world_state ADD COLUMN IF NOT EXISTS explored TEXT NOT NULL DEFAULT '';
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS gold INTEGER NOT NULL DEFAULT 0;
@@ -308,6 +311,8 @@ ONE_TIME: list[tuple[str, list[str]]] = [
     # repartir proprement avec les nouveautés (pièces d'or, chantier naval, suivi des parents) : tous les profils
     # sont supprimés ; leurs données (notions, erreurs, missions, carte…) partent avec eux (ON DELETE CASCADE)
     ("reset-profils-2026-12", ["DELETE FROM profiles"]),
+    # défis joués avant qu'on puisse jouer en même temps : l'ami (qui finissait toujours en second) a déjà vu le résultat
+    ("defis-vus-2026-12", ["UPDATE challenges SET to_seen = 1 WHERE to_done_at IS NOT NULL"]),
 ]
 
 
@@ -386,6 +391,9 @@ class SQLiteDatabase(Database):
         activity = {r[1] for r in conn.execute("PRAGMA table_info(activity)")}
         if activity and "seconds" not in activity:
             conn.execute("ALTER TABLE activity ADD COLUMN seconds INTEGER NOT NULL DEFAULT 0")
+        challenges = {r[1] for r in conn.execute("PRAGMA table_info(challenges)")}
+        if challenges and "to_seen" not in challenges:
+            conn.execute("ALTER TABLE challenges ADD COLUMN to_seen INTEGER NOT NULL DEFAULT 0")
         world = {r[1] for r in conn.execute("PRAGMA table_info(world_state)")}
         if world and "explored" not in world:
             conn.execute("ALTER TABLE world_state ADD COLUMN explored TEXT NOT NULL DEFAULT ''")

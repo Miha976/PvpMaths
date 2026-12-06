@@ -31,7 +31,7 @@ export function useFriendsVM() {
       profileService.challenges(profileId).then(setChallenges),
     ]).catch((e: Error) => setError(e.message));
     void load();
-    const timer = window.setInterval(() => document.visibilityState === 'visible' && void load(), 20_000);
+    const timer = window.setInterval(() => document.visibilityState === 'visible' && void load(), 10_000);
     const onShow = () => document.visibilityState === 'visible' && void load();
     document.addEventListener('visibilitychange', onShow);
     return () => {
