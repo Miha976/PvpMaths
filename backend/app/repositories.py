@@ -17,6 +17,8 @@ from .friends import FriendsMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .pedagogy import crew, report, shipyard, spaced, wrecks
+from .pedagogy.campaigns import METIERS
+from .pedagogy.parcours import Parcours, new_order
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy.generators import SKILLS, Question
 
@@ -138,10 +140,11 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
         for secret in ("token_hash", "parent_pin", "parent_fails", "parent_locked", "parent_reset"):
             profile.pop(secret, None)
         profile.pop("recent_templates", None)
+        profile.pop("island_order", None)
         boat = self.get_boat(pid)
         profile["boat"], profile["owned"], profile["boat_paint"] = boat["look"], boat["owned"], boat["paint"]
         # l'équipage à bord (du premier recruté au dernier : l'ordre des îles)
-        profile["crew"] = [{"metier": k, "icone": crew.CREW[k][1]} for k in crew.recruited(self.mission_stars(pid))]
+        profile["crew"] = [{"metier": k, "icone": crew.CREW[k][1]} for k in crew.recruited(self.parcours(pid))]
         skills = []
         for key, skill in SKILLS.items():
             st = self.get_skill_state(pid, key)
@@ -308,7 +311,8 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
             world = self.get_world(pid)
             rng = rng or random.Random()
             for r in missing:
-                r["wreck_x"], r["wreck_y"] = wrecks.place(world["explored"] if world else "", taken, rng)
+                r["wreck_x"], r["wreck_y"] = wrecks.place(world["explored"] if world else "", taken, rng,
+                                                          home=self.parcours(pid).start)
                 taken.append((r["wreck_x"], r["wreck_y"]))
                 self.db.execute("UPDATE mistakes SET wreck_x = ?, wreck_y = ? WHERE id = ?", (r["wreck_x"], r["wreck_y"], r["id"]))
         return [{"id": r["id"], "skill": r["skill"], "x": r["wreck_x"], "y": r["wreck_y"]} for r in rows]
@@ -375,6 +379,23 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
         """Meilleur nombre d'étoiles par étape terminée ("metier/mission/etape" → 1 à 3)."""
         rows = self.db.query("SELECT etape, stars FROM mission_progress WHERE profile_id = ?", (pid,))
         return {r["etape"]: r["stars"] for r in rows}
+
+    def parcours(self, pid: int) -> Parcours:
+        """L'ordre des îles du profil, tiré au sort à sa première visite (et complété si des îles ont été ajoutées)."""
+        stars = self.mission_stars(pid)
+        row = self.db.one("SELECT island_order FROM profiles WHERE id = ?", (pid,))
+        raw = (row["island_order"] if row else None) or ""
+        saved = [k for k in dict.fromkeys(raw.split(",")) if k in METIERS]
+        order = saved
+        if not saved:
+            order = new_order(stars)
+        elif len(saved) < len(METIERS):
+            missing = [k for k in METIERS if k not in saved]
+            random.shuffle(missing)
+            order = saved + missing
+        if order != saved and row:
+            self.db.execute("UPDATE profiles SET island_order = ? WHERE id = ?", (",".join(order), pid))
+        return Parcours(order, stars)
 
     def save_etape_result(self, pid: int, etape: str, stars: int) -> bool:
         """Garde le meilleur score. Renvoie True si c'est un nouveau record pour cette étape."""

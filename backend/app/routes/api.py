@@ -206,7 +206,7 @@ def parent_report(pid: int):
 def crew_roster(pid: int):
     """L'équipage : les 15 membres possibles, qui est à bord, et où en est chaque île."""
     require_profile(pid)
-    return jsonify(crew.roster(_repo().mission_stars(pid)))
+    return jsonify(crew.roster(_repo().parcours(pid)))
 
 
 @api.get("/profiles/<int:pid>/enigmes")
@@ -215,7 +215,7 @@ def enigma_map(pid: int):
     require_profile(pid)
     repo = _repo()
     progress = repo.enigma_progress(pid)
-    data = enigmes.bottles(crew.recruited(repo.mission_stars(pid)), progress)
+    data = enigmes.bottles(crew.recruited(repo.parcours(pid)), progress)
     finale = ile_oubliee.conditions(progress)
     if finale["resolue"]:
         # la dernière page du journal, écrite par tout l'équipage sous le grand arbre
@@ -227,7 +227,7 @@ def _readable_enigme(pid: int, eid: str) -> enigmes.Enigme:
     e = enigmes.ENIGMES.get(eid)
     if not e:
         raise ValidationError("Cette bouteille n'existe pas.")
-    aboard = crew.recruited(_repo().mission_stars(pid))
+    aboard = crew.recruited(_repo().parcours(pid))
     if not enigmes.readable(e, aboard):
         noms = enigmes.missing(e, aboard)
         qui = f"{noms[0]} saurait" if len(noms) == 1 else f"{noms[0]} et {noms[1]} sauraient, ensemble"
@@ -451,7 +451,7 @@ def list_mistakes(pid: int):
 def profile_metiers(pid: int):
     """Métiers avec la progression du profil : étoiles par étape et étapes débloquées."""
     require_profile(pid)
-    return jsonify(campaigns.catalog(_repo().mission_stars(pid)))
+    return jsonify(campaigns.catalog(_repo().parcours(pid)))
 
 
 @api.get("/profiles/<int:pid>/monde")
@@ -465,7 +465,7 @@ def get_world(pid: int):
 def save_world(pid: int):
     require_profile(pid)
     try:
-        x, y, dock, visited, explored = campaigns.clean_world(_body(), _repo().mission_stars(pid))
+        x, y, dock, visited, explored = campaigns.clean_world(_body(), _repo().parcours(pid))
     except ValueError as e:
         raise ValidationError(str(e))
     return jsonify(_repo().save_world(pid, x, y, dock, visited, explored))

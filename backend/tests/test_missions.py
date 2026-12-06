@@ -6,10 +6,14 @@ import pytest
 from app.pedagogy import campaigns
 from app.pedagogy.bank import BankError
 from app.pedagogy.race import MAX_GAP, RELANCE_QUESTIONS, START_GAP, Race
-from tests.conftest import auth
+from app.pedagogy.parcours import SHORT_ISLANDS, Parcours, new_order, questions_for
+from tests.conftest import CLASSIC_ORDER, auth
 
-DEV = "pecheur"      # île ouverte dès le départ
-ETAPES = [e.key for _, e in campaigns.METIERS[DEV].etapes()]
+DEV = "pecheur"      # l'île de départ des profils de ces tests
+ORDER = [DEV] + [k for k in CLASSIC_ORDER if k != DEV]
+# une île de départ est courte : sa première mission seulement, 3 questions par étape
+ETAPES = [e.key for e in campaigns.METIERS[DEV].missions[0].etapes]
+ALL_ETAPES = [e.key for _, e in campaigns.METIERS[DEV].etapes()]
 
 
 # --------------------------------------------------------------- campagnes
@@ -85,33 +89,54 @@ def test_broken_campaign_is_rejected(broken, message):
 
 
 def test_unlock_order():
-    assert campaigns.is_unlocked(ETAPES[0], {})
-    assert not campaigns.is_unlocked(ETAPES[1], {})
-    assert campaigns.is_unlocked(ETAPES[1], {ETAPES[0]: 1})
-    assert not campaigns.is_unlocked("developpeur/inconnue/x", {})
+    p = Parcours(ORDER, {})
+    assert p.etape_unlocked(ETAPES[0])
+    assert not p.etape_unlocked(ETAPES[1])
+    assert Parcours(ORDER, {ETAPES[0]: 1}).etape_unlocked(ETAPES[1])
+    assert not p.etape_unlocked("developpeur/inconnue/x")
+    # la deuxième mission ne fait pas partie d'une île courte
+    assert not Parcours(ORDER, dict.fromkeys(ETAPES, 3)).etape_unlocked(ALL_ETAPES[len(ETAPES)])
 
 
-def test_islands_open_with_stars():
-    """Les îles s'ouvrent avec le total des étoiles : il y en a dès le départ, puis une route qui monte."""
-    iles = [m.ile for m in campaigns.METIERS.values()]
-    assert any(i.etoiles == 0 for i in iles)
-    # on atteint toutes les îles même en ne gagnant qu'une étoile par étape
+def test_islands_open_one_after_the_other():
+    """Une île de départ au hasard ; chaque île terminée ouvre la suivante, et les îles s'allongent avec le voyage."""
+    orders = {tuple(new_order({})) for _ in range(30)}
+    assert all(sorted(o) == sorted(campaigns.METIERS) for o in orders)
+    assert len({o[0] for o in orders}) > 1  # le départ change d'un profil à l'autre
     stars: dict[str, int] = {}
-    while True:
-        ouvertes = [e.key for m in campaigns.METIERS.values() if campaigns.ile_unlocked(m, stars) for _, e in m.etapes()]
-        if len(ouvertes) == len(stars):
-            break
-        stars = dict.fromkeys(ouvertes, 1)
-    assert all(campaigns.ile_unlocked(m, stars) for m in campaigns.METIERS.values())
-    loin = max(campaigns.METIERS.values(), key=lambda m: m.ile.etoiles)
-    first = loin.etapes()[0][1].key
-    assert not campaigns.is_unlocked(first, {})
-    # assez d'étoiles gagnées ailleurs : l'île et sa première étape s'ouvrent
-    others = [e.key for m in campaigns.METIERS.values() if m is not loin for _, e in m.etapes()]
-    stars = {k: 3 for k in others[: -(-loin.ile.etoiles // 3)]}
-    assert campaigns.total_stars(stars | {"inconnue/x/y": 50}) == 3 * len(stars)
-    assert campaigns.is_unlocked(first, stars)
-    # les îles ne se chevauchent pas sur la carte
+    p = Parcours(ORDER, stars)
+    assert [k for k in ORDER if p.unlocked(k)] == [DEV] and p.current == DEV and p.start == DEV
+    lengths = []
+    for rank, key in enumerate(ORDER):
+        p = Parcours(ORDER, stars)
+        assert p.current == key and p.unlocked(key)
+        assert not any(p.unlocked(k) for k in ORDER[rank + 1:])
+        lengths.append((len(p.etapes(key)), p.questions(key)))
+        for e in p.etapes(key):
+            assert p.etape_unlocked(e.key)
+            stars[e.key] = 1
+        assert Parcours(ORDER, stars).done(key)
+    p = Parcours(ORDER, stars)
+    assert p.current is None and p.recruited() == ORDER and p.done_count == len(ORDER)
+    # courtes d'abord, puis complètes ; 3 questions par étape au début, 5 à la fin
+    assert [n for n, _ in lengths] == sorted(n for n, _ in lengths)
+    assert lengths[0] == (len(ETAPES), 3) and lengths[-1][1] == 5
+    assert all(n == len(list(campaigns.METIERS[k].etapes())) for k, (n, _) in zip(ORDER[SHORT_ISLANDS:], lengths[SHORT_ISLANDS:]))
+    assert [questions_for(r) for r in range(len(ORDER))] == sorted(questions_for(r) for r in range(len(ORDER)))
+
+
+def test_existing_profiles_keep_their_islands():
+    """Un profil qui jouait avant le parcours garde ses îles terminées et commencées : elles passent devant."""
+    done = {e: 3 for e in ALL_ETAPES}
+    started = {e.key: 1 for e in campaigns.METIERS["boulanger"].missions[0].etapes[:1]}
+    order = new_order(done | started)
+    assert order[:2] == [DEV, "boulanger"]
+    p = Parcours(order, done | started)
+    assert p.done(DEV) and p.unlocked("boulanger") and p.current == "boulanger"
+
+
+def test_islands_do_not_overlap():
+    iles = [m.ile for m in campaigns.METIERS.values()]
     for a in iles:
         for b in iles:
             assert a is b or (a.x - b.x) ** 2 + (a.y - b.y) ** 2 >= 400 ** 2, (a.nom, b.nom)
@@ -209,16 +234,19 @@ def _dev(catalog):
 def test_mission_catalog_and_locks(client, make_profile, public):
     catalog = client.get("/api/metiers").json
     assert [m["key"] for m in catalog] == list(campaigns.METIERS)
-    p = make_profile("Nora")
+    p = make_profile(order=ORDER, pseudo="Nora")
     if public:
         assert client.get(f"/api/profiles/{p['id']}/metiers").status_code == 403
     cat = client.get(f"/api/profiles/{p['id']}/metiers", headers=auth(p)).json
-    # chaque métier a sa propre progression : sur une île ouverte, sa première étape est ouverte, les suivantes non
-    for metier in cat:
+    # dans l'ordre du voyage du profil : seule l'île de départ est ouverte, avec sa première étape
+    assert [m["key"] for m in cat] == ORDER
+    for rank, metier in enumerate(cat):
         etapes = [e for m in metier["missions"] for e in m["etapes"]]
-        ouverte = metier["ile"]["etoiles"] == 0
-        assert metier["ile"]["unlocked"] == ouverte and metier["ile"]["nom"]
-        assert all(e["pnj"]["nom"] and e["contexte"] for e in etapes)
+        ouverte = rank == 0
+        assert metier["ile"]["unlocked"] == ouverte and metier["ile"]["nom"] and metier["ile"]["rang"] == rank
+        assert metier["ile"]["courante"] == metier["ile"]["depart"] == ouverte and not metier["ile"]["terminee"]
+        assert len(metier["missions"]) == (1 if rank < SHORT_ISLANDS else len(campaigns.METIERS[metier["key"]].missions))
+        assert all(e["pnj"]["nom"] and e["contexte"] and e["questions"] == questions_for(rank) for e in etapes)
         assert [e["unlocked"] for e in etapes] == [ouverte] + [False] * (len(etapes) - 1), metier["key"]
     loin = next(m for m in cat if not m["ile"]["unlocked"])
     assert _start(client, p, loin["missions"][0]["etapes"][0]["key"]).status_code == 409
@@ -227,22 +255,22 @@ def test_mission_catalog_and_locks(client, make_profile, public):
 
 
 def test_perfect_etape_gives_three_stars_and_unlocks_next(app, client, make_profile):
-    p = make_profile("Malo")
+    p = make_profile(order=ORDER, pseudo="Malo")
     start, summary, relances = _play_etape(app, client, p, ETAPES[0])
     assert start["mission"]["contexte"] and start["mission"]["poursuivant"]["nom"]
     assert start["mission"]["ile"] == campaigns.METIERS[DEV].ile.as_dict()
-    assert start["total"] == 5 and start["race"]["boat"] is None
+    assert start["total"] == 3 and start["race"]["boat"] is None
     assert summary["arrived"] and summary["stars"] == 3 and relances == 0
     assert summary["next"] == ETAPES[1] and summary["newRecord"]
     cat = client.get(f"/api/profiles/{p['id']}/metiers", headers=auth(p)).json
     etapes = _dev(cat)["missions"][0]["etapes"]
     assert [e["stars"] for e in etapes] == [3, 0, 0] and etapes[1]["unlocked"]
     prof = client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json
-    assert prof["total_answered"] == 5 and prof["xp"] > 0
+    assert prof["total_answered"] == 3 and prof["xp"] > 0
 
 
 def test_mistakes_trigger_relance_and_are_recorded(app, client, make_profile):
-    p = make_profile("Yanis")
+    p = make_profile(order=ORDER, pseudo="Yanis")
     _, summary, relances = _play_etape(app, client, p, ETAPES[0], wrong={0, 1})
     assert relances == RELANCE_QUESTIONS and summary["penalties"] == 1
     assert summary["arrived"] and summary["stars"] == 2
@@ -256,7 +284,7 @@ def test_mistakes_trigger_relance_and_are_recorded(app, client, make_profile):
 
 
 def test_abandoned_etape_is_not_saved(app, client, make_profile):
-    p = make_profile("Lina")
+    p = make_profile(order=ORDER, pseudo="Lina")
     sid = _start(client, p, ETAPES[0]).json["sessionId"]
     q = client.post(f"/api/sessions/{sid}/next").json["question"]
     client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": _server_answer(app, sid)})
@@ -268,7 +296,7 @@ def test_abandoned_etape_is_not_saved(app, client, make_profile):
 
 def test_new_stars_give_gold(app, client, make_profile):
     from app.pedagogy.shipyard import GOLD_PER_STAR
-    p = make_profile("Inès")
+    p = make_profile(order=ORDER, pseudo="Inès")
     gold = lambda: client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json["gold"]
     _, summary, _ = _play_etape(app, client, p, ETAPES[0], wrong={0, 1})  # 2 étoiles
     assert summary["gold"] == 2 * GOLD_PER_STAR and gold() == 2 * GOLD_PER_STAR
@@ -280,23 +308,45 @@ def test_new_stars_give_gold(app, client, make_profile):
 
 def test_finishing_an_island_recruits_a_crew_member(app, client, make_profile):
     from app.pedagogy.crew import CREW, RECRUIT_GOLD
-    p = make_profile("Gaël")
+    p = make_profile(order=ORDER, pseudo="Gaël")
     base = f"/api/profiles/{p['id']}"
     roster = client.get(f"{base}/equipage", headers=auth(p)).json
     assert len(roster) == 15 and not any(m["recruited"] for m in roster)
     me = next(m for m in roster if m["metier"] == DEV)
+    assert [m["metier"] for m in roster] == ORDER
     assert me["done"] == 0 and me["total"] == len(ETAPES) and me["ile"]["unlocked"]
+    assert not any(m["ile"]["unlocked"] for m in roster[1:])
     for i, etape in enumerate(ETAPES):
         _, summary, _ = _play_etape(app, client, p, etape)
         last = i == len(ETAPES) - 1
         assert ("recrue" in summary) == last
     assert summary["recrue"]["metier"] == DEV and summary["recrue"]["nom"] == CREW[DEV][0]
-    assert summary["recrue"]["gold"] == RECRUIT_GOLD
+    assert summary["recrue"]["gold"] == RECRUIT_GOLD and summary["ileSuivante"]
     prof = client.get(base, headers=auth(p)).json
     assert prof["crew"] == [{"metier": DEV, "icone": CREW[DEV][1]}]
     assert prof["gold"] == RECRUIT_GOLD + 3 * 2 * len(ETAPES)  # + 3 étoiles × 2 🪙 par étape
     roster = client.get(f"{base}/equipage", headers=auth(p)).json
     assert [m["metier"] for m in roster if m["recruited"]] == [DEV]
+    # l'île suivante du voyage est maintenant ouverte (elle était cachée dans le brouillard), et sa première étape
+    assert roster[1]["ile"]["unlocked"] and not roster[2]["ile"]["unlocked"]
+    nxt = next(m for m in client.get(f"{base}/metiers", headers=auth(p)).json if m["key"] == ORDER[1])
+    assert nxt["ile"]["courante"] and nxt["missions"][0]["etapes"][0]["unlocked"]
     # rejouer une étape ne recrute personne de plus
     _, summary, _ = _play_etape(app, client, p, ETAPES[0])
     assert "recrue" not in summary
+
+
+def test_order_is_drawn_once_and_kept(app, client, make_profile):
+    """Sans ordre enregistré (nouveau profil, ou profil d'avant le parcours), il est tiré une fois puis gardé ;
+    une île ajoutée plus tard se range à la fin du voyage."""
+    from tests.conftest import set_order
+    p = make_profile(order=ORDER, pseudo="Rémi")
+    url, h = f"/api/profiles/{p['id']}/metiers", auth(p)
+    db = app.extensions["pvpmaths"]["db"]
+    db.execute("UPDATE profiles SET island_order = NULL WHERE id = ?", (p["id"],))
+    first = [m["key"] for m in client.get(url, headers=h).json]
+    assert sorted(first) == sorted(campaigns.METIERS) and [m["key"] for m in client.get(url, headers=h).json] == first
+    set_order(app, p["id"], ORDER[:-1] + ["disparue"])
+    again = [m["key"] for m in client.get(url, headers=h).json]
+    assert again == ORDER
+    assert "island_order" not in client.get(f"/api/profiles/{p['id']}", headers=h).json

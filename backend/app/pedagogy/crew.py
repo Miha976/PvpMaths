@@ -1,4 +1,4 @@
-"""L'équipage : chaque île terminée (ses 6 étapes, au moins 1 étoile chacune) fait monter un membre à bord.
+"""L'équipage : chaque île terminée (toutes ses étapes, au moins 1 étoile chacune) fait monter un membre à bord.
 
 Ce sont des personnages rencontrés sur l'île, chacun avec son rôle sur le bateau. Une collection de 15 :
 de quoi donner envie de finir les îles, pas seulement d'en commencer.
@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from .campaigns import METIERS
+from .parcours import Parcours
 
 RECRUIT_GOLD = 10
 
@@ -31,20 +32,9 @@ CREW: dict[str, tuple[str, str, str]] = {
 }
 
 
-def progress(metier: str, stars: dict[str, int]) -> tuple[int, int]:
-    """(étapes terminées, étapes en tout) d'une île."""
-    etapes = [e.key for _, e in METIERS[metier].etapes()]
-    return sum(1 for k in etapes if stars.get(k, 0) > 0), len(etapes)
-
-
-def recruited(stars: dict[str, int]) -> list[str]:
-    """Les métiers dont l'île est terminée : leur membre d'équipage est à bord."""
-    out = []
-    for key in METIERS:
-        done, total = progress(key, stars)
-        if key in CREW and done == total:
-            out.append(key)
-    return out
+def recruited(parcours: Parcours) -> list[str]:
+    """Les métiers dont l'île est terminée, dans l'ordre du voyage : leur membre d'équipage est à bord."""
+    return [k for k in parcours.recruited() if k in CREW]
 
 
 def member(key: str) -> dict[str, Any]:
@@ -53,14 +43,15 @@ def member(key: str) -> dict[str, Any]:
     return {"metier": key, "nom": nom, "icone": icone, "role": role, "metierTitre": m.titre, "metierIcone": m.icone}
 
 
-def roster(stars: dict[str, int]) -> list[dict[str, Any]]:
-    """Les 15 places de l'équipage : qui est à bord, et où en est chaque île."""
-    total_stars = sum(stars.values())
+def roster(parcours: Parcours) -> list[dict[str, Any]]:
+    """Les 15 places de l'équipage, dans l'ordre du voyage : qui est à bord, et où en est chaque île ouverte.
+    Les îles pas encore trouvées restent anonymes (on ne sait pas ce qu'elles sont avant d'y accoster)."""
     out = []
-    for key, m in METIERS.items():
+    for key in parcours.order:
         if key not in CREW:
             continue
-        done, total = progress(key, stars)
+        done, total = parcours.progress(key)
+        unlocked = parcours.unlocked(key)
         out.append({**member(key), "recruited": done == total, "done": done, "total": total,
-                    "ile": {"nom": m.ile.nom, "unlocked": total_stars >= m.ile.etoiles, "etoiles": m.ile.etoiles}})
+                    "ile": {"nom": METIERS[key].ile.nom, "unlocked": unlocked, "rang": parcours.rank(key)}})
     return out

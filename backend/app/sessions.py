@@ -130,7 +130,8 @@ class SessionService:
             found = campaigns.find_etape(etape or "")
             if not found:
                 raise SessionError("Étape de mission inconnue.", 404)
-            if not campaigns.is_unlocked(found[2].key, self.repo.mission_stars(profile_id)):
+            parcours = self.repo.parcours(profile_id)
+            if not parcours.etape_unlocked(found[2].key):
                 raise SessionError("Cette étape n'est pas encore débloquée.", 409)
             skill = "mission"
         elif mode == "training":
@@ -171,7 +172,7 @@ class SessionService:
         info: dict[str, Any] = {}
         if found:
             metier, mission, et = found
-            s.etape, s.race = et.key, Race(len(et.questions))
+            s.etape, s.race = et.key, Race(min(len(et.questions), parcours.questions(metier.key)))
             info = {"mission": {
                 "metier": metier.key, "metierTitre": metier.titre, "metierIcone": metier.icone,
                 "mission": mission.id, "missionTitre": mission.titre, "etape": et.key, "etapeTitre": et.titre,
@@ -395,15 +396,16 @@ class SessionService:
             # une étape abandonnée en route n'est pas enregistrée et ne débloque rien
             arrived = s.race.arrived
             if arrived:
-                stars_before = self.repo.mission_stars(s.profile_id)
-                before = stars_before.get(s.etape, 0)
+                crew_before = set(crew.recruited(self.repo.parcours(s.profile_id)))
+                before = self.repo.mission_stars(s.profile_id).get(s.etape, 0)
                 new_record = self.repo.save_etape_result(s.profile_id, s.etape, s.race.stars())
-                # île terminée : un nouveau membre d'équipage monte à bord
-                crew_before = set(crew.recruited(stars_before))
-                recrues = [k for k in crew.recruited(self.repo.mission_stars(s.profile_id)) if k not in crew_before]
+                # île terminée : un nouveau membre d'équipage monte à bord (et l'île suivante sort du brouillard)
+                after = self.repo.parcours(s.profile_id)
+                recrues = [k for k in crew.recruited(after) if k not in crew_before]
                 if recrues:
                     self.repo.add_gold(s.profile_id, crew.RECRUIT_GOLD * len(recrues))
                     s.summary["recrue"] = {**crew.member(recrues[0]), "gold": crew.RECRUIT_GOLD}
+                    s.summary["ileSuivante"] = after.current is not None
                 gold = GOLD_PER_STAR * max(0, s.race.stars() - before)  # chaque nouvelle étoile rapporte de l'or
                 if gold:
                     self.repo.add_gold(s.profile_id, gold)
@@ -420,9 +422,10 @@ class SessionService:
         found = campaigns.find_etape(key)
         if not found:
             return None
-        order = [e.key for _, e in found[0].etapes()]
-        i = order.index(key)
-        if i + 1 < len(order) and campaigns.is_unlocked(order[i + 1], self.repo.mission_stars(pid)):
+        parcours = self.repo.parcours(pid)
+        order = [e.key for e in parcours.etapes(found[0].key)]
+        i = order.index(key) if key in order else len(order)
+        if i + 1 < len(order) and parcours.etape_unlocked(order[i + 1]):
             return order[i + 1]
         return None
 

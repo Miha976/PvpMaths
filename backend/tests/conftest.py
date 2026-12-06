@@ -9,6 +9,7 @@ import os
 import pytest
 
 from app import create_app
+from app.pedagogy.campaigns import METIERS
 
 FAST = {"countdown": 0.05, "reveal": 0.05, "tick": 0.02}
 PG_URL = os.environ.get("PVPMATHS_TEST_PG")
@@ -58,10 +59,19 @@ def auth(profile):
     return {"X-Profile-Token": profile["token"]}
 
 
+# l'ordre des îles est tiré au sort pour chaque profil : les tests le fixent (l'ordre des anciens seuils d'étoiles)
+CLASSIC_ORDER = sorted(METIERS, key=lambda k: METIERS[k].ile.etoiles)
+
+
+def set_order(app, pid, order):
+    app.extensions["pvpmaths"]["db"].execute("UPDATE profiles SET island_order = ? WHERE id = ?", (",".join(order), pid))
+
+
 @pytest.fixture
-def make_profile(client):
-    def _make(pseudo):
+def make_profile(client, app):
+    def _make(pseudo, order=None):
         r = client.post("/api/profiles", json={"pseudo": pseudo, "avatar": "🐼"})
         assert r.status_code == 201, r.json
+        set_order(app, r.json["id"], order or CLASSIC_ORDER)
         return r.json
     return _make

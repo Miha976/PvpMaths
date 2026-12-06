@@ -1,5 +1,5 @@
 from app.pedagogy.generators import SKILLS
-from tests.conftest import auth
+from tests.conftest import CLASSIC_ORDER, auth
 
 
 def test_profile_lifecycle(client, make_profile, public):
@@ -157,17 +157,18 @@ def test_world_state_follows_the_profile(client, make_profile, public):
     saved = client.put(url, json={"x": 1234.6, "y": 900, "dock": None, "visited": ["pecheur"]}, headers=h).json
     assert (saved["x"], saved["y"], saved["dock"], saved["visited"]) == (1235, 900, None, ["pecheur"])
     # amarré à une île ouverte : elle compte comme visitée ; hors carte, la position est ramenée au bord
-    saved = client.put(url, json={"x": 99999, "y": -5, "dock": "boulanger", "visited": ["pecheur", "inconnu", 3]},
+    start = CLASSIC_ORDER[0]  # l'île de départ du profil
+    saved = client.put(url, json={"x": 99999, "y": -5, "dock": start, "visited": ["pecheur", "inconnu", 3]},
                        headers=h).json
-    assert (saved["x"], saved["y"], saved["dock"], saved["visited"]) == (4400, 0, "boulanger", ["pecheur", "boulanger"])
+    assert (saved["x"], saved["y"], saved["dock"], saved["visited"]) == (4400, 0, start, ["pecheur", start])
     # une île encore fermée ne peut pas servir de ponton
-    assert client.put(url, json={"x": 10, "y": 10, "dock": "astronome"}, headers=h).json["dock"] is None
+    assert client.put(url, json={"x": 10, "y": 10, "dock": CLASSIC_ORDER[1]}, headers=h).json["dock"] is None
     assert client.put(url, json={"y": 10}, headers=h).status_code == 400
     assert client.get(url, headers=h).json["x"] == 10
     # la carte explorée s'additionne d'un appareil à l'autre ; les îles visitées aussi
     client.put(url, json={"x": 10, "y": 10, "explored": "f0", "visited": []}, headers=h)
     w = client.put(url, json={"x": 10, "y": 10, "explored": "0f01"}, headers=h).json
-    assert w["explored"] == "ff01" and w["visited"] == ["pecheur", "boulanger"]
+    assert w["explored"] == "ff01" and w["visited"] == ["pecheur", start]
     assert client.put(url, json={"x": 1, "y": 1, "explored": "zz"}, headers=h).status_code == 400
     assert client.put(url, json={"x": 1, "y": 1, "explored": "f" * 500}, headers=h).status_code == 400
     if public:

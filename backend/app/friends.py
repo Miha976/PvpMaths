@@ -150,7 +150,7 @@ class FriendsMixin:
         """Ce qu'un ami voit de moi (et ce qu'on lui compare) : que des choses dont on peut être fier."""
         p = self.get_profile(pid)
         stars = self.mission_stars(pid)
-        aboard = crew.recruited(stars)
+        aboard = crew.recruited(self.parcours(pid))
         progress = self.enigma_progress(pid)
         solved = {k for k, v in progress.items() if v.get("solved_at")}
         duos = [e for e in enigmes.ENIGMES.values() if e.aide]

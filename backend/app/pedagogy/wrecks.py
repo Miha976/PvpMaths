@@ -43,7 +43,7 @@ def _free(x: float, y: float, taken: list[tuple[int, int]]) -> bool:
     return all(math.hypot(x - tx, y - ty) >= CLEAR_OF_WRECKS for tx, ty in taken)
 
 
-def place(explored: str, taken: list[tuple[int, int]], rng: random.Random) -> tuple[int, int]:
+def place(explored: str, taken: list[tuple[int, int]], rng: random.Random, home: str | None = None) -> tuple[int, int]:
     """Un endroit pour une nouvelle épave : en mer, dans les eaux explorées si possible."""
     spots = []
     for c, r in explored_cells(explored):
@@ -53,8 +53,8 @@ def place(explored: str, taken: list[tuple[int, int]], rng: random.Random) -> tu
     if spots:
         x, y = rng.choice(spots)
         return x + rng.randint(-30, 30), y + rng.randint(-30, 30)
-    # rien d'exploré (première partie) : autour des îles de départ
-    homes = [m.ile for m in METIERS.values() if m.ile.etoiles == 0] or [m.ile for m in METIERS.values()]
+    # rien d'exploré (première partie) : autour de l'île de départ
+    homes = [METIERS[home].ile] if home in METIERS else [m.ile for m in METIERS.values()]
     for _ in range(200):
         ile = rng.choice(homes)
         a, d = rng.uniform(0, 2 * math.pi), rng.uniform(CLEAR_OF_ISLANDS + 20, 460)

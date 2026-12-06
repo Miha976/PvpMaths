@@ -30,15 +30,15 @@ Un fichier `metiers/<metier>.toml` décrit tout un métier, sans code :
 
 Les situations d'un métier ne sont pas ajoutées à la banque « vraie vie » : leurs énoncés supposent
 le contexte de la mission. Chaque question est tirée au niveau atteint par l'enfant dans sa notion.
-Les étapes se débloquent dans l'ordre, sur l'ensemble du métier. L'île du métier s'ouvre quand le total
-des étoiles gagnées, tous métiers confondus, atteint `ile.etoiles`.
+Les étapes se débloquent dans l'ordre. Quelles îles sont ouvertes, et à quelle longueur, dépend du parcours
+du profil (parcours.py) : `ile.etoiles` ne sert plus qu'à ranger les îles des profils qui jouaient déjà.
 """
 from __future__ import annotations
 
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from . import bank
 from .bank import BankError, Situation
@@ -58,6 +58,9 @@ PNJ_DEFAUT = {"nom": "Un habitant de l'île", "icone": "🧑"}
 # Taille de la carte du monde, en pixels du jeu : les îles doivent y tenir.
 MONDE = (4400, 2600)
 
+if TYPE_CHECKING:
+    from .parcours import Parcours
+
 
 @dataclass
 class Ile:
@@ -66,7 +69,7 @@ class Ile:
     climat: str
     x: int
     y: int
-    etoiles: int           # étoiles à gagner (total, tous métiers) pour pouvoir accoster
+    etoiles: int           # ancien seuil d'étoiles : range les îles des profils qui jouaient avant le parcours
 
     def as_dict(self) -> dict[str, Any]:
         return {"nom": self.nom, "biome": self.biome, "climat": self.climat, "x": self.x, "y": self.y,
@@ -211,26 +214,12 @@ def total_stars(stars: dict[str, int]) -> int:
     return sum(n for k, n in stars.items() if find_etape(k))
 
 
-def ile_unlocked(metier: Metier, stars: dict[str, int]) -> bool:
-    return total_stars(stars) >= metier.ile.etoiles
-
-
-def is_unlocked(key: str, stars: dict[str, int]) -> bool:
-    """Une étape est ouverte si l'île est atteinte et si c'est la première du métier ou si la précédente est réussie."""
-    found = find_etape(key)
-    if not found or not ile_unlocked(found[0], stars):
-        return False
-    order = [e.key for _, e in found[0].etapes()]
-    i = order.index(key)
-    return i == 0 or stars.get(order[i - 1], 0) > 0
-
-
 # Brouillard de la carte : cases de BROUILLARD px, 1 bit par case, ligne par ligne, en hexadécimal
 BROUILLARD = 100
 BROUILLARD_HEX = -(-(MONDE[0] // BROUILLARD) * (MONDE[1] // BROUILLARD) // 4)
 
 
-def clean_world(data: dict[str, Any], stars: dict[str, int]) -> tuple[int, int, str | None, list[str], str]:
+def clean_world(data: dict[str, Any], parcours: "Parcours") -> tuple[int, int, str | None, list[str], str]:
     """Valide l'état du bateau envoyé par un appareil : position dans la carte, île connue et ouverte."""
     try:
         x, y = round(float(data["x"])), round(float(data["y"]))
@@ -238,7 +227,7 @@ def clean_world(data: dict[str, Any], stars: dict[str, int]) -> tuple[int, int, 
         raise ValueError("Position du bateau invalide.")
     x, y = min(max(x, 0), MONDE[0]), min(max(y, 0), MONDE[1])
     dock = data.get("dock")
-    if dock not in METIERS or not ile_unlocked(METIERS[dock], stars):
+    if dock not in METIERS or not parcours.unlocked(dock):
         dock = None
     raw = data.get("visited") or []
     visited = list(dict.fromkeys(k for k in raw if isinstance(k, str) and k in METIERS)) if isinstance(raw, list) else []
@@ -250,22 +239,31 @@ def clean_world(data: dict[str, Any], stars: dict[str, int]) -> tuple[int, int, 
     return x, y, dock, visited, explored
 
 
-def catalog(stars: dict[str, int] | None = None) -> list[dict[str, Any]]:
-    """Métiers, missions et étapes, avec la progression du profil si elle est fournie."""
-    stars = stars or {}
+def catalog(parcours: "Parcours | None" = None) -> list[dict[str, Any]]:
+    """Métiers, missions et étapes. Avec le parcours d'un profil : seulement les étapes de chaque île à sa
+    longueur (les premières îles du voyage sont plus courtes), sa progression, et les îles dans l'ordre du voyage."""
+    stars = parcours.stars if parcours else {}
+    keys = parcours.order if parcours else list(METIERS)
     out = []
-    for metier in METIERS.values():
+    for key in keys:
+        metier = METIERS[key]
+        n_questions = parcours.questions(key) if parcours else None
         missions = []
-        for m in metier.missions:
+        for m in (parcours.missions(key) if parcours else metier.missions):
             etapes = [{"key": e.key, "id": e.id, "titre": e.titre, "contexte": e.contexte, "pnj": e.pnj,
-                       "questions": len(e.questions),
-                       "stars": stars.get(e.key, 0), "unlocked": is_unlocked(e.key, stars)} for e in m.etapes]
+                       "questions": n_questions or len(e.questions),
+                       "stars": stars.get(e.key, 0),
+                       "unlocked": parcours.etape_unlocked(e.key) if parcours else False} for e in m.etapes]
             missions.append({
                 "id": m.id, "titre": m.titre, "decor": m.decor, "ambiance": m.ambiance, "poursuivant": m.poursuivant, "etapes": etapes,
                 "unlocked": etapes[0]["unlocked"], "completed": all(e["stars"] > 0 for e in etapes),
                 "stars": sum(e["stars"] for e in etapes), "maxStars": 3 * len(etapes),
             })
-        ile = metier.ile.as_dict() | {"unlocked": ile_unlocked(metier, stars)}
-        out.append({"key": metier.key, "titre": metier.titre, "icone": metier.icone,
-                    "description": metier.description, "ile": ile, "missions": missions})
+        ile = metier.ile.as_dict() | {"unlocked": parcours.unlocked(key) if parcours else False}
+        entry = {"key": metier.key, "titre": metier.titre, "icone": metier.icone,
+                 "description": metier.description, "ile": ile, "missions": missions}
+        if parcours:
+            ile.update(rang=parcours.rank(key), terminee=parcours.done(key), courante=parcours.current == key,
+                       depart=parcours.start == key)
+        out.append(entry)
     return out
