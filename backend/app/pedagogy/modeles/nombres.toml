@@ -1,0 +1,204 @@
+# Modèles racontés avec le décor d'une île : opérations posées, nombres décimaux, fractions.
+
+# --------------------------------------------------------------------------- #
+# Opérations posées
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "mod-pos-livraison"
+skill = "posees"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", p2 = "@gens", l = "@lieu", n = { 2 = "12..25", 4 = "25..75" }, b = { 2 = "15..95", 4 = "105..495" } }
+calc = { m = "n * o_par", t = "m + b" }
+text = "{l_L}, {p} reçoit {n} {o_bs} de {o_par} {o}, et {p2} en apporte encore {b}. Combien de {o} en tout ?"
+answer = "t"
+unit = "{o}"
+hints = ["D'abord les {o_bs} : {n} fois {o_par}.", "Puis ajoute les {b} de {p2}."]
+steps = ["{n} × {o_par} = {m}.", "{m} + {b} = {t}."]
+erreurs = [{ valeur = "m", texte = "C'est le contenu des {o_bs} : il faut encore ajouter les {b} {o} de {p2}." }]
+
+[[q]]
+id = "mod-pos-recette"
+skill = "posees"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", n = { 2 = "13..49", 4 = "52..98", 5 = "105..450" } }
+calc = { t = "n * o_prix" }
+when = "o_prix >= 2"
+text = "Aujourd'hui, {p} a vendu {n} {o} à {o_prix:€} pièce. Combien a-t-{p_il} gagné ?"
+answer = "t"
+unit = "€"
+hints = ["{n} fois {o_prix:€} : pose la multiplication."]
+steps = ["{n} × {o_prix} = {t} €."]
+
+[[q]]
+id = "mod-pos-partage"
+skill = "posees"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", k = { 3 = "3..6", 4 = "4..9", 5 = "12..25" }, q = { 3 = "12..45", 5 = "15..60" } }
+calc = { t = "k * q" }
+text = "{p} répartit {t} {o} dans {k} {o_bs}, autant dans chacun{o_be}. Combien de {o} met-{p_il} dans chaque {o_b} ?"
+answer = "q"
+unit = "{o}"
+hints = ["On partage {t} en {k} parts égales : c'est une division."]
+steps = ["{t} ÷ {k} = {q}.", "On vérifie : {q} × {k} = {t}."]
+erreurs = [{ valeur = "t - k", texte = "On partage en {k} parts égales : c'est {t} ÷ {k}, pas {t} − {k}." }]
+
+[[q]]
+id = "mod-pos-pleins"
+skill = "posees"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", n = { 3 = "6..15", 5 = "16..40" } }
+calc = { r = "(n * 7 + 3) % o_par", t = "n * o_par + r", q = "t // o_par" }
+when = "r > 1"
+text = "{p} a {t} {o} et des {o_bs} de {o_par}. Combien de {o_bs} peut-{p_il} remplir complètement ?"
+answer = "q"
+unit = "{o_bs}"
+hints = ["Combien de fois {o_par} dans {t} ?", "Les {o} en trop ne remplissent pas {o_bun} {o_b} plein{o_be}."]
+steps = ["{t} ÷ {o_par} = {q}, reste {r}.", "{p} remplit {q} {o_bs} ; il reste {r} {o}."]
+erreurs = [{ valeur = "q + 1", texte = "{o_bUn} {o_b} de plus ne serait pas plein{o_be} : il n'y aurait que {r} {o} dedans." }]
+
+[[q]]
+id = "mod-pos-tout-ranger"
+skill = "posees"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", n = { 3 = "6..15", 5 = "16..40" } }
+calc = { r = "(n * 5 + 2) % o_par", t = "n * o_par + r", q = "t // o_par", b = "q + 1" }
+when = "r > 1"
+text = "{p} doit ranger {t} {o} dans des {o_bs} de {o_par}. Combien de {o_bs} lui faut-il pour tout ranger ?"
+answer = "b"
+unit = "{o_bs}"
+hints = ["{t} ÷ {o_par} : regarde bien le reste.", "Les {o} qui restent ont aussi besoin d'{o_bun} {o_b} !"]
+steps = ["{t} ÷ {o_par} = {q}, reste {r}.", "Les {r} {o} qui restent demandent {o_bun} {o_b} de plus : {q} + 1 = {b}."]
+erreurs = [{ valeur = "q", texte = "Avec {q} {o_bs}, il resterait {r} {o} dehors : il faut {o_bun} {o_b} de plus." }]
+
+[[q]]
+id = "mod-pos-reste"
+skill = "posees"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", n = { 3 = "6..15", 5 = "16..40" } }
+calc = { r = "(n * 3 + 1) % o_par", t = "n * o_par + r", q = "t // o_par" }
+when = "r > 1"
+text = "{p} range {t} {o} dans des {o_bs} de {o_par}, en ne remplissant que des {o_bs} plein{o_be}s. Combien de {o} restent sur la table ?"
+answer = "r"
+unit = "{o}"
+hints = ["Fais la division de {t} par {o_par} : le reste, ce sont les {o} en trop."]
+steps = ["{t} = {q} × {o_par} + {r}.", "Il reste {r} {o}."]
+erreurs = [{ valeur = "q", texte = "{q}, c'est le nombre de {o_bs} rempli{o_be}s : on demande les {o} qui restent (le reste de la division)." }]
+
+# --------------------------------------------------------------------------- #
+# Nombres décimaux
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "mod-dec-plusieurs"
+skill = "decimaux"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", ct = { 2 = [0.5], 3 = [0.5, 0.2, 0.4], 4 = [0.25, 0.75, 0.15, 0.45] }, n = "2..5" }
+calc = { px = "o_prix + ct", t = "n * px" }
+text = "{o_Un} {o_s} coûte {px:€}. {p} en achète {n}. Combien paie-t-{p_il} ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["{n} fois {px:€}.", "Tu peux calculer les euros, puis les centimes."]
+steps = ["{n} × {px} = {t} €."]
+
+[[q]]
+id = "mod-dec-monnaie"
+skill = "decimaux"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", ct = { 2 = [0.5], 3 = [0.5, 0.2, 0.8], 4 = [0.35, 0.65, 0.15, 0.95] } }
+calc = { px = "o_prix + ct", b = "5 if px < 5 else (10 if px < 10 else (20 if px < 20 else (50 if px < 50 else (100 if px < 100 else 500))))", r = "b - px" }
+text = "{p} achète {o_un} {o_s} à {px:€} et paie avec un billet de {b:€}. Combien doit-on lui rendre ?"
+answer = "r"
+unit = "€"
+decimals = 2
+hints = ["De {px:€}, combien faut-il pour arriver à {b:€} ?", "Complète d'abord jusqu'à l'euro suivant."]
+steps = ["{b} − {px} = {r} €."]
+
+[[q]]
+id = "mod-dec-total"
+skill = "decimaux"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", o2 = "@objet", p = "@gens", ca = { 2 = [0.5, 0], 3 = [0.5, 0.2, 0.7], 4 = [0.25, 0.45, 0.85] }, cb = { 2 = [0.5], 3 = [0.3, 0.6, 0.9], 4 = [0.35, 0.55, 0.95] } }
+calc = { a = "o_prix + ca", b = "o2_prix + cb", t = "a + b" }
+text = "{p} achète {o_un} {o_s} à {a:€} et {o2_un} {o2_s} à {b:€}. Combien dépense-t-{p_il} en tout ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Ajoute les euros, puis les centimes."]
+steps = ["{a} + {b} = {t} €."]
+
+[[q]]
+id = "mod-dec-qui-plus"
+skill = "decimaux"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", p2 = "@gens", e = "8..40", x = { 2 = [0.5, 0.4, 0.3], 4 = [0.5, 0.45, 0.05, 0.4] }, y = { 2 = [0.25, 0.35, 0.45], 4 = [0.45, 0.5, 0.4, 0.05] } }
+calc = { a = "e + x", b = "e + y" }
+when = "a != b"
+text = "Pour acheter des {o}, {p} a dépensé {a:€} et {p2} a dépensé {b:€}. Qui a dépensé le plus ?"
+choices = ["{p}", "{p2}"]
+correct = "0 if a > b else 1"
+hints = ["Les euros sont les mêmes : compare les dixièmes, puis les centièmes.", "{a:2} et {b:2} : deux chiffres après la virgule pour comparer."]
+steps = ["{a:2} € et {b:2} € : on compare chiffre par chiffre après la virgule."]
+
+[[q]]
+id = "mod-dec-moyenne-masse"
+skill = "decimaux"
+levels = [3, 4, 5]
+vars = { o = "@objet", n = [2, 4, 5, 10] }
+calc = { g = "n * o_masse", t = "g / 1000" }
+when = "(g * 100) % 1000 == 0 or niveau >= 4"
+text = "{n} {o} pèsent ensemble {t} kg. Combien pèse {o_un} {o_s}, en grammes ?"
+answer = "o_masse"
+unit = "g"
+hints = ["Convertis d'abord en grammes : 1 kg = 1 000 g.", "Puis partage en {n}."]
+steps = ["{t} kg = {g} g.", "{g} ÷ {n} = {o_masse} g."]
+erreurs = [{ valeur = "t / n", texte = "Ta réponse est en kilogrammes : on demande des grammes (× 1 000)." }]
+
+# --------------------------------------------------------------------------- #
+# Fractions
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "mod-fr-part"
+skill = "fractions"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", k = { 2 = "2..8", 4 = "5..20" } }
+pick = [
+  { n = 1, d = 2, frac = "la moitié" }, { n = 1, d = 3, frac = "le tiers" }, { n = 1, d = 4, frac = "le quart" },
+  { n = 3, d = 4, frac = "les trois quarts" }, { n = 2, d = 3, frac = "les deux tiers" }, { n = 2, d = 5, frac = "les deux cinquièmes" },
+]
+calc = { t = "k * d", v = "t * n / d" }
+text = "{p} a {t} {o}. {p_Il} en vend {frac}. Combien de {o} a-t-{p_il} vendu{o_e}s ?"
+answer = "v"
+unit = "{o}"
+hints = ["Partage {t} en {d} parts égales.", "Puis prends-en {n}."]
+steps = ["{t} ÷ {d} = {k}.", "{k} × {n} = {v}."]
+
+[[q]]
+id = "mod-fr-reste"
+skill = "fractions"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", l = "@lieu", k = { 3 = "2..8", 4 = "5..20" } }
+pick = [
+  { n = 1, d = 3, frac = "le tiers" }, { n = 1, d = 4, frac = "le quart" }, { n = 3, d = 4, frac = "les trois quarts" },
+  { n = 2, d = 3, frac = "les deux tiers" }, { n = 3, d = 5, frac = "les trois cinquièmes" }, { n = 1, d = 5, frac = "le cinquième" },
+]
+calc = { t = "k * d", v = "t * n / d", r = "t - v" }
+text = "{l_L}, il y a {t} {o}. Le matin, on en utilise {frac}. Combien en reste-t-il ?"
+answer = "r"
+unit = "{o}"
+hints = ["Calcule d'abord {frac} de {t}.", "Puis enlève-les."]
+steps = ["{t} ÷ {d} × {n} = {v} utilisé{o_e}s.", "{t} − {v} = {r}."]
+erreurs = [{ valeur = "v", texte = "{v}, ce sont les {o} utilisé{o_e}s : on demande ce qui reste." }]
+
+[[q]]
+id = "mod-fr-remplies"
+skill = "fractions"
+levels = [2, 3, 4]
+vars = { o = "@objet", p = "@gens", b = "3..9", a = "2..8" }
+calc = { c = "b - a" }
+when = "a < b and a != c"
+text = "{p} a {b} {o_bs}. {p_Il} en a rempli {a} de {o}. Quelle fraction des {o_bs} est remplie ?"
+choices = ["{a}/{b}", "{b}/{a}", "{c}/{b}"]
+correct = 0
+erreurs = [{ choix = 1, texte = "En bas, on écrit en combien de parts on partage : les {b} {o_bs}." }, { choix = 2, texte = "{c}, ce sont les {o_bs} encore vides." }]
+hints = ["En bas : le nombre total de {o_bs}. En haut : le nombre de {o_bs} rempli{o_be}s."]
+steps = ["{a} {o_bs} rempli{o_be}s sur {b} : {a}/{b}."]

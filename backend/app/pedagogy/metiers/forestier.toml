@@ -520,3 +520,15 @@ answer = "r"
 unit = "piquets"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} piquets."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["dans la forêt des Brumes", "à la maison forestière", "au bord du lac", "sur le sentier des crêtes", "à la scierie"]
+gens = ["Marc", "Elsa:f", "M. Chêne", "Rémi", "Nadia:f"]
+objets = [
+  { nom = "jeune arbre", noms = "jeunes arbres", boite = "remorque", boites = "remorques", boite_f = true, par = "10..30", prix = "5..15", masse = "1000..3000 step 500" },
+  { nom = "panneau", noms = "panneaux", boite = "brouette", boites = "brouettes", boite_f = true, par = "4..10", prix = "15..40", masse = "2000..4000 step 500" },
+  { nom = "bûche", noms = "bûches", f = true, boite = "stère", boites = "stères", par = "20..40", prix = "1..3", masse = "1000..3000 step 500" },
+  { nom = "nichoir", noms = "nichoirs", boite = "caisse", boites = "caisses", boite_f = true, par = "4..10", prix = "8..20", masse = "500..1500 step 100" },
+  { nom = "piège photo", noms = "pièges photo", boite = "sac", boites = "sacs", par = "3..6", prix = "50..120 step 10", masse = "300..600 step 50" },
+]

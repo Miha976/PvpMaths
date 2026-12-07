@@ -1,0 +1,197 @@
+# Modèles de questions racontés avec le décor d'une île (voir bank.Decor) : calcul mental, tables, × et ÷ par 10.
+# La structure du calcul est fixe ; les objets, les gens et les lieux viennent de l'île où l'on joue.
+
+# --------------------------------------------------------------------------- #
+# Calcul mental + / −
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "mod-add-arrivage"
+skill = "addition"
+levels = [1, 2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", l = "@lieu", a = { 1 = "12..48", 3 = "120..480", 5 = "1200..4800" }, b = { 1 = "5..29", 3 = "35..250", 5 = "350..2500" } }
+calc = { t = "a + b" }
+text = "{l_L}, il y avait {a} {o}. {p} en apporte encore {b}. Combien y a-t-il de {o} maintenant ?"
+answer = "t"
+unit = "{o}"
+hints = ["On en ajoute : c'est une addition."]
+steps = ["{a} + {b} = {t}."]
+erreurs = [{ valeur = "a - b", texte = "{p} en apporte : il y en a plus qu'avant, il faut ajouter." }]
+
+[[q]]
+id = "mod-add-vendus"
+skill = "addition"
+levels = [1, 2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", a = { 1 = "30..60", 3 = "150..500", 5 = "1500..5000" }, r = { 1 = "3..25", 3 = "15..140", 5 = "150..1400" } }
+calc = { v = "a - r" }
+when = "r < a"
+text = "Ce matin, {p} avait {a} {o}. À midi, il en reste {r}. Combien de {o} sont parti{o_e}s ?"
+answer = "v"
+unit = "{o}"
+hints = ["Il y en avait {a}, il en reste {r} : combien manquent ?"]
+steps = ["{a} − {r} = {v}."]
+erreurs = [{ valeur = "a + r", texte = "Le nombre de {o} a diminué : on cherche l'écart entre {a} et {r}, c'est une soustraction." }]
+
+[[q]]
+id = "mod-add-deux-jours"
+skill = "addition"
+levels = [1, 2, 3, 4]
+vars = { o = "@objet", p = "@gens", l = "@lieu", a = { 1 = "15..45", 3 = "125..475" }, b = { 1 = "12..48", 3 = "135..465" } }
+calc = { t = "a + b" }
+text = "{p} compte les {o} {l} : {a} le samedi et {b} le dimanche. Combien en tout sur le week-end ?"
+answer = "t"
+unit = "{o}"
+hints = ["Ajoute les deux jours."]
+steps = ["{a} + {b} = {t}."]
+
+[[q]]
+id = "mod-add-manque"
+skill = "addition"
+levels = [1, 2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", c = { 1 = [50, 60, 80, 100], 3 = [200, 250, 500, 1000], 5 = [2000, 2500, 5000, 10000] }, a = { 1 = "11..49", 3 = "115..485", 5 = "1150..4850" } }
+calc = { m = "c - a" }
+when = "a + 2 <= c"
+text = "Pour la grande fête, {p} veut {c} {o}. {p_Il} en a déjà {a}. Combien lui en manque-t-il ?"
+answer = "m"
+unit = "{o}"
+hints = ["De {a} pour aller jusqu'à {c}, combien faut-il ajouter ?"]
+steps = ["{c} − {a} = {m}.", "On vérifie : {a} + {m} = {c}."]
+erreurs = [{ valeur = "c + a", texte = "On cherche ce qui manque pour aller de {a} à {c} : c'est {c} − {a}." }]
+
+[[q]]
+id = "mod-add-ecart"
+skill = "addition"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", p2 = "@gens", a = { 2 = "18..60", 4 = "160..600" }, d = { 2 = "6..29", 4 = "35..190" } }
+calc = { b = "a + d" }
+text = "{p} a rangé {a} {o} et {p2} en a rangé {b}. Combien {p2} en a-t-{p2_il} rangé de plus que {p} ?"
+answer = "d"
+unit = "{o}"
+hints = ["« De plus que » : on cherche l'écart entre les deux nombres."]
+steps = ["{b} − {a} = {d}."]
+erreurs = [{ valeur = "a + b", texte = "Tu as tout ajouté : on demande l'écart entre {b} et {a}, pas le total." }]
+
+[[q]]
+id = "mod-add-trois-livraisons"
+skill = "addition"
+levels = [2, 3, 4]
+vars = { o = "@objet", p = "@gens", a = { 2 = "11..39", 3 = "101..299" }, b = { 2 = "11..39", 3 = "101..299" }, c = { 2 = "11..39", 3 = "101..299" } }
+calc = { t = "a + b + c" }
+when = "(a + c) % 10 == 0 or (a + b) % 10 == 0 or (b + c) % 10 == 0"
+text = "Trois bateaux livrent des {o} à {p} : {a}, puis {b}, puis {c}. Combien de {o} en tout ? (Astuce : cherche deux nombres qui vont bien ensemble.)"
+answer = "t"
+unit = "{o}"
+hints = ["Deux de ces nombres font un compte rond : commence par eux."]
+steps = ["{a} + {b} + {c} = {t}."]
+
+# --------------------------------------------------------------------------- #
+# Tables de multiplication
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "mod-tab-ranger"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { o = "@objet", p = "@gens", l = "@lieu", n = "2..9" }
+calc = { t = "n * o_par" }
+when = "o_par <= 12 or niveau >= 3"
+text = "{l_L}, {p} range les {o} : {o_par} par {o_b}. {p_Il} remplit {n} {o_bs}. Combien de {o} a-t-{p_il} rangé{o_e}s ?"
+answer = "t"
+unit = "{o}"
+hints = ["{n} {o_bs} de {o_par} : c'est {n} fois {o_par}."]
+steps = ["{n} × {o_par} = {t}."]
+erreurs = [{ valeur = "n + o_par", texte = "Tu as ajouté {n} et {o_par} : il y a {o_par} {o} dans CHAQUE {o_b}, donc {n} fois {o_par}." }]
+
+[[q]]
+id = "mod-tab-achat"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { o = "@objet", p = "@gens", n = "2..9" }
+calc = { t = "n * o_prix" }
+when = "o_prix <= 10"
+text = "{p} achète {n} {o} à {o_prix:€} pièce. Combien paie-t-{p_il} ?"
+answer = "t"
+unit = "€"
+hints = ["{n} fois {o_prix:€}."]
+steps = ["{n} × {o_prix} = {t} €."]
+
+[[q]]
+id = "mod-tab-combien-boites"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { o = "@objet", p = "@gens", n = "2..9" }
+calc = { t = "n * o_par" }
+when = "o_par <= 10 or niveau >= 3"
+text = "{p} doit ranger {t} {o} dans des {o_bs}, {o_par} par {o_b}. Combien de {o_bs} lui faut-il ?"
+answer = "n"
+unit = "{o_bs}"
+hints = ["Dans la table de {o_par}, quel nombre donne {t} ?"]
+steps = ["{n} × {o_par} = {t}, donc il faut {n} {o_bs}."]
+erreurs = [{ valeur = "t - o_par", texte = "On cherche combien de fois {o_par} il y a dans {t} : c'est une division." }]
+
+[[q]]
+id = "mod-tab-fois-plus"
+skill = "tables"
+levels = [1, 2, 3]
+vars = { o = "@objet", p = "@gens", p2 = "@gens", a = "3..9", k = "2..9" }
+calc = { t = "a * k" }
+text = "{p} a préparé {a} {o}. {p2} en a préparé {k} fois plus. Combien {p2} en a-t-{p2_il} préparé ?"
+answer = "t"
+unit = "{o}"
+hints = ["« {k} fois plus » : on multiplie par {k}."]
+steps = ["{a} × {k} = {t}."]
+erreurs = [{ valeur = "a + k", texte = "« {k} fois plus », ce n'est pas « {k} de plus » : on multiplie {a} par {k}." }]
+
+# --------------------------------------------------------------------------- #
+# × et ÷ par 10, 100, 1 000
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "mod-m10-commande"
+skill = "mult10"
+levels = [1, 2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", c = { 1 = [10], 2 = [10, 100], 4 = [100, 1000] } }
+calc = { t = "c * o_par" }
+text = "{p} commande {c} {o_bs}. {o_bUn} {o_b} contient {o_par} {o}. Combien de {o} cela fait-il ?"
+answer = "t"
+unit = "{o}"
+hints = ["Multiplier par {c}, c'est faire glisser les chiffres."]
+steps = ["{o_par} × {c} = {t}."]
+
+[[q]]
+id = "mod-m10-prix"
+skill = "mult10"
+levels = [1, 2, 3, 4, 5]
+vars = { o = "@objet", c = { 1 = [10], 2 = [10, 100], 4 = [100, 1000] }, ct = { 1 = [0], 3 = [0, 0.5], 4 = [0.5, 0.2, 0.25] } }
+calc = { px = "o_prix + ct", t = "c * px" }
+text = "{o_Un} {o_s} coûte {px:€}. Combien coûtent {c} {o} ?"
+answer = "t"
+unit = "€"
+decimals = 2
+hints = ["Multiplier par {c} : chaque chiffre prend une valeur {c} fois plus grande."]
+steps = ["{px} × {c} = {t} €."]
+
+[[q]]
+id = "mod-m10-prix-unite"
+skill = "mult10"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", c = { 2 = [10], 3 = [10, 100], 5 = [100, 1000] }, ct = { 2 = [0], 4 = [0, 0.5, 0.2] } }
+calc = { px = "o_prix + ct", t = "c * px" }
+text = "{p} a payé {t:€} pour {c} {o} au même prix. Combien coûte {o_un} {o_s} ?"
+answer = "px"
+unit = "€"
+decimals = 2
+hints = ["On partage le prix en {c} : on divise par {c}."]
+steps = ["{t} ÷ {c} = {px} €."]
+erreurs = [{ valeur = "t * c", texte = "Un seul objet coûte moins cher que {c} : il faut diviser par {c}." }]
+
+[[q]]
+id = "mod-m10-masse"
+skill = "mult10"
+levels = [3, 4, 5]
+vars = { o = "@objet", c = [10, 100, 1000] }
+calc = { g = "c * o_masse", t = "g / 1000" }
+text = "{o_Un} {o_s} pèse {o_masse} g. Combien pèsent {c} {o}, en kilogrammes ?"
+answer = "t"
+unit = "kg"
+decimals = 3
+hints = ["Calcule d'abord en grammes.", "1 kg = 1 000 g."]
+steps = ["{o_masse} × {c} = {g} g.", "{g} g = {t} kg."]
+erreurs = [{ valeur = "g", texte = "{g}, ce sont des grammes : il reste à convertir en kilogrammes (÷ 1 000)." }]

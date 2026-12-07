@@ -30,6 +30,7 @@ export const THEMES: Record<ThemeKey, { label: string; icon: string }> = {
   loisirs: { label: 'Musique, cinéma et lecture', icon: '🎬' },
   corps: { label: 'Corps et santé', icon: '🫀' },
   planete: { label: 'Écologie', icon: '🌍' },
+  iles: { label: "Les îles de l'archipel", icon: '🏝️' },
 };
 
 export const DUEL_SKILLS: { key: DuelSkill; label: string }[] = [

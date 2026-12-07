@@ -520,3 +520,15 @@ answer = "r"
 unit = "fleurs"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} fleurs."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["au fournil", "à la boutique", "sur le quai du port", "dans la réserve", "au marché du dimanche"]
+gens = ["Maître Fernand", "Chloé:f", "Mme Lemoine:f", "Yanis", "Sarah:f"]
+objets = [
+  { nom = "baguette", noms = "baguettes", f = true, boite = "panier", boites = "paniers", par = "6..12", prix = "1..2", masse = "200..300 step 50" },
+  { nom = "croissant", noms = "croissants", boite = "plateau", boites = "plateaux", par = "8..16", prix = "1..2", masse = "50..70 step 10" },
+  { nom = "pain aux raisins", noms = "pains aux raisins", boite = "plateau", boites = "plateaux", par = "6..12", prix = "2..3", masse = "80..120 step 10" },
+  { nom = "brioche", noms = "brioches", f = true, boite = "caisse", boites = "caisses", boite_f = true, par = "4..10", prix = "3..6", masse = "300..500 step 50" },
+  { nom = "tarte", noms = "tartes", f = true, boite = "carton", boites = "cartons", par = "2..6", prix = "8..20", masse = "500..900 step 100" },
+]

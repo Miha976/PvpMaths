@@ -12,7 +12,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from .pedagogy import campaigns
+from .pedagogy import bank, campaigns
 from .pedagogy.adaptive import apply_answer, xp_for
 from .pedagogy.diagnosis import diagnose
 from .pedagogy.generators import MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer, read_answer
@@ -70,6 +70,9 @@ class Session:
     race: Race | None = None
     is_relance: bool = False
     relance_used: set[str] = field(default_factory=set)
+    replay: bool = False                    # étape déjà réussie : des questions racontées autrement (modèles)
+    # les îles où se passent les modèles (celles que l'enfant a trouvées)
+    decors: list[str] = field(default_factory=list)
     # défi du jour : la date locale de l'enfant
     day: str | None = None
     # épave : la question du cahier d'erreurs qu'elle contient, et si on l'a renflouée
@@ -164,6 +167,8 @@ class SessionService:
             raise SessionError("Rien à revoir pour l'instant, bravo ! Les erreurs déjà revues reviendront au bon moment.", 409)
 
         s = Session(uuid.uuid4().hex, profile_id, mode, skill, day=day if mode == "daily" else None)
+        if mode in ("training", "daily", "epave", "review"):
+            s.decors = self._found_islands(profile_id)
         if mode == "epave":
             s.wreck, s.mistake_id = twin(wreck[0], wreck[1], self.rng), wreck_id
         if mode == "carnet":
@@ -173,6 +178,7 @@ class SessionService:
         if found:
             metier, mission, et = found
             s.etape, s.race = et.key, Race(min(len(et.questions), parcours.questions(metier.key)))
+            s.replay = parcours.stars.get(et.key, 0) > 0
             info = {"mission": {
                 "metier": metier.key, "metierTitre": metier.titre, "metierIcone": metier.icone,
                 "mission": mission.id, "missionTitre": mission.titre, "etape": et.key, "etapeTitre": et.titre,
@@ -189,22 +195,59 @@ class SessionService:
             **info,
         }
 
+    @staticmethod
+    def _public_question(s: Session) -> dict[str, Any]:
+        """La question envoyée au client. Racontée sur une île que l'enfant connaît, elle en porte le nom ;
+        sinon (une erreur de duel, tirée sur n'importe quelle île) rien ne trahit une île encore dans la brume."""
+        assert s.question is not None
+        out = s.question.public(with_hints=s.mode != "chrono")
+        d = s.question.decor
+        if d and (s.mode == "mission" or d in s.decors):
+            m = campaigns.METIERS[d]
+            out["ile"] = {"nom": m.ile.nom, "icone": m.icone}
+        return out
+
+    def _found_islands(self, pid: int) -> list[str]:
+        """Les îles que l'enfant connaît : son île de départ et celles où il a déjà réussi une étape."""
+        p = self.repo.parcours(pid)
+        return [k for k in p.order if k == p.start or p.started(k)]
+
+    def _modele(self, s: Session, skill: str | None, level: int) -> bank.Situation | None:
+        """Un modèle pas encore vu dans cette course, de cette notion (ou de n'importe laquelle), près du niveau."""
+        pool = [m for m in bank.MODELES if (skill is None or m.skill == skill) and m.id not in s.relance_used
+                and any(abs(lv - level) <= 1 for lv in m.levels)]
+        return self.rng.choice(pool) if pool else None
+
     def _mission_question(self, s: Session) -> Question | None:
-        """Question principale suivante de l'étape, ou question de relance (un niveau plus facile)."""
+        """Question principale suivante de l'étape, ou question de relance (un niveau plus facile).
+
+        La relance mêle les questions du métier et des modèles racontés sur l'île. Quand l'étape est rejouée,
+        une question sur deux est remplacée par un modèle de la même notion : l'histoire change, pas la maths."""
         assert s.race is not None and s.etape is not None
         metier, mission, etape = campaigns.find_etape(s.etape)  # type: ignore[misc]
         s.is_relance = s.race.in_relance
+        sit: bank.Situation | None
         if s.is_relance:
-            pool = [q for q in mission.relance if q not in s.relance_used] or mission.relance
-            sit = metier.situations[self.rng.choice(pool)]
+            fresh = [q for q in mission.relance if q not in s.relance_used]
+            sit = metier.situations[self.rng.choice(fresh)] if fresh and self.rng.random() < 0.5 else None
+            if sit is None:
+                rough = self.repo.get_skill_state(s.profile_id, self.rng.choice(list(SKILLS))).level
+                sit = self._modele(s, None, max(MIN_LEVEL, rough - 1))
+            if sit is None:
+                sit = metier.situations[self.rng.choice(fresh or mission.relance)]
             s.relance_used.add(sit.id)
             level = max(MIN_LEVEL, self.repo.get_skill_state(s.profile_id, sit.skill).level - 1)
         elif s.race.position < s.race.length:
             sit = metier.situations[etape.questions[s.race.position]]
             level = self.repo.get_skill_state(s.profile_id, sit.skill).level
+            if s.replay and self.rng.random() < 0.5:
+                other = self._modele(s, sit.skill, level)
+                if other is not None:
+                    sit = other
+                    s.relance_used.add(sit.id)
         else:
             return None
-        q = instantiate_near(sit, level, self.rng)
+        q = instantiate_near(sit, level, self.rng, decor=metier.key)
         return q if s.is_relance else vary(q, self.rng)  # la relance reste simple
 
     def _daily_question(self, s: Session) -> Question:
@@ -225,13 +268,13 @@ class SessionService:
             return pick_question(skill, level(skill), self.rng, mode="classic")
         if kind == "fragile":
             skill = self._pick_auto_skill(pid)
-            return pick_question(skill, level(skill), self.rng, recent)
+            return pick_question(skill, level(skill), self.rng, recent, decors=s.decors)
         if kind == "forme":
             levels = {k: level(k) for k in SKILLS}
-            q = pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__)
+            q = pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__, decors=s.decors)
             return vary(q, self.rng, share=1)
         levels = {k: level(k) for k in SKILLS}
-        return pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__)
+        return pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__, decors=s.decors)
 
     def next_question(self, sid: str) -> dict[str, Any]:
         s = self._get(sid)
@@ -253,11 +296,11 @@ class SessionService:
             if s.skill == REAL_LIFE:
                 # situations de toutes les notions, chacune au niveau atteint par l'enfant
                 levels = {k: self.repo.get_skill_state(s.profile_id, k).level for k in SKILLS}
-                s.question = pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__)
+                s.question = pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__, decors=s.decors)
             else:
                 skill = self._pick_auto_skill(s.profile_id) if s.skill == "auto" else s.skill
                 level = self.repo.get_skill_state(s.profile_id, skill).level
-                s.question = pick_question(skill, level, self.rng, recent)
+                s.question = pick_question(skill, level, self.rng, recent, decors=s.decors)
             s.question = vary(s.question, self.rng)
             if s.question.template:
                 self.repo.remember_template(s.profile_id, s.question.template)
@@ -292,7 +335,7 @@ class SessionService:
         s.question_started = time.monotonic()
         out = {
             "done": False,
-            "question": s.question.public(with_hints=s.mode != "chrono"),
+            "question": self._public_question(s),
             "index": s.answered + 1,
             "remainingMs": self._remaining_ms(s),
             "stats": self._stats(s),

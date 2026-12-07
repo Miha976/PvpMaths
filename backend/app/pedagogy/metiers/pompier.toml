@@ -514,3 +514,15 @@ answer = "r"
 unit = "lampes"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} lampes."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["à la caserne", "dans le camion", "au festival", "au pied du volcan", "au poste de secours"]
+gens = ["Capitaine Flamme", "Sergente Morel:f", "Léo", "Paco", "Mme Scène:f"]
+objets = [
+  { nom = "tuyau", noms = "tuyaux", boite = "camion", boites = "camions", par = "6..12", prix = "50..150 step 10", masse = "5000..10000 step 1000" },
+  { nom = "casque", noms = "casques", boite = "armoire", boites = "armoires", boite_f = true, par = "6..12", prix = "40..100 step 5", masse = "1000..1500 step 100" },
+  { nom = "trousse de secours", noms = "trousses de secours", f = true, boite = "caisse", boites = "caisses", boite_f = true, par = "4..10", prix = "15..40", masse = "500..1500 step 100" },
+  { nom = "extincteur", noms = "extincteurs", boite = "chariot", boites = "chariots", par = "3..8", prix = "30..80", masse = "4000..9000 step 1000" },
+  { nom = "bouteille d'eau", noms = "bouteilles d'eau", f = true, boite = "pack", boites = "packs", par = [6, 8, 12], prix = "1..2", masse = "500..1500 step 500" },
+]

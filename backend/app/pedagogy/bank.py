@@ -24,7 +24,9 @@ Variables :
 - [x, y, z] : un élément au hasard (nombres ou textes) ;
 - "@prenom" : un prénom, avec {nom_il} / {nom_Il} (« il »/« elle ») et {nom_e} (« » / « e ») ;
 - { 1 = "2..5", 4 = "10..50" } : plage qui dépend du niveau (la plus proche en dessous) ;
-- pick = [{ animal = "guépard", v = 110 }, …] : une ligne au hasard, dont chaque champ devient une variable.
+- pick = [{ animal = "guépard", v = 110 }, …] : une ligne au hasard, dont chaque champ devient une variable ;
+- "@objet", "@gens", "@lieu" : un élément du décor d'une île (voir `Decor` plus bas). Les « modèles » de
+  `modeles/` s'en servent : la même structure de calcul, racontée avec les objets, les gens et les lieux de l'île.
 
 `erreurs` : les erreurs prévisibles et ce qu'on dira à l'enfant s'il donne cette réponse. Sans elles, le diagnostic
 automatique (`diagnosis.py`) reconnaît déjà les erreurs courantes : mauvaise opération, virgule, conversion…
@@ -52,6 +54,8 @@ from .generators import MAX_LEVEL, MIN_LEVEL, NAMES, SKILLS, Question, fmt
 from .schema import from_formula
 
 SITUATIONS_DIR = Path(__file__).parent / "situations"
+MODELES_DIR = Path(__file__).parent / "modeles"
+METIERS_DIR = Path(__file__).parent / "metiers"
 FEMININE = {"Léa", "Inès", "Nour", "Jade", "Fatima", "Zaïna", "Chloé", "Maya"}
 
 THEMES: dict[str, tuple[str, str]] = {
@@ -67,7 +71,9 @@ THEMES: dict[str, tuple[str, str]] = {
     "loisirs": ("Musique, cinéma et lecture", "🎬"),
     "corps": ("Corps et santé", "🫀"),
     "planete": ("Écologie", "🌍"),
+    "iles": ("Les îles de l'archipel", "🏝️"),
 }
+ILES = "iles"  # thème des modèles racontés avec le décor d'une île
 
 
 class BankError(ValueError):
@@ -201,6 +207,81 @@ def render(text: str, env: dict[str, Any]) -> str:
 
 
 # --------------------------------------------------------------------------- #
+# Décors des îles
+# --------------------------------------------------------------------------- #
+@dataclass
+class Decor:
+    """Le lexique d'une île, dans la table `[decor]` du fichier de son métier :
+
+        [decor]
+        lieux = ["au fournil", "à la boutique"]            # avec leur préposition
+        gens = ["Maître Fernand", "Chloé:f"]               # « :f » : on dira « elle »
+        objets = [{ nom = "baguette", noms = "baguettes", f = true, boite = "panier", boites = "paniers",
+                    par = "6..12", prix = "1..2", masse = "200..300 step 50" }]
+
+    Dans un modèle, `vars = { o = "@objet" }` donne {o} (« baguettes »), {o_s} (« baguette »), {o_un} / {o_Un}
+    (« une »), {o_e} (« e » au féminin), {o_b} / {o_bs} (le contenant : « panier » / « paniers »), {o_bun} / {o_bUn}
+    (« un »), {o_be} (« e » si le contenant est féminin),
+    et trois nombres tirés dans les plages de l'objet : {o_par} (combien par contenant), {o_prix} (prix en euros
+    entiers) et {o_masse} (masse d'un objet en grammes). `"@gens"` donne {p}, {p_il}, {p_Il}, {p_e} ;
+    `"@lieu"` donne {l} et {l_L} (avec une majuscule). Deux `@objet` d'un même modèle sont toujours différents."""
+    key: str
+    lieux: list[str]
+    gens: list[str]
+    objets: list[dict[str, Any]]
+
+
+DECOR_TOKENS = ("@objet", "@gens", "@lieu")
+_OBJET_FIELDS = {"nom", "noms", "f", "boite", "boites", "boite_f", "par", "prix", "masse"}
+
+
+def parse_decor(key: str, raw: dict[str, Any]) -> Decor:
+    decor = Decor(key, list(raw.get("lieux", [])), list(raw.get("gens", [])), [dict(o) for o in raw.get("objets", [])])
+    if len(decor.lieux) < 2 or len(decor.gens) < 2 or len(decor.objets) < 3:
+        raise BankError(f"décor {key} : il faut au moins 2 lieux, 2 personnes et 3 objets")
+    for o in decor.objets:
+        missing = {"nom", "noms", "boite", "boites", "par", "prix", "masse"} - set(o)
+        if missing or set(o) - _OBJET_FIELDS:
+            raise BankError(f"décor {key}, objet {o.get('nom', '?')} : champs manquants {sorted(missing)} "
+                            f"ou inconnus {sorted(set(o) - _OBJET_FIELDS)}")
+    return decor
+
+
+def load_decors(directory: Path = METIERS_DIR) -> dict[str, Decor]:
+    decors: dict[str, Decor] = {}
+    for path in sorted(directory.glob("*.toml")):
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        if "decor" in data:
+            decors[data["metier"]] = parse_decor(data["metier"], data["decor"])
+    return decors
+
+
+DECORS: dict[str, Decor] = load_decors()
+
+
+def _sample_decor(token: str, decor: Decor, level: int, rng: random.Random, name: str, env: dict[str, Any]) -> None:
+    if token == "@lieu":
+        lieu = rng.choice([x for x in decor.lieux if x not in env.values()] or decor.lieux)
+        env[name], env[f"{name}_L"] = lieu, lieu[0].upper() + lieu[1:]
+        return
+    if token == "@gens":
+        nom, _, genre = rng.choice([g for g in decor.gens if g.split(":")[0] not in env.values()]).partition(":")
+        fem = genre == "f"
+        env[name], env[f"{name}_il"], env[f"{name}_Il"], env[f"{name}_e"] = (
+            nom, "elle" if fem else "il", "Elle" if fem else "Il", "e" if fem else "")
+        return
+    o = rng.choice([o for o in decor.objets if o["noms"] not in env.values()])
+    env.update({
+        name: o["noms"], f"{name}_s": o["nom"], f"{name}_un": "une" if o.get("f") else "un",
+        f"{name}_Un": "Une" if o.get("f") else "Un", f"{name}_e": "e" if o.get("f") else "",
+        f"{name}_b": o["boite"], f"{name}_bs": o["boites"], f"{name}_bun": "une" if o.get("boite_f") else "un",
+        f"{name}_bUn": "Une" if o.get("boite_f") else "Un", f"{name}_be": "e" if o.get("boite_f") else "",
+    })
+    for k in ("par", "prix", "masse"):
+        _sample_spec(o[k], level, rng, f"{name}_{k}", env)
+
+
+# --------------------------------------------------------------------------- #
 # Situations
 # --------------------------------------------------------------------------- #
 @dataclass
@@ -224,6 +305,10 @@ class Situation:
     steps: list[str] = field(default_factory=list)
     erreurs: list[dict[str, Any]] = field(default_factory=list)
     schema: bool = True  # false : pas de schéma en barres (s'il serait trompeur)
+
+    @property
+    def uses_decor(self) -> bool:
+        return any(isinstance(v, str) and v in DECOR_TOKENS for v in self.vars.values())
 
 
 def _sample_spec(spec: Any, level: int, rng: random.Random, name: str, env: dict[str, Any]) -> None:
@@ -253,7 +338,13 @@ def _sample_spec(spec: Any, level: int, rng: random.Random, name: str, env: dict
     env[name] = _num(spec)
 
 
-def instantiate(sit: Situation, level: int, rng: random.Random, max_tries: int = 300) -> Question:
+def instantiate(sit: Situation, level: int, rng: random.Random, max_tries: int = 300,
+                decor: Decor | str | None = None) -> Question:
+    """Une question tirée de la situation. `decor` : l'île où se passe un modèle (sinon, une île au hasard)."""
+    if isinstance(decor, str):
+        decor = DECORS.get(decor)
+    if sit.uses_decor and decor is None:
+        decor = DECORS[rng.choice(sorted(DECORS))]
     for _ in range(max_tries):
         env: dict[str, Any] = {"niveau": Fraction(level)}
         try:
@@ -261,7 +352,11 @@ def instantiate(sit: Situation, level: int, rng: random.Random, max_tries: int =
                 for k, v in rng.choice(sit.pick).items():
                     env[k] = _num(v)
             for name, spec in sit.vars.items():
-                _sample_spec(spec, level, rng, name, env)
+                if isinstance(spec, str) and spec in DECOR_TOKENS:
+                    assert decor is not None
+                    _sample_decor(spec, decor, level, rng, name, env)
+                else:
+                    _sample_spec(spec, level, rng, name, env)
             for name, expr in sit.calc.items():
                 env[name] = evaluate(expr, env)
             if sit.when and not evaluate(sit.when, env):
@@ -304,7 +399,7 @@ def instantiate(sit: Situation, level: int, rng: random.Random, max_tries: int =
         return Question(
             skill=sit.skill, level=level, prompt=prompt, answer=float(answer), explanation=steps,
             hints=hints, unit=render(sit.unit, env) if sit.unit else None, decimals=sit.decimals,
-            choices=choices, theme=sit.theme, template=sit.id, traps=traps,
+            choices=choices, theme=sit.theme, template=sit.id, traps=traps, decor=decor.key if decor and sit.uses_decor else None,
             schema=from_formula(sit.answer, sit.calc, env, float(answer), prompt) if sit.schema and sit.answer else None,
         )
     raise BankError(f"Situation {sit.id} : aucune valeur valide trouvée au niveau {level}")
@@ -328,6 +423,9 @@ def parse_situations(entries: list[dict[str, Any]], default_theme: str, source: 
             raise BankError(f"{raw.get('id', '?')} ({source}) : {e}") from None
         if sit.id in seen:
             raise BankError(f"identifiant en double : {sit.id} ({source})")
+        bad = [v for v in sit.vars.values() if isinstance(v, str) and v.startswith("@") and v not in (*DECOR_TOKENS, "@prenom")]
+        if bad:
+            raise BankError(f"{sit.id} : variable spéciale inconnue {bad[0]}")
         if sit.skill not in SKILLS:
             raise BankError(f"{sit.id} : notion inconnue {sit.skill}")
         if sit.theme not in themes:
@@ -346,16 +444,25 @@ def parse_situations(entries: list[dict[str, Any]], default_theme: str, source: 
     return situations
 
 
-def load_bank(directory: Path = SITUATIONS_DIR) -> list[Situation]:
+def load_bank(directory: Path = SITUATIONS_DIR, modeles: Path | None = MODELES_DIR) -> list[Situation]:
+    """Les situations « vraie vie », puis les modèles racontés avec le décor des îles (thème `iles`)."""
     situations: list[Situation] = []
     seen: set[str] = set()
     for path in sorted(directory.glob("*.toml")):
         data = tomllib.loads(path.read_text(encoding="utf-8"))
         situations += parse_situations(data.get("q", []), data.get("theme", path.stem), path.name, THEMES, seen)
+    for path in sorted(modeles.glob("*.toml")) if modeles else []:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        found = parse_situations(data.get("q", []), ILES, path.name, [ILES], seen)
+        for sit in found:
+            if not sit.uses_decor:
+                raise BankError(f"{sit.id} ({path.name}) : un modèle doit utiliser le décor (@objet, @gens ou @lieu)")
+        situations += found
     return situations
 
 
 BANK: list[Situation] = load_bank()
+MODELES: list[Situation] = [s for s in BANK if s.theme == ILES]
 
 
 def situations_for(skill: str | None, level: int, theme: str | None = None) -> list[Situation]:

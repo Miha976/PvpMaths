@@ -517,3 +517,15 @@ answer = "r"
 unit = "boutons"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} boutons."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["à l'atelier de couture", "au théâtre", "chez le marchand de tissus", "dans les coulisses", "au défilé"]
+gens = ["Lucie:f", "M. Soie", "Iris:f", "Mme Do:f", "Mme Mode:f"]
+objets = [
+  { nom = "bouton", noms = "boutons", boite = "boîte", boites = "boîtes", boite_f = true, par = "20..60 step 5", prix = "1..2", masse = "2..5" },
+  { nom = "robe", noms = "robes", f = true, boite = "portant", boites = "portants", par = "6..15", prix = "30..90 step 5", masse = "300..800 step 100" },
+  { nom = "bobine de fil", noms = "bobines de fil", f = true, boite = "boîte", boites = "boîtes", boite_f = true, par = "6..20", prix = "2..5", masse = "20..50 step 10" },
+  { nom = "chapeau", noms = "chapeaux", boite = "carton", boites = "cartons", par = "4..10", prix = "15..40", masse = "100..300 step 50" },
+  { nom = "écharpe", noms = "écharpes", f = true, boite = "panier", boites = "paniers", par = "6..15", prix = "10..25", masse = "100..250 step 50" },
+]

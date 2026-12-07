@@ -515,3 +515,15 @@ answer = "r"
 unit = "sacs"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} sacs."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["au petit port", "sur le bateau", "à la criée", "sur le quai", "au large"]
+gens = ["Capitaine Yvon", "Gwen:f", "M. Criée", "Clara:f", "M. Le Goff"]
+objets = [
+  { nom = "sardine", noms = "sardines", f = true, boite = "caisse", boites = "caisses", boite_f = true, par = "20..50 step 5", prix = "1..2", masse = "50..80 step 10" },
+  { nom = "maquereau", noms = "maquereaux", boite = "caisse", boites = "caisses", boite_f = true, par = "10..25", prix = "2..4", masse = "200..400 step 50" },
+  { nom = "crabe", noms = "crabes", boite = "casier", boites = "casiers", par = "3..8", prix = "4..9", masse = "300..800 step 100" },
+  { nom = "bar", noms = "bars", boite = "caisse", boites = "caisses", boite_f = true, par = "6..12", prix = "8..20", masse = "800..2000 step 100" },
+  { nom = "bouée", noms = "bouées", f = true, boite = "filet", boites = "filets", par = "4..10", prix = "6..15", masse = "500..1500 step 100" },
+]

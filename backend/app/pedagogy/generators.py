@@ -28,7 +28,7 @@ MIN_LEVEL, MAX_LEVEL = 1, 5
 # Modèle
 # --------------------------------------------------------------------------- #
 # « de » / « que » devant une voyelle (pas devant « onze », ni devant un h : aspiré ou non, on laisse l'auteur décider)
-_ELISION = re.compile(r"\b([Dd]e|[Qq]ue) (?!onze\b)(?=[AEIOUYÉÈÊËÂÀÎÏÔÛaeiouéèêëâàîïôû])(?![Yy][aeiouéèê])")
+_ELISION = re.compile(r"\b([Dd]e|[Qq]ue) (?!onze\b)(?=[AEIOUYÉÈÊËÂÀÎÏÔÛŒaeiouéèêëâàîïôûœ])(?![Yy][aeiouéèê])")
 
 
 def elide(text: str) -> str:
@@ -50,6 +50,7 @@ class Question:
     choices: list[str] | None = None   # question à choix : `answer` est l'indice de la bonne réponse
     theme: str | None = None           # thème de la situation (cuisine, sport…), None pour un calcul « nu »
     template: str | None = None        # identifiant de la situation, pour éviter les répétitions
+    decor: str | None = None           # île dont le décor raconte la question (modèles de `modeles/`)
     # erreurs prévues par l'auteur : [valeur fausse (ou indice du choix), explication] — jamais envoyées avant la réponse
     traps: list[list[Any]] = field(default_factory=list)
     # schéma en barres du problème (voir schema.py) ; envoyé sans la valeur cherchée avant la réponse

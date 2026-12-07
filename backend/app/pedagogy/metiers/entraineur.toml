@@ -521,3 +521,15 @@ answer = "r"
 unit = "fanions"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} fanions."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["au club d'aviron", "au Grand Stade", "sur la piste", "au vestiaire", "au bord du lac"]
+gens = ["Mme Rame:f", "Hugo", "Mme Gourde:f", "Nils", "Coach Sonia:f"]
+objets = [
+  { nom = "gourde", noms = "gourdes", f = true, boite = "caisse", boites = "caisses", boite_f = true, par = "8..20", prix = "4..9", masse = "500..1000 step 100" },
+  { nom = "ballon", noms = "ballons", boite = "filet", boites = "filets", par = "6..12", prix = "10..25", masse = "400..450 step 10" },
+  { nom = "maillot", noms = "maillots", boite = "sac", boites = "sacs", par = "10..20", prix = "12..30", masse = "150..250 step 50" },
+  { nom = "médaille", noms = "médailles", f = true, boite = "coffret", boites = "coffrets", par = "10..30", prix = "3..8", masse = "50..150 step 10" },
+  { nom = "plot", noms = "plots", boite = "sac", boites = "sacs", par = "10..30", prix = "1..3", masse = "100..200 step 50" },
+]

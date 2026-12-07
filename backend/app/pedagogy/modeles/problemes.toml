@@ -1,0 +1,235 @@
+# Modèles racontés avec le décor d'une île : problèmes, mesures et durées, proportionnalité.
+
+# --------------------------------------------------------------------------- #
+# Résolution de problèmes (plusieurs étapes)
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "mod-pb-reste-argent"
+skill = "problemes"
+levels = [1, 2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", n = { 1 = "2..4", 3 = "3..9" }, m = { 1 = [20, 30, 50], 3 = [50, 100, 200], 5 = [200, 500, 1000] } }
+calc = { c = "n * o_prix", r = "m - c" }
+when = "c < m"
+text = "{p} a {m:€}. {p_Il} achète {n} {o} à {o_prix:€} pièce. Combien d'argent lui reste-t-il ?"
+answer = "r"
+unit = "€"
+hints = ["Combien coûtent les {n} {o} ?", "Puis enlève ce prix de {m:€}."]
+steps = ["{n} × {o_prix} = {c} € dépensés.", "{m} − {c} = {r} €."]
+erreurs = [{ valeur = "c", texte = "{c:€}, c'est ce que {p} dépense : on demande ce qu'il lui reste." }, { valeur = "m - o_prix", texte = "{p} n'achète pas {o_un} {o_s}, mais {n} : calcule d'abord le prix des {n}." }]
+
+[[q]]
+id = "mod-pb-deux-achats"
+skill = "problemes"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", o2 = "@objet", p = "@gens", n = "2..6", n2 = "2..6" }
+calc = { a = "n * o_prix", b = "n2 * o2_prix", t = "a + b" }
+text = "{p} achète {n} {o} à {o_prix:€} pièce et {n2} {o2} à {o2_prix:€} pièce. Combien paie-t-{p_il} en tout ?"
+answer = "t"
+unit = "€"
+hints = ["Calcule le prix des {o}, puis celui des {o2}.", "Ajoute les deux."]
+steps = ["{n} × {o_prix} = {a} €.", "{n2} × {o2_prix} = {b} €.", "{a} + {b} = {t} €."]
+erreurs = [{ valeur = "o_prix + o2_prix", texte = "C'est le prix d'un seul objet de chaque sorte : {p} en achète {n} et {n2}." }]
+
+[[q]]
+id = "mod-pb-stock"
+skill = "problemes"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", l = "@lieu", n = { 2 = "3..9", 4 = "12..30" }, v = { 2 = "5..40", 4 = "50..300" } }
+calc = { s = "n * o_par", r = "s - v" }
+when = "v + 2 <= s"
+text = "{l_L}, il y a {n} {o_bs} de {o_par} {o}. Dans la journée, on en vend {v}. Combien de {o} reste-t-il ?"
+answer = "r"
+unit = "{o}"
+hints = ["Combien de {o} y avait-il au départ ?", "Puis enlève ceux qui sont vendus."]
+steps = ["{n} × {o_par} = {s} {o} au départ.", "{s} − {v} = {r}."]
+
+[[q]]
+id = "mod-pb-retrouver-prix"
+skill = "problemes"
+levels = [2, 3, 4]
+vars = { o = "@objet", p = "@gens", n = "3..9" }
+calc = { t = "n * o_prix" }
+text = "{p} a acheté {n} {o}, tous au même prix. {p_Il} a payé {t:€}. Combien coûte {o_un} {o_s} ?"
+answer = "o_prix"
+unit = "€"
+hints = ["On partage {t:€} en {n} : c'est une division."]
+steps = ["{t} ÷ {n} = {o_prix} €."]
+erreurs = [{ valeur = "t - n", texte = "On partage le prix en {n} parts égales : {t} ÷ {n}." }]
+
+[[q]]
+id = "mod-pb-economies"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", e = [2, 3, 4, 5, 6] }
+calc = { q = "plafond(o_prix / e)" }
+when = "o_prix >= 2 * e and o_prix % e != 0"
+text = "{p} veut s'offrir {o_un} {o_s} à {o_prix:€}. {p_Il} met {e:€} de côté chaque semaine. Combien de semaines lui faut-il ?"
+answer = "q"
+unit = "semaines"
+hints = ["Combien de fois {e:€} dans {o_prix:€} ?", "S'il manque encore un peu d'argent, il faut une semaine de plus."]
+steps = ["{o_prix} ÷ {e} ne tombe pas juste.", "Après {q} semaines, {p} a assez : il lui faut {q} semaines."]
+erreurs = [{ valeur = "q - 1", texte = "Une semaine plus tôt, il manque encore un peu d'argent : il faut bien {q} semaines." }]
+
+[[q]]
+id = "mod-pb-equipe"
+skill = "problemes"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", p2 = "@gens", n = "2..9" }
+calc = { t = "n * o_par", c = "t / 2" }
+when = "t % 2 == 0"
+text = "{p} a reçu {n} {o_bs} de {o_par} {o}. {p_Il} les partage à parts égales avec {p2}. Combien de {o} chacun reçoit-il ?"
+answer = "c"
+unit = "{o}"
+hints = ["Combien de {o} en tout ?", "Puis partage-les."]
+steps = ["{n} × {o_par} = {t} {o}.", "{t} ÷ 2 = {c}."]
+
+[[q]]
+id = "mod-pb-commande"
+skill = "problemes"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", l = "@lieu", n = { 3 = "3..8", 5 = "10..25" }, a = { 3 = "5..30", 5 = "40..150" } }
+calc = { besoin = "n * o_par", c = "besoin - a", b = "plafond(c / o_par)" }
+when = "a < besoin and c > o_par"
+text = "{l_L}, {p} a besoin de {besoin} {o}. {p_Il} en a déjà {a}. Les {o} se commandent par {o_bs} de {o_par}. Combien de {o_bs} doit-{p_il} commander, au minimum ?"
+answer = "b"
+unit = "{o_bs}"
+hints = ["Combien de {o} manque-t-il ?", "Combien de {o_bs} de {o_par} pour les avoir ? {o_bUn} {o_b} pas plein{o_be} compte aussi !"]
+steps = ["Il manque {besoin} − {a} = {c} {o}.", "Il faut {b} {o_bs} pour en avoir au moins {c}."]
+
+# --------------------------------------------------------------------------- #
+# Mesures et durées
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "mod-mes-contenu"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "@objet" }
+calc = { g = "o_par * o_masse", t = "g / 1000" }
+text = "{o_Un} {o_s} pèse {o_masse} g. {o_bUn} {o_b} plein{o_be} contient {o_par} {o}. Combien pèsent les {o} d'{o_bun} {o_b}, en kilogrammes ?"
+answer = "t"
+unit = "kg"
+decimals = 3
+hints = ["D'abord en grammes : {o_par} fois {o_masse} g.", "Puis 1 kg = 1 000 g."]
+steps = ["{o_par} × {o_masse} = {g} g.", "{g} g = {t} kg."]
+erreurs = [{ valeur = "g", texte = "{g}, ce sont des grammes : convertis en kilogrammes (÷ 1 000)." }]
+
+[[q]]
+id = "mod-mes-combien-pour-kg"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", k = [1, 2, 3, 5, 10] }
+calc = { g = "k * 1000", n = "g / o_masse" }
+when = "g % o_masse == 0 and 4 <= n <= 200"
+text = "{o_Un} {o_s} pèse {o_masse} g. {p} doit livrer {k} kg de {o}. Combien de {o} cela fait-il ?"
+answer = "n"
+unit = "{o}"
+hints = ["Convertis {k} kg en grammes.", "Combien de fois {o_masse} g dans ce nombre ?"]
+steps = ["{k} kg = {g} g.", "{g} ÷ {o_masse} = {n}."]
+
+[[q]]
+id = "mod-mes-duree-travail"
+skill = "mesures"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", l = "@lieu", h = "390..660 step 5", d = { 2 = "20..55 step 5", 3 = "35..170 step 5" } }
+calc = { f = "h + d" }
+text = "{l_L}, {p} commence à ranger les {o} à {h:h} et termine à {f:h}. Combien de minutes cela lui a-t-il pris ?"
+answer = "d"
+unit = "minutes"
+hints = ["Va de {h:h} jusqu'à l'heure pile suivante, puis continue.", "1 h = 60 min."]
+steps = ["De {h:h} à {f:h}, il s'écoule {d:d}.", "Cela fait {d} minutes."]
+
+[[q]]
+id = "mod-mes-heure-fin"
+skill = "mesures"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", n = "3..8", m = [5, 6, 8, 10, 12, 15], h = "420..600 step 15" }
+calc = { d = "n * m", f = "h + d", fa = "h + n + m", fb = "f + 60" }
+text = "{p} met {m} minutes pour préparer {o_bun} {o_b} de {o}. {p_Il} en prépare {n}, sans pause, à partir de {h:h}. À quelle heure aura-t-{p_il} fini ?"
+choices = ["{f:h}", "{fa:h}", "{fb:h}"]
+correct = 0
+erreurs = [{ choix = 1, texte = "Tu as ajouté {n} et {m} : chaque {o_b} prend {m} minutes, donc {n} × {m} minutes en tout." }, { choix = 2, texte = "Une heure de trop : {d} minutes, c'est {d:d}." }]
+hints = ["Combien de minutes en tout ?", "Ajoute-les à {h:h}."]
+steps = ["{n} × {m} = {d} minutes, soit {d:d}.", "{h:h} + {d:d} = {f:h}."]
+
+[[q]]
+id = "mod-mes-longueur"
+skill = "mesures"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", p = "@gens", l = "@lieu", n = "3..9", cm = [40, 50, 60, 75, 80, 120, 150] }
+calc = { t = "n * cm", m = "t / 100" }
+text = "{l_L}, {p} aligne {n} {o_bs} côte à côte. Chacun{o_be} mesure {cm} cm de large. Quelle longueur faut-il en tout, en mètres ?"
+answer = "m"
+unit = "m"
+decimals = 2
+hints = ["Calcule d'abord en centimètres.", "1 m = 100 cm."]
+steps = ["{n} × {cm} = {t} cm.", "{t} cm = {m} m."]
+erreurs = [{ valeur = "t", texte = "{t}, ce sont des centimètres : il faut convertir en mètres (÷ 100)." }]
+
+# --------------------------------------------------------------------------- #
+# Proportionnalité
+# --------------------------------------------------------------------------- #
+[[q]]
+id = "mod-prop-fois"
+skill = "proportion"
+levels = [2, 3, 4, 5]
+vars = { o = "@objet", a = [2, 3, 4, 5], m = "2..5" }
+calc = { pa = "a * o_prix", b = "a * m", t = "b * o_prix" }
+text = "{a} {o} coûtent {pa:€}. Combien coûtent {b} {o} ?"
+answer = "t"
+unit = "€"
+hints = ["{b}, c'est combien de fois {a} ?", "Le prix est multiplié autant de fois."]
+steps = ["{b} = {a} × {m}.", "{pa} × {m} = {t} €."]
+erreurs = [{ valeur = "pa + b - a", texte = "Le prix n'augmente pas de la même quantité que le nombre de {o} : il est multiplié par {m}." }]
+
+[[q]]
+id = "mod-prop-unite"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { o = "@objet", a = [3, 4, 5, 6], b = "5..13" }
+calc = { pa = "a * o_prix", t = "b * o_prix" }
+when = "b % a != 0"
+text = "{a} {o} coûtent {pa:€}. Au même prix, combien coûtent {b} {o} ?"
+answer = "t"
+unit = "€"
+hints = ["Cherche d'abord le prix d'{o_un} {o_s}.", "Puis multiplie par {b}."]
+steps = ["{pa} ÷ {a} = {o_prix} € pour {o_un} {o_s}.", "{o_prix} × {b} = {t} €."]
+
+[[q]]
+id = "mod-prop-rythme"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", a = [2, 3, 4, 5], ma = [4, 5, 6, 8, 10], k = "2..6" }
+calc = { b = "a * k", mb = "ma * k" }
+text = "{p} emballe {a} {o} en {ma} minutes. Au même rythme, combien de minutes lui faut-il pour {b} {o} ?"
+answer = "mb"
+unit = "minutes"
+hints = ["{b}, c'est {k} fois {a}."]
+steps = ["{b} = {a} × {k}.", "{ma} × {k} = {mb} minutes."]
+
+[[q]]
+id = "mod-prop-lots"
+skill = "proportion"
+levels = [3, 4, 5]
+vars = { o = "@objet", p = "@gens", l = "@lieu", a = [2, 3, 4, 5], b = [6, 8, 10, 12], d = [-1, 0, 1] }
+calc = { ua = "o_prix + 1", ub = "ua + d", pa = "a * ua", pb = "b * ub" }
+when = "ub > 0 and b % a != 0"
+text = "{l_L}, {p} hésite entre deux lots de {o}. Lot A : {a} {o} pour {pa:€}. Lot B : {b} {o} pour {pb:€}. Quel lot est le moins cher à l'unité ?"
+choices = ["Le lot A", "Le lot B", "C'est le même prix à l'unité"]
+ordered = true
+correct = "0 if ua < ub else (1 if ub < ua else 2)"
+hints = ["Calcule le prix d'{o_un} {o_s} dans chaque lot."]
+steps = ["Lot A : {pa} ÷ {a} = {ua} € l'unité.", "Lot B : {pb} ÷ {b} = {ub} € l'unité."]
+
+[[q]]
+id = "mod-prop-solde"
+skill = "proportion"
+levels = [4, 5]
+vars = { o = "@objet", l = "@lieu", r = [10, 20, 25, 50] }
+calc = { baisse = "o_prix * r / 100", n = "o_prix - baisse" }
+text = "{l_L}, {o_un} {o_s} coûte {o_prix:€}. Pour la fête, son prix baisse de {r} %. Quel est le nouveau prix ?"
+answer = "n"
+unit = "€"
+decimals = 2
+hints = ["{r} %, c'est {r} centièmes du prix.", "Calcule la baisse, puis enlève-la."]
+steps = ["{r} % de {o_prix} € = {baisse} €.", "{o_prix} − {baisse} = {n} €."]
+erreurs = [{ valeur = "baisse", texte = "{baisse:€}, c'est la baisse : le nouveau prix, c'est l'ancien moins la baisse." }, { valeur = "o_prix - r", texte = "{r} %, ce n'est pas {r} € : c'est {r} centièmes du prix." }]

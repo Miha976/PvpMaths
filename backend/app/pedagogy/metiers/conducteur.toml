@@ -520,3 +520,15 @@ answer = "r"
 unit = "jus d'orange"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} jus d'orange."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["à la gare du lac", "dans le petit train", "au village de montagne", "dans le wagon-restaurant", "sur le quai"]
+gens = ["Mme Rail:f", "Jules", "Amina:f", "Victor", "Mme Marine:f"]
+objets = [
+  { nom = "billet", noms = "billets", boite = "carnet", boites = "carnets", par = "10..20", prix = "3..9", masse = "5..10 step 5" },
+  { nom = "valise", noms = "valises", f = true, boite = "chariot", boites = "chariots", par = "4..10", prix = "30..80", masse = "8000..20000 step 1000" },
+  { nom = "sandwich", noms = "sandwichs", boite = "panier", boites = "paniers", par = "8..16", prix = "3..6", masse = "150..250 step 50" },
+  { nom = "bouteille d'eau", noms = "bouteilles d'eau", f = true, boite = "pack", boites = "packs", par = [6, 8, 12], prix = "1..2", masse = "500..1500 step 500" },
+  { nom = "colis", noms = "colis", boite = "wagon", boites = "wagons", par = "20..60 step 5", prix = "5..15", masse = "1000..5000 step 500" },
+]

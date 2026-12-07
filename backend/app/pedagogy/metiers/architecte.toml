@@ -545,3 +545,15 @@ answer = "r"
 unit = "ampoules"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} ampoules."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["sur le chantier", "au centre de loisirs", "chez le marchand de matériaux", "dans l'atelier", "au bord du lac"]
+gens = ["Karim", "Léa:f", "M. Bois", "Jeanne:f", "Tom"]
+objets = [
+  { nom = "planche", noms = "planches", f = true, boite = "pile", boites = "piles", boite_f = true, par = "8..20", prix = "4..12", masse = "3000..6000 step 500" },
+  { nom = "pot de peinture", noms = "pots de peinture", boite = "carton", boites = "cartons", par = "4..8", prix = "10..25", masse = "1000..3000 step 500" },
+  { nom = "brique", noms = "briques", f = true, boite = "palette", boites = "palettes", boite_f = true, par = "40..100 step 10", prix = "1..2", masse = "2000..3000 step 500" },
+  { nom = "tuile", noms = "tuiles", f = true, boite = "palette", boites = "palettes", boite_f = true, par = "30..80 step 10", prix = "1..3", masse = "2000..4000 step 500" },
+  { nom = "boîte de vis", noms = "boîtes de vis", f = true, boite = "carton", boites = "cartons", par = "10..20", prix = "3..8", masse = "200..500 step 50" },
+]

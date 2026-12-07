@@ -5,7 +5,7 @@ export type SkillKey =
   | 'addition' | 'tables' | 'mult10' | 'posees' | 'decimaux' | 'fractions' | 'problemes' | 'mesures' | 'proportion';
 
 export type ThemeKey =
-  | 'cuisine' | 'courses' | 'sport' | 'voyage' | 'nature' | 'espace' | 'jeux' | 'maison' | 'temps' | 'loisirs' | 'corps' | 'planete';
+  | 'cuisine' | 'courses' | 'sport' | 'voyage' | 'nature' | 'espace' | 'jeux' | 'maison' | 'temps' | 'loisirs' | 'corps' | 'planete' | 'iles';
 
 export interface Skill {
   key: SkillKey;
@@ -145,6 +145,8 @@ export interface Question {
   choices: string[] | null;
   /** Thème de la situation de la vie courante (null pour un calcul « nu »). */
   theme: ThemeKey | null;
+  /** L'île dont le décor raconte la question (modèles des îles). */
+  ile?: { nom: string; icone: string } | null;
   /** Consigne sous l'énoncé, quand la question prend une autre forme (« Quel calcul permet de répondre ? »). */
   ask?: string | null;
 }

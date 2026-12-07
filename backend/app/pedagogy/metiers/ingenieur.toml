@@ -546,3 +546,15 @@ answer = "r"
 unit = "sonnettes"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} sonnettes."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["à la chocolaterie Bonbec", "dans l'atelier", "au quai de chargement", "au laboratoire", "près de la grande machine"]
+gens = ["M. Bonbec", "Ada:f", "Kenzo", "Mme Roue:f", "Léon"]
+objets = [
+  { nom = "œuf en chocolat", noms = "œufs en chocolat", boite = "carton", boites = "cartons", par = "12..30", prix = "2..5", masse = "50..150 step 10" },
+  { nom = "tablette de chocolat", noms = "tablettes de chocolat", f = true, boite = "carton", boites = "cartons", par = "20..40", prix = "2..4", masse = "100..200 step 50" },
+  { nom = "boîte de bonbons", noms = "boîtes de bonbons", f = true, boite = "caisse", boites = "caisses", boite_f = true, par = "10..24", prix = "3..7", masse = "200..400 step 50" },
+  { nom = "sachet de pralines", noms = "sachets de pralines", boite = "bac", boites = "bacs", par = "15..30", prix = "4..8", masse = "150..250 step 50" },
+  { nom = "lapin en chocolat", noms = "lapins en chocolat", boite = "carton", boites = "cartons", par = "6..16", prix = "5..12", masse = "100..300 step 50" },
+]

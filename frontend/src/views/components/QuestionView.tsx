@@ -63,7 +63,9 @@ function VisualView({ visual }: { visual: Exclude<Visual, { kind: 'droite' }> })
 export function QuestionView({ question, size = 'normal' }: { question: Question; size?: 'normal' | 'compact' | 'muted' }) {
   // énoncé en phrase (problème, consigne) ou calcul pur (affiché en grand)
   const isWordy = /[a-zà-ÿ]{3,}/i.test(question.prompt);
-  const theme = question.theme ? THEMES[question.theme] : null;
+  // une question des îles se raconte sur une île précise : on l'affiche (« 🥖 Île Dorée »)
+  const theme = question.ile ? { icon: question.ile.icone, label: question.ile.nom }
+    : question.theme ? THEMES[question.theme] : null;
   // compact : téléphone, pour laisser la place au pavé ; muted : rappel discret pendant la correction
   // un long problème en compact : un cran plus petit, pour tenir au-dessus du pavé sans défiler
   const long = (question.prompt.length + (question.ask?.length ?? 0)) > 110;

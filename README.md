@@ -64,6 +64,21 @@ maison et jardin, heures et histoire, musique et cinéma, corps et santé, écol
 - **Duels à thème** : l'hôte peut choisir un thème, par exemple un duel 100 % sport.
 - L'entraînement classique mélange calculs « nus » (40 %) et situations (60 %). Le défi chrono reste en calcul pur.
 
+**Les modèles des îles : le décor séparé du calcul.** `backend/app/pedagogy/modeles/*.toml` contient
+**45 modèles** : une structure de calcul fixe (ranger par paniers, rendre la monnaie, les trois quarts d'un stock…),
+racontée avec le décor d'une île tiré au sort. Chaque fichier de métier a une table `[decor]` avec des lieux
+(« au fournil »), des personnages (« Chloé:f ») et des objets (nom, pluriel, genre, contenant, nombre par contenant,
+prix, masse). Un modèle écrit `vars = { o = "@objet", p = "@gens", l = "@lieu" }`, puis `{o}`, `{o_s}`, `{o_un}`,
+`{o_b}`, `{o_par}`, `{o_prix}`, `{p_il}`, `{l_L}`… (détails dans `bank.Decor`). 45 modèles × 15 îles font
+plus de 600 histoires différentes, à des nombres toujours nouveaux.
+- Entraînement et défi du jour : les modèles se racontent seulement sur les îles que l'enfant a trouvées. Elles
+  pèsent comme 3 thèmes dans le tirage. Le nom de l'île n'est envoyé que si elle n'est plus dans la brume.
+- Missions : la relance mêle questions du métier et modèles racontés sur l'île. Quand on rejoue une étape déjà
+  réussie, une question sur deux devient un modèle de la même notion : même maths, autre histoire.
+- Une erreur revue plus tard (cahier, épave) revient avec d'autres nombres, sur la même île.
+- `tests/test_modeles.py` essaie chaque modèle sur chaque île, à chaque niveau : nombres valides, pas d'accolade
+  oubliée, pas de « 1 croissants ». Pour en ajouter, écrire le bloc et lancer ce test.
+
 **Ajouter une situation ne demande aucun code.** Il suffit d'écrire un bloc TOML :
 
 ```toml
@@ -261,6 +276,7 @@ pvpmaths/
 │   │   │   ├── generators.py    calculs « nus » : 7 notions × 5 niveaux, indices et corrections
 │   │   │   ├── bank.py          moteur de la banque de situations (TOML, calcul exact)
 │   │   │   ├── situations/      154 situations de la vie courante, 12 thèmes
+│   │   │   ├── modeles/         45 modèles racontés avec le décor des îles
 │   │   │   ├── questions.py     choix de la question suivante, sans répétition
 │   │   │   ├── campaigns.py     missions métiers (metiers/*.toml), déblocage des étapes
 │   │   │   ├── race.py          course en mer : bateau, poursuivant, relance

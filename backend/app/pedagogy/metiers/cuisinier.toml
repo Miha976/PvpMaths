@@ -515,3 +515,15 @@ answer = "r"
 unit = "carottes"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} carottes."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["en cuisine", "au marché", "au banquet du village", "au refuge de montagne", "dans la réserve"]
+gens = ["Pedro", "Zoé:f", "Gaston", "Mila:f", "Rachid"]
+objets = [
+  { nom = "tomate", noms = "tomates", f = true, boite = "cagette", boites = "cagettes", boite_f = true, par = "12..30", prix = "1..2", masse = "100..150 step 10" },
+  { nom = "part de lasagnes", noms = "parts de lasagnes", f = true, boite = "plat", boites = "plats", par = "6..12", prix = "4..9", masse = "250..350 step 50" },
+  { nom = "tarte aux pommes", noms = "tartes aux pommes", f = true, boite = "plateau", boites = "plateaux", par = "2..6", prix = "10..20", masse = "600..900 step 100" },
+  { nom = "bol de soupe", noms = "bols de soupe", boite = "plateau", boites = "plateaux", par = "4..10", prix = "3..6", masse = "300..400 step 50" },
+  { nom = "crêpe", noms = "crêpes", f = true, boite = "pile", boites = "piles", boite_f = true, par = "8..20", prix = "1..3", masse = "40..60 step 10" },
+]

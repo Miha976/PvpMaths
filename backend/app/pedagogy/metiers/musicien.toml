@@ -514,3 +514,15 @@ answer = "r"
 unit = "affiches"
 hints = ["Enlève d'abord les dizaines, puis les unités."]
 steps = ["{t} − {u} = {r} affiches."]
+
+# Le décor de l'île : les modèles de questions (modeles/) s'y racontent (voir bank.Decor).
+[decor]
+lieux = ["sur la scène du lac", "au local de répétition", "chez le disquaire", "dans les coulisses", "au studio"]
+gens = ["Rosa:f", "Dédé", "Milo", "Mme Mix:f", "Mme Fête:f"]
+objets = [
+  { nom = "disque", noms = "disques", boite = "bac", boites = "bacs", par = "10..30", prix = "8..20", masse = "150..200 step 10" },
+  { nom = "câble", noms = "câbles", boite = "caisse", boites = "caisses", boite_f = true, par = "8..20", prix = "5..15", masse = "200..500 step 50" },
+  { nom = "affiche", noms = "affiches", f = true, boite = "rouleau", boites = "rouleaux", par = "10..25", prix = "2..6", masse = "20..50 step 10" },
+  { nom = "baguette de batterie", noms = "baguettes de batterie", f = true, boite = "étui", boites = "étuis", par = [4, 6, 8, 10], prix = "3..8", masse = "40..60 step 10" },
+  { nom = "billet de concert", noms = "billets de concert", boite = "carnet", boites = "carnets", par = "10..25", prix = "6..15", masse = "5..10 step 5" },
+]
