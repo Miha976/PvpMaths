@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { BoatPaint } from '../models/types';
-import { BOAT_SIZE, DEFAULT_PAINT, paintBoat } from './boatArt';
+import { BOAT_SIZE, DEFAULT_PAINT, modeleOf, paintBoat } from './boatArt';
 import type { Insets } from './RaceScene';
 import { BOAT_SCALE, canvas, createSeaTexture, labelStyle } from './textures';
 import { createWeatherTextures } from './weather';
@@ -148,12 +148,14 @@ export class DuelScene extends Phaser.Scene {
 
   private addActor(sailor: DuelSailor, lane: number): void {
     const key = `duel-boat-${lane}-${sailor.me ? 'me' : 'x'}`;
-    const { w, h } = BOAT_SIZE.voilier;
     const paint: BoatPaint = sailor.me && this.init_.paint
       ? this.init_.paint
       : { ...DEFAULT_PAINT, voile: { colors: [SAILS[lane % SAILS.length]] } };
-    canvas(this, key, w * 2, h * 2, (ctx) => paintBoat(ctx, 'voilier', paint, 2));
-    const hull = this.add.image(0, 0, key).setScale(BOAT_SCALE);
+    // mon bateau du chantier ; ramené à la taille d'un voilier pour rester dans son couloir
+    const kind = sailor.me ? modeleOf(paint) : 'voilier';
+    const { w, h } = BOAT_SIZE[kind];
+    canvas(this, key, w * 2, h * 2, (ctx) => paintBoat(ctx, kind, paint, 2));
+    const hull = this.add.image(0, 0, key).setScale(BOAT_SCALE * Math.min(1, BOAT_SIZE.voilier.h / h));
     const name = this.add.text(0, 58, `${sailor.avatar} ${sailor.pseudo}`, labelStyle(sailor.me ? 20 : 17))
       .setOrigin(0.5, 0).setScale(1 / ACTOR);
     if (sailor.me) name.setColor('#2f6bff');

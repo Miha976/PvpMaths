@@ -280,9 +280,11 @@ def test_wreck_placement_prefers_explored_water():
 def test_shipyard_buy_and_dress_the_boat(app, client, make_profile, public):
     p = make_profile("Yanis")
     me = client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json
-    assert me["gold"] == 0 and me["boat"] == {"coque": "bois", "voile": "blanche", "pavillon": "rouge"} and me["owned"] == []
+    assert me["gold"] == 0 and me["owned"] == []
+    assert me["boat"] == {"bateau": "barque", "coque": "bois", "voile": "blanche", "pavillon": "rouge"}
+    assert me["boat_paint"]["bateau"] == {"modele": "barque"}
     shop = client.get("/api/chantier").json
-    assert {i["category"] for i in shop["items"]} == {"coque", "voile", "pavillon"}
+    assert {i["category"] for i in shop["items"]} == {"bateau", "coque", "voile", "pavillon"}
 
     buy = lambda item: client.post(f"/api/profiles/{p['id']}/chantier/achat", json={"item": item}, headers=auth(p))
     assert buy("voile:rayee").status_code == 400  # pas assez d'or
@@ -300,6 +302,53 @@ def test_shipyard_buy_and_dress_the_boat(app, client, make_profile, public):
     other = make_profile("Lou")
     if public:
         assert client.put(f"/api/profiles/{p['id']}/bateau", json={}, headers=auth(other)).status_code in (401, 403)
+
+
+def test_bigger_boats_need_islands_and_gold(app, client, make_profile):
+    """De la barque au bateau pirate : chaque bateau coûte de l'or et demande des îles terminées."""
+    from app.pedagogy import shipyard
+    from tests.conftest import CLASSIC_ORDER
+    boats = [i for i in client.get("/api/chantier").json["items"] if i["category"] == "bateau"]
+    assert [b["key"] for b in boats] == ["barque", "voilier", "catamaran", "goelette", "yacht", "pirate"]
+    assert [b["price"] for b in boats] == sorted(b["price"] for b in boats) and boats[0]["price"] == 0
+    assert [b["iles"] for b in boats] == sorted(b["iles"] for b in boats) and boats[-1]["iles"] <= 15
+    p = make_profile("Mousse")
+    base = f"/api/profiles/{p['id']}"
+    repo = app.extensions["pvpmaths"]["repo"]
+    buy = lambda item: client.post(f"{base}/chantier/achat", json={"item": item}, headers=auth(p))
+    repo.add_gold(p["id"], 1000)
+    r = buy("bateau:catamaran")
+    assert r.status_code == 400 and "3 îles" in r.json["error"]
+    # trois îles terminées : le catamaran est à vendre, pas encore la goélette
+    for key in CLASSIC_ORDER[:3]:
+        for _, e in __import__("app.pedagogy.campaigns", fromlist=["METIERS"]).METIERS[key].etapes():
+            repo.save_etape_result(p["id"], e.key, 1)
+    r = buy("bateau:catamaran").json
+    assert r["iles"] == 3 and "bateau:catamaran" in r["owned"] and r["gold"] < 1000
+    assert buy("bateau:goelette").status_code == 400
+    # poser le bateau garde les décorations ; une catégorie absente garde ce qui est posé
+    r = client.put(f"{base}/bateau", json={"bateau": "catamaran"}, headers=auth(p)).json
+    assert r["look"] == {**shipyard.DEFAULT_LOOK, "bateau": "catamaran"} and r["paint"]["bateau"]["modele"] == "catamaran"
+    r = client.put(f"{base}/bateau", json={"voile": "blanche"}, headers=auth(p)).json
+    assert r["look"]["bateau"] == "catamaran"
+    assert client.put(f"{base}/bateau", json={"bateau": "pirate"}, headers=auth(p)).status_code == 400
+
+
+def test_sailors_from_before_keep_their_sailboat(app, client, make_profile):
+    from tests.conftest import CLASSIC_ORDER
+    from app.pedagogy.campaigns import METIERS
+    p = make_profile("Ancien")
+    repo = app.extensions["pvpmaths"]["repo"]
+    for _, e in METIERS[CLASSIC_ORDER[0]].etapes():
+        repo.save_etape_result(p["id"], e.key, 1)
+    app.extensions["pvpmaths"]["db"].execute(
+        "UPDATE profiles SET boat = ? WHERE id = ?", ('{"coque": "bois", "voile": "blanche", "pavillon": "rouge"}', p["id"]))
+    me = client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json
+    assert me["boat"]["bateau"] == "voilier" and "bateau:voilier" in me["owned"]
+    # une seule fois : il peut ensuite reprendre sa barque
+    client.put(f"/api/profiles/{p['id']}/bateau", json={"bateau": "barque"}, headers=auth(p))
+    me = client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json
+    assert me["boat"]["bateau"] == "barque" and "bateau:voilier" in me["owned"]
 
 
 

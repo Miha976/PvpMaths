@@ -319,11 +319,19 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
 
     # ------------------------------------------------------- chantier naval
     def get_boat(self, pid: int) -> dict[str, Any]:
-        """Le bateau du joueur (une clé par catégorie), ses décorations achetées et ses pièces d'or."""
+        """Le bateau du joueur (une clé par catégorie), ses achats, ses pièces d'or et ses îles terminées
+        (elles ouvrent les plus grands bateaux du chantier)."""
         row = self.db.one("SELECT gold, boat, owned FROM profiles WHERE id = ?", (pid,)) or {}
-        look = {**shipyard.DEFAULT_LOOK, **(json.loads(row["boat"]) if row.get("boat") else {})}
+        saved = json.loads(row["boat"]) if row.get("boat") else {}
+        look = {**shipyard.DEFAULT_LOOK, **saved}
         owned = [i for i in (row.get("owned") or "").split(",") if i]
-        return {"gold": row.get("gold", 0), "look": look, "owned": owned, "paint": shipyard.paint(look)}
+        islands = self.parcours(pid).done_count if row else 0
+        if row and "bateau" not in saved and islands >= 1 and "bateau:voilier" not in owned:
+            # avant les bateaux du chantier, tout le monde naviguait en voilier : qui a déjà terminé une île le garde
+            owned.append("bateau:voilier")
+            look["bateau"] = "voilier"
+            self.db.execute("UPDATE profiles SET boat = ?, owned = ? WHERE id = ?", (json.dumps(look), ",".join(owned), pid))
+        return {"gold": row.get("gold", 0), "look": look, "owned": owned, "paint": shipyard.paint(look), "iles": islands}
 
     def buy(self, pid: int, item_id: str) -> dict[str, Any]:
         item = shipyard.ITEMS.get(item_id)
@@ -332,6 +340,8 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
         boat = self.get_boat(pid)
         if item_id in boat["owned"] or item["price"] == 0:
             return boat
+        if boat["iles"] < item["iles"]:
+            raise ValidationError(f"Le chantier ne vend ce bateau qu'aux marins qui ont terminé {item['iles']} îles.")
         if boat["gold"] < item["price"]:
             raise ValidationError(f"Il te manque {item['price'] - boat['gold']} pièces d'or.")
         # le prix n'est retiré que si le joueur a toujours assez de pièces (deux achats en même temps)
@@ -342,7 +352,7 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
     def set_look(self, pid: int, raw: Any) -> dict[str, Any]:
         boat = self.get_boat(pid)
         try:
-            look = shipyard.clean_look(raw, set(boat["owned"]))
+            look = shipyard.clean_look(raw, set(boat["owned"]), boat["look"])
         except ValueError as e:
             raise ValidationError(str(e))
         self.db.execute("UPDATE profiles SET boat = ? WHERE id = ?", (json.dumps(look), pid))

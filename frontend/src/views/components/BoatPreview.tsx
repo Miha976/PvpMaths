@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { BOAT_SIZE, paintBoat } from '../../game/boatArt';
-import type { Boat, BoatPaint } from '../../models/types';
+import { BOAT_SIZE, modeleOf, paintBoat } from '../../game/boatArt';
+import type { Boat, BoatPaint, Modele } from '../../models/types';
 
 /** Aperçu du bateau décoré, posé sur l'eau, couché pour être vu en grand (proue à droite). */
-export function BoatPreview({ paint, kind = 'voilier', size = 220, label }: {
-  paint: BoatPaint; kind?: Boat; size?: number; label?: string;
+export function BoatPreview({ paint, kind: asked, size = 220, label }: {
+  paint: BoatPaint; kind?: Boat | Modele; size?: number; label?: string;
 }) {
+  // par défaut : le bateau du chantier
+  const kind = asked ?? modeleOf(paint);
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
@@ -13,7 +15,8 @@ export function BoatPreview({ paint, kind = 'voilier', size = 220, label }: {
     if (!c || !ctx) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const { w, h } = BOAT_SIZE[kind];
-    const k = (size * 0.8) / h;
+    // un petit bateau reste petit : on le voit grandir d'un modèle à l'autre
+    const k = (size * 0.8) / Math.max(h, BOAT_SIZE.voilier.h * 1.35);
     c.width = size * dpr;
     c.height = size * 0.6 * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -43,10 +43,14 @@ export interface Badge {
 }
 
 /** Le chantier naval : une décoration par catégorie. */
-export type BoatPart = 'coque' | 'voile' | 'pavillon';
+export type BoatPart = 'bateau' | 'coque' | 'voile' | 'pavillon';
 export type BoatLook = Record<BoatPart, string>;
-/** Les couleurs du bateau, prêtes à dessiner. */
+/** Les bateaux du chantier, de la barque du départ au grand bateau pirate. */
+export type Modele = 'barque' | 'voilier' | 'catamaran' | 'goelette' | 'yacht' | 'pirate';
+/** Le bateau et ses couleurs, prêts à dessiner. */
 export interface BoatPaint {
+  /** Absent : un ancien serveur, on dessine le voilier. */
+  bateau?: { modele: Modele };
   coque: { wood: string; deck: string; shine?: boolean };
   voile: { colors: string[]; stars?: boolean };
   pavillon: { color: string; symbol?: string; ink?: string };
@@ -57,7 +61,10 @@ export interface ShopItem {
   category: BoatPart;
   label: string;
   price: number;
-  paint: BoatPaint[BoatPart];
+  /** Îles terminées qu'il faut pour l'acheter (les grands bateaux). */
+  iles: number;
+  description?: string;
+  paint: NonNullable<BoatPaint[BoatPart]>;
 }
 export interface Shipyard {
   categories: Record<BoatPart, string>;
@@ -68,6 +75,8 @@ export interface BoatState {
   look: BoatLook;
   owned: string[];
   paint: BoatPaint;
+  /** Îles terminées : elles ouvrent les plus grands bateaux du chantier. */
+  iles?: number;
 }
 
 export interface Profile extends ProfileSummary {

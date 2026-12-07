@@ -5,7 +5,7 @@ import { profileService } from '../services/profileService';
 import { sfx } from '../services/sfx';
 import { useApp } from './AppViewModel';
 
-export const PARTS: BoatPart[] = ['coque', 'voile', 'pavillon'];
+export const PARTS: BoatPart[] = ['bateau', 'coque', 'voile', 'pavillon'];
 
 /**
  * Le chantier naval : on essaie une décoration (aperçu immédiat), on l'achète avec ses pièces d'or,
@@ -15,7 +15,7 @@ export function useShipyardVM() {
   const { profileId, profile, refreshProfile } = useApp();
   const [shop, setShop] = useState<Shipyard | null>(null);
   const [boat, setBoat] = useState<BoatState | null>(null);
-  const [part, setPart] = useState<BoatPart>('coque');
+  const [part, setPart] = useState<BoatPart>('bateau');
   /** Décoration essayée (pas encore à soi) : l'aperçu la montre. */
   const [trying, setTrying] = useState<ShopItem | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +25,7 @@ export function useShipyardVM() {
     profileService.shipyard().then(setShop).catch(() => setError('Le chantier naval est fermé (pas de connexion).'));
   }, []);
   useEffect(() => {
-    if (profile && !boat) setBoat({ gold: profile.gold, look: profile.boat, owned: profile.owned, paint: profile.boat_paint });
+    if (profile && !boat) setBoat({ gold: profile.gold, look: profile.boat, owned: profile.owned, paint: profile.boat_paint, iles: profile.crew.length });
   }, [profile, boat]);
 
   const owns = useCallback((item: ShopItem) => item.price === 0 || !!boat?.owned.includes(item.id), [boat]);
@@ -83,5 +83,7 @@ export function useShipyardVM() {
     cancel: () => setTrying(null),
     isWorn: (item: ShopItem) => boat?.look[item.category] === item.key,
     canAfford: (item: ShopItem) => (boat?.gold ?? 0) >= item.price,
+    /** Îles qu'il faut encore terminer pour que le chantier vende ce bateau (0 : à vendre). */
+    islandsMissing: (item: ShopItem) => Math.max(0, (item.iles ?? 0) - (boat?.iles ?? 0)),
   };
 }

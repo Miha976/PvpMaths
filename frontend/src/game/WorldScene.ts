@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
+import { BOAT_SIZE, modeleOf } from './boatArt';
 import { Exploration } from './exploration';
 import { FogLayer } from './fog';
 import { NavGrid } from './navigation';
-import { BOAT_KEYS, BOAT_SCALE, createBoatTextures, createBottleTexture, createWreckTexture, createFoamTexture, createSeaTexture, forgottenTexture, islandTexture, labelStyle } from './textures';
+import { BOAT_SCALE, createBoatTextures, createBottleTexture, createWreckTexture, createFoamTexture, createSeaTexture, forgottenTexture, islandTexture, labelStyle } from './textures';
 import { addClimate, CLIMATE_RADIUS, createWeatherTextures, type Climate } from './weather';
 import { dockOf, ISLAND_RADIUS, WORLD, WRECK_RANGE, type BottleMark, type ForgottenMark, type Point, type Wreck, type WorldBridge, type WorldInit, type WorldIsland } from './world';
 
@@ -38,6 +39,7 @@ export class WorldScene extends Phaser.Scene {
   private boat!: Phaser.GameObjects.Container;
   private crew: Phaser.GameObjects.Text[] = [];
   private hull!: Phaser.GameObjects.Image;
+  private crewSpots: [number, number][] = CREW_SPOTS;
   private wake!: Phaser.GameObjects.Particles.ParticleEmitter;
   private sea!: Phaser.GameObjects.TileSprite;
   private marker!: Phaser.GameObjects.Image;
@@ -165,7 +167,7 @@ export class WorldScene extends Phaser.Scene {
     this.hull.y = Math.sin(this.time.now / 450) * 1.5;
     for (const [i, c] of this.crew.entries()) {
       c.rotation = -this.boat.rotation;
-      c.y = CREW_SPOTS[i][1] + this.hull.y;
+      c.y = this.crewSpots[i][1] + this.hull.y;
     }
 
     this.exploreTimer -= delta;
@@ -252,10 +254,13 @@ export class WorldScene extends Phaser.Scene {
 
   private createBoat(): void {
     const start = this.startPoint();
-    this.hull = this.add.image(0, 0, BOAT_KEYS.voilier).setScale(BOAT_SCALE);
+    this.hull = this.add.image(0, 0, 'boat-mine').setScale(BOAT_SCALE);
+    // l'équipage se répartit sur le pont : plus le bateau est grand, plus il y a de place
+    const spread = BOAT_SIZE[modeleOf(this.init_.boat)].h / BOAT_SIZE.voilier.h;
+    this.crewSpots = CREW_SPOTS.map(([x, y]) => [x * spread, y * spread]);
     // l'équipage sur le pont (les 3 derniers arrivés), toujours debout quelle que soit la direction du bateau
     this.crew = (this.init_.crew ?? []).slice(-3).map((icone, i) => {
-      const [x, y] = CREW_SPOTS[i];
+      const [x, y] = this.crewSpots[i];
       return this.add.text(x, y, icone, { fontSize: '11px', padding: { top: 2 } }).setOrigin(0.5);
     });
     this.boat = this.add.container(start.x, start.y, [this.hull, ...this.crew]).setDepth(DEPTH.boat);

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { BoatPaint } from '../models/types';
-import { BOAT_SIZE, DEFAULT_PAINT, hull, paintBoat, sail } from './boatArt';
+import { BOAT_SIZE, DEFAULT_PAINT, hull, paintBoat, sail, modeleOf } from './boatArt';
 import { ART_HALF, paintForgottenIsland, paintIsland } from './islandArt';
 import { INK, PAPER, paintSeaTile } from './inkStyle';
 import type { WorldIsland } from './world';
@@ -84,6 +84,10 @@ export function createBoatTextures(scene: Phaser.Scene, paint: BoatPaint = DEFAU
     const { w, h } = BOAT_SIZE[kind];
     canvas(scene, BOAT_KEYS[kind], w * k, h * k, (ctx) => paintBoat(ctx, kind, paint, k));
   }
+  // le bateau du chantier, celui du joueur sur la carte et en duel
+  const mine = modeleOf(paint);
+  const size = BOAT_SIZE[mine];
+  canvas(scene, 'boat-mine', size.w * k, size.h * k, (ctx) => paintBoat(ctx, mine, paint, k));
   canvas(scene, 'boat-rival', 44 * k, 76 * k, (ctx) => {
     ctx.scale(k, k);
     hull(ctx, 44, 76, '#37474f', '#607d8b');

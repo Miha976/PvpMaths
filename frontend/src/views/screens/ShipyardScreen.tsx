@@ -1,11 +1,14 @@
-import type { ShopItem } from '../../models/types';
+import type { BoatPaint, ShopItem } from '../../models/types';
 import { PARTS, useShipyardVM } from '../../viewmodels/useShipyardVM';
 import { BoatPreview } from '../components/BoatPreview';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
 import { useMediaQuery } from '../../viewmodels/useMediaQuery';
 
-/** Le chantier naval : décorer son bateau (coque, voile, pavillon) avec les pièces d'or gagnées. */
+/**
+ * Le chantier naval : changer de bateau (de la barque au bateau pirate, chacun ouvert par les îles terminées)
+ * et le décorer (coque, voile, pavillon) avec les pièces d'or gagnées.
+ */
 export function ShipyardScreen() {
   const vm = useShipyardVM();
   const big = useMediaQuery('(min-width: 768px)');
@@ -27,7 +30,13 @@ export function ShipyardScreen() {
             {vm.trying ? (
               <div className="grid w-full grid-cols-2 gap-2 text-center md:grid-cols-1">
                 <p className="col-span-2 font-bold md:col-span-1">{vm.trying.label} : {vm.trying.price} 🪙</p>
-                {vm.canAfford(vm.trying) ? (
+                {vm.trying.description && <p className="col-span-2 text-sm text-ink-soft md:col-span-1">{vm.trying.description}</p>}
+                {vm.islandsMissing(vm.trying) > 0 ? (
+                  <p className="col-span-2 text-sm text-ink-soft md:col-span-1 md:text-base">
+                    🔒 Le chantier ne le vend qu’aux marins qui ont terminé {vm.trying.iles}{'\u00a0'}îles.
+                    Encore {vm.islandsMissing(vm.trying)} île{vm.islandsMissing(vm.trying) > 1 ? 's' : ''} à terminer !
+                  </p>
+                ) : vm.canAfford(vm.trying) ? (
                   <button type="button" className="btn btn-primary w-full" disabled={vm.busy} onClick={() => void vm.buy()}>
                     Acheter et poser
                   </button>
@@ -39,19 +48,21 @@ export function ShipyardScreen() {
                 <button type="button" className="btn btn-paper w-full" onClick={vm.cancel}>Garder mon bateau</button>
               </div>
             ) : (
-              <p className="text-center text-ink-soft">Touche une décoration pour l'essayer.</p>
+              <p className="text-center text-ink-soft">
+                {vm.part === 'bateau' ? 'Touche un bateau pour l’essayer.' : 'Touche une décoration pour l’essayer.'}
+              </p>
             )}
           </section>
 
           <section className="flex flex-col gap-4">
-            <div className="flex gap-2" role="tablist" aria-label="Partie du bateau">
+            <div className="grid grid-cols-4 gap-2" role="tablist" aria-label="Partie du bateau">
               {PARTS.map((p) => (
                 <button
                   key={p}
                   type="button"
                   role="tab"
                   aria-selected={vm.part === p}
-                  className={`btn flex-1 ${vm.part === p ? 'btn-primary' : 'btn-paper'}`}
+                  className={`btn min-w-0 px-2 ${vm.part === p ? 'btn-primary' : 'btn-paper'}`}
                   onClick={() => vm.choosePart(p)}
                 >
                   {vm.shop!.categories[p]}
@@ -66,6 +77,8 @@ export function ShipyardScreen() {
                     owned={vm.owns(item)}
                     worn={vm.isWorn(item)}
                     tried={vm.trying?.id === item.id}
+                    lockedFor={vm.islandsMissing(item)}
+                    paint={vm.boat!.paint}
                     disabled={vm.busy}
                     onPick={() => vm.pick(item)}
                   />
@@ -79,10 +92,11 @@ export function ShipyardScreen() {
   );
 }
 
-function ItemCard({ item, owned, worn, tried, disabled, onPick }: {
-  item: ShopItem; owned: boolean; worn: boolean; tried: boolean; disabled: boolean; onPick: () => void;
+function ItemCard({ item, owned, worn, tried, disabled, lockedFor, paint, onPick }: {
+  item: ShopItem; owned: boolean; worn: boolean; tried: boolean; disabled: boolean; lockedFor: number; paint: BoatPaint;
+  onPick: () => void;
 }) {
-  const status = worn ? 'Sur ton bateau' : owned ? 'À toi' : `${item.price} 🪙`;
+  const status = worn ? 'Sur ton bateau' : owned ? 'À toi' : lockedFor ? `🔒 ${item.iles} îles` : `${item.price} 🪙`;
   return (
     <button
       type="button"
@@ -91,7 +105,9 @@ function ItemCard({ item, owned, worn, tried, disabled, onPick }: {
       disabled={disabled}
       onClick={onPick}
     >
-      <Swatch item={item} />
+      {item.category === 'bateau'
+        ? <BoatPreview paint={{ ...paint, bateau: item.paint as BoatPaint['bateau'] }} size={110} label={item.label} />
+        : <Swatch item={item} />}
       <span className="font-bold leading-tight">{item.label}</span>
       <span className={`text-sm ${worn ? 'font-bold text-ok' : 'text-ink-soft'}`}>{status}</span>
     </button>

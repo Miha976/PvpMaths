@@ -1,4 +1,8 @@
-"""Le chantier naval : on décore son bateau avec les pièces d'or gagnées en jouant.
+"""Le chantier naval : on change de bateau et on le décore avec les pièces d'or gagnées en jouant.
+
+Les bateaux vont de la barque du départ au grand bateau pirate. Chacun coûte de l'or, et ne se vend qu'aux
+marins qui ont fait leurs preuves : il faut avoir terminé assez d'îles (`iles`). Les décorations (coque, voile,
+pavillon) se posent sur tous les bateaux.
 
 Les pièces d'or (et non l'XP, qui fait le niveau) viennent des épaves renflouées, du défi du jour et des étoiles
 de missions. Tout est décoratif : la coque, la voile et le pavillon du bateau du joueur, sur la carte et en course.
@@ -8,7 +12,17 @@ from __future__ import annotations
 
 from typing import Any
 
-CATEGORIES = {"coque": "Coque", "voile": "Voile", "pavillon": "Pavillon"}
+CATEGORIES = {"bateau": "Bateau", "coque": "Coque", "voile": "Voile", "pavillon": "Pavillon"}
+
+# les bateaux : (clé, nom, prix, îles terminées qu'il faut, ce qu'en dit le chantier)
+BOATS: list[tuple[str, str, int, int, str]] = [
+    ("barque", "Barque", 0, 0, "Deux rames et beaucoup de courage : le bateau de tous les débuts."),
+    ("voilier", "Voilier", 40, 1, "Une voile, enfin : le vent rame à ta place."),
+    ("catamaran", "Catamaran", 80, 3, "Deux coques et un filet tendu entre elles : stable et rapide."),
+    ("goelette", "Goélette", 130, 5, "Deux mâts, deux voiles : un vrai bateau d'explorateur."),
+    ("yacht", "Yacht", 200, 8, "Moteur, cabine vitrée et pont en teck : le grand confort."),
+    ("pirate", "Bateau pirate", 280, 11, "Trois mâts, des canons et une vigie : le roi de l'archipel."),
+]
 
 # (clé, catégorie, nom, prix, peinture)
 _ITEMS: list[tuple[str, str, str, int, dict[str, Any]]] = [
@@ -35,10 +49,14 @@ _ITEMS: list[tuple[str, str, str, int, dict[str, Any]]] = [
 ]
 
 ITEMS: dict[str, dict[str, Any]] = {
-    f"{cat}:{key}": {"id": f"{cat}:{key}", "key": key, "category": cat, "label": label, "price": price, "paint": paint}
-    for key, cat, label, price, paint in _ITEMS
+    **{f"bateau:{key}": {"id": f"bateau:{key}", "key": key, "category": "bateau", "label": label, "price": price,
+                         "iles": iles, "description": text, "paint": {"modele": key}}
+       for key, label, price, iles, text in BOATS},
+    **{f"{cat}:{key}": {"id": f"{cat}:{key}", "key": key, "category": cat, "label": label, "price": price, "iles": 0,
+                        "paint": paint}
+       for key, cat, label, price, paint in _ITEMS},
 }
-DEFAULT_LOOK = {"coque": "bois", "voile": "blanche", "pavillon": "rouge"}
+DEFAULT_LOOK = {"bateau": "barque", "coque": "bois", "voile": "blanche", "pavillon": "rouge"}
 
 # pièces d'or gagnées
 DAILY_GOLD_BASE = 5          # défi du jour : 5, +1 par jour de série (jusqu'à +7)
@@ -58,17 +76,18 @@ def is_free(item_id: str) -> bool:
 
 
 def paint(look: dict[str, str]) -> dict[str, dict[str, Any]]:
-    """Les couleurs du bateau, pour le dessiner (coque, voile, pavillon)."""
+    """Le bateau et ses couleurs, pour le dessiner (bateau, coque, voile, pavillon)."""
     return {cat: ITEMS.get(f"{cat}:{look.get(cat)}", ITEMS[f"{cat}:{DEFAULT_LOOK[cat]}"])["paint"] for cat in CATEGORIES}
 
 
-def clean_look(raw: Any, owned: set[str]) -> dict[str, str]:
-    """Le bateau demandé, si chaque pièce existe et appartient au joueur (ou est gratuite)."""
+def clean_look(raw: Any, owned: set[str], current: dict[str, str] | None = None) -> dict[str, str]:
+    """Le bateau demandé, si chaque pièce existe et appartient au joueur (ou est gratuite).
+    Une catégorie absente garde ce qui est posé (`current`)."""
     if not isinstance(raw, dict):
         raise ValueError("Bateau invalide.")
     look = {}
     for cat in CATEGORIES:
-        key = raw.get(cat, DEFAULT_LOOK[cat])
+        key = raw.get(cat, (current or DEFAULT_LOOK).get(cat, DEFAULT_LOOK[cat]))
         item_id = f"{cat}:{key}"
         if item_id not in ITEMS:
             raise ValueError("Cette décoration n'existe pas.")
