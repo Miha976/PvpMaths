@@ -363,16 +363,19 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
 
     # ------------------------------------------------------------ énigmes (bouteilles à la mer)
     def enigma_progress(self, pid: int) -> dict[str, dict[str, Any]]:
-        rows = self.db.query("SELECT enigme, step, misses, solved_at FROM enigma_progress WHERE profile_id = ?", (pid,))
+        rows = self.db.query("SELECT enigme, step, misses, solved_at, rang FROM enigma_progress WHERE profile_id = ?", (pid,))
         return {r["enigme"]: r for r in rows}
 
-    def save_enigma_progress(self, pid: int, enigme: str, step: int, misses: int, solved: bool) -> None:
+    def save_enigma_progress(self, pid: int, enigme: str, step: int, misses: int, solved: bool,
+                             rang: int | None = None) -> None:
+        """`rang` : pour une bouteille d'Odile qu'on vient de résoudre, sa place dans l'histoire du profil."""
         solved_at = now_iso() if solved else None
         self.db.execute(
-            """INSERT INTO enigma_progress (profile_id, enigme, step, misses, solved_at) VALUES (?, ?, ?, ?, ?)
+            """INSERT INTO enigma_progress (profile_id, enigme, step, misses, solved_at, rang) VALUES (?, ?, ?, ?, ?, ?)
                ON CONFLICT (profile_id, enigme) DO UPDATE SET step = excluded.step, misses = excluded.misses,
-               solved_at = COALESCE(enigma_progress.solved_at, excluded.solved_at)""",
-            (pid, enigme, step, misses, solved_at))
+               solved_at = COALESCE(enigma_progress.solved_at, excluded.solved_at),
+               rang = COALESCE(enigma_progress.rang, excluded.rang)""",
+            (pid, enigme, step, misses, solved_at, rang if solved else None))
 
     # ------------------------------------------------------------ missions
     def mission_stars(self, pid: int) -> dict[str, int]:

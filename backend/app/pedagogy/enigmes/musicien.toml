@@ -14,7 +14,7 @@ et une minuscule clé dorée. Rosa tapote le rythme sur le bastingage, les yeux 
 """
 
 message = """
-« La boîte à musique de l'Île des Échos garde mon sixième morceau. Elle ne s'ouvre que si on lui joue mon rythme,
+« La boîte à musique de l'Île des Échos garde mon {rang} morceau. Elle ne s'ouvre que si on lui joue mon rythme,
 exactement, ni trop long ni trop court. J'ai écrit les notes. Les bonnes, j'espère. »
 """
 
@@ -67,11 +67,11 @@ fragment = 6
 or = 15
 texte = """
 Rosa joue le rythme sur la boîte à musique : boum, tchak, boum-boum, tchak-tchak-tchak-tchak. Trois secondes pile.
-Le couvercle s'ouvre tout seul, une petite danseuse tourne… et sous elle, le sixième morceau de carte.
+Le couvercle s'ouvre tout seul, une petite danseuse tourne… et sous elle, le {rang} morceau de carte.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 6"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 38. Les musiciens de l'Île des Échos ont joué un concert sur la plage, face au brouillard.
 Le brouillard s'est mis à onduler, doucement, en rythme. On aurait dit qu'il dansait.

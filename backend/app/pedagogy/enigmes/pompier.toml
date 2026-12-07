@@ -14,7 +14,7 @@ sous toutes les coutures avant de l'ouvrir.
 """
 
 message = """
-« Le quatorzième morceau est tout en haut de la tour de guet de l'Île du Volcan. Pour y monter, il faut d'abord
+« Le {rang} morceau est tout en haut de la tour de guet de l'Île du Volcan. Pour y monter, il faut d'abord
 protéger la forêt autour : le volcan crache des braises tous les soirs. Les pompiers vous expliqueront.
 Moi, j'ai juste couru très vite. Ce n'est pas une méthode. »
 """
@@ -68,12 +68,12 @@ fragment = 14
 or = 15
 texte = """
 Les trois camions arrivent, la lisière est arrosée, les braises du soir s'éteignent en grésillant.
-Tu montes les 200 marches de la tour de guet. Tout en haut, dans la boîte de secours : le quatorzième morceau.
+Tu montes les 200 marches de la tour de guet. Tout en haut, dans la boîte de secours : le {rang} morceau.
 Et de là-haut, au loin, le brouillard de l'Île Oubliée brille sous la lune.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 14"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 103. Du haut de la tour de guet, par une nuit de pleine lune, j'ai enfin vu l'Île Oubliée en entier.
 Juste une minute : la tour blanche, la plage, les deux collines, et son reflet parfait dans l'eau calme.

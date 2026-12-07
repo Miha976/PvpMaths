@@ -241,6 +241,7 @@ const short = (nom: string) => nom.split(',')[0];
 function BottlePanel({ bottle, onOpen, onClose }: { bottle: Bottle; onOpen: () => void; onClose: () => void }) {
   const { membre } = bottle;
   const started = bottle.etape > 0;
+  const aboard = !!useApp().profile?.crew.some((c) => c.metier === membre.metier);
   // « des mots de marin-pêcheur », « des mots d’architecte »
   const metier = membre.metierTitre.toLowerCase().split('·')[0];
   const deMetier = /^[aeéèiîouy]/.test(metier) ? `d’${metier}` : `de ${metier}`;
@@ -259,6 +260,8 @@ function BottlePanel({ bottle, onOpen, onClose }: { bottle: Bottle; onOpen: () =
               ? bottle.lisible
                 ? <>Dedans, deux papiers roulés ensemble. {duo} {started ? 't’attendent pour continuer.' : 'vont devoir les lire à deux…'}</>
                 : <>Dedans, deux papiers roulés ensemble, écrits avec des mots de deux métiers différents. Il faudra {duo} à bord, en même temps. Termine leurs îles !</>
+              : bottle.attente > 0 && aboard
+                ? <>Le papier brille dans le noir, couvert de points comme un ciel étoilé. {membre.icone} {membre.nom} secoue la tête : il manque encore {bottle.attente}{'\u00a0'}morceau{bottle.attente > 1 ? 'x' : ''} de la carte d’Odile pour le comprendre. Reviens quand tu les auras tous !</>
               : bottle.lisible
                 ? <>Dedans, un message tout taché d’encre. {membre.icone} {membre.nom} {started ? 't’attend pour continuer.' : 'reconnaît l’écriture…'}</>
                 : <>Le message est écrit avec des mots {deMetier}. Personne à bord ne sait le lire… Termine son île pour que {membre.icone} {membre.nom} monte à bord !</>}

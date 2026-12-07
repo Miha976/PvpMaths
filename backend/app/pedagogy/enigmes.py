@@ -12,6 +12,12 @@ Deux sortes de bouteilles :
   chacun explique ses étapes (`par`). Elles rapportent un des secrets du brouillard (`secret`), ce qu'il faudra
   pour aborder l'Île Oubliée.
 
+L'histoire se lit dans l'ordre, quel que soit l'ordre des îles du voyage : la N-ième bouteille d'Odile
+résolue donne toujours la N-ième page de son journal et le même morceau de carte, lue par le membre d'équipage
+qui vient de monter à bord. Le message et la récompense d'une bouteille disent « le {rang} morceau » : le rang
+est celui de la bouteille dans l'histoire du profil. La bouteille de l'astronome (l'`ordre` le plus grand) reste
+la dernière : elle ne se lit qu'une fois les 14 autres résolues, et c'est elle qui montre l'Île Oubliée.
+
 Jamais bloqué : après deux essais ratés sur une étape, la correction est donnée et on passe à la suite.
 """
 from __future__ import annotations
@@ -163,11 +169,64 @@ def load_enigmes(directory: Path = ENIGMES_DIR) -> dict[str, Enigme]:
 
 
 ENIGMES: dict[str, Enigme] = load_enigmes()
+# la bouteille qui termine la carte (l'Île Oubliée), puis les autres bouteilles d'Odile dans l'ordre de l'histoire
+FINAL = max((e for e in ENIGMES.values() if not e.aide), key=lambda e: e.ordre)
+STORY = [e for e in ENIGMES.values() if not e.aide and e is not FINAL]
+RANGS = ("premier", "deuxième", "troisième", "quatrième", "cinquième", "sixième", "septième", "huitième", "neuvième",
+         "dixième", "onzième", "douzième", "treizième", "quatorzième", "quinzième")
+
+
+# --------------------------------------------------------------------------- l'histoire, dans l'ordre
+def _solved(progress: dict[str, dict[str, Any]], e: Enigme) -> bool:
+    return bool(progress.get(e.id, {}).get("solved_at"))
+
+
+def slots(progress: dict[str, dict[str, Any]]) -> dict[str, int]:
+    """Place de chaque bouteille d'Odile résolue dans l'histoire du profil (0 : la première résolue).
+    La place est retenue au moment où on la résout (`rang`) ; sinon (bouteille résolue avant que l'histoire
+    suive l'ordre de découverte), on range par date puis par ordre de l'histoire."""
+    done = [e for e in STORY if _solved(progress, e)]
+    known = {e.id: int(progress[e.id]["rang"]) for e in done if progress[e.id].get("rang") is not None}
+    rest = sorted((e for e in done if e.id not in known), key=lambda e: (str(progress[e.id]["solved_at"]), e.ordre))
+    free = (i for i in range(len(STORY)) if i not in known.values())
+    return {**known, **{e.id: next(free) for e in rest}}
+
+
+def slot_of(e: Enigme, progress: dict[str, dict[str, Any]]) -> int | None:
+    """Rang de la bouteille dans l'histoire : sa place si elle est résolue, sinon la prochaine place libre.
+    None pour une bouteille à deux bouchons (elle donne un secret, pas une page de l'histoire)."""
+    if e.aide:
+        return None
+    if e is FINAL:
+        return len(STORY)
+    return slots(progress).get(e.id, len(slots(progress)))
+
+
+def _fill(text: str, slot: int | None) -> str:
+    return text if slot is None else text.replace("{rang}", RANGS[min(slot, len(RANGS) - 1)])
+
+
+def _page(e: Enigme, slot: int | None) -> dict[str, Any]:
+    if slot is None or e is FINAL:
+        return {"id": e.id, "titre": e.journal["titre"], "texte": e.journal["texte"], "secret": bool(e.aide)}
+    story = STORY[slot]
+    return {"id": e.id, "titre": f"{story.journal['titre']}, page {slot + 1}", "texte": story.journal["texte"], "secret": False}
+
+
+def _fragment(e: Enigme, slot: int | None) -> int | None:
+    if slot is None:
+        return None
+    return int((FINAL if e is FINAL else STORY[slot]).recompense["fragment"])
 
 
 # --------------------------------------------------------------------------- lecture
-def readable(e: Enigme, aboard: list[str]) -> bool:
-    return all(m in aboard for m in e.metiers)
+def waiting(e: Enigme, progress: dict[str, dict[str, Any]]) -> int:
+    """Pour la dernière bouteille : combien de bouteilles d'Odile il faut encore résoudre avant de pouvoir la lire."""
+    return sum(1 for x in STORY if not _solved(progress, x)) if e is FINAL else 0
+
+
+def readable(e: Enigme, aboard: list[str], progress: dict[str, dict[str, Any]] | None = None) -> bool:
+    return all(m in aboard for m in e.metiers) and not waiting(e, progress or {})
 
 
 def missing(e: Enigme, aboard: list[str]) -> list[str]:
@@ -175,35 +234,35 @@ def missing(e: Enigme, aboard: list[str]) -> list[str]:
     return [member(m)["nom"].split(",")[0] for m in e.metiers if m not in aboard]
 
 
-def _page(e: Enigme) -> dict[str, Any]:
-    return {"id": e.id, "titre": e.journal["titre"], "texte": e.journal["texte"], "secret": bool(e.aide)}
-
-
 def bottles(aboard: list[str], progress: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """La carte des bouteilles, les morceaux de carte trouvés, les secrets du brouillard et le journal."""
     out, journal, pieces, secrets = [], [], [], []
+    placed = slots(progress)
     for e in ENIGMES.values():
         p = progress.get(e.id, {})
         solved = bool(p.get("solved_at"))
         out.append({
             "id": e.id, "titre": e.titre, "icone": e.icone, "x": e.lieu[0], "y": e.lieu[1],
             "membre": member(e.metier), "aide": member(e.aide) if e.aide else None,
-            "lisible": readable(e, aboard), "resolue": solved,
+            "lisible": readable(e, aboard, progress), "resolue": solved, "derniere": e is FINAL,
+            "attente": waiting(e, progress),
             "etape": min(int(p.get("step", 0)), len(e.etapes)), "etapes": len(e.etapes),
         })
+        slot = None if e.aide else len(STORY) if e is FINAL else placed.get(e.id)
         if e.aide:
             secrets.append({**e.secret, "id": e.id, "trouve": solved, "membres": [member(m) for m in e.metiers]})
         elif solved:
-            pieces.append(int(e.recompense["fragment"]))
+            pieces.append(_fragment(e, slot))
         if solved:
-            journal.append(_page(e))
+            journal.append((str(p["solved_at"]), 99 if slot is None else slot, e.ordre, _page(e, slot)))
     return {
         "bouteilles": out,
         "fragments": {"trouves": len(pieces), "total": FRAGMENTS_TOTAL, "pieces": sorted(pieces)},
         "carte": {"cols": CARTE_COLS, "rows": CARTE_ROWS, "monde": list(MONDE),
                   "ile": {"x": ILE_OUBLIEE[0], "y": ILE_OUBLIEE[1]}},
         "secrets": secrets,
-        "journal": journal,
+        # les pages dans l'ordre où on les a trouvées : l'histoire d'Odile se lit dans l'ordre
+        "journal": [page for *_, page in sorted(journal, key=lambda j: j[:3])],
     }
 
 
@@ -211,31 +270,35 @@ def _etape_public(e: EnigmeEtape) -> dict[str, Any]:
     return {"id": e.id, "culture": e.culture, "tableau": e.tableau, "par": e.par, "question": e.question.public()}
 
 
-def _reward(e: Enigme) -> dict[str, Any]:
-    return {"texte": e.recompense["texte"], "or": e.gold, "xp": XP, "journal": _page(e),
-            "fragment": None if e.aide else int(e.recompense["fragment"]), "secret": e.secret}
+def reward(e: Enigme, progress: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Ce que rapporte la bouteille, à sa place dans l'histoire du profil."""
+    slot = slot_of(e, progress)
+    return {"texte": _fill(e.recompense["texte"], slot), "or": e.gold, "xp": XP, "journal": _page(e, slot),
+            "fragment": _fragment(e, slot), "secret": e.secret}
 
 
-def detail(e: Enigme, progress: dict[str, Any] | None) -> dict[str, Any]:
-    p = progress or {}
+def detail(e: Enigme, progress: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """L'énigme à l'écran. `progress` : la progression de toutes les énigmes du profil."""
+    p = progress.get(e.id) or {}
     solved = bool(p.get("solved_at"))
+    slot = slot_of(e, progress)
     return {
         "id": e.id, "titre": e.titre, "icone": e.icone, "membre": member(e.metier),
         "aide": member(e.aide) if e.aide else None,
-        "decouverte": e.decouverte, "message": e.message, "coco": e.coco,
+        "decouverte": e.decouverte, "message": _fill(e.message, slot), "coco": e.coco,
         "etapes": [_etape_public(s) for s in e.etapes],
         "etape": len(e.etapes) if solved else min(int(p.get("step", 0)), len(e.etapes) - 1),
         "essais": int(p.get("misses", 0)), "resolue": solved,
-        "recompense": _reward(e) if solved else None,
+        "recompense": reward(e, progress) if solved else None,
     }
 
 
 # --------------------------------------------------------------------------- réponse
 def answer(e: Any, progress: dict[str, Any] | None, index: int, raw: Any,
-           reward: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+           prize: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     """Corrige l'étape `index` d'une énigme (ou de la finale : tout objet qui a des `etapes`).
-    Renvoie (résultat pour le client, nouvelle progression à enregistrer). `reward` : la récompense à
-    donner à la fin, si ce n'est pas celle d'une bouteille."""
+    Renvoie (résultat pour le client, nouvelle progression à enregistrer). `prize` : la récompense à
+    donner à la fin (celle de la bouteille à sa place dans l'histoire, ou celle de la finale)."""
     p = {"step": 0, "misses": 0, "solved_at": None, **(progress or {})}
     if p["solved_at"]:
         raise ValueError("Cette énigme est déjà résolue.")
@@ -251,7 +314,7 @@ def answer(e: Any, progress: dict[str, Any] | None, index: int, raw: Any,
         p["step"], p["misses"] = index + 1, 0
         if p["step"] >= len(e.etapes):
             p["solved_at"] = True
-            result["recompense"] = reward if reward is not None else _reward(e)
+            result["recompense"] = prize if prize is not None else reward(e, {})
     else:
         # premier essai raté : une piste, et on réessaie
         p["misses"] += 1

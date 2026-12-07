@@ -21,7 +21,7 @@ Elle écrivait si mal que même les mouettes ne la lisaient pas. Heureusement, e
 """
 
 message = """
-« Moi, Odile Brouillon, j'ai caché le premier morceau de ma carte dans la grotte du Crabe.
+« Moi, Odile Brouillon, j'ai caché le {rang} morceau de ma carte dans la grotte du Crabe.
 On n'y entre qu'à marée très basse : son entrée est 5 mètres sous le niveau de la pleine mer.
 Si tu sais lire la mer, tu sauras quand y aller. Si tu ne sais pas, demande à un marin.
 Ou à un crabe. » (Le reste est une tache de café.)
@@ -89,16 +89,17 @@ diagnostics = { "15 h 40" = "À 15 h 40, la grotte est ouverte, c'est vrai (c'es
 
 # --------------------------------------------------------------------------- #
 [recompense]
-fragment = 1                     # le premier des fragments de la carte d'Odile
+fragment = 1                     # la case de la carte que montre la page 1 de l'histoire (voir enigmes.py)
 or = 15
 texte = """
 À 14 h 40 pile, le bateau se glisse dans la grotte du Crabe. Au fond, sur un rocher,
 un crabe énorme garde un coffret en fer. Il te regarde, réfléchit… et s'en va, vexé.
-Dans le coffret : un morceau de carte, et une page de journal.
+Dans le coffret : le {rang} morceau de carte, une page de journal, et un petit mot d'Odile :
+« Le crabe s'appelle Gérard. Il est gentil, mais il boude facilement. »
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 1"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 1. J'ai dessiné quinze îles. Les gens d'ici m'ont tout appris : à lire la mer, le ciel, les arbres,
 à compter les épis et les pas des chamois. Chaque métier voit un bout du monde que les autres ne voient pas.
@@ -109,6 +110,4 @@ elle s'enroule dans le brouillard. Je l'appellerai l'Île Oubliée (je vais sûr
 Jour 3. J'ai découpé ma carte en morceaux et je les ai cachés dans tout l'archipel.
 Pour les retrouver, il faudra un équipage où chacun sait quelque chose de différent.
 Un seul marin n'y arrivera jamais. Même pas moi. Surtout pas moi.
-
-PS : le crabe de la grotte s'appelle Gérard. Il est gentil, mais il boude facilement.
 """

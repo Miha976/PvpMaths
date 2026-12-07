@@ -13,7 +13,7 @@ La bouteille est attachée à un sifflet. Mia souffle dedans par réflexe : tout
 """
 
 message = """
-« Mon septième morceau est enterré sous la ligne d'arrivée du stade, mais seulement là où l'on arrive
+« Mon {rang} morceau est enterré sous la ligne d'arrivée du stade, mais seulement là où l'on arrive
 après 2 kilomètres de course. J'ai couru 2 km tous les matins pendant un mois pour devenir assez forte
 pour ramer jusqu'à l'Île Oubliée. Pour ce que ça a servi… »
 """
@@ -67,11 +67,11 @@ fragment = 7
 or = 15
 texte = """
 Tu cours (enfin, tu marches vite) tes 5 tours, et au bout des 2 kilomètres, une dalle de la ligne d'arrivée bouge.
-Dessous : le septième morceau de carte, et une vieille médaille marquée « Odile, 6 min 40, record du stade ».
+Dessous : le {rang} morceau de carte, et une vieille médaille marquée « Odile, 6 min 40, record du stade ».
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 7"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 45. Je suis assez forte. J'ai pris une barque, et j'ai ramé vers l'Île Oubliée de toutes mes forces.
 

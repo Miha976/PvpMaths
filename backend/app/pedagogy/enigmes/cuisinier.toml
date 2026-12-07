@@ -14,7 +14,7 @@ de la soupe sur le papier. »
 """
 
 message = """
-« Le quatrième morceau de ma carte, je l'ai confié à la cuisinière du port des Épices. Elle ne le rend qu'à
+« Le {rang} morceau de ma carte, je l'ai confié à la cuisinière du port des Épices. Elle ne le rend qu'à
 ceux qui lui apportent ma soupe de la sirène, faite pour tout leur équipage. Ma recette est pour 4 personnes,
 débrouillez-vous pour le reste. Et ne laissez pas brûler l'oignon. »
 """
@@ -68,11 +68,11 @@ fragment = 4
 or = 15
 texte = """
 La vieille cuisinière du port goûte la soupe, réfléchit très longtemps, puis en reprend trois fois.
-« C'est la soupe d'Odile, aucun doute. » Elle sort de son tablier le quatrième morceau de carte.
+« C'est la soupe d'Odile, aucun doute. » Elle sort de son tablier le {rang} morceau de carte.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 4"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 21. J'ai fait la soupe de la sirène sur la plage, face au brouillard de l'Île Oubliée.
 L'odeur est montée jusqu'à lui. Et là, pour la première fois, le brouillard s'est ouvert un tout petit peu.

@@ -560,12 +560,18 @@ morceaux de sa carte dans tout l'archipel. Ses messages sont écrits dans le lan
 - Serveur : `pedagogy/enigmes.py` (chargement et vérification des fichiers, correction), table `enigma_progress`,
   `GET /api/profiles/<id>/enigmes`, `GET|POST /api/profiles/<id>/enigmes/<énigme>`.
 
-Les 15 bouteilles sont écrites, une par membre d'équipage, dans l'ordre d'ouverture des îles (la difficulté monte avec
-l'histoire) : les marées (Gwen), le pain (Chloé), le champ (Inès), la soupe (Pedro), les cernes des arbres (Elsa),
+Les 15 bouteilles sont écrites, une par membre d'équipage : les marées (Gwen), le pain (Chloé), le champ (Inès), la soupe (Pedro), les cernes des arbres (Elsa),
 le rythme (Rosa), la piste du stade (Mia), les doses du vétérinaire (Théo), le plan à l'échelle (Noa), le vieux train
 (Jules), les boucles d'un programme (Noé), la symétrie d'une broderie (Lou), les engrenages (Ada), l'eau des pompiers
 (Morel) et les étoiles (Nora). Chaque page du journal donne un indice pour la suite : l'Île Oubliée ne s'ouvre qu'à
 un équipage, sur une mer calme, à la pleine lune.
+
+**L'histoire se lit dans l'ordre de découverte.** Comme chaque profil a son propre ordre des îles, la N-ième bouteille
+d'Odile résolue donne toujours la N-ième page du journal (« Jour 1 », puis « Jour 9 »…) et le même morceau de carte,
+lue par le membre d'équipage qui vient de monter à bord. Le message et la récompense disent « le {rang} morceau » :
+le serveur y met « premier », « deuxième »… selon la place de la bouteille, retenue au moment où on la résout
+(colonne `rang` d'`enigma_progress`). La bouteille de Nora reste la dernière : elle ne se lit qu'une fois les
+14 autres résolues, et c'est elle qui montre où se cache l'Île Oubliée.
 
 ### L'Île Oubliée (la grande énigme finale)
 

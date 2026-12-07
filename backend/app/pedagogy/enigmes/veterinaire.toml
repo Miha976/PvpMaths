@@ -15,7 +15,7 @@ un dessin de perroquet. Théo ouvre le carnet et devient tout pâle.
 
 message = """
 « Si vous lisez ceci, prenez soin de mon perroquet : il oublie de manger quand il réfléchit.
-Le huitième morceau est chez la vétérinaire de l'Île Sauvage. Elle le rendra à qui saura soigner Coco
+Le {rang} morceau est chez la vétérinaire de l'Île Sauvage. Elle le rendra à qui saura soigner Coco
 sans se tromper de dose. Les perroquets, c'est fragile. Coco, c'est très fragile. »
 """
 
@@ -69,11 +69,11 @@ fragment = 8
 or = 15
 texte = """
 La vétérinaire vérifie ton calcul, hoche la tête, et donne à Coco son médicament dans une graine de tournesol.
-Coco l'avale, fait « Beurk ! », puis réclame une autre graine. Le huitième morceau de carte était dans le carnet de santé.
+Coco l'avale, fait « Beurk ! », puis réclame une autre graine. Le {rang} morceau de carte était dans le carnet de santé.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 8"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 52. Un perroquet vert est tombé du ciel sur mon bateau, trempé, ce matin. Il a dit son premier mot :
 « Douzièmes ». Il m'a sûrement entendue réviser mes marées.

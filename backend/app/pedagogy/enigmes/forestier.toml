@@ -14,7 +14,7 @@ Et regarde : elle a dessiné une souche d'arbre, avec des cercles. »
 """
 
 message = """
-« Le cinquième morceau est dans le creux du plus vieux chêne de l'Île des Brumes. Il a tout vu, ce chêne :
+« Le {rang} morceau est dans le creux du plus vieux chêne de l'Île des Brumes. Il a tout vu, ce chêne :
 il était déjà là quand l'Île Oubliée n'était pas encore cachée. Pour le trouver, cherchez la souche
 de son voisin, coupé il y a longtemps. Elle vous dira son âge. »
 """
@@ -68,11 +68,11 @@ fragment = 5
 or = 15
 texte = """
 Au bout du sentier, le chêne est immense, tout tordu, couvert de mousse. Dans un creux, à hauteur d'enfant,
-une boîte de bois : le cinquième morceau de carte. Une chouette ouvre un œil, te regarde, et se rendort.
+une boîte de bois : le {rang} morceau de carte. Une chouette ouvre un œil, te regarde, et se rendort.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 5"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 30. Les forestiers m'ont raconté une vieille histoire. Autrefois, l'Île Oubliée n'était pas cachée.
 Tout le monde pouvait y aller. Puis, un jour, un homme très riche a voulu l'acheter, pour la mettre dans une

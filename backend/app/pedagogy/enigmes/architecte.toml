@@ -14,7 +14,7 @@ sur la table de la cabine, pose sa règle dessus et sourit jusqu'aux oreilles.
 """
 
 message = """
-« Ma cabane est sur l'Île des Échafaudages. Le huitième… non, le neuvième morceau (je perds le compte) est
+« Ma cabane est sur l'Île des Échafaudages. Le… voyons… le {rang} morceau (je perds le compte) est
 sous une dalle du sol. Quelle dalle ? Comptez-les. Toutes. Je n'ai rien de mieux à proposer, j'étais fatiguée. »
 """
 
@@ -67,11 +67,11 @@ fragment = 9
 or = 15
 texte = """
 Tu soulèves les dalles une par une. La 96e, tout au fond, sous le lit, sonne creux. Évidemment, c'était la dernière.
-Dessous : le neuvième morceau de carte, et une chaussette orpheline.
+Dessous : le {rang} morceau de carte, et une chaussette orpheline.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 9"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 60. J'ai construit ma cabane avec les architectes de l'île. J'ai voulu une seule fenêtre,
 tournée vers le nord-est, vers l'Île Oubliée.

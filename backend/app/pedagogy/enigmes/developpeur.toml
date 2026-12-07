@@ -14,7 +14,7 @@ Cette bouteille clignote ! Dedans, une petite lumière s'allume et s'éteint, et
 """
 
 message = """
-« J'ai appris au phare de l'Île Néon à clignoter tout seul, avec un petit programme. Le onzième morceau
+« J'ai appris au phare de l'Île Néon à clignoter tout seul, avec un petit programme. Le {rang} morceau
 est dans sa salle des machines, fermée par un code. Le code, c'est la suite de mes clignotements.
 J'ai écrit le programme. Pas le code. Ce serait trop facile. »
 """
@@ -68,11 +68,11 @@ fragment = 11
 or = 15
 texte = """
 Tu tapes le code 3-6-12-24-48 sur le vieux clavier. Bip, bip, biiip ! La porte de la salle des machines s'ouvre.
-Au milieu des rouages et des câbles, le onzième morceau de carte est scotché sous l'ampoule du phare.
+Au milieu des rouages et des câbles, le {rang} morceau de carte est scotché sous l'ampoule du phare.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 11"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 80. Mon programme marche : le phare de l'Île Néon clignote tout seul, toutes les nuits, vers le nord-est.
 3 fois, 6 fois, 12 fois… Toujours vers le brouillard.

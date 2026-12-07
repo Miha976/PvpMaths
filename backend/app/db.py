@@ -121,6 +121,7 @@ CREATE TABLE IF NOT EXISTS enigma_progress (
     step        INTEGER NOT NULL DEFAULT 0,
     misses      INTEGER NOT NULL DEFAULT 0,
     solved_at   TEXT,
+    rang        INTEGER,
     PRIMARY KEY (profile_id, enigme)
 );
 CREATE TABLE IF NOT EXISTS friend_codes (
@@ -270,6 +271,7 @@ CREATE TABLE IF NOT EXISTS enigma_progress (
     step        INTEGER NOT NULL DEFAULT 0,
     misses      INTEGER NOT NULL DEFAULT 0,
     solved_at   TEXT,
+    rang        INTEGER,
     PRIMARY KEY (profile_id, enigme)
 );
 CREATE TABLE IF NOT EXISTS friend_codes (
@@ -327,6 +329,7 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_fails INTEGER NOT NULL DEFA
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_locked TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_reset TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS island_order TEXT;
+ALTER TABLE enigma_progress ADD COLUMN IF NOT EXISTS rang INTEGER;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_x INTEGER;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_y INTEGER;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS box INTEGER NOT NULL DEFAULT 0;
@@ -430,6 +433,9 @@ class SQLiteDatabase(Database):
         world = {r[1] for r in conn.execute("PRAGMA table_info(world_state)")}
         if world and "explored" not in world:
             conn.execute("ALTER TABLE world_state ADD COLUMN explored TEXT NOT NULL DEFAULT ''")
+        riddles = {r[1] for r in conn.execute("PRAGMA table_info(enigma_progress)")}
+        if riddles and "rang" not in riddles:
+            conn.execute("ALTER TABLE enigma_progress ADD COLUMN rang INTEGER")
         conn.commit()
 
     def query(self, sql, params=()):

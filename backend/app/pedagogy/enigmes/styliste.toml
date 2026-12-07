@@ -13,7 +13,7 @@ La bouteille est enveloppée dans un morceau de soie bleue, brodé de fils d'or.
 """
 
 message = """
-« J'ai brodé le douzième morceau de ma carte sur une petite voile, à l'atelier de l'Île des Soies.
+« J'ai brodé le {rang} morceau de ma carte sur une petite voile, à l'atelier de l'Île des Soies.
 La couturière la garde. Pour l'avoir, il faut lui recoudre le galon tout autour, et compléter mon dessin :
 je n'ai brodé que la moitié, je n'avais plus de fil (et plus de patience). »
 """
@@ -68,11 +68,11 @@ fragment = 12
 or = 15
 texte = """
 Le galon doré est cousu, les 13 étoiles brillent. La couturière déplie la voile au soleil :
-au milieu des étoiles, il y a un morceau de carte brodé. C'est le douzième.
+au milieu des étoiles, il y a un morceau de carte brodé. C'est le {rang}.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 12"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 88. J'ai brodé l'Île Oubliée telle que je l'imagine : la tour blanche, une plage, deux collines.
 La couturière a regardé ma broderie et m'a dit : « Elle est symétrique, ton île. Comme un reflet. »

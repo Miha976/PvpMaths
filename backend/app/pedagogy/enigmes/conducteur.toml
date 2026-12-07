@@ -14,7 +14,7 @@ comme un vrai contrôleur, puis siffle d'admiration.
 """
 
 message = """
-« J'ai pris le dernier train du Brouillard, celui qui longeait la côte de l'Île des Cimes. Le dixième morceau
+« J'ai pris le dernier train du Brouillard, celui qui longeait la côte de l'Île des Cimes. Le {rang} morceau
 est dans le casier de la gare d'arrivée, au nom de Coco (il voyageait à moitié prix).
 L'horaire est au dos. Arrivez à l'heure : le chef de gare déteste les retards, même cent ans après. »
 """
@@ -68,12 +68,12 @@ fragment = 15                    # la case sud-est de la carte
 or = 15
 texte = """
 La vieille gare d'arrivée est couverte de lierre, mais l'horloge marche encore. Elle indique… 16 h 15.
-Dans le casier « Coco », il y a le dixième morceau de carte, et un paquet de graines de tournesol de cent ans.
+Dans le casier « Coco », il y a le {rang} morceau de carte, et un paquet de graines de tournesol de cent ans.
 Coco les mange quand même.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 10"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 71. Le chef de gare m'a montré les horaires d'il y a très, très longtemps. Le train allait alors
 jusqu'à une gare appelée « Île Oubliée — terminus ». Il passait sur un pont de pierre, au-dessus de la mer.

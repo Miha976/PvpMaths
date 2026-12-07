@@ -14,7 +14,7 @@ Ada fait tourner les roues entre ses doigts, avec un air de connaisseuse.
 """
 
 message = """
-« Ma machine à chasser le brouillard est au fond de l'atelier de l'Île des Engrenages. Le treizième morceau
+« Ma machine à chasser le brouillard est au fond de l'atelier de l'Île des Engrenages. Le {rang} morceau
 est dans son coffre. Pour l'ouvrir, la dernière roue doit faire exactement le bon nombre de tours.
 Attention : la machine éternue quand on la fait tourner. C'est normal. Enfin, je crois. »
 """
@@ -68,11 +68,11 @@ fragment = 13
 or = 15
 texte = """
 Douze tours exactement. La machine tremble, siffle, fait « Aaaa… TCHOUM ! » et crache un nuage de vapeur.
-Quand il se dissipe, le coffre est ouvert. Dedans, le treizième morceau de carte. Un peu humide.
+Quand il se dissipe, le coffre est ouvert. Dedans, le {rang} morceau de carte. Un peu humide.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 13"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 95. Ma machine à chasser le brouillard est prête. Trois roues, un soufflet géant, une manivelle.
 Je l'ai mise en marche face à l'Île Oubliée.

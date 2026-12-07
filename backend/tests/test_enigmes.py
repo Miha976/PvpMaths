@@ -34,6 +34,7 @@ def test_bottle_needs_its_crew_member(app, client, make_profile):
     _finish_island(app, p["id"], "pecheur")
     assert next(b for b in client.get(url, headers=auth(p)).json["bouteilles"] if b["id"] == "bouteille-marees")["lisible"]
     d = client.get(f"{url}/bouteille-marees", headers=auth(p)).json
+    assert "le premier morceau" in d["message"] and "{rang}" not in d["message"]
     assert d["etape"] == 0 and len(d["etapes"]) == 3 and "answer" not in d["etapes"][0]["question"]
     assert d["etapes"][2]["tableau"]["lignes"][0][0] == "50 cm"
 
@@ -57,7 +58,8 @@ def test_solving_the_tide_riddle(app, client, make_profile):
     assert not r["correct"] and r["next"] and r["expected"] == "50" and "divise" in r["diagnostic"]
     # étape 3 : juste → trésor
     r = client.post(url, json={"etape": 2, "reponse": "0"}, headers=auth(p)).json
-    assert r["correct"] and r["recompense"]["or"] == 15 and "Gérard" in r["recompense"]["journal"]["texte"]
+    assert r["correct"] and r["recompense"]["or"] == 15 and "Gérard" in r["recompense"]["texte"]
+    assert r["recompense"]["journal"]["texte"].startswith("Jour 1.") and r["recompense"]["journal"]["titre"].endswith("page 1")
 
     after = client.get(f"/api/profiles/{p['id']}", headers=auth(p)).json
     assert after["xp"] == before["xp"] + enigmes.XP
@@ -76,9 +78,14 @@ def test_one_bottle_per_crew_member_in_story_order():
     assert [e.ordre for e in es] == list(range(1, 16))
     # chaque bouteille d'Odile rapporte une case différente de sa carte
     assert sorted(e.recompense["fragment"] for e in es) == list(range(1, enigmes.CARTE_COLS * enigmes.CARTE_ROWS + 1))
-    # l'histoire suit l'ordre d'ouverture des îles : une bouteille ne raconte pas la fin avant le début
-    stars = [METIERS[e.metier].ile.etoiles for e in es]
-    assert stars == sorted(stars)
+    # le rang du morceau n'est jamais écrit en dur : il dépend de l'ordre où l'enfant trouve les bouteilles
+    import re
+    ordinal = re.compile(r"\b(premier|deuxième|troisième|quatrième|cinquième|sixième|septième|huitième|neuvième|dixième|"
+                         r"onzième|douzième|treizième|quatorzième) morceau")
+    for e in es:
+        if e is not enigmes.FINAL:
+            assert not ordinal.search(e.message + e.recompense["texte"]), e.id
+            assert "{rang}" in e.message + e.recompense["texte"], e.id
     # les bouteilles ne se marchent pas dessus
     es = every
     for i, a in enumerate(es):
@@ -128,3 +135,58 @@ def test_two_cork_bottles_need_both_crew_members(app, client, make_profile):
     assert m["fragments"]["trouves"] == 0
     assert [s["id"] for s in m["secrets"] if s["trouve"]] == ["bouteille-soupe"]
     assert m["journal"][0]["secret"] and m["carte"]["ile"] == {"x": enigmes.ILE_OUBLIEE[0], "y": enigmes.ILE_OUBLIEE[1]}
+
+
+def _solve(client, p, eid):
+    """Résout une bouteille par l'API (les réponses viennent du serveur)."""
+    e = enigmes.ENIGMES[eid]
+    url = f"/api/profiles/{p['id']}/enigmes/{eid}"
+    for i, step in enumerate(e.etapes):
+        q = step.question
+        rep = str(int(q.answer)) if q.choices else f"{q.answer:g}".replace(".", ",")
+        r = client.post(url, json={"etape": i, "reponse": rep}, headers=auth(p)).json
+        assert r["correct"], (eid, i, r)
+    return r["recompense"]
+
+
+def test_the_story_follows_the_order_of_discovery(app, client, make_profile):
+    """Quelle que soit l'île terminée en premier, sa bouteille donne la page 1 du journal et le premier morceau."""
+    p = make_profile("Odile")
+    base = f"/api/profiles/{p['id']}/enigmes"
+    first, second = enigmes.STORY[5], enigmes.STORY[0]  # pas dans l'ordre de l'histoire
+    for e in (first, second):
+        _finish_island(app, p["id"], e.metier)
+    assert "premier" in client.get(f"{base}/{first.id}", headers=auth(p)).json["message"]
+    r1 = _solve(client, p, first.id)
+    assert r1["journal"]["texte"] == enigmes.STORY[0].journal["texte"] and r1["journal"]["titre"].endswith("page 1")
+    assert r1["fragment"] == enigmes.STORY[0].recompense["fragment"] and "premier" in r1["texte"]
+    assert "deuxième" in client.get(f"{base}/{second.id}", headers=auth(p)).json["message"]
+    r2 = _solve(client, p, second.id)
+    assert r2["journal"]["texte"] == enigmes.STORY[1].journal["texte"] and "deuxième" in r2["texte"]
+    m = client.get(base, headers=auth(p)).json
+    assert [j["texte"] for j in m["journal"]] == [enigmes.STORY[0].journal["texte"], enigmes.STORY[1].journal["texte"]]
+    assert m["fragments"]["pieces"] == sorted(int(x.recompense["fragment"]) for x in enigmes.STORY[:2])
+    # une fois résolue, une bouteille garde sa place (on la relit pareil)
+    again = client.get(f"{base}/{first.id}", headers=auth(p)).json
+    assert again["recompense"]["journal"]["titre"].endswith("page 1") and "premier" in again["message"]
+
+
+def test_the_last_bottle_waits_for_all_the_others(app, client, make_profile):
+    p = make_profile("Nora")
+    base = f"/api/profiles/{p['id']}/enigmes"
+    last = enigmes.FINAL
+    _finish_island(app, p["id"], last.metier)
+    b = next(x for x in client.get(base, headers=auth(p)).json["bouteilles"] if x["id"] == last.id)
+    assert b["derniere"] and not b["lisible"] and b["attente"] == len(enigmes.STORY)
+    r = client.get(f"{base}/{last.id}", headers=auth(p))
+    assert r.status_code == 400 and str(len(enigmes.STORY)) in r.json["error"]
+    for e in enigmes.STORY:
+        _finish_island(app, p["id"], e.metier)
+        _solve(client, p, e.id)
+    b = next(x for x in client.get(base, headers=auth(p)).json["bouteilles"] if x["id"] == last.id)
+    assert b["lisible"] and b["attente"] == 0
+    r = _solve(client, p, last.id)
+    assert r["fragment"] == last.recompense["fragment"] and r["journal"]["titre"].endswith("dernière page")
+    m = client.get(base, headers=auth(p)).json
+    assert m["fragments"]["trouves"] == 15 and m["journal"][-1]["titre"].endswith("dernière page")
+    assert [j["titre"] for j in m["journal"][:3]] == [f"Journal d'Odile Brouillon, page {i}" for i in (1, 2, 3)]

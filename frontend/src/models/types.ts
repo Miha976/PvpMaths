@@ -564,6 +564,10 @@ export interface Bottle {
   aide: CrewMemberInfo | null;
   lisible: boolean;
   resolue: boolean;
+  /** La dernière bouteille d'Odile : elle ne se lit qu'une fois toutes les autres résolues. */
+  derniere: boolean;
+  /** Pour la dernière : combien de bouteilles d'Odile il reste à résoudre avant de pouvoir la lire. */
+  attente: number;
   etape: number;
   etapes: number;
 }

@@ -14,7 +14,7 @@ et Coco éternue trois fois. Dedans, une recette… avec des pâtés d'encre par
 """
 
 message = """
-« Le deuxième morceau de ma carte dort dans le four du vieux moulin. Le four ne s'ouvre que si l'on y fait cuire
+« Le {rang} morceau de ma carte dort dans le four du vieux moulin. Le four ne s'ouvre que si l'on y fait cuire
 le pain des marins, ma recette à moi : 3 kg de farine, de l'eau, du sel, et beaucoup de patience.
 Les quantités ? Je les ai écrites… quelque part. Désolée. »
 """
@@ -68,17 +68,17 @@ fragment = 2
 or = 15
 texte = """
 À 7 h 30 pile, le pain des marins sort du four, doré et craquant. Clac ! Une brique du four pivote :
-derrière, le deuxième morceau de carte, roulé dans un torchon qui sent encore le pain chaud.
+derrière, le {rang} morceau de carte, roulé dans un torchon qui sent encore le pain chaud.
+Chloé lit le nom brodé sur le torchon et éclate de rire : « Chloé ! C'est mon arrière-arrière-arrière-grand-mère
+qui a appris le pain à Odile ! »
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 2"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 9. Chloé, la boulangère de l'Île Dorée, m'a appris à faire le pain. J'ai raté les quatre premiers.
 Le cinquième était presque mangeable : même les mouettes l'ont refusé, mais poliment.
 
 La boulangère dit qu'on ne peut pas forcer une pâte à lever. Il faut lui laisser le temps.
 Je crois que l'Île Oubliée est pareille : elle ne se montre pas à ceux qui sont pressés.
-
-PS : Chloé est la grand-grand-grand-mère de l'apprentie qui lit sûrement ceci. Coucou, Chloé !
 """

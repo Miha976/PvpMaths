@@ -14,7 +14,7 @@ sur le pont, puis récupère le papier coincé entre les racines.
 """
 
 message = """
-« J'ai caché le troisième morceau sous mon épouvantail, au beau milieu de mon champ. Mon champ est un rectangle
+« J'ai caché le {rang} morceau sous mon épouvantail, au beau milieu de mon champ. Mon champ est un rectangle
 de 48 mètres sur 30 mètres. Je l'avais clôturé et semé, mais le vent a tout emporté, même l'épouvantail
 (il s'appelait Gaston). Il reste un trou au milieu. Bonne chance. »
 """
@@ -67,12 +67,12 @@ diagnostics = { "24" = "24 m, c'est la distance jusqu'au petit côté. Depuis le
 fragment = 3
 or = 15
 texte = """
-À 15 mètres du bord, juste où Coco criait, la pelle tinte sur une boîte en fer. Dedans : le troisième morceau
+À 15 mètres du bord, juste où Coco criait, la pelle tinte sur une boîte en fer. Dedans : le {rang} morceau
 de carte, et un chapeau de paille. Celui de Gaston, sans doute.
 """
 
 [journal]
-titre = "Journal d'Odile Brouillon, page 3"
+titre = "Journal d'Odile Brouillon"
 texte = """
 Jour 14. Du haut de la colline de l'Île des Saisons, j'ai regardé le brouillard de l'Île Oubliée toute la journée.
 Le vent a soufflé de l'ouest, puis du nord, puis de partout. Le brouillard n'a pas bougé d'un centimètre.

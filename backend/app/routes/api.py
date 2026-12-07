@@ -229,8 +229,13 @@ def _readable_enigme(pid: int, eid: str) -> enigmes.Enigme:
     e = enigmes.ENIGMES.get(eid)
     if not e:
         raise ValidationError("Cette bouteille n'existe pas.")
-    aboard = crew.recruited(_repo().parcours(pid))
-    if not enigmes.readable(e, aboard):
+    repo = _repo()
+    aboard = crew.recruited(repo.parcours(pid))
+    progress = repo.enigma_progress(pid)
+    left = enigmes.waiting(e, progress)
+    if left and all(m in aboard for m in e.metiers):
+        raise ValidationError(f"Ce papier ne se lit qu'avec tous les autres morceaux de la carte d'Odile : il en manque encore {left}.")
+    if not enigmes.readable(e, aboard, progress):
         noms = enigmes.missing(e, aboard)
         qui = f"{noms[0]} saurait" if len(noms) == 1 else f"{noms[0]} et {noms[1]} sauraient, ensemble"
         raise ValidationError(f"Personne à bord ne sait lire ce message. {qui}, peut-être…")
@@ -241,7 +246,7 @@ def _readable_enigme(pid: int, eid: str) -> enigmes.Enigme:
 def enigma_detail(pid: int, eid: str):
     require_profile(pid)
     e = _readable_enigme(pid, eid)
-    return jsonify(enigmes.detail(e, _repo().enigma_progress(pid).get(eid)))
+    return jsonify(enigmes.detail(e, _repo().enigma_progress(pid)))
 
 
 @api.post("/profiles/<int:pid>/enigmes/<eid>")
@@ -252,10 +257,13 @@ def enigma_answer(pid: int, eid: str):
     repo = _repo()
     data = _body()
     try:
-        result, p = enigmes.answer(e, repo.enigma_progress(pid).get(eid), int(data.get("etape", -1)), data.get("reponse"))
+        progress = repo.enigma_progress(pid)
+        result, p = enigmes.answer(e, progress.get(eid), int(data.get("etape", -1)), data.get("reponse"),
+                                   enigmes.reward(e, progress))
     except (TypeError, ValueError) as err:
         raise ValidationError(str(err) or "Réponse invalide.") from err
-    repo.save_enigma_progress(pid, eid, p["step"], p["misses"], bool(p["solved_at"]))
+    repo.save_enigma_progress(pid, eid, p["step"], p["misses"], bool(p["solved_at"]),
+                              enigmes.slot_of(e, progress) if e in enigmes.STORY else None)
     if "recompense" in result:
         repo.add_gold(pid, e.gold)
         repo.add_xp(pid, enigmes.XP)
