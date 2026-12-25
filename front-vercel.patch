@@ -1,0 +1,105 @@
+diff --git a/README.md b/README.md
+index e28f02d..0a5f5ea 100644
+--- a/README.md
++++ b/README.md
+@@ -400,6 +400,17 @@ Limites du gratuit : le service Render s'endort après 15 minutes sans activité
+ à se réveiller. L'app s'ouvre quand même tout de suite (interface en cache) et affiche
+ « Le serveur se réveille… ». Neon offre 1 Go de stockage et met la base en pause quand elle ne sert pas.
+ 
++### Interface sur Vercel (facultatif)
++
++L'interface peut être hébergée sur Vercel, Flask restant sur Render : elle s'ouvre même quand Render dort.
++
++1. Sur vercel.com : *Add New → Project*, importe ce dépôt, choisis **Root Directory** = `frontend` (Vite est détecté).
++2. Ajoute la variable `VITE_DEFAULT_SERVER` = `https://<nom>.onrender.com`, **sans** `/` final, puis déploie.
++
++`render.yaml` ignore les commits qui ne touchent que l'interface : Flask ne redémarre pas, mais la copie de
++l'interface servie par Render n'est mise à jour qu'au prochain changement du backend. Donne donc l'adresse Vercel
++aux joueurs. Les profils sont enregistrés par adresse web : pour passer de l'une à l'autre, utilise le code de profil.
++
+ ## Installation à la maison
+ 
+ ### 1. Serveur (sur l'ordinateur de la maison)
+diff --git a/frontend/src/services/profileStore.ts b/frontend/src/services/profileStore.ts
+index 6d9bdb3..73be0bd 100644
+--- a/frontend/src/services/profileStore.ts
++++ b/frontend/src/services/profileStore.ts
+@@ -1,4 +1,4 @@
+-import { getServerUrl } from './serverConfig';
++import { getServerUrl, isNative } from './serverConfig';
+ import { storage } from './storage';
+ 
+ /**
+@@ -55,6 +55,6 @@ export function parseProfileCode(code: string): { id: number; token: string } |
+  * Dans l'app Android, le lien pointe vers le serveur, qui sert aussi la version web.
+  */
+ export function profileLink(id: number, token: string): string {
+-  const base = getServerUrl() || `${window.location.origin}${window.location.pathname}`.replace(/\/+$/, '');
++  const base = (isNative && getServerUrl()) || `${window.location.origin}${window.location.pathname}`.replace(/\/+$/, '');
+   return `${base}/#/rejoindre?code=${formatProfileCode(id, token)}`;
+ }
+diff --git a/frontend/src/services/serverConfig.ts b/frontend/src/services/serverConfig.ts
+index c7568f7..6acddbe 100644
+--- a/frontend/src/services/serverConfig.ts
++++ b/frontend/src/services/serverConfig.ts
+@@ -2,13 +2,17 @@ import { Capacitor } from '@capacitor/core';
+ 
+ /**
+  * Adresse du serveur Flask.
+- * - Web : l'interface est servie par Flask lui-même → même origine (chaîne vide).
++ * - Web : interface servie par Flask → même origine (chaîne vide) ; hébergée à part (Vercel) → VITE_DEFAULT_SERVER.
+  * - Android : l'app embarque l'interface ; il faut l'IP du PC qui fait tourner le serveur.
+  */
+ let baseUrl = '';
+ 
+-/** Serveur en ligne intégré à l'APK au moment du build (VITE_DEFAULT_SERVER, ex. https://pvpmaths.onrender.com). */
+-export const defaultNativeServer = (import.meta.env.VITE_DEFAULT_SERVER as string | undefined)?.replace(/\/+$/, '') ?? '';
++/**
++ * Serveur en ligne intégré au moment du build (VITE_DEFAULT_SERVER, ex. https://pvpmaths.onrender.com) :
++ * pour l'APK, et pour le web quand l'interface est hébergée ailleurs que Flask (Vercel).
++ * Vide : même origine sur le web, adresse à saisir sur Android.
++ */
++export const defaultServer = (import.meta.env.VITE_DEFAULT_SERVER as string | undefined)?.replace(/\/+$/, '') ?? '';
+ 
+ export const isNative = Capacitor.isNativePlatform();
+ 
+diff --git a/frontend/src/viewmodels/AppViewModel.tsx b/frontend/src/viewmodels/AppViewModel.tsx
+index bc47a6b..e078c44 100644
+--- a/frontend/src/viewmodels/AppViewModel.tsx
++++ b/frontend/src/viewmodels/AppViewModel.tsx
+@@ -4,7 +4,7 @@ import { onSlowServer, setProfileToken } from '../services/apiClient';
+ import { findFirstServer, probe } from '../services/lanDiscovery';
+ import { profileService } from '../services/profileService';
+ import { profileStore, type LocalProfile } from '../services/profileStore';
+-import { defaultNativeServer, isNative, normalizeServerUrl, setServerUrl } from '../services/serverConfig';
++import { defaultServer, isNative, normalizeServerUrl, setServerUrl } from '../services/serverConfig';
+ import { storage } from '../services/storage';
+ 
+ /** État du lien avec le serveur de la maison (Android uniquement). */
+@@ -55,7 +55,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
+       const [saved, pid, profiles] = await Promise.all([
+         storage.get('serverUrl'), storage.get('profileId'), profileStore.list(),
+       ]);
+-      const url = saved ?? (isNative ? defaultNativeServer : '');
++      const url = saved ?? defaultServer;
+       setUrl(url);
+       setServerUrl(url);
+       setLocalProfiles(profiles);
+diff --git a/render.yaml b/render.yaml
+index 6ae3aef..24b04e7 100644
+--- a/render.yaml
++++ b/render.yaml
+@@ -8,6 +8,13 @@ services:
+     region: frankfurt
+     healthCheckPath: /api/health
+     autoDeploy: true
++    # l'interface est déployée par Vercel : un commit qui ne touche qu'elle ne redémarre pas Flask
++    # (un redémarrage efface les parties en cours)
++    buildFilter:
++      ignoredPaths:
++        - frontend/**
++        - docs/**
++        - README.md
+     envVars:
+       - key: DATABASE_URL
+         sync: false

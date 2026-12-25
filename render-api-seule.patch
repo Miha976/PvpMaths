@@ -1,0 +1,158 @@
+diff --git a/Dockerfile b/Dockerfile
+index 55e994a..79f8d8a 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,22 +1,12 @@
+-# --- 1. Interface web (React + PWA) ---------------------------------------
+-FROM node:22-slim AS frontend
+-WORKDIR /build
+-COPY frontend/package.json frontend/package-lock.json ./
+-RUN npm ci
+-COPY frontend/ ./
+-RUN npm run build
+-
+-# --- 2. Serveur Flask, qui sert aussi l'interface --------------------------
++# Serveur Flask seul (API + temps réel) : l'interface est hébergée par Vercel (voir PVPMATHS_WEB_URL)
+ FROM python:3.12-slim
+ ENV PYTHONDONTWRITEBYTECODE=1 \
+     PYTHONUNBUFFERED=1 \
+-    PVPMATHS_FRONTEND=/app/frontend/dist \
+     PVPMATHS_DISCOVERY=0
+ WORKDIR /app/backend
+ COPY backend/requirements.txt ./
+ RUN pip install --no-cache-dir -r requirements.txt
+ COPY backend/ ./
+-COPY --from=frontend /build/dist /app/frontend/dist
+ RUN useradd --create-home pvpmaths && chown -R pvpmaths /app
+ USER pvpmaths
+ # Render fournit $PORT ; 5000 en local
+diff --git a/README.md b/README.md
+index 0a5f5ea..2b4ee8c 100644
+--- a/README.md
++++ b/README.md
+@@ -384,32 +384,33 @@ automatiquement.
+ 
+ ## Mise en ligne gratuite (Render + Neon)
+ 
+-L'image Docker (`Dockerfile`) construit l'interface PWA puis lance Flask avec
++L'image Docker (`Dockerfile`) lance Flask seul (API + temps réel), avec
+ `gunicorn -w 1 --threads 64`. Un seul worker, car l'état des duels est en mémoire.
+ 
+ 1. **Base Neon** : crée un compte sur neon.com, puis un projet (région Europe). Copie la chaîne de connexion
+    `postgresql://…?sslmode=require`.
+ 2. **Serveur Render** : sur render.com, choisis *New → Blueprint*, sélectionne ce dépôt (le fichier `render.yaml`
+    est détecté), puis colle la chaîne Neon dans `DATABASE_URL`. Le déploiement démarre tout seul, puis à chaque push sur `main`.
+-3. Ouvre l'adresse `https://<nom>.onrender.com` sur le téléphone, puis **Installer** (Android/Chrome) ou
++3. Héberge l'interface sur Vercel (section suivante), ouvre son adresse sur le téléphone, puis **Installer** (Android/Chrome) ou
+    *Partager → Sur l'écran d'accueil* (iPhone).
+-4. Facultatif, pour l'APK : ajoute une variable de dépôt GitHub `PVPMATHS_SERVER_URL` avec cette adresse.
++4. Facultatif, pour l'APK : ajoute une variable de dépôt GitHub `PVPMATHS_SERVER_URL` avec l'adresse Render.
+    Le workflow l'intègre à l'APK.
+ 
+ Limites du gratuit : le service Render s'endort après 15 minutes sans activité et met environ une minute
+ à se réveiller. L'app s'ouvre quand même tout de suite (interface en cache) et affiche
+ « Le serveur se réveille… ». Neon offre 1 Go de stockage et met la base en pause quand elle ne sert pas.
+ 
+-### Interface sur Vercel (facultatif)
++### Interface sur Vercel
+ 
+ L'interface peut être hébergée sur Vercel, Flask restant sur Render : elle s'ouvre même quand Render dort.
+ 
+ 1. Sur vercel.com : *Add New → Project*, importe ce dépôt, choisis **Root Directory** = `frontend` (Vite est détecté).
+ 2. Ajoute la variable `VITE_DEFAULT_SERVER` = `https://<nom>.onrender.com`, **sans** `/` final, puis déploie.
+ 
+-`render.yaml` ignore les commits qui ne touchent que l'interface : Flask ne redémarre pas, mais la copie de
+-l'interface servie par Render n'est mise à jour qu'au prochain changement du backend. Donne donc l'adresse Vercel
+-aux joueurs. Les profils sont enregistrés par adresse web : pour passer de l'une à l'autre, utilise le code de profil.
++3. Sur Render, ajoute `PVPMATHS_WEB_URL` = l'adresse Vercel : Flask y redirige les visiteurs au lieu de servir l'interface.
++
++`render.yaml` ignore les commits qui ne touchent que l'interface : Flask ne redémarre pas.
++Les profils sont enregistrés par adresse web : pour passer de l'une à l'autre, utilise le code de profil.
+ 
+ ## Installation à la maison
+ 
+diff --git a/backend/app/__init__.py b/backend/app/__init__.py
+index 8c4ced3..ddce381 100644
+--- a/backend/app/__init__.py
++++ b/backend/app/__init__.py
+@@ -3,7 +3,7 @@ from __future__ import annotations
+ 
+ from pathlib import Path
+ 
+-from flask import Flask, jsonify, send_from_directory
++from flask import Flask, Response, abort, jsonify, redirect, send_from_directory
+ from flask_cors import CORS
+ from flask_socketio import SocketIO
+ 
+@@ -15,6 +15,17 @@ from .repositories import Repository
+ from .routes.api import api
+ from .sessions import SessionService
+ 
++# Remplace l'ancien service worker de la PWA : il vide son cache, se désinstalle et recharge la page,
++# qui est alors redirigée vers la nouvelle adresse. Sans lui, l'ancienne interface resterait en cache.
++SW_CLEANUP = """self.addEventListener('install', () => self.skipWaiting());
++self.addEventListener('activate', (e) => e.waitUntil((async () => {
++  for (const k of await caches.keys()) await caches.delete(k);
++  await self.registration.unregister();
++  for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url);
++})()));
++"""
++
++
+ def create_app(config: dict | None = None, timings: dict | None = None) -> Flask:
+     app = Flask(__name__, static_folder=None)
+     app.config.from_object(Config)
+@@ -39,6 +50,13 @@ def create_app(config: dict | None = None, timings: dict | None = None) -> Flask
+     @app.get("/", defaults={"path": ""})
+     @app.get("/<path:path>")
+     def frontend(path: str):
++        if web_url := app.config["WEB_URL"]:
++            if path == "sw.js":
++                return Response(SW_CLEANUP, mimetype="text/javascript", headers={"Cache-Control": "no-store"})
++            if path.startswith("api/"):
++                abort(404)
++            # le navigateur conserve ce qui suit le # : les liens de duel et de profil marchent toujours
++            return redirect(web_url + "/", 302)
+         if not dist.exists():
+             return jsonify(message="API PvpMaths en ligne. Construis le frontend (npm run build) pour l'interface web."), 200
+         target = dist / path
+diff --git a/backend/app/config.py b/backend/app/config.py
+index 96e6100..0966f42 100644
+--- a/backend/app/config.py
++++ b/backend/app/config.py
+@@ -15,6 +15,8 @@ class Config:
+     PORT = int(os.environ.get("PORT") or os.environ.get("PVPMATHS_PORT", "5000"))  # PORT : fourni par Render
+     # Le build web du frontend, servi par Flask pour jouer depuis n'importe quel navigateur du réseau
+     FRONTEND_DIST = os.environ.get("PVPMATHS_FRONTEND", str(BASE_DIR.parent / "frontend" / "dist"))
++    # Interface hébergée ailleurs (ex. https://pvpmaths.vercel.app) : Flask ne sert plus que l'API et y redirige
++    WEB_URL = os.environ.get("PVPMATHS_WEB_URL", "").rstrip("/")
+     # Réseau local uniquement : on accepte l'app Android (http://localhost) et les navigateurs du LAN
+     # Balise UDP pour que l'app Android trouve le serveur toute seule (0 pour désactiver)
+     DISCOVERY = os.environ.get("PVPMATHS_DISCOVERY", "1") != "0"
+diff --git a/backend/tests/test_web_url.py b/backend/tests/test_web_url.py
+new file mode 100644
+index 0000000..2e3a0c7
+--- /dev/null
++++ b/backend/tests/test_web_url.py
+@@ -0,0 +1,21 @@
++"""Interface hébergée ailleurs (PVPMATHS_WEB_URL) : Flask redirige, sauf l'API."""
++from app import create_app
++
++
++def make(tmp_path):
++    return create_app({"DATABASE": str(tmp_path / "t.db"), "WEB_URL": "https://web.example"}).test_client()
++
++
++def test_pages_redirect(tmp_path):
++    c = make(tmp_path)
++    for path in ("/", "/index.html"):
++        r = c.get(path)
++        assert r.status_code == 302 and r.headers["Location"] == "https://web.example/"
++
++
++def test_api_and_service_worker(tmp_path):
++    c = make(tmp_path)
++    assert c.get("/api/health").status_code == 200
++    assert c.get("/api/inconnu").status_code == 404
++    r = c.get("/sw.js")
++    assert r.status_code == 200 and "unregister" in r.text
