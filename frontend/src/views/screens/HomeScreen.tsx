@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { AVENTURE, BATEAUX } from '../../features';
 import type { Profile } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { DailyCard } from '../components/DailyCard';
@@ -6,8 +7,8 @@ import { ModeCard } from '../components/ModeCard';
 import { ErrorNote, Screen } from '../components/Screen';
 
 /**
- * Accueil : seulement ce qui compte aujourd'hui. Le défi du jour, l'aventure, l'entraînement du jour
- * et les erreurs à revoir. Le reste a sa place dans le menu (Aventure, S'entraîner, Duel, Moi).
+ * Accueil : seulement ce qui compte aujourd'hui. Le défi du jour, l'entraînement du jour, le duel
+ * et les erreurs à revoir (et l'aventure, si elle est active). Le reste a sa place dans le menu.
  */
 export function HomeScreen() {
   const { profile, profileError, refreshProfile } = useApp();
@@ -33,17 +34,19 @@ export function HomeScreen() {
       <div className="mt-5 grid gap-4 sm:mt-8 md:grid-cols-2 md:items-start md:gap-5">
         <div className="flex flex-col gap-4 md:gap-5">
           <DailyCard />
-          <ModeCard
-            to="/monde"
-            icon="🏝️"
-            title="Reprendre l’aventure"
-            text={crew ? `Ton équipage t’attend à bord : ${crew}` : 'Navigue d’île en île et mets-toi dans la peau d’un métier !'}
-            tone="bg-ok-light"
-          />
+          {AVENTURE && (
+            <ModeCard
+              to="/monde"
+              icon="🏝️"
+              title="Reprendre l’aventure"
+              text={crew ? `Ton équipage t’attend à bord : ${crew}` : 'Navigue d’île en île et mets-toi dans la peau d’un métier !'}
+              tone="bg-ok-light"
+            />
+          )}
         </div>
         <div className="flex flex-col gap-4 md:gap-5">
           <ModeCard to="/practice/training/auto" icon="🎯" title="Entraînement du jour" text="10 questions là où tu en as le plus besoin." tone="bg-pen text-white" />
-          {profile.open_mistakes > 0 ? (
+          {profile.open_mistakes > 0 && (
             <ModeCard
               to="/practice/review"
               icon="📒"
@@ -51,7 +54,8 @@ export function HomeScreen() {
               text="Corrige-les pour qu’elles ne reviennent plus."
               badge={String(profile.open_mistakes)}
             />
-          ) : (
+          )}
+          {(!AVENTURE || profile.open_mistakes === 0) && (
             <ModeCard
               to="/duel"
               icon="⚔️"
@@ -65,7 +69,7 @@ export function HomeScreen() {
   );
 }
 
-/** En-tête : avatar, pseudo, niveau, et le trésor (étoiles, pièces d'or). */
+/** En-tête : avatar, pseudo, niveau, et le trésor (étoiles, et pièces d'or avec les bateaux). */
 function ProfileHeader({ profile }: { profile: Profile }) {
   const xpPct = Math.round((profile.xp_in_level / profile.xp_for_next) * 100);
   return (
@@ -88,7 +92,7 @@ function ProfileHeader({ profile }: { profile: Profile }) {
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:gap-2">
         <span className="tag border-2 border-ink bg-marker text-sm text-ink tabular-nums sm:text-base" aria-label={`${profile.stars} étoiles`}>{profile.stars} ⭐</span>
-        <Link to="/chantier" className="tag border-2 border-ink bg-white text-sm text-ink tabular-nums sm:text-base" aria-label={`${profile.gold} pièces d’or : chantier naval`}>{profile.gold} 🪙</Link>
+        {BATEAUX && <Link to="/chantier" className="tag border-2 border-ink bg-white text-sm text-ink tabular-nums sm:text-base" aria-label={`${profile.gold} pièces d’or : chantier naval`}>{profile.gold} 🪙</Link>}
       </div>
     </header>
   );

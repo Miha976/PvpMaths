@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { DUEL_SKILLS, LEVEL_NAMES, THEMES } from '../../models/catalog';
+import { AVENTURE, BATEAUX } from '../../features';
 import type { DuelPlayer, DuelSettings, Metier, ThemeKey } from '../../models/types';
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
@@ -89,7 +90,7 @@ function DuelAtSea({ vm, header, errorNote }: { vm: DuelVM; header: ReactNode; e
   return (
     <SeaLayout
       wide={wide}
-      scene={(insets) => <DuelSea sailors={sailors} rounds={room.totalRounds} sceneKey={sceneKey} insets={insets} />}
+      scene={BATEAUX ? (insets) => <DuelSea sailors={sailors} rounds={room.totalRounds} sceneKey={sceneKey} insets={insets} /> : undefined}
       header={header}
       toast={errorNote}
       panel={panel}
@@ -121,9 +122,9 @@ function CrewAtSea({ vm, metiers, header, errorNote }: { vm: DuelVM; metiers: Me
   return (
     <SeaLayout
       wide={wide}
-      scene={(insets) => sea && (
+      scene={BATEAUX ? (insets) => sea && (
         <SeaRace race={sea.race} island={sea.island} rival={sea.rival} sceneKey={`${voyage}:${room.totalRounds}`} label={sea.label} insets={insets} />
-      )}
+      ) : undefined}
       header={header}
       toast={errorNote}
       panel={panel}
@@ -212,7 +213,8 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
   const set = <K extends keyof DuelSettings>(k: K, v: DuelSettings[K]) => onChange({ ...value, [k]: v });
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <div className="flex flex-col gap-1 sm:col-span-2">
+      {/* l'équipage (un bateau pour tous, face à un poursuivant) n'a de sens qu'avec la course */}
+      {BATEAUX && <div className="flex flex-col gap-1 sm:col-span-2">
         <span id="mode-title" className="font-bold">On joue…</span>
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="mode-title">
           {([
@@ -233,7 +235,7 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
       {value.mode === 'coop' && (
         <label className="flex flex-col gap-1 sm:col-span-2">
           <span className="font-bold">Destination</span>
@@ -259,7 +261,7 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
           onChange={(e) => set('theme', (e.target.value || null) as ThemeKey | null)}
         >
           <option value="">Tous les thèmes</option>
-          {(Object.keys(THEMES) as ThemeKey[]).map((k) => (
+          {(Object.keys(THEMES) as ThemeKey[]).filter((k) => AVENTURE || k !== 'iles').map((k) => (
             <option key={k} value={k}>{THEMES[k].icon} {THEMES[k].label}</option>
           ))}
         </select>
@@ -352,6 +354,8 @@ function PlayerList({ players, showAnswered = false, compact = false, scores = t
           </span>
           {vm && <CheerBubble vm={vm} id={p.id} />}
           {showAnswered && <span aria-label={p.hasAnswered ? 'a répondu' : 'réfléchit'}>{p.hasAnswered ? '✅' : '🤔'}</span>}
+          {/* c'est le nombre de bonnes réponses qui fait gagner : sans les bateaux pour le montrer, on l'écrit */}
+          {scores && !BATEAUX && compact && <span className="whitespace-nowrap text-sm text-ink-soft tabular-nums">{p.correctCount} juste{p.correctCount > 1 ? 's' : ''}</span>}
           {scores && <span className="font-display text-xl font-bold tabular-nums">{p.score}</span>}
         </li>
       ))}
@@ -420,7 +424,7 @@ function Lobby({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
         <p className="text-sm text-ink-soft">
           {vm.coop
             ? 'Tout le monde répond à la même question. Si au moins la moitié de l’équipage trouve, le bateau prend de l’avance ; si personne ne trouve, le poursuivant se rapproche. Et même rattrapés, on arrive toujours à l’île !'
-            : 'Chaque bonne réponse fait avancer ton bateau d’une bouée : le plus avancé gagne. À égalité, les points départagent (100 par bonne réponse, plus un bonus si tu réponds vite et +20 pour trois bonnes réponses de suite).'}
+            : `${BATEAUX ? 'Chaque bonne réponse fait avancer ton bateau d’une bouée : le plus avancé gagne.' : 'Le plus de bonnes réponses gagne.'} À égalité, les points départagent (100 par bonne réponse, plus un bonus si tu réponds vite et +20 pour trois bonnes réponses de suite).`}
         </p>
         {vm.isHost ? (
           <button className="btn btn-primary" disabled={room.players.length < 2} onClick={() => void vm.start()}>

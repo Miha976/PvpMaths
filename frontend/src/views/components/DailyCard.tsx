@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { AVENTURE } from '../../features';
 import type { DailyStatus } from '../../models/types';
 import { useDailyVM } from '../../viewmodels/useDailyVM';
 
@@ -37,14 +38,14 @@ export function DailyCard({ compact = false }: { compact?: boolean }) {
   return (
     <section className={`sheet daily-card flex flex-col gap-3 ${compact ? 'p-4' : 'p-5'}`} aria-labelledby="daily-title">
       <div className="flex items-start gap-3">
-        <span className="text-4xl" aria-hidden>🍾</span>
+        <span className="text-4xl" aria-hidden>{AVENTURE ? '🍾' : '📅'}</span>
         <div className="min-w-0 flex-1">
           <h2 id="daily-title" className="font-display text-xl font-extrabold leading-tight sm:text-2xl">Défi du jour</h2>
           <p className="text-sm font-bold">{flame}</p>
           <p className="text-sm leading-snug sm:text-base">
             {done
               ? `Relevé : ${status.score} / ${status.total}. Reviens demain pour la suite\u00a0!`
-              : '5 questions pour garder ta série. Une bouteille à la mer t’attend\u00a0!'}
+              : `5 questions pour garder ta série.${AVENTURE ? ' Une bouteille à la mer t’attend\u00a0!' : ''}`}
           </p>
         </div>
       </div>

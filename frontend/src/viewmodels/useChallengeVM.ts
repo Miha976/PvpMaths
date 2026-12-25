@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BATEAUX } from '../features';
 import type { DuelSailor } from '../game/DuelScene';
 import type { Challenge, ChallengeAnswer, ChallengeQuestion } from '../models/types';
 import { profileService } from '../services/profileService';
@@ -125,7 +126,7 @@ export function useChallengeVM(cid: number) {
     if (!detail || !profile) return [];
     const me = { id: profile.id, pseudo: 'Toi', avatar: profile.avatar, correct: mine.correct, me: true };
     // 👻 : l'ami a fini, c'est sa course enregistrée qui navigue ; sinon c'est lui, en direct ou en pause
-    const label = detail.adversaire.fini ? `${detail.ami.pseudo} 👻` : detail.ami.pseudo;
+    const label = BATEAUX && detail.adversaire.fini ? `${detail.ami.pseudo} 👻` : detail.ami.pseudo;
     return [me, { id: detail.ami.id, pseudo: label, avatar: detail.ami.avatar, correct: ghostCorrect, me: false }];
   }, [detail, profile, mine.correct, ghostCorrect]);
 

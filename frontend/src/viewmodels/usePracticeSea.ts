@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BATEAUX } from '../features';
 import type { WorldIsland } from '../game/world';
 import type { Metier, PracticeMode, RaceState } from '../models/types';
 import { missionService } from '../services/missionService';
@@ -51,7 +52,7 @@ export function usePracticeSea(vm: PracticeVM, skill?: string): PracticeSea | nu
   const seen = useRef<string | null>(null);
 
   useEffect(() => {
-    if (profileId === null) return;
+    if (!BATEAUX || profileId === null) return;
     let off = false;
     void Promise.all([missionService.catalog(profileId), loadSea(profileId).catch(() => null)])
       .then(([list, sea]) => {

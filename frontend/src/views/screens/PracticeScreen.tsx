@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS } from '../../models/catalog';
+import { AVENTURE, BATEAUX } from '../../features';
 import type { PracticeMode, ReviewInfo, SessionSummary, SkillKey } from '../../models/types';
 import { WeekStrip } from '../components/DailyCard';
 import { sfx } from '../../services/sfx';
@@ -81,7 +82,7 @@ export function PracticeScreen() {
   return (
     <SeaLayout
       wide={wide}
-      scene={(insets) => sea && (
+      scene={BATEAUX ? (insets) => sea && (
         <SeaRace
           race={sea.race}
           island={sea.island}
@@ -91,7 +92,7 @@ export function PracticeScreen() {
           insets={insets}
           pressure={pressure}
         />
-      )}
+      ) : undefined}
       header={header}
       toast={toast}
       panel={panel}
@@ -196,7 +197,7 @@ function DailyReward({ daily }: { daily: NonNullable<SessionSummary['daily']> })
       </p>
       <WeekStrip week={daily.week} />
       <p className="text-base">
-        Bonus du défi : <strong>+{daily.bonus} XP</strong> et <strong>🪙 +{daily.gold}</strong>
+        Bonus du défi : <strong>+{daily.bonus} XP</strong>{BATEAUX && <> et <strong>🪙 +{daily.gold}</strong></>}
         {daily.streak < 7 ? ' (il grandit chaque jour de la série)' : ''}
       </p>
     </div>
@@ -281,7 +282,9 @@ function Summary({ vm }: { vm: PracticeVM }) {
       <p className="tag text-base">+{s.xp} XP</p>
       {vm.mode === 'daily' ? (
         <div className="flex w-full flex-col gap-3">
-          <Link to="/monde" className="btn btn-primary flex-1">⛵ Prendre la mer</Link>
+          {AVENTURE
+            ? <Link to="/monde" className="btn btn-primary flex-1">⛵ Prendre la mer</Link>
+            : <Link to="/entrainement" className="btn btn-primary flex-1">Continuer à m’entraîner</Link>}
           <Link to="/" className="btn btn-paper flex-1">Accueil</Link>
         </div>
       ) : (

@@ -1,20 +1,21 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AVENTURE, BATEAUX } from '../../features';
 import type { PlayerStats } from '../../models/types';
 import { lastPlayed, useFriendVM } from '../../viewmodels/useFriendsVM';
 import { BoatPreview } from '../components/BoatPreview';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
 
-interface Row { icon: string; label: string; value: (p: PlayerStats) => number; show?: (p: PlayerStats) => string }
+interface Row { aventure?: boolean; icon: string; label: string; value: (p: PlayerStats) => number; show?: (p: PlayerStats) => string }
 
 // ce qu'on compare : que des choses qui montent quand on joue
 const ROWS: Row[] = [
   { icon: '🎖️', label: 'Niveau', value: (p) => p.level },
-  { icon: '⭐', label: 'Étoiles des îles', value: (p) => p.etoilesIles },
-  { icon: '🧑‍✈️', label: 'Équipage', value: (p) => p.equipage.length, show: (p) => `${p.equipage.length} / ${p.equipageTotal}` },
-  { icon: '🗺️', label: 'Carte d’Odile', value: (p) => p.carte.trouves, show: (p) => `${p.carte.trouves} / ${p.carte.total}` },
-  { icon: '🔮', label: 'Secrets du brouillard', value: (p) => p.secrets.trouves, show: (p) => `${p.secrets.trouves} / ${p.secrets.total}` },
+  { aventure: true, icon: '⭐', label: 'Étoiles des îles', value: (p) => p.etoilesIles },
+  { aventure: true, icon: '🧑‍✈️', label: 'Équipage', value: (p) => p.equipage.length, show: (p) => `${p.equipage.length} / ${p.equipageTotal}` },
+  { aventure: true, icon: '🗺️', label: 'Carte d’Odile', value: (p) => p.carte.trouves, show: (p) => `${p.carte.trouves} / ${p.carte.total}` },
+  { aventure: true, icon: '🔮', label: 'Secrets du brouillard', value: (p) => p.secrets.trouves, show: (p) => `${p.secrets.trouves} / ${p.secrets.total}` },
   { icon: '🎓', label: 'Étoiles des notions', value: (p) => p.notions },
   { icon: '🍾', label: 'Série du défi du jour', value: (p) => p.defi.serie, show: (p) => `${p.defi.serie} j` },
   { icon: '⚔️', label: 'Duels gagnés', value: (p) => p.duels.gagnes },
@@ -38,16 +39,18 @@ export function FriendScreen() {
       {ami && moi && (
         <div className="flex flex-col gap-5">
           <section className="sheet flex flex-col items-center gap-1 p-4 text-center">
-            <BoatPreview paint={ami.bateau} size={220} label={`Le bateau de ${ami.pseudo}`} />
+            {BATEAUX
+              ? <BoatPreview paint={ami.bateau} size={220} label={`Le bateau de ${ami.pseudo}`} />
+              : <span className="mb-1 flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-ink bg-marker text-6xl" aria-hidden>{ami.avatar}</span>}
             <p className="font-display text-2xl font-extrabold">{ami.pseudo}</p>
             <p className="text-ink-soft">Niveau {ami.level} · {lastPlayed(ami.dernierJeu)}</p>
-            {ami.equipage.length > 0 && (
+            {AVENTURE && ami.equipage.length > 0 && (
               <p className="mt-1 text-2xl" aria-label={`${ami.equipage.length} membres d’équipage à bord`}>{ami.equipage.map((c) => c.icone).join(' ')}</p>
             )}
           </section>
 
           <Link to={`/defi/nouveau/${ami.id}`} className="btn btn-primary">⚔️ Défier {ami.pseudo}</Link>
-          <p className="-mt-3 text-center text-sm text-ink-soft">Pas besoin d’être connectés en même temps : {ami.pseudo} jouera contre ton bateau fantôme.</p>
+          <p className="-mt-3 text-center text-sm text-ink-soft">Pas besoin d’être connectés en même temps : {ami.pseudo} jouera {BATEAUX ? 'contre ton bateau fantôme' : 'plus tard, avec les mêmes questions'}.</p>
 
           <section aria-labelledby="compare-title">
             <h2 id="compare-title" className="mb-2 text-lg">{ami.pseudo} et toi</h2>
@@ -60,7 +63,7 @@ export function FriendScreen() {
                 </tr>
               </thead>
               <tbody>
-                {ROWS.map((r) => {
+                {ROWS.filter((r) => AVENTURE || !r.aventure).map((r) => {
                   const a = r.value(ami);
                   const m = r.value(moi);
                   const cell = (p: PlayerStats, ahead: boolean) => (

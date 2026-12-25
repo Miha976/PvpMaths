@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AVENTURE, BATEAUX } from '../../features';
 import type { ChallengeList, FriendsState } from '../../models/types';
 import { profileService } from '../../services/profileService';
 import { useApp } from '../../viewmodels/AppViewModel';
@@ -9,7 +10,7 @@ import { Screen } from '../components/Screen';
 
 interface Tile { to: string; icon: string; title: string; text: string }
 
-/** Onglet « Moi » : ma progression, mon bateau, mon équipage ; puis le coin des grands (parents, réglages). */
+/** Onglet « Moi » : ma progression, mon bateau, mes amis ; puis le coin des grands (parents, réglages). */
 export function MeScreen() {
   const { profile, profileId, selectProfile } = useApp();
   const [friends, setFriends] = useState<FriendsState | null>(null);
@@ -25,10 +26,10 @@ export function MeScreen() {
   const crew = profile.crew.length;
   const mine: Tile[] = [
     { to: '/progress', icon: '📈', title: 'Ma progression', text: 'Mes notions, mes badges, mes records' },
-    { to: '/chantier', icon: '⛵', title: 'Mon bateau', text: `${profile.gold} 🪙 pour le décorer au chantier naval` },
-    { to: '/equipage', icon: '🧑‍✈️', title: 'Mon équipage', text: crew ? `${profile.crew.map((c) => c.icone).join(' ')} ${crew} à bord` : 'Termine une île pour recruter ton premier matelot' },
+    ...(BATEAUX ? [{ to: '/chantier', icon: '⛵', title: 'Mon bateau', text: `${profile.gold} 🪙 pour le décorer${AVENTURE ? ' au chantier naval' : ''}` }] : []),
+    ...(AVENTURE ? [{ to: '/equipage', icon: '🧑‍✈️', title: 'Mon équipage', text: crew ? `${profile.crew.map((c) => c.icone).join(' ')} ${crew} à bord` : 'Termine une île pour recruter ton premier matelot' }] : []),
     { to: '/amis', icon: '🤝', title: 'Mes amis', text: friendsText(friends, challenges) },
-    { to: '/journal', icon: '📖', title: 'Le journal d’Odile', text: 'Les pages trouvées dans les bouteilles à la mer' },
+    ...(AVENTURE ? [{ to: '/journal', icon: '📖', title: 'Le journal d’Odile', text: 'Les pages trouvées dans les bouteilles à la mer' }] : []),
     { to: '/voix', icon: '🔈', title: 'Voix de lecture', text: 'Choisis la voix qui te lit les énoncés' },
   ];
   const grownUps: Tile[] = [
@@ -56,7 +57,7 @@ export function MeScreen() {
         </button>
       </section>
 
-      <div className="mt-4"><ExpeditionInvites /></div>
+      {AVENTURE && <div className="mt-4"><ExpeditionInvites /></div>}
       <TileList title="À moi" tiles={mine} />
       <TileList title="Pour les grands" tiles={grownUps} />
       <InstallCard />

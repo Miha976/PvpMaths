@@ -4,10 +4,11 @@ import type { Insets } from '../../game/RaceScene';
 /**
  * Mise en page sur la mer : la scène en fond, l'en-tête en haut, la page (et le pont) devant.
  * Les bords couverts par l'interface sont mesurés et donnés à la scène, qui cadre la course à côté.
+ * Sans scène (bateaux masqués) : la même page, posée sur le papier du cahier.
  */
 export function SeaLayout({ wide, scene, header, toast, panel, deck, layoutKey }: {
   wide: boolean;
-  scene: (insets: Insets | undefined) => ReactNode;
+  scene?: (insets: Insets | undefined) => ReactNode;
   header: ReactNode;
   toast: ReactNode;
   panel: ReactNode;
@@ -28,7 +29,7 @@ export function SeaLayout({ wide, scene, header, toast, panel, deck, layoutKey }
     const sc = scroller.current;
     const page = side.current;
     if (!sc) return;
-    if (wide || !page) {
+    if (wide || !page || !scene) {
       sc.scrollTo({ top: 0 });
       return;
     }
@@ -38,8 +39,22 @@ export function SeaLayout({ wide, scene, header, toast, panel, deck, layoutKey }
     const pageBottom = pageTop + page.offsetHeight;
     const fit = pageBottom - (sc.clientHeight - deckH);
     sc.scrollTo({ top: Math.max(0, Math.min(fit, pageTop - headerH)) });
-  }, [layoutKey, wide]);
+  }, [layoutKey, wide]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (!scene) {
+    return (
+      <div className="sea-stage is-plain">
+        <div ref={scroller} className="sea-ui">
+          <div ref={top} className="sea-top sticky top-0 px-3"><div className="mx-auto max-w-2xl">{header}</div></div>
+          <div className="plain-body">
+            {toast}
+            <div ref={side} className="plain-panel flex flex-col gap-3">{panel}</div>
+            {deck && <div ref={deckRef} className="deck">{deck}</div>}
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (wide) {
     return (
       <div className="sea-stage">

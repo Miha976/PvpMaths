@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AVENTURE, BATEAUX } from '../../features';
 import { formatProfileCode, profileLink } from '../../services/profileStore';
 import { QrCode } from '../components/QrCode';
 import { useApp } from '../../viewmodels/AppViewModel';
@@ -83,7 +84,7 @@ export function ProgressScreen() {
           <div>
             <h2 className="mb-3 text-xl">Badges</h2>
             <ul className="grid grid-cols-3 gap-3">
-              {p.badges.map((b) => (
+              {p.badges.filter((b) => AVENTURE || b.earned || b.key !== 'retrouvailles').map((b) => (
                 <li key={b.key} className={`flex flex-col items-center gap-1 rounded-xl p-2 text-center ${b.earned ? 'bg-marker-soft' : 'opacity-40 grayscale'}`} title={b.description}>
                   <span className="text-3xl" aria-hidden>{b.icon}</span>
                   <span className="text-sm font-bold leading-tight">{b.label}</span>
@@ -152,8 +153,8 @@ function ProfileCode() {
     <div className="rounded-note border-2 border-dashed border-ink/30 p-4">
       <h2 className="mb-2 text-xl">Jouer sur un autre appareil</h2>
       <p className="mb-3 text-ink-soft">
-        Scanne ce QR code avec l’autre appareil, ou recopie le code : tu retrouveras ton profil, tes étoiles et ton
-        bateau. Garde-le secret : ne le montre qu’à tes parents.
+        Scanne ce QR code avec l’autre appareil, ou recopie le code : tu retrouveras ton profil{BATEAUX ? ', tes étoiles et ton bateau' : ' et tes étoiles'}.
+        Garde-le secret : ne le montre qu’à tes parents.
       </p>
       {shown ? (
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { BATEAUX } from '../features';
 import type { WorldIsland } from '../game/world';
 import type { Metier, RaceState } from '../models/types';
 import { missionService } from '../services/missionService';
@@ -13,7 +14,7 @@ export function useIslands() {
   const [metiers, setMetiers] = useState<Metier[] | null>(null);
   const [dock, setDock] = useState<string | null>(null);
   useEffect(() => {
-    if (profileId === null) return;
+    if (!BATEAUX || profileId === null) return;
     let off = false;
     void Promise.all([missionService.catalog(profileId), loadSea(profileId).catch(() => null)])
       .then(([list, sea]) => {

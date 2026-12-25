@@ -1,5 +1,6 @@
+import { AVENTURE } from '../../features';
 import type { BoatPaint, ShopItem } from '../../models/types';
-import { PARTS, useShipyardVM } from '../../viewmodels/useShipyardVM';
+import { useShipyardVM } from '../../viewmodels/useShipyardVM';
 import { BoatPreview } from '../components/BoatPreview';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
@@ -16,7 +17,7 @@ export function ShipyardScreen() {
 
   return (
     <Screen wide>
-      <TopBar title="Chantier naval" back="/monde" fromHistory right={gold} />
+      <TopBar title={AVENTURE ? 'Chantier naval' : 'Mon bateau'} back={AVENTURE ? '/monde' : '/moi'} fromHistory right={gold} />
       {vm.error && <ErrorNote message={vm.error} />}
       {!vm.shop || !vm.paint ? (
         <p className="text-ink-soft">Chargement…</p>
@@ -42,7 +43,7 @@ export function ShipyardScreen() {
                   </button>
                 ) : (
                   <p className="text-sm text-ink-soft md:text-base">
-                    Il te manque {vm.trying.price - (vm.boat?.gold ?? 0)} 🪙. Renfloue des épaves, relève le défi du jour ou gagne des étoiles !
+                    Il te manque {vm.trying.price - (vm.boat?.gold ?? 0)} 🪙. {AVENTURE ? 'Renfloue des épaves, relève le défi du jour ou gagne des étoiles !' : 'Relève le défi du jour pour en gagner !'}
                   </p>
                 )}
                 <button type="button" className="btn btn-paper w-full" onClick={vm.cancel}>Garder mon bateau</button>
@@ -55,8 +56,8 @@ export function ShipyardScreen() {
           </section>
 
           <section className="flex flex-col gap-4">
-            <div className="grid grid-cols-4 gap-2" role="tablist" aria-label="Partie du bateau">
-              {PARTS.map((p) => (
+            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${vm.parts.length}, minmax(0, 1fr))` }} role="tablist" aria-label="Partie du bateau">
+              {vm.parts.map((p) => (
                 <button
                   key={p}
                   type="button"

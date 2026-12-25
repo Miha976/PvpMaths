@@ -1,3 +1,4 @@
+import { BATEAUX } from '../../features';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useJoinVM } from '../../viewmodels/useJoinVM';
 import { ErrorNote, Screen } from '../components/Screen';
@@ -23,7 +24,7 @@ export function JoinScreen() {
           </span>
           <h2 className="font-display text-3xl font-extrabold">{vm.profile.pseudo}</h2>
           <p className="text-ink-soft">
-            Niveau {vm.profile.level} · {vm.profile.xp} XP. Ta progression et ton bateau t’attendent sur cet appareil.
+            Niveau {vm.profile.level} · {vm.profile.xp} XP. {BATEAUX ? 'Ta progression et ton bateau t’attendent' : 'Ta progression t’attend'} sur cet appareil.
           </p>
           <button type="button" className="btn btn-primary text-xl" onClick={() => void vm.join()} disabled={vm.joining} autoFocus>
             {vm.joining ? 'Un instant…' : `C’est moi, je joue avec ${vm.profile.pseudo}`}

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DUEL_SKILLS, LEVEL_NAMES } from '../../models/catalog';
+import { BATEAUX } from '../../features';
 import type { Challenge, DuelSettings } from '../../models/types';
 import { profileService } from '../../services/profileService';
 import { useApp } from '../../viewmodels/AppViewModel';
@@ -59,8 +60,8 @@ export function ChallengeNewScreen() {
       >
         <p>
           Ton ami reçoit le défi tout de suite, avec <strong>les mêmes questions</strong>. Il peut te rejoindre
-          pendant que tu joues (vos deux bateaux naviguent côte à côte), ou jouer plus tard contre
-          <strong> ton bateau fantôme</strong>.
+          pendant que tu joues{BATEAUX && ' (vos deux bateaux naviguent côte à côte)'}, ou jouer plus tard contre
+          <strong> {BATEAUX ? 'ton bateau fantôme' : 'tes réponses'}</strong>.
         </p>
         <label className="flex flex-col gap-1">
           <span className="font-bold">Notion</span>
@@ -128,7 +129,7 @@ function ChallengeRun({ cid }: { cid: number }) {
   return (
     <SeaLayout
       wide={wide}
-      scene={(insets) => <DuelSea sailors={vm.sailors} rounds={d.total} sceneKey={`defi:${d.id}`} insets={insets} />}
+      scene={BATEAUX ? (insets) => <DuelSea sailors={vm.sailors} rounds={d.total} sceneKey={`defi:${d.id}`} insets={insets} /> : undefined}
       header={header}
       toast={vm.error && <ErrorNote message={vm.error} />}
       panel={panel}
@@ -146,9 +147,9 @@ function Intro({ vm }: { vm: ChallengeVM }) {
       <h2 className="text-2xl">{d.role === 'from' ? `Ta course contre ${d.ami.pseudo}` : `${d.ami.pseudo} te défie !`}</h2>
       <p className="font-bold">{challengeLabel(d.reglages)} · {d.reglages.roundTime} s par question</p>
       <p>{introText(d)}</p>
-      <p className="text-sm text-ink-soft">Une bonne réponse, une bouée. Le plus de bonnes réponses gagne ; à égalité, la rapidité départage.</p>
+      <p className="text-sm text-ink-soft">{BATEAUX && 'Une bonne réponse, une bouée. '}Le plus de bonnes réponses gagne ; à égalité, la rapidité départage.</p>
       <button type="button" className="btn btn-primary" onClick={vm.start} autoFocus>
-        {resuming ? `Reprendre (question ${d.moi.answered + 1})` : '⛵ Je suis prêt !'}
+        {resuming ? `Reprendre (question ${d.moi.answered + 1})` : `${BATEAUX ? '⛵ ' : ''}Je suis prêt !`}
       </button>
     </section>
   );
@@ -158,22 +159,26 @@ function Intro({ vm }: { vm: ChallengeVM }) {
 function introText(d: Challenge): ReactNode {
   const { ami, adversaire } = d;
   if (adversaire.fini) {
-    return <>{ami.pseudo} a déjà joué : <strong>son bateau fantôme 👻</strong> navigue à côté du tien, à son rythme.</>;
+    return BATEAUX
+      ? <>{ami.pseudo} a déjà joué : <strong>son bateau fantôme 👻</strong> navigue à côté du tien, à son rythme.</>
+      : <>{ami.pseudo} a déjà joué : <strong>à toi de faire mieux</strong> !</>;
   }
   if (adversaire.enDirect) {
-    return <>🟢 <strong>{ami.pseudo} joue en ce moment</strong> (question {Math.min(adversaire.answered + 1, d.total)} / {d.total}) ! Lance-toi : vos deux bateaux naviguent côte à côte.</>;
+    return <>🟢 <strong>{ami.pseudo} joue en ce moment</strong> (question {Math.min(adversaire.answered + 1, d.total)} / {d.total}) ! Lance-toi{BATEAUX ? ' : vos deux bateaux naviguent côte à côte.' : ' !'}</>;
   }
   if (adversaire.answered > 0) {
-    return <>{ami.pseudo} a commencé sa course ({adversaire.answered} question{adversaire.answered > 1 ? 's' : ''} sur {d.total}). Son bateau t’attend là où il s’est arrêté.</>;
+    return <>{ami.pseudo} a commencé sa course ({adversaire.answered} question{adversaire.answered > 1 ? 's' : ''} sur {d.total}).{BATEAUX && ' Son bateau t’attend là où il s’est arrêté.'}</>;
   }
-  return <>Pars quand tu veux. Si {ami.pseudo} te rejoint pendant ta course, tu verras son bateau arriver ; sinon, il jouera plus tard contre <strong>ton bateau fantôme</strong>.</>;
+  return BATEAUX
+    ? <>Pars quand tu veux. Si {ami.pseudo} te rejoint pendant ta course, tu verras son bateau arriver ; sinon, il jouera plus tard contre <strong>ton bateau fantôme</strong>.</>
+    : <>Commence quand tu veux. {ami.pseudo} peut te rejoindre maintenant, ou jouer plus tard avec les mêmes questions.</>;
 }
 
 /** Ma course est finie, pas celle de l'ami. */
 function waitingText(d: Challenge): string {
   const { ami, adversaire } = d;
   if (d.statut === 'expire') return `${ami.pseudo} n’a pas fini le défi à temps.`;
-  if (adversaire.enDirect) return `🟢 ${ami.pseudo} est en train de jouer (question ${Math.min(adversaire.answered + 1, d.total)} / ${d.total}). Reste là pour voir l’arrivée !`;
+  if (adversaire.enDirect) return `🟢 ${ami.pseudo} est en train de jouer (question ${Math.min(adversaire.answered + 1, d.total)} / ${d.total}). Reste là pour voir le résultat !`;
   if (adversaire.answered > 0) return `${ami.pseudo} a joué ${adversaire.answered} question${adversaire.answered > 1 ? 's' : ''} sur ${d.total}. Tu verras qui a gagné quand il aura fini (il a 7 jours).`;
   return `${ami.pseudo} le trouvera dans Mes amis. Tu verras qui a gagné quand il aura joué (il a 7 jours).`;
 }
@@ -209,7 +214,7 @@ function roundParts(vm: ChallengeVM, roomy: boolean): [ReactNode, ReactNode] {
         <QuestionView question={q} size={reveal ? 'muted' : roomy ? 'normal' : 'compact'} />
         {!q.choices && <AnswerDisplay value={shown} unit={q.unit} state={state} />}
         {!reveal && vm.ghostAnswered && (
-          <p className="text-center text-sm font-bold text-pen-dark" role="status">⛵ {d.ami.pseudo} avait déjà répondu ici…</p>
+          <p className="text-center text-sm font-bold text-pen-dark" role="status">{BATEAUX ? '⛵' : '⏱️'} {d.ami.pseudo} avait déjà répondu ici…</p>
         )}
         {!reveal && !vm.ghostAnswered && d.adversaire.enDirect && (
           <p className="text-center text-sm font-bold text-ok" role="status">
@@ -227,15 +232,26 @@ function roundParts(vm: ChallengeVM, roomy: boolean): [ReactNode, ReactNode] {
             />
             {ghost && (
               <p className="text-center font-bold text-pen-dark">
-                ⛵ {d.ami.pseudo} {ghost.correct ? `avait trouvé, en ${Math.round(ghost.ms / 100) / 10} s` : 'n’avait pas trouvé'}.
+                {BATEAUX && '⛵ '}{d.ami.pseudo} {ghost.correct ? `avait trouvé, en ${Math.round(ghost.ms / 100) / 10} s` : 'n’avait pas trouvé'}.
               </p>
             )}
             <button type="button" className="btn btn-primary" onClick={vm.next} autoFocus>
-              {reveal.fin ? '🏁 Voir l’arrivée' : 'Question suivante'}
+              {reveal.fin ? (BATEAUX ? '🏁 Voir l’arrivée' : '🏁 Voir le résultat') : 'Question suivante'}
             </button>
           </>
         )}
       </section>
+      {!BATEAUX && (
+        <ul className="page-card grid grid-cols-2 gap-2 p-3" aria-label="Bonnes réponses">
+          {vm.sailors.map((s) => (
+            <li key={s.id} className="flex min-w-0 items-center gap-2">
+              <span className="text-2xl" aria-hidden>{s.avatar}</span>
+              <span className="min-w-0 flex-1 truncate font-bold">{s.me ? 'Toi' : s.pseudo}</span>
+              <span className="whitespace-nowrap font-display text-lg font-bold tabular-nums">{s.correct} juste{s.correct > 1 ? 's' : ''}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {q.choices && !vm.canAnswer && (
         <ChoicePad
           choices={q.choices}

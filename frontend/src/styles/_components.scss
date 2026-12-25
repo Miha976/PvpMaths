@@ -202,6 +202,32 @@
   }
   .sea-side .deck .key { height: 2.4rem; }
 }
+// sans la mer : la page sur le papier du cahier, une seule colonne, le pavé en bas de l'écran sur téléphone
+.sea-stage.is-plain {
+  background-color: $paper;
+  background-image:
+    linear-gradient(rgba($paper-line, 0.7) 1px, transparent 1px),
+    linear-gradient(90deg, rgba($paper-line, 0.7) 1px, transparent 1px);
+  background-size: $grid $grid;
+  .plain-body { @apply mx-auto flex w-full max-w-2xl flex-1 flex-col; }
+  .plain-panel { @apply flex-1 p-3; }
+  .page-card { background-image: none; box-shadow: 0 4px 0 0 $ink; }
+  .deck {
+    @apply sticky bottom-0 border-t-2 bg-white;
+    background-image: none;
+    .btn-ghost { @apply text-ink; }
+  }
+  @media #{$wide} {
+    .plain-body { @apply justify-center gap-3 py-4; }
+    .plain-panel { @apply flex-none; }
+    .deck { @apply static mx-3 rounded-note border-2 p-4; }
+  }
+  @media #{$wide-short} {
+    .plain-body { @apply max-w-5xl flex-row items-center py-1; }
+    .plain-panel { @apply min-w-0 flex-1; }
+    .deck { @apply mx-0 mr-3 w-[17rem] flex-none p-2; .key { height: 2.4rem; } }
+  }
+}
 // la page du cahier : papier quadrillé, toujours opaque et immobile pendant qu'on réfléchit
 .page-card {
   @apply relative rounded-note border-2 border-ink;

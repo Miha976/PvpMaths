@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { AVENTURE } from '../../features';
 import { useApp } from '../../viewmodels/AppViewModel';
 
 interface Tab {
@@ -12,10 +13,10 @@ interface Tab {
 
 const TABS: Tab[] = [
   { to: '/', icon: '🏠', label: 'Accueil', under: [] },
-  { to: '/monde', icon: '🏝️', label: 'Aventure', under: ['/monde', '/metiers', '/chantier', '/equipage'] },
+  ...(AVENTURE ? [{ to: '/monde', icon: '🏝️', label: 'Aventure', under: ['/monde', '/metiers', '/chantier', '/equipage'] }] : []),
   { to: '/entrainement', icon: '🎯', label: 'S’entraîner', under: ['/entrainement'] },
   { to: '/duel', icon: '⚔️', label: 'Duel', under: ['/duel'] },
-  { to: '/moi', icon: '🙂', label: 'Moi', under: ['/moi', '/progress', '/parents', '/settings', '/voix'] },
+  { to: '/moi', icon: '🙂', label: 'Moi', under: ['/moi', '/progress', '/parents', '/settings', '/voix', ...(AVENTURE ? [] : ['/chantier'])] },
 ];
 
 const HideContext = createContext<(hidden: boolean) => void>(() => {});

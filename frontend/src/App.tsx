@@ -1,30 +1,40 @@
+import { lazy, Suspense, type ComponentType } from 'react';
 import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { AVENTURE, BATEAUX } from './features';
 import { AppProvider, useApp } from './viewmodels/AppViewModel';
 import { DuelScreen } from './views/screens/DuelScreen';
 import { HomeScreen } from './views/screens/HomeScreen';
-import { MetiersScreen } from './views/screens/MetiersScreen';
-import { MissionScreen } from './views/screens/MissionScreen';
-import { WorldScreen } from './views/screens/WorldScreen';
-import { IslandScreen } from './views/screens/IslandScreen';
 import { ChaserGallery } from './views/screens/ChaserGallery';
 import { PracticeScreen } from './views/screens/PracticeScreen';
 import { ProfilesScreen } from './views/screens/ProfilesScreen';
 import { ProgressScreen } from './views/screens/ProgressScreen';
 import { ShipyardScreen } from './views/screens/ShipyardScreen';
-import { CrewScreen } from './views/screens/CrewScreen';
 import { ParentScreen } from './views/screens/ParentScreen';
 import { SettingsScreen } from './views/screens/SettingsScreen';
 import { JoinScreen } from './views/screens/JoinScreen';
 import { TrainingScreen } from './views/screens/TrainingScreen';
 import { MeScreen } from './views/screens/MeScreen';
 import { VoiceScreen } from './views/screens/VoiceScreen';
-import { EnigmaScreen } from './views/screens/EnigmaScreen';
-import { ExpeditionScreen, FinaleFriendScreen, FinaleScreen } from './views/screens/FinaleScreen';
 import { ChallengeNewScreen, ChallengeScreen } from './views/screens/ChallengeScreen';
 import { FriendScreen } from './views/screens/FriendScreen';
 import { FriendsScreen } from './views/screens/FriendsScreen';
-import { JournalScreen } from './views/screens/JournalScreen';
 import { TabLayout } from './views/components/TabBar';
+
+type Aventure = typeof import('./views/aventure');
+/** Un écran de l'aventure, téléchargé à la première visite (jamais si elle est masquée). */
+const page = (name: keyof Aventure): ComponentType =>
+  lazy(() => import('./views/aventure').then((m) => ({ default: m[name] })));
+const Rien: ComponentType = () => null;
+const WorldScreen = AVENTURE ? page('WorldScreen') : Rien;
+const MetiersScreen = AVENTURE ? page('MetiersScreen') : Rien;
+const CrewScreen = AVENTURE ? page('CrewScreen') : Rien;
+const JournalScreen = AVENTURE ? page('JournalScreen') : Rien;
+const EnigmaScreen = AVENTURE ? page('EnigmaScreen') : Rien;
+const ExpeditionScreen = AVENTURE ? page('ExpeditionScreen') : Rien;
+const FinaleFriendScreen = AVENTURE ? page('FinaleFriendScreen') : Rien;
+const FinaleScreen = AVENTURE ? page('FinaleScreen') : Rien;
+const IslandScreen = AVENTURE ? page('IslandScreen') : Rien;
+const MissionScreen = AVENTURE ? page('MissionScreen') : Rien;
 
 /** Bandeau discret : reconnexion automatique (Android) ou serveur en ligne qui se réveille. */
 function ConnectionBanner() {
@@ -62,6 +72,7 @@ function Router() {
   return (
     <>
     <ConnectionBanner />
+    <Suspense fallback={null}>
     <Routes>
       <Route path="/rejoindre" element={<JoinScreen />} />
       {profileId === null ? (
@@ -74,10 +85,10 @@ function Router() {
           {/* les onglets du menu et leurs pages */}
           <Route element={<TabLayout />}>
             <Route path="/" element={<HomeScreen />} />
-            <Route path="/monde" element={<WorldScreen />} />
-            <Route path="/metiers" element={<MetiersScreen />} />
-            <Route path="/chantier" element={<ShipyardScreen />} />
-            <Route path="/equipage" element={<CrewScreen />} />
+            {AVENTURE && <Route path="/monde" element={<WorldScreen />} />}
+            {AVENTURE && <Route path="/metiers" element={<MetiersScreen />} />}
+            {BATEAUX && <Route path="/chantier" element={<ShipyardScreen />} />}
+            {AVENTURE && <Route path="/equipage" element={<CrewScreen />} />}
             <Route path="/entrainement" element={<TrainingScreen />} />
             <Route path="/duel/:code?" element={<DuelScreen />} />
             <Route path="/moi" element={<MeScreen />} />
@@ -85,25 +96,26 @@ function Router() {
             <Route path="/parents" element={<ParentScreen />} />
             <Route path="/settings" element={<SettingsScreen />} />
             <Route path="/voix" element={<VoiceScreen />} />
-            <Route path="/journal" element={<JournalScreen />} />
+            {AVENTURE && <Route path="/journal" element={<JournalScreen />} />}
             <Route path="/amis" element={<FriendsScreen />} />
             <Route path="/amis/:id" element={<FriendScreen />} />
             <Route path="/defi/nouveau/:fid" element={<ChallengeNewScreen />} />
             <Route path="/defi/:id" element={<ChallengeScreen />} />
-            <Route path="/enigme/:id" element={<EnigmaScreen />} />
-            <Route path="/ile-oubliee" element={<FinaleScreen />} />
-            <Route path="/ile-oubliee/ami" element={<FinaleFriendScreen />} />
-            <Route path="/expedition/:id" element={<ExpeditionScreen />} />
+            {AVENTURE && <Route path="/enigme/:id" element={<EnigmaScreen />} />}
+            {AVENTURE && <Route path="/ile-oubliee" element={<FinaleScreen />} />}
+            {AVENTURE && <Route path="/ile-oubliee/ami" element={<FinaleFriendScreen />} />}
+            {AVENTURE && <Route path="/expedition/:id" element={<ExpeditionScreen />} />}
           </Route>
           {/* en partie : plein écran, sans menu */}
           <Route path="/practice/:mode/:skill?" element={<PracticeScreen />} />
           {import.meta.env.DEV && <Route path="/__poursuivants/:n?" element={<ChaserGallery />} />}
-          <Route path="/ile/:metier" element={<IslandScreen />} />
-          <Route path="/mission/:metier/:mission/:etape" element={<MissionScreen />} />
+          {AVENTURE && <Route path="/ile/:metier" element={<IslandScreen />} />}
+          {AVENTURE && <Route path="/mission/:metier/:mission/:etape" element={<MissionScreen />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </>
       )}
     </Routes>
+    </Suspense>
     </>
   );
 }
