@@ -400,6 +400,17 @@ Limites du gratuit : le service Render s'endort après 15 minutes sans activité
 à se réveiller. L'app s'ouvre quand même tout de suite (interface en cache) et affiche
 « Le serveur se réveille… ». Neon offre 1 Go de stockage et met la base en pause quand elle ne sert pas.
 
+### Interface sur Vercel (facultatif)
+
+L'interface peut être hébergée sur Vercel, Flask restant sur Render : elle s'ouvre même quand Render dort.
+
+1. Sur vercel.com : *Add New → Project*, importe ce dépôt, choisis **Root Directory** = `frontend` (Vite est détecté).
+2. Ajoute la variable `VITE_DEFAULT_SERVER` = `https://<nom>.onrender.com`, **sans** `/` final, puis déploie.
+
+`render.yaml` ignore les commits qui ne touchent que l'interface : Flask ne redémarre pas, mais la copie de
+l'interface servie par Render n'est mise à jour qu'au prochain changement du backend. Donne donc l'adresse Vercel
+aux joueurs. Les profils sont enregistrés par adresse web : pour passer de l'une à l'autre, utilise le code de profil.
+
 ## Installation à la maison
 
 ### 1. Serveur (sur l'ordinateur de la maison)

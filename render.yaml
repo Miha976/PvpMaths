@@ -8,6 +8,13 @@ services:
     region: frankfurt
     healthCheckPath: /api/health
     autoDeploy: true
+    # l'interface est déployée par Vercel : un commit qui ne touche qu'elle ne redémarre pas Flask
+    # (un redémarrage efface les parties en cours)
+    buildFilter:
+      ignoredPaths:
+        - frontend/**
+        - docs/**
+        - README.md
     envVars:
       - key: DATABASE_URL
         sync: false

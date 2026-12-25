@@ -1,4 +1,4 @@
-import { getServerUrl } from './serverConfig';
+import { getServerUrl, isNative } from './serverConfig';
 import { storage } from './storage';
 
 /**
@@ -55,6 +55,6 @@ export function parseProfileCode(code: string): { id: number; token: string } | 
  * Dans l'app Android, le lien pointe vers le serveur, qui sert aussi la version web.
  */
 export function profileLink(id: number, token: string): string {
-  const base = getServerUrl() || `${window.location.origin}${window.location.pathname}`.replace(/\/+$/, '');
+  const base = (isNative && getServerUrl()) || `${window.location.origin}${window.location.pathname}`.replace(/\/+$/, '');
   return `${base}/#/rejoindre?code=${formatProfileCode(id, token)}`;
 }

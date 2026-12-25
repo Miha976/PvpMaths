@@ -2,13 +2,17 @@ import { Capacitor } from '@capacitor/core';
 
 /**
  * Adresse du serveur Flask.
- * - Web : l'interface est servie par Flask lui-même → même origine (chaîne vide).
+ * - Web : interface servie par Flask → même origine (chaîne vide) ; hébergée à part (Vercel) → VITE_DEFAULT_SERVER.
  * - Android : l'app embarque l'interface ; il faut l'IP du PC qui fait tourner le serveur.
  */
 let baseUrl = '';
 
-/** Serveur en ligne intégré à l'APK au moment du build (VITE_DEFAULT_SERVER, ex. https://pvpmaths.onrender.com). */
-export const defaultNativeServer = (import.meta.env.VITE_DEFAULT_SERVER as string | undefined)?.replace(/\/+$/, '') ?? '';
+/**
+ * Serveur en ligne intégré au moment du build (VITE_DEFAULT_SERVER, ex. https://pvpmaths.onrender.com) :
+ * pour l'APK, et pour le web quand l'interface est hébergée ailleurs que Flask (Vercel).
+ * Vide : même origine sur le web, adresse à saisir sur Android.
+ */
+export const defaultServer = (import.meta.env.VITE_DEFAULT_SERVER as string | undefined)?.replace(/\/+$/, '') ?? '';
 
 export const isNative = Capacitor.isNativePlatform();
 

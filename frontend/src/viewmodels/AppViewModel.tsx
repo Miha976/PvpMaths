@@ -4,7 +4,7 @@ import { onSlowServer, setProfileToken } from '../services/apiClient';
 import { findFirstServer, probe } from '../services/lanDiscovery';
 import { profileService } from '../services/profileService';
 import { profileStore, type LocalProfile } from '../services/profileStore';
-import { defaultNativeServer, isNative, normalizeServerUrl, setServerUrl } from '../services/serverConfig';
+import { defaultServer, isNative, normalizeServerUrl, setServerUrl } from '../services/serverConfig';
 import { storage } from '../services/storage';
 
 /** État du lien avec le serveur de la maison (Android uniquement). */
@@ -55,7 +55,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const [saved, pid, profiles] = await Promise.all([
         storage.get('serverUrl'), storage.get('profileId'), profileStore.list(),
       ]);
-      const url = saved ?? (isNative ? defaultNativeServer : '');
+      const url = saved ?? defaultServer;
       setUrl(url);
       setServerUrl(url);
       setLocalProfiles(profiles);
