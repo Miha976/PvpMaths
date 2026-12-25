@@ -1,22 +1,12 @@
-# --- 1. Interface web (React + PWA) ---------------------------------------
-FROM node:22-slim AS frontend
-WORKDIR /build
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
-COPY frontend/ ./
-RUN npm run build
-
-# --- 2. Serveur Flask, qui sert aussi l'interface --------------------------
+# Serveur Flask seul (API + temps réel) : l'interface est hébergée par Vercel (voir PVPMATHS_WEB_URL)
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PVPMATHS_FRONTEND=/app/frontend/dist \
     PVPMATHS_DISCOVERY=0
 WORKDIR /app/backend
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./
-COPY --from=frontend /build/dist /app/frontend/dist
 RUN useradd --create-home pvpmaths && chown -R pvpmaths /app
 USER pvpmaths
 # Render fournit $PORT ; 5000 en local

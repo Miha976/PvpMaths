@@ -384,32 +384,33 @@ automatiquement.
 
 ## Mise en ligne gratuite (Render + Neon)
 
-L'image Docker (`Dockerfile`) construit l'interface PWA puis lance Flask avec
+L'image Docker (`Dockerfile`) lance Flask seul (API + temps réel), avec
 `gunicorn -w 1 --threads 64`. Un seul worker, car l'état des duels est en mémoire.
 
 1. **Base Neon** : crée un compte sur neon.com, puis un projet (région Europe). Copie la chaîne de connexion
    `postgresql://…?sslmode=require`.
 2. **Serveur Render** : sur render.com, choisis *New → Blueprint*, sélectionne ce dépôt (le fichier `render.yaml`
    est détecté), puis colle la chaîne Neon dans `DATABASE_URL`. Le déploiement démarre tout seul, puis à chaque push sur `main`.
-3. Ouvre l'adresse `https://<nom>.onrender.com` sur le téléphone, puis **Installer** (Android/Chrome) ou
+3. Héberge l'interface sur Vercel (section suivante), ouvre son adresse sur le téléphone, puis **Installer** (Android/Chrome) ou
    *Partager → Sur l'écran d'accueil* (iPhone).
-4. Facultatif, pour l'APK : ajoute une variable de dépôt GitHub `PVPMATHS_SERVER_URL` avec cette adresse.
+4. Facultatif, pour l'APK : ajoute une variable de dépôt GitHub `PVPMATHS_SERVER_URL` avec l'adresse Render.
    Le workflow l'intègre à l'APK.
 
 Limites du gratuit : le service Render s'endort après 15 minutes sans activité et met environ une minute
 à se réveiller. L'app s'ouvre quand même tout de suite (interface en cache) et affiche
 « Le serveur se réveille… ». Neon offre 1 Go de stockage et met la base en pause quand elle ne sert pas.
 
-### Interface sur Vercel (facultatif)
+### Interface sur Vercel
 
 L'interface peut être hébergée sur Vercel, Flask restant sur Render : elle s'ouvre même quand Render dort.
 
 1. Sur vercel.com : *Add New → Project*, importe ce dépôt, choisis **Root Directory** = `frontend` (Vite est détecté).
 2. Ajoute la variable `VITE_DEFAULT_SERVER` = `https://<nom>.onrender.com`, **sans** `/` final, puis déploie.
 
-`render.yaml` ignore les commits qui ne touchent que l'interface : Flask ne redémarre pas, mais la copie de
-l'interface servie par Render n'est mise à jour qu'au prochain changement du backend. Donne donc l'adresse Vercel
-aux joueurs. Les profils sont enregistrés par adresse web : pour passer de l'une à l'autre, utilise le code de profil.
+3. Sur Render, ajoute `PVPMATHS_WEB_URL` = l'adresse Vercel : Flask y redirige les visiteurs au lieu de servir l'interface.
+
+`render.yaml` ignore les commits qui ne touchent que l'interface : Flask ne redémarre pas.
+Les profils sont enregistrés par adresse web : pour passer de l'une à l'autre, utilise le code de profil.
 
 ## Installation à la maison
 

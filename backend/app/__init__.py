@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, Response, abort, jsonify, redirect, send_from_directory
 from flask_cors import CORS
 from flask_socketio import SocketIO
 
@@ -14,6 +14,17 @@ from .realtime.rooms import RoomManager
 from .repositories import Repository
 from .routes.api import api
 from .sessions import SessionService
+
+# Remplace l'ancien service worker de la PWA : il vide son cache, se désinstalle et recharge la page,
+# qui est alors redirigée vers la nouvelle adresse. Sans lui, l'ancienne interface resterait en cache.
+SW_CLEANUP = """self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) await caches.delete(k);
+  await self.registration.unregister();
+  for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url);
+})()));
+"""
+
 
 def create_app(config: dict | None = None, timings: dict | None = None) -> Flask:
     app = Flask(__name__, static_folder=None)
@@ -39,6 +50,13 @@ def create_app(config: dict | None = None, timings: dict | None = None) -> Flask
     @app.get("/", defaults={"path": ""})
     @app.get("/<path:path>")
     def frontend(path: str):
+        if web_url := app.config["WEB_URL"]:
+            if path == "sw.js":
+                return Response(SW_CLEANUP, mimetype="text/javascript", headers={"Cache-Control": "no-store"})
+            if path.startswith("api/"):
+                abort(404)
+            # le navigateur conserve ce qui suit le # : les liens de duel et de profil marchent toujours
+            return redirect(web_url + "/", 302)
         if not dist.exists():
             return jsonify(message="API PvpMaths en ligne. Construis le frontend (npm run build) pour l'interface web."), 200
         target = dist / path
