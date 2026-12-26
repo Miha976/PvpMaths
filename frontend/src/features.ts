@@ -10,3 +10,20 @@ export const AVENTURE: boolean = false;
  * en équipage, « Mon bateau » et les pièces d'or qui servent à le décorer. Masqués eux aussi pour l'instant.
  */
 export const BATEAUX: boolean = false;
+
+/**
+ * Menus retirés de l'interface, à retravailler plus tard. Leurs écrans et leurs données sont conservés :
+ * repasser une ligne à `true` remet le menu et sa page.
+ */
+export const MENUS = {
+  progression: false as boolean,
+  voix: false as boolean,
+  /** Adresse du serveur de jeu. L'appli Android la garde : elle en a besoin si le serveur change. */
+  reglages: false as boolean,
+  parents: false as boolean,
+  /** Le cahier d'erreurs. L'entraînement continue de s'en servir pour reproposer les questions ratées. */
+  erreurs: false as boolean,
+};
+
+/** Le nom du jeu à plusieurs (anciennement « Duel »), dans le menu et les consignes. */
+export const JEU_A_PLUSIEURS = 'À plusieurs';

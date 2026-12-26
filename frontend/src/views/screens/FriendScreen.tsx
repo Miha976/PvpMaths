@@ -18,7 +18,7 @@ const ROWS: Row[] = [
   { aventure: true, icon: '🔮', label: 'Secrets du brouillard', value: (p) => p.secrets.trouves, show: (p) => `${p.secrets.trouves} / ${p.secrets.total}` },
   { icon: '🎓', label: 'Étoiles des notions', value: (p) => p.notions },
   { icon: '🍾', label: 'Série du défi du jour', value: (p) => p.defi.serie, show: (p) => `${p.defi.serie} j` },
-  { icon: '⚔️', label: 'Duels gagnés', value: (p) => p.duels.gagnes },
+  { icon: '⚔️', label: 'Parties gagnées', value: (p) => p.duels.gagnes },
   { icon: '⚡', label: 'Record du défi chrono', value: (p) => p.chrono },
   { icon: '🏅', label: 'Badges', value: (p) => p.badges.length },
 ];
@@ -41,7 +41,7 @@ export function FriendScreen() {
           <section className="sheet flex flex-col items-center gap-1 p-4 text-center">
             {BATEAUX
               ? <BoatPreview paint={ami.bateau} size={220} label={`Le bateau de ${ami.pseudo}`} />
-              : <span className="mb-1 flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-ink bg-marker text-6xl" aria-hidden>{ami.avatar}</span>}
+              : <span className="mb-1 flex h-24 w-24 items-center justify-center rounded-3xl bg-marker text-6xl" aria-hidden>{ami.avatar}</span>}
             <p className="font-display text-2xl font-extrabold">{ami.pseudo}</p>
             <p className="text-ink-soft">Niveau {ami.level} · {lastPlayed(ami.dernierJeu)}</p>
             {AVENTURE && ami.equipage.length > 0 && (
@@ -88,7 +88,7 @@ export function FriendScreen() {
               <h2 id="badges-title" className="mb-2 text-lg">Les badges de {ami.pseudo}</h2>
               <ul className="flex flex-wrap gap-2">
                 {ami.badges.map((b) => (
-                  <li key={b.label} className="tag border-2 border-ink bg-white"><span aria-hidden>{b.icon}</span> {b.label}</li>
+                  <li key={b.label} className="tag bg-white"><span aria-hidden>{b.icon}</span> {b.label}</li>
                 ))}
               </ul>
             </section>

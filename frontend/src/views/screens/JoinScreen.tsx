@@ -19,7 +19,7 @@ export function JoinScreen() {
         <p className="sheet p-5 text-lg" role="status">Vérification du code…</p>
       ) : (
         <section className="sheet pop-in flex flex-col items-center gap-4 p-6 text-center">
-          <span className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-ink bg-marker-soft text-6xl" aria-hidden>
+          <span className="flex h-24 w-24 items-center justify-center rounded-full bg-marker-soft text-6xl" aria-hidden>
             {vm.profile.avatar}
           </span>
           <h2 className="font-display text-3xl font-extrabold">{vm.profile.pseudo}</h2>

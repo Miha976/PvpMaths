@@ -17,7 +17,7 @@ export function ModeCard({ to, icon, title, text, tone = 'bg-paper', badge }: {
         <span className="font-display text-lg font-extrabold leading-tight sm:text-2xl">{title}</span>
         <span className="text-sm leading-snug opacity-90 sm:text-base">{text}</span>
       </span>
-      {badge && <span className="tag shrink-0 border-2 border-ink bg-redpen text-base text-white">{badge}</span>}
+      {badge && <span className="tag shrink-0 bg-redpen text-base text-white">{badge}</span>}
       <span className="shrink-0 text-2xl opacity-60" aria-hidden>›</span>
     </Link>
   );

@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { DUEL_SKILLS, LEVEL_NAMES, THEMES } from '../../models/catalog';
-import { AVENTURE, BATEAUX } from '../../features';
+import { AVENTURE, BATEAUX, MENUS } from '../../features';
 import type { DuelPlayer, DuelSettings, Metier, ThemeKey } from '../../models/types';
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
@@ -183,7 +183,7 @@ function CrewArrival({ vm, island }: { vm: DuelVM; island: string }) {
         ))}
       </ul>
       <Cheers vm={vm} />
-      <p className="text-center text-sm text-ink-soft">Chacun gagne de l’XP pour ses bonnes réponses, plus le bonus d’arrivée. Les questions ratées vont dans ton cahier d’erreurs.</p>
+      <p className="text-center text-sm text-ink-soft">Chacun gagne de l’XP pour ses bonnes réponses, plus le bonus d’arrivée.{MENUS.erreurs && ' Les questions ratées vont dans ton cahier d’erreurs.'}</p>
       <div className="flex flex-col gap-3">
         {vm.isHost ? (
           <button className="btn btn-primary" onClick={() => void vm.rematch()}>Nouvelle traversée</button>
@@ -445,7 +445,7 @@ function Lobby({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
         </p>
         {vm.isHost ? (
           <button className="btn btn-primary" disabled={room.players.length < 2} onClick={() => void vm.start()}>
-            {room.players.length < 2 ? 'En attente d’un autre joueur…' : vm.coop ? 'Larguer les amarres' : 'Lancer le duel'}
+            {room.players.length < 2 ? 'En attente d’un autre joueur…' : vm.coop ? 'Larguer les amarres' : 'Lancer la partie'}
           </button>
         ) : (
           <p className="rounded-xl bg-pen-light px-4 py-3 font-bold text-pen-dark">L’hôte va lancer la partie…</p>
@@ -541,11 +541,11 @@ function Podium({ vm }: { vm: DuelVM }) {
   return (
     <section className="sheet pop-in mx-auto flex w-full max-w-xl flex-col gap-5 p-6 sm:p-8">
       <h2 className="text-center text-3xl">
-        {winners.length === 1 ? <><span className="marker">{winners[0].pseudo}</span> gagne le duel !</> : winners.length > 1 ? 'Égalité au sommet !' : 'Partie terminée'}
+        {winners.length === 1 ? <><span className="marker">{winners[0].pseudo}</span> gagne la partie !</> : winners.length > 1 ? 'Égalité au sommet !' : 'Partie terminée'}
       </h2>
       <ol className="flex flex-col gap-2">
         {ranking.map((r) => (
-          <li key={r.id} className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 ${r.winner ? 'border-ink bg-marker-soft' : 'border-ink/15 bg-white'}`}>
+          <li key={r.id} className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 ${r.winner ? 'border-marker bg-marker-soft' : 'border-ink/15 bg-white'}`}>
             <span className="w-12 shrink-0 font-display text-xl font-extrabold">{r.winner ? '🏆' : r.rank === 1 ? '1er' : `${r.rank}e`}</span>
             <span className="text-2xl" aria-hidden>{r.avatar}</span>
             <span className="min-w-0 flex-1 truncate font-bold">{r.pseudo}</span>
@@ -556,7 +556,7 @@ function Podium({ vm }: { vm: DuelVM }) {
           </li>
         ))}
       </ol>
-      <p className="text-center text-ink-soft">Les questions ratées ont été ajoutées à ton cahier d’erreurs.</p>
+      {MENUS.erreurs && <p className="text-center text-ink-soft">Les questions ratées ont été ajoutées à ton cahier d’erreurs.</p>}
       <div className="flex flex-col gap-3">
         {vm.isHost ? (
           <button className="btn btn-primary flex-1" onClick={() => void vm.rematch()}>Revanche</button>

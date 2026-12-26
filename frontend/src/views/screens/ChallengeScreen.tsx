@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DUEL_SKILLS, LEVEL_NAMES } from '../../models/catalog';
-import { BATEAUX } from '../../features';
+import { BATEAUX, MENUS } from '../../features';
 import type { Challenge, DuelSettings } from '../../models/types';
 import { profileService } from '../../services/profileService';
 import { useApp } from '../../viewmodels/AppViewModel';
@@ -298,7 +298,7 @@ function Result({ vm }: { vm: ChallengeVM }) {
           </h2>
           <ol className="flex flex-col gap-2">
             {ranking.map((r) => (
-              <li key={r.id} className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 ${r.winner ? 'border-ink bg-marker-soft' : 'border-ink/15 bg-white'}`}>
+              <li key={r.id} className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 ${r.winner ? 'border-marker bg-marker-soft' : 'border-ink/15 bg-white'}`}>
                 <span className="w-8 shrink-0 text-xl">{r.winner ? '🏆' : ''}</span>
                 <span className="text-2xl" aria-hidden>{r.avatar}</span>
                 <span className="min-w-0 flex-1 truncate font-bold">{r.id === d.ami.id ? r.pseudo : 'Toi'}</span>
@@ -317,7 +317,7 @@ function Result({ vm }: { vm: ChallengeVM }) {
           <p className="text-center" role="status">{waitingText(d)}</p>
         </>
       )}
-      <p className="text-center text-sm text-ink-soft">Les questions ratées sont dans ton cahier d’erreurs.</p>
+      {MENUS.erreurs && <p className="text-center text-sm text-ink-soft">Les questions ratées sont dans ton cahier d’erreurs.</p>}
       {error && <p className="text-center font-bold text-redpen" role="alert">{error}</p>}
       <div className="flex flex-col gap-3 sm:flex-row">
         {ranking && <button type="button" className="btn btn-primary flex-1" onClick={() => void rematch()}>🔁 Revanche</button>}

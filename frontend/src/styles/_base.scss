@@ -11,24 +11,6 @@
     font-weight: 400;
     min-height: 100dvh;
     background-color: $paper;
-    // papier quadrillé
-    background-image:
-      linear-gradient($paper-line 1px, transparent 1px),
-      linear-gradient(90deg, $paper-line 1px, transparent 1px);
-    background-size: $grid $grid;
-    background-position: -1px -1px;
-  }
-
-  // marge rouge du cahier, sur grand écran uniquement
-  @media #{$wide} {
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0 auto 0 calc(var(--grid) * 4);
-      width: 2px;
-      background: rgba($redpen, 0.35);
-      pointer-events: none;
-    }
   }
 
   h1, h2, h3 {

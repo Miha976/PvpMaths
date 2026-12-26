@@ -4,32 +4,25 @@
 // ---------------------------------------------------------------- boutons
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-[0.9rem] border-2 border-ink px-5 py-3
-      font-display text-lg font-bold leading-none transition-transform select-none;
-    box-shadow: 0 3px 0 0 $ink;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3
+      font-display text-lg font-bold leading-none transition select-none;
     min-height: 3.25rem;
 
-    &:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 0 0 0 $ink;
-    }
+    &:active:not(:disabled) { transform: scale(0.97); }
     &:disabled {
       @apply cursor-not-allowed opacity-50;
     }
   }
-  .btn-primary { @apply bg-pen text-white; }
-  .btn-paper { @apply bg-white text-ink; }
+  .btn-primary { @apply bg-corail text-white hover:bg-corail-dark; }
+  .btn-paper { @apply bg-pen-light text-ink; }
   .btn-marker { @apply bg-marker text-ink; }
   .btn-ghost {
-    @apply border-transparent bg-transparent text-ink-soft;
-    box-shadow: none;
-    &:active:not(:disabled) { box-shadow: none; }
+    @apply bg-transparent text-ink-soft;
   }
 
   // feuille : panneau principal posé sur le cahier
   .sheet {
-    @apply rounded-note border-2 border-ink bg-white;
-    box-shadow: 0 4px 0 0 $ink;
+    @apply rounded-note bg-white;
   }
   // étiquette : élément secondaire, plus discret
   .tag {
@@ -37,7 +30,7 @@
   }
 
   .field {
-    @apply w-full rounded-[0.9rem] border-2 border-ink bg-white px-4 py-3 text-lg text-ink;
+    @apply w-full rounded-2xl border-2 border-paper-line bg-white px-4 py-3 text-lg text-ink;
     &::placeholder { @apply text-ink-faint; }
   }
 
@@ -66,18 +59,16 @@
     @apply grid grid-cols-3 gap-2 sm:gap-3;
   }
   .key {
-    @apply flex items-center justify-center rounded-[0.9rem] border-2 border-ink bg-white font-display text-2xl font-bold text-ink select-none;
-    box-shadow: 0 3px 0 0 $ink;
+    @apply flex items-center justify-center rounded-2xl bg-pen-light font-display text-2xl font-bold text-ink select-none;
     // 48 px minimum (au-dessus des 44 px conseillés au toucher) : le pavé tient sur un petit téléphone
     height: clamp(3rem, 7.2vh, 4.4rem);
     touch-action: manipulation;
     &:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: none;
-      background: color.adjust($marker, $lightness: 20%);
+      transform: scale(0.96);
+      @apply bg-marker;
     }
     &:disabled { @apply opacity-40; }
-    &.key-enter { @apply bg-pen text-white; }
+    &.key-enter { @apply rounded-full bg-corail text-white; }
     &.key-extra { @apply bg-marker-soft; }
   }
 
@@ -119,9 +110,9 @@
 
   // barre de temps
   .timebar {
-    @apply h-3 w-full overflow-hidden rounded-full border-2 border-ink bg-white;
+    @apply h-3 w-full overflow-hidden rounded-full bg-pen-light;
     > span {
-      @apply block h-full bg-pen;
+      @apply block h-full rounded-full bg-pen;
       transition: width 0.1s linear;
     }
     &.is-low > span { @apply bg-redpen; }
@@ -202,25 +193,22 @@
   }
   .sea-side .deck .key { height: 2.4rem; }
 }
-// sans la mer : la page sur le papier du cahier, une seule colonne, le pavé en bas de l'écran sur téléphone
+// sans la mer : la question sur un paysage de lagon éclairci, une seule colonne, le pavé en bas de l'écran sur téléphone
 .sea-stage.is-plain {
   background-color: $paper;
-  background-image:
-    linear-gradient(rgba($paper-line, 0.7) 1px, transparent 1px),
-    linear-gradient(90deg, rgba($paper-line, 0.7) 1px, transparent 1px);
-  background-size: $grid $grid;
+  .sea-top { @apply border-b-0 bg-white/90 pb-1; }
   .plain-body { @apply mx-auto flex w-full max-w-2xl flex-1 flex-col; }
   .plain-panel { @apply flex-1 p-3; }
-  .page-card { background-image: none; box-shadow: 0 4px 0 0 $ink; }
   .deck {
-    @apply sticky bottom-0 border-t-2 bg-white;
+    @apply sticky bottom-0 border-t-0 bg-white;
+    border-radius: 1.75rem 1.75rem 0 0;
     background-image: none;
     .btn-ghost { @apply text-ink; }
   }
   @media #{$wide} {
     .plain-body { @apply justify-center gap-3 py-4; }
     .plain-panel { @apply flex-none; }
-    .deck { @apply static mx-3 rounded-note border-2 p-4; }
+    .deck { @apply static mx-3 rounded-note border-0 p-4; box-shadow: none; }
   }
   @media #{$wide-short} {
     .plain-body { @apply max-w-5xl flex-row items-center py-1; }
@@ -228,15 +216,48 @@
     .deck { @apply mx-0 mr-3 w-[17rem] flex-none p-2; .key { height: 2.4rem; } }
   }
 }
-// la page du cahier : papier quadrillé, toujours opaque et immobile pendant qu'on réfléchit
+// le paysage en fond : le ciel au-dessus, le sable en dessous, le tout éclairci
+.fond-lagon {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.5;
+  background: linear-gradient(to bottom, #BDEBEA 0 60%, #FFE4A0 60%);
+  svg { position: absolute; left: 0; bottom: 26vh; width: 100%; height: 56vh; }
+  @media #{$wide} { svg { bottom: 0; height: 88vh; } }
+}
+
+// ---------------------------------------------------------------- accueil : le paysage, puis une feuille blanche
+.lagon-accueil {
+  @apply flex flex-col;
+  @apply bg-white;
+  min-height: 100dvh;
+  @media #{$wide} { @apply bg-transparent; padding: 1.5rem 1.5rem 0 calc(var(--rail-w) + 1.5rem); }
+}
+.lagon-scene {
+  @apply relative overflow-hidden;
+  height: clamp(14rem, 43vh, 30rem);
+  background: #BDEBEA;
+  > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 92%; }
+  @media #{$wide} { @apply mx-auto w-full max-w-5xl rounded-[2rem]; height: clamp(11rem, 36vh, 20rem); }
+}
+.lagon-feuille {
+  @apply relative -mt-8 flex-1 bg-white px-5 pt-6;
+  border-radius: 2rem 2rem 0 0;
+  @media #{$wide} { @apply mx-auto mt-5 w-full max-w-5xl flex-none rounded-[2rem] p-6; }
+}
+.carte-lagon {
+  @apply relative flex h-36 overflow-hidden rounded-3xl p-3 font-display text-base font-bold leading-tight text-ink transition sm:h-44;
+  @media (min-width: 380px) { @apply p-4 text-lg; }
+  @media (min-width: 640px) { @apply text-xl; }
+  @media #{$wide-short} { @apply p-3 text-base; }
+  &:active { transform: scale(0.98); }
+  svg { @apply absolute bottom-0 left-0 h-[5.25rem] w-full sm:h-28; }
+}
+
+// la question : une carte blanche, toujours opaque et immobile pendant qu'on réfléchit
 .page-card {
-  @apply relative rounded-note border-2 border-ink;
-  background-color: #fff;
-  background-image:
-    linear-gradient(rgba($paper-line, 0.7) 1px, transparent 1px),
-    linear-gradient(90deg, rgba($paper-line, 0.7) 1px, transparent 1px);
-  background-size: $grid $grid;
-  box-shadow: 0 4px 0 0 $ink, 0 14px 24px -8px rgba(#0b3a5c, 0.55);
+  @apply relative rounded-note bg-white;
 }
 // une nouvelle page arrive en flottant, puis ne bouge plus
 @keyframes float-in {
@@ -267,8 +288,7 @@
 
 // annonce d'un événement de course (bateau, rattrapage…), posée sur la mer
 .lake-announce {
-  @apply relative z-10 mx-auto max-w-md rounded-xl border-2 border-ink px-3 py-1.5 text-center text-sm font-bold sm:py-2 sm:text-base;
-  box-shadow: 0 3px 0 0 $ink;
+  @apply relative z-10 mx-auto max-w-md rounded-xl px-3 py-1.5 text-center text-sm font-bold sm:py-2 sm:text-base;
   &.tone-good { @apply bg-ok-light; }
   &.tone-bad { @apply bg-redpen-light; }
   &.tone-info { @apply bg-marker-soft; }
@@ -387,11 +407,12 @@
 
 // ---------------------------------------------------------------- défi du jour
 @layer components {
-  .daily-card { background: linear-gradient(135deg, #{$marker} 0%, #FFE88A 100%); }
+  .daily-card { @apply bg-white p-0; }
   .daily-dot {
-    @apply flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink/40 bg-white text-sm font-extrabold;
-    &.is-done { @apply border-ink bg-ok text-white; }
-    &.is-today { @apply ring-2 ring-pen ring-offset-1; }
+    @apply flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-paper-line bg-white text-sm font-extrabold;
+    &.is-done { @apply border-pen bg-pen text-white; }
+    &.is-today { @apply border-corail; }
+    &.is-done.is-today { @apply border-corail bg-corail; }
   }
 }
 
@@ -425,7 +446,7 @@
 
 @layer components {
   .pin-input {
-    @apply w-full rounded-xl border-2 border-ink bg-white px-4 py-3 text-center font-display text-3xl font-bold tracking-[0.6em];
+    @apply w-full rounded-xl border-2 border-paper-line bg-white px-4 py-3 text-center font-display text-3xl font-bold tracking-[0.6em];
   }
 }
 
@@ -444,7 +465,7 @@
   --rail-w: calc(var(--grid) * 4);
 }
 .tabbar {
-  @apply fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-white;
+  @apply fixed inset-x-0 bottom-0 z-30 border-t border-paper-line bg-white;
   padding-bottom: env(safe-area-inset-bottom);
   ul { @apply mx-auto flex max-w-xl; }
   li { @apply min-w-0 flex-1; }
@@ -452,13 +473,12 @@
     @apply relative flex h-[4.4rem] flex-col items-center justify-center gap-0.5 font-display font-bold text-ink-soft;
     &:hover { @apply text-ink; }
     &.is-on {
-      @apply text-ink;
-      .tab-icon { @apply bg-marker; transform: translateY(-1px); }
+      @apply text-corail-dark;
     }
   }
   .tab-icon {
-    @apply relative flex h-9 w-14 items-center justify-center rounded-full text-2xl leading-none;
-    transition: background-color 0.15s, transform 0.15s;
+    @apply relative flex h-8 w-14 items-center justify-center rounded-full leading-none;
+    svg { @apply h-7 w-7; }
   }
   .tab-label { @apply truncate text-xs leading-tight; }
   .tab-badge {
@@ -473,7 +493,7 @@
     a {
       @apply h-auto rounded-2xl py-2;
       &:hover { @apply bg-white/70; }
-      &.is-on { @apply border-2 border-ink bg-white; box-shadow: 0 3px 0 0 $ink; }
+      &.is-on { @apply bg-white; }
       &.is-on .tab-icon { @apply bg-transparent; transform: none; }
     }
     .tab-icon { @apply h-10 w-full text-3xl; }
@@ -576,15 +596,12 @@
 .big-screen {
   @apply fixed inset-0 z-10 flex flex-col gap-3 overflow-y-auto px-6 py-4;
   background-color: $paper;
-  background-image:
-    linear-gradient(rgba($paper-line, 0.7) 1px, transparent 1px),
-    linear-gradient(90deg, rgba($paper-line, 0.7) 1px, transparent 1px);
-  background-size: $grid $grid;
   .big-body { @apply flex min-h-0 flex-1 flex-col; }
   .big-tool { @apply min-h-0 px-3 py-1 text-sm; }
   .timebar { @apply h-5; }
   // les traits grossissent avec l'écran
-  .border-2, .sheet, .btn, .field { border-width: 0.09rem; }
+  .border-2, .field { border-width: 0.09rem; }
+  > *:not(.fond-lagon) { position: relative; }
   .border-b-0 { border-bottom-width: 0; }
   .border-t-2 { border-top-width: 0.09rem; }
 }

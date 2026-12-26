@@ -34,7 +34,7 @@ export function Correction({ correct, expected, unit, explanation, title, showSt
         {title ?? (correct ? 'Bravo, c’est juste !' : 'Pas tout à fait…')}
       </p>
       {diagnostic && (
-        <p className={`flex gap-2 rounded-xl border-2 border-ink px-3 py-2 text-base font-bold leading-snug ${correct ? 'bg-ok/10' : 'bg-marker-soft'}`}>
+        <p className={`flex gap-2 rounded-xl  px-3 py-2 text-base font-bold leading-snug ${correct ? 'bg-ok/10' : 'bg-marker-soft'}`}>
           <span aria-hidden>{correct ? '✅' : '💡'}</span>
           <span>{diagnostic}</span>
         </p>

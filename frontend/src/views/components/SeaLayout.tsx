@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { FondLagon } from './Lagon';
 import type { Insets } from '../../game/RaceScene';
 
 /**
@@ -44,6 +45,7 @@ export function SeaLayout({ wide, scene, header, toast, panel, deck, layoutKey }
   if (!scene) {
     return (
       <div className="sea-stage is-plain">
+        <FondLagon />
         <div ref={scroller} className="sea-ui">
           <div ref={top} className="sea-top sticky top-0 px-3"><div className="mx-auto max-w-2xl">{header}</div></div>
           <div className="plain-body">

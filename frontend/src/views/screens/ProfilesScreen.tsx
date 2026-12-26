@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom';
+import { MENUS } from '../../features';
+import { isNative } from '../../services/serverConfig';
 import { useProfilesVM } from '../../viewmodels/useProfilesVM';
+import { Maki } from '../components/Lagon';
 import { InstallCard } from '../components/InstallCard';
 import { ErrorNote, Screen } from '../components/Screen';
 
@@ -8,12 +11,13 @@ export function ProfilesScreen() {
   return (
     <Screen>
       <header className="flex items-center justify-between pt-6">
-        <h1 className="text-3xl sm:text-4xl">
-          Pvp<span className="marker">Maths</span>
+        <h1 className="flex items-center gap-3 text-3xl sm:text-4xl">
+          <Maki className="h-16 w-16" />
+          <span>Pvp<span className="marker">Maths</span></span>
         </h1>
-        <Link to="/settings" className="btn btn-ghost text-base" aria-label="Réglages du serveur">
+        {(MENUS.reglages || isNative) && <Link to="/settings" className="btn btn-ghost text-base" aria-label="Réglages du serveur">
           ⚙️ Réglages
-        </Link>
+        </Link>}
       </header>
 
       <h2 className="mt-8 text-2xl">Qui joue ?</h2>
@@ -80,7 +84,7 @@ export function ProfilesScreen() {
                 aria-pressed={vm.avatar === a}
                 aria-label={`Avatar ${a}`}
                 className={`flex h-14 w-14 items-center justify-center rounded-2xl border-2 text-3xl ${
-                  vm.avatar === a ? 'border-ink bg-marker' : 'border-paper-line bg-white'
+                  vm.avatar === a ? 'border-marker bg-marker' : 'border-paper-line bg-white'
                 }`}
               >
                 {a}
@@ -103,7 +107,7 @@ export function ProfilesScreen() {
         >
           <h2 className="text-xl">J’ai déjà un profil sur un autre appareil</h2>
           <p className="text-ink-soft">
-            Sur l’autre appareil, ouvre « Ma progression » : scanne le QR code avec cet appareil, ou recopie le code ici.
+            Sur l’autre appareil, ouvre « {MENUS.progression ? 'Ma progression' : 'Moi'} » : scanne le QR code avec cet appareil, ou recopie le code ici.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <input

@@ -70,7 +70,7 @@ function MetierHeader({ m, vm }: { m: Metier; vm: MetiersVM }) {
   const p = vm.progress[m.key];
   return (
     <header className="flex items-center gap-4">
-      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-ink bg-marker text-4xl" aria-hidden>
+      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-marker text-4xl" aria-hidden>
         {m.icone}
       </span>
       <div className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ function MetierAccordion({ m, vm }: { m: Metier; vm: MetiersVM }) {
 export function MissionPanel({ mission, number, wide }: { mission: MissionCard; number: number; wide: boolean }) {
   const navigate = useNavigate();
   return (
-    <article className={`flex flex-col gap-3 ${wide ? 'sheet p-5' : 'rounded-xl border-2 border-ink bg-paper p-3'} ${mission.unlocked ? '' : 'opacity-60'}`}>
+    <article className={`flex flex-col gap-3 ${wide ? 'sheet p-5' : 'rounded-xl  bg-paper p-3'} ${mission.unlocked ? '' : 'opacity-60'}`}>
       <div className="flex items-start gap-3">
         <span className="text-2xl sm:text-3xl" aria-hidden>{mission.unlocked ? DECOR_ICONS[mission.decor] : '🔒'}</span>
         <div className="min-w-0 flex-1">
@@ -143,9 +143,9 @@ export function MissionPanel({ mission, number, wide }: { mission: MissionCard; 
                 type="button"
                 disabled={!e.unlocked}
                 onClick={() => navigate(`/mission/${e.key}`)}
-                className="flex w-full items-center gap-3 rounded-xl border-2 border-ink bg-white px-3 py-2 text-left hover:bg-marker-soft focus-visible:bg-marker-soft disabled:cursor-not-allowed disabled:border-dashed disabled:border-ink-faint disabled:hover:bg-white"
+                className="flex w-full items-center gap-3 rounded-xl bg-white px-3 py-2 text-left hover:bg-marker-soft focus-visible:bg-marker-soft disabled:cursor-not-allowed disabled:border-dashed disabled:border-ink-faint disabled:hover:bg-white"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-pen-light font-display font-bold">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pen-light font-display font-bold">
                   {e.unlocked ? i + 1 : '🔒'}
                 </span>
                 <span className="min-w-0 flex-1 font-bold leading-tight">{e.titre}</span>

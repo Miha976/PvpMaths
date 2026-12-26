@@ -191,7 +191,7 @@ function briefing(vm: MissionVM, wide: boolean): [ReactNode, ReactNode] {
           <span><strong>{info.poursuivant.nom}</strong> : {info.poursuivant.texte}</span>
         </p>
         {wide ? <div className="pt-1">{RULES}</div> : (
-          <details className="rounded-xl border-2 border-ink bg-white px-4 py-2">
+          <details className="rounded-xl bg-white px-4 py-2">
             <summary className="cursor-pointer font-bold">Comment ça marche ?</summary>
             <div className="pt-2">{RULES}</div>
           </details>
@@ -275,7 +275,7 @@ function MissionSummary({ vm }: { vm: MissionVM }) {
         {s?.penalties ? ` · ${s.penalties} rattrapage${s.penalties > 1 ? 's' : ''}` : ' · aucun rattrapage'}
       </p>
       {s?.recrue && (
-        <div className="pop-in flex w-full items-center gap-3 rounded-note border-2 border-ink bg-ok-light p-4 text-left" role="status">
+        <div className="pop-in flex w-full items-center gap-3 rounded-note bg-ok-light p-4 text-left" role="status">
           <span className="text-5xl" aria-hidden>{s.recrue.icone}</span>
           <div>
             <p className="font-bold">Île terminée ! {s.recrue.nom}, rejoint ton équipage.</p>
@@ -285,7 +285,7 @@ function MissionSummary({ vm }: { vm: MissionVM }) {
         </div>
       )}
       {s?.ileSuivante && (
-        <div className="pop-in flex w-full items-center gap-3 rounded-note border-2 border-ink bg-marker-soft p-4 text-left" role="status">
+        <div className="pop-in flex w-full items-center gap-3 rounded-note bg-marker-soft p-4 text-left" role="status">
           <span className="text-5xl" aria-hidden>🧭</span>
           <div>
             <p className="font-bold">Une nouvelle île est sortie de la brume !</p>

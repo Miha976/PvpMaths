@@ -1,9 +1,6 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AVENTURE, BATEAUX } from '../../features';
-import { formatProfileCode, profileLink } from '../../services/profileStore';
-import { QrCode } from '../components/QrCode';
-import { useApp } from '../../viewmodels/AppViewModel';
+import { AVENTURE } from '../../features';
+import { ProfileCode } from '../components/ProfileCode';
 import { LEVEL_NAMES, SKILL_LABELS } from '../../models/catalog';
 import { useProgressVM } from '../../viewmodels/useProgressVM';
 import { Screen } from '../components/Screen';
@@ -21,7 +18,7 @@ export function ProgressScreen() {
     ['Questions', p.total_answered],
     ['Réussite', vm.accuracy === null ? '–' : `${vm.accuracy} %`],
     ['Record chrono', p.chrono_best],
-    ['Duels gagnés', `${p.duels_won} / ${p.duels_played}`],
+    ['Parties gagnées', `${p.duels_won} / ${p.duels_played}`],
   ];
 
   return (
@@ -53,7 +50,7 @@ export function ProgressScreen() {
                   <Stars count={s.mastered} size="text-sm" />
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-ink bg-white">
+                  <div className="h-3 flex-1 overflow-hidden rounded-full bg-pen-light">
                     <span className="block h-full bg-pen" style={{ width: `${(s.level / 5) * 100}%` }} />
                   </div>
                   <span className="w-44 text-right text-sm text-ink-soft">
@@ -124,54 +121,5 @@ export function ProgressScreen() {
         </section>
       </div>
     </Screen>
-  );
-}
-
-/**
- * Code de profil : permet de retrouver son profil sur un autre appareil (mode en ligne).
- * Trois façons : scanner le QR code, ouvrir le lien partagé, ou recopier le code.
- */
-function ProfileCode() {
-  const { profileId, profileToken, publicMode } = useApp();
-  const [shown, setShown] = useState(false);
-  const [copied, setCopied] = useState(false);
-  if (!publicMode || !profileToken || profileId === null) return null;
-  const link = profileLink(profileId, profileToken);
-  const share = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Mon profil PvpMaths', text: 'Ouvre ce lien sur ton autre appareil :', url: link });
-        return;
-      }
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-    } catch {
-      /* partage annulé */
-    }
-  };
-  return (
-    <div className="rounded-note border-2 border-dashed border-ink/30 p-4">
-      <h2 className="mb-2 text-xl">Jouer sur un autre appareil</h2>
-      <p className="mb-3 text-ink-soft">
-        Scanne ce QR code avec l’autre appareil, ou recopie le code : tu retrouveras ton profil{BATEAUX ? ', tes étoiles et ton bateau' : ' et tes étoiles'}.
-        Garde-le secret : ne le montre qu’à tes parents.
-      </p>
-      {shown ? (
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <QrCode text={link} label="QR code du profil, à scanner avec l’autre appareil" />
-          <div className="flex flex-col gap-3">
-            <p className="font-display text-2xl font-bold tracking-wider">
-              <span className="marker">{formatProfileCode(profileId, profileToken)}</span>
-            </p>
-            <button type="button" className="btn btn-paper self-start" onClick={() => void share()}>
-              {copied ? '✅ Lien copié' : '🔗 Envoyer le lien'}
-            </button>
-            <button type="button" className="btn btn-paper self-start" onClick={() => setShown(false)}>Cacher</button>
-          </div>
-        </div>
-      ) : (
-        <button type="button" className="btn btn-paper" onClick={() => setShown(true)}>Afficher mon code</button>
-      )}
-    </div>
   );
 }

@@ -150,7 +150,7 @@ export function FinaleFriendScreen() {
         {amis?.map((a) => (
           <li key={a.id}>
             <button type="button" className="sheet flex w-full items-center gap-3 p-3 text-left hover:bg-marker-soft disabled:opacity-60" onClick={() => void go(a.id)} disabled={busy}>
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white text-3xl" aria-hidden>{a.avatar}</span>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-3xl" aria-hidden>{a.avatar}</span>
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{a.pseudo}</span>
                 <span className="text-sm text-ink-soft">Niveau {a.level}</span>

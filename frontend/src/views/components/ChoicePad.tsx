@@ -37,7 +37,7 @@ export function ChoicePad({ choices, onPick, disabled, picked = null, correct = 
             ? 'border-redpen bg-redpen-light line-through decoration-2'
             : picked === i
               ? 'bg-marker'
-              : 'bg-white';
+              : 'bg-pen-light';
         return (
           <button
             key={i}
@@ -47,7 +47,7 @@ export function ChoicePad({ choices, onPick, disabled, picked = null, correct = 
             aria-pressed={picked === i}
             className={`key h-auto min-h-[3.6rem] justify-start gap-3 px-4 py-3 text-left font-display text-xl leading-tight disabled:opacity-100 ${state}`}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-ink text-base" aria-hidden>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-base" aria-hidden>
               {i + 1}
             </span>
             <span>{label}</span>

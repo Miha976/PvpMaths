@@ -372,7 +372,7 @@ function IslandPanel({ m, wide, onClose, onInset }: {
       }`}
     >
       <header className="flex items-start gap-3 border-b-2 border-dashed border-paper-line p-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-ink bg-marker text-3xl" aria-hidden>
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-marker text-3xl" aria-hidden>
           {m.icone}
         </span>
         <div className="min-w-0 flex-1">
@@ -389,7 +389,7 @@ function IslandPanel({ m, wide, onClose, onInset }: {
           🚶 Débarquer sur l’île
         </button>
         <p className="text-sm text-ink-soft">Les habitants t’attendent : chacun a une mission à te confier.</p>
-        <details className="rounded-xl border-2 border-ink bg-white px-3 py-2">
+        <details className="rounded-xl bg-white px-3 py-2">
           <summary className="cursor-pointer font-bold">Voir les missions en liste</summary>
           <div className="flex flex-col gap-3 pt-3">
             {m.missions.map((mission, i) => (

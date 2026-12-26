@@ -1,14 +1,15 @@
-// Jetons de design — un « cahier d'écolier » : papier quadrillé, encre marine,
-// stylo bleu pour agir, stylo rouge pour corriger, surligneur jaune pour ce qui compte.
-$ink: #1D2B53;
-$ink-soft: #4A5A86;
-$paper: #F5F8FD;
-$paper-line: #D9E4F5;
-$pen: #2F6BFF;
-$pen-dark: #1F4FCC;
-$redpen: #E5484D;
-$ok: #14A06A;
-$marker: #FFD23F;
+// Jetons de design — style « Lagon » : bleu profond pour écrire, turquoise du lagon pour les informations,
+// corail pour l'action principale, jaune soleil pour ce qui compte. Cartes blanches arrondies, sans contour.
+$ink: #073B45;
+$ink-soft: #3B6871;
+$paper: #E9F7F6;
+$paper-line: #CFE6E6;
+$pen: #0B7E8C;
+$pen-dark: #0B5563;
+$redpen: #B3203E;
+$ok: #1B7F52;
+$marker: #FFD25A;
+$corail: #D63F28;     // l'action principale (jamais une erreur : celles-ci sont en framboise, $redpen)
 
 $grid: 26px;          // taille d'un carreau
 $cell: 2.75rem;       // case d'une opération posée

@@ -51,7 +51,7 @@ export function FriendsScreen() {
               <ul className="grid gap-2 sm:grid-cols-2">
                 {s.amis.map((f) => (
                   <li key={f.id}>
-                    <Link to={`/amis/${f.id}`} className="flex items-center gap-3 rounded-note border-2 border-ink bg-white p-3 transition-transform hover:bg-marker-soft active:translate-y-0.5">
+                    <Link to={`/amis/${f.id}`} className="flex items-center gap-3 rounded-note bg-white p-3 transition-transform hover:bg-marker-soft active:translate-y-0.5">
                       <Who f={f} />
                       <span className="text-xl opacity-50" aria-hidden>›</span>
                     </Link>
@@ -83,7 +83,7 @@ export function FriendsScreen() {
 function Who({ f, quiet = false }: { f: FriendCard; quiet?: boolean }) {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-3">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-marker text-3xl" aria-hidden>{f.avatar}</span>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-marker text-3xl" aria-hidden>{f.avatar}</span>
       <span className="min-w-0">
         <span className="block truncate font-bold">{f.pseudo}</span>
         <span className="block text-sm text-ink-soft">Niveau {f.level}{quiet ? '' : ` · ${lastPlayed(f.dernierJeu)}`}</span>
@@ -167,15 +167,15 @@ function Challenges({ list }: { list: ChallengeList }) {
 function ChallengeRow({ c }: { c: ChallengeSummary }) {
   const live = c.enDirect && (c.statut === 'a_relever' || c.statut === 'a_terminer' || c.statut === 'en_attente');
   const [text, cls] = live ? [`🟢 ${c.ami.pseudo} joue en ce moment ! Rejoins la course`, 'border-ok bg-ok-light'] : {
-    a_relever: [`${c.ami.pseudo} te défie ! À toi de jouer`, 'border-ink bg-marker-soft'],
-    a_terminer: ['Ta course n’est pas finie : à toi de jouer', 'border-ink bg-white'],
+    a_relever: [`${c.ami.pseudo} te défie ! À toi de jouer`, 'border-marker bg-marker-soft'],
+    a_terminer: ['Ta course n’est pas finie : à toi de jouer', 'border-pen bg-white'],
     en_attente: [`En attente : ${c.ami.pseudo} n’a pas encore fini`, 'border-dashed border-ink/40'],
-    termine: [c.egalite ? 'Égalité !' : c.gagne ? 'Tu as gagné ! 🏆' : `${c.ami.pseudo} a gagné`, c.nouveau ? 'border-ink bg-marker-soft' : 'border-ink/30 bg-white'],
+    termine: [c.egalite ? 'Égalité !' : c.gagne ? 'Tu as gagné ! 🏆' : `${c.ami.pseudo} a gagné`, c.nouveau ? 'border-marker bg-marker-soft' : 'border-ink/30 bg-white'],
     expire: [`${c.ami.pseudo} n’a pas joué à temps`, 'border-ink/30 bg-white'],
   }[c.statut];
   return (
     <Link to={`/defi/${c.id}`} className={`flex items-center gap-3 rounded-note border-2 p-3 transition-transform active:translate-y-0.5 ${cls}`}>
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white text-3xl" aria-hidden>{c.ami.avatar}</span>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-3xl" aria-hidden>{c.ami.avatar}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-bold">{c.nouveau && '🆕 '}{text}</span>
         <span className="block truncate text-sm text-ink-soft">{challengeLabel(c.reglages)}</span>

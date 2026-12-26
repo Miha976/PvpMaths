@@ -191,7 +191,7 @@ function boardParts(vm: PracticeVM, roomy: boolean): [ReactNode, ReactNode] {
 /** Fin du défi du jour : la série qui grandit, la semaine, le bonus. */
 function DailyReward({ daily }: { daily: NonNullable<SessionSummary['daily']> }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-note border-2 border-ink bg-marker-soft px-5 py-4">
+    <div className="flex flex-col items-center gap-3 rounded-note bg-marker-soft px-5 py-4">
       <p className="font-display text-2xl font-extrabold">
         🔥 {daily.streak} jour{daily.streak > 1 ? 's' : ''} de suite{'\u00a0'}!
       </p>

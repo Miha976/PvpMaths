@@ -13,7 +13,7 @@ import { StoryText } from './StoryText';
 export function Bubble({ membre, text, children }: { membre: CrewMemberInfo; text: string; children?: ReactNode }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-white text-3xl" aria-hidden>{membre.icone}</span>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-3xl" aria-hidden>{membre.icone}</span>
       <div className="sheet min-w-0 flex-1 p-3 sm:p-4">
         <p className="mb-1 flex items-center justify-between gap-2 text-sm font-bold text-pen-dark">
           {membre.nom}
@@ -68,7 +68,7 @@ export function StepDots({ total, current, done, labels }: { total: number; curr
       {Array.from({ length: total }, (_, i) => (
         <li
           key={i}
-          className={`flex items-center justify-center rounded-full border-2 border-ink text-sm ${labels ? 'h-8 w-11' : 'h-3 w-10'} ${i < current || (i === current && done) ? 'bg-ok' : i === current ? 'bg-marker' : 'bg-white'}`}
+          className={`flex items-center justify-center rounded-full  text-sm ${labels ? 'h-8 w-11' : 'h-3 w-10'} ${i < current || (i === current && done) ? 'bg-ok' : i === current ? 'bg-marker' : 'bg-white'}`}
           aria-hidden
         >
           {labels?.[i] ?? ''}

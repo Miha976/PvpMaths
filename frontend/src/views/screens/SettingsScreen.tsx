@@ -32,7 +32,7 @@ export function SettingsScreen() {
                       type="button"
                       onClick={() => void vm.choose(s)}
                       className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left ${
-                        s.url === vm.current ? 'border-ink bg-marker-soft' : 'border-ink/20 bg-white'
+                        s.url === vm.current ? 'border-marker bg-marker-soft' : 'border-ink/20 bg-white'
                       }`}
                     >
                       <span className="text-2xl" aria-hidden>🖥️</span>

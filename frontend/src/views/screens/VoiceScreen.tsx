@@ -128,7 +128,7 @@ function Progress({ d, label, onCancel }: { d: Extract<Download, { progress: num
   const pct = Math.round(d.progress * 100);
   return (
     <span className="flex shrink-0 items-center gap-2">
-      <span className="h-3 w-24 overflow-hidden rounded-full border-2 border-ink bg-white" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Téléchargement de ${label}`}>
+      <span className="h-3 w-24 overflow-hidden rounded-full bg-pen-light" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Téléchargement de ${label}`}>
         <span className="block h-full bg-marker" style={{ width: `${pct}%` }} />
       </span>
       <span className="w-10 text-right text-sm tabular-nums">{pct} %</span>
@@ -147,9 +147,9 @@ function VoiceRow({ label, detail, natural, selected, playing, onChoose, onListe
   onListen: () => void;
 }) {
   return (
-    <li className={`flex items-center gap-2 rounded-note border-2 p-2 pl-3 ${selected ? 'border-ink bg-marker-soft' : 'border-paper-line bg-white'}`}>
+    <li className={`flex items-center gap-2 rounded-note border-2 p-2 pl-3 ${selected ? 'border-marker bg-marker-soft' : 'border-paper-line bg-white'}`}>
       <button type="button" role="radio" aria-checked={selected} className="flex min-w-0 flex-1 items-center gap-3 py-1 text-left" onClick={onChoose}>
-        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-ink ${selected ? 'bg-ink' : 'bg-white'}`} aria-hidden>
+        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full  ${selected ? 'bg-ink' : 'bg-white'}`} aria-hidden>
           {selected && <span className="h-2 w-2 rounded-full bg-white" />}
         </span>
         <span className="min-w-0">

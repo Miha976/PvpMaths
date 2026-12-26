@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
-import { AVENTURE, BATEAUX } from './features';
+import { AVENTURE, BATEAUX, MENUS } from './features';
+import { isNative } from './services/serverConfig';
 import { AppProvider, useApp } from './viewmodels/AppViewModel';
 import { DuelScreen } from './views/screens/DuelScreen';
 import { HomeScreen } from './views/screens/HomeScreen';
@@ -61,7 +62,7 @@ function ConnectionBanner() {
       <p className="flex flex-wrap items-center justify-center gap-3 bg-redpen-light px-4 py-2 text-center font-bold text-redpen" role="alert">
         Serveur introuvable.
         <button type="button" className="underline" onClick={() => void rediscover()}>Réessayer</button>
-        <Link to="/settings" className="underline">Réglages</Link>
+        {(MENUS.reglages || isNative) && <Link to="/settings" className="underline">Réglages</Link>}
       </p>
     );
   }
@@ -97,10 +98,10 @@ function Router() {
             <Route path="/entrainement" element={<TrainingScreen />} />
             <Route path="/duel/:code?" element={<DuelScreen />} />
             <Route path="/moi" element={<MeScreen />} />
-            <Route path="/progress" element={<ProgressScreen />} />
-            <Route path="/parents" element={<ParentScreen />} />
+            {MENUS.progression && <Route path="/progress" element={<ProgressScreen />} />}
+            {MENUS.parents && <Route path="/parents" element={<ParentScreen />} />}
             <Route path="/settings" element={<SettingsScreen />} />
-            <Route path="/voix" element={<VoiceScreen />} />
+            {MENUS.voix && <Route path="/voix" element={<VoiceScreen />} />}
             {AVENTURE && <Route path="/journal" element={<JournalScreen />} />}
             <Route path="/amis" element={<FriendsScreen />} />
             <Route path="/amis/:id" element={<FriendScreen />} />

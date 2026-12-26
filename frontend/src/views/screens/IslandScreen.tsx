@@ -201,7 +201,7 @@ function Dialogue({ stop, wide, onClose, onInset }: {
       }`}
     >
       <header className="flex items-start gap-3">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-paper text-3xl" aria-hidden>
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-paper text-3xl" aria-hidden>
           {etape.pnj.icone}
         </span>
         <div className="min-w-0 flex-1">

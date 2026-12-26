@@ -8,7 +8,7 @@ const DAY_LETTERS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 /** Les 7 derniers jours : une bouée pleine les jours où le défi a été relevé. */
 export function WeekStrip({ week }: { week: DailyStatus['week'] }) {
   return (
-    <ol className="flex gap-1.5" aria-label={`Défis relevés : ${week.filter((d) => d.done).length} sur les 7 derniers jours`}>
+    <ol className="flex w-full justify-between gap-1.5" aria-label={`Défis relevés : ${week.filter((d) => d.done).length} sur les 7 derniers jours`}>
       {week.map((d, i) => {
         const date = new Date(`${d.day}T12:00:00`);
         const today = i === week.length - 1;
@@ -36,9 +36,9 @@ export function DailyCard({ compact = false }: { compact?: boolean }) {
   const { done, streak } = status;
   const flame = streak > 0 ? `🔥 ${streak} jour${streak > 1 ? 's' : ''} de suite` : 'Commence une série !';
   return (
-    <section className={`sheet daily-card flex flex-col gap-3 ${compact ? 'p-4' : 'p-5'}`} aria-labelledby="daily-title">
+    <section className={`sheet daily-card flex flex-col gap-3 ${compact ? 'p-4' : ''}`} aria-labelledby="daily-title">
       <div className="flex items-start gap-3">
-        <span className="text-4xl" aria-hidden>{AVENTURE ? '🍾' : '📅'}</span>
+        {AVENTURE && <span className="text-4xl" aria-hidden>🍾</span>}
         <div className="min-w-0 flex-1">
           <h2 id="daily-title" className="font-display text-xl font-extrabold leading-tight sm:text-2xl">Défi du jour</h2>
           <p className="text-sm font-bold">{flame}</p>
@@ -52,7 +52,7 @@ export function DailyCard({ compact = false }: { compact?: boolean }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <WeekStrip week={status.week} />
         {!done && (
-          <button type="button" className="btn btn-primary" onClick={() => navigate('/practice/daily')}>
+          <button type="button" className="btn btn-primary w-full" onClick={() => navigate('/practice/daily')}>
             Relever le défi
           </button>
         )}

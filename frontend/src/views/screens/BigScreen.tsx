@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DUEL_SKILLS, LEVEL_NAMES, THEMES } from '../../models/catalog';
+import { JEU_A_PLUSIEURS } from '../../features';
 import type { DuelPlayer, DuelSettings, RankingEntry, ThemeKey } from '../../models/types';
 import { sfx } from '../../services/sfx';
 import { useScreenVM, type ScreenVM } from '../../viewmodels/useScreenVM';
+import { FondLagon } from '../components/Lagon';
 import { QrCode } from '../components/QrCode';
 import { QuestionView } from '../components/QuestionView';
 import { TimeBar } from '../components/TimeBar';
@@ -31,6 +33,7 @@ export function BigScreen() {
 
   return (
     <main className="big-screen">
+      <FondLagon />
       <header className="flex items-center justify-between gap-4">
         <p className="font-display text-2xl font-extrabold">Pvp<span className="marker">Maths</span></p>
         {vm.round && playing && <p className="font-display text-xl font-bold">Question {vm.round.index} / {vm.round.total}</p>}
@@ -73,14 +76,14 @@ function Lobby({ vm }: { vm: ScreenVM }) {
       <section className="sheet flex flex-col items-center justify-center gap-2 p-4 text-center">
         <h1 className="text-2xl">Rejoins la partie</h1>
         <QrCode text={link} size={240} className="h-[13rem] w-[13rem]" label={`QR code pour rejoindre la partie ${room.code}`} />
-        <p>Scanne avec ton téléphone, ou va sur<br /><strong>{window.location.host}</strong>, puis « Duel »</p>
+        <p>Scanne avec ton téléphone, ou va sur<br /><strong>{window.location.host}</strong>, puis « {JEU_A_PLUSIEURS} »</p>
         <p className="font-display text-5xl font-extrabold tracking-[0.2em]"><span className="marker">{room.code}</span></p>
       </section>
       <section className="flex min-w-0 flex-col gap-4">
         <h2 className="text-xl">{n === 0 ? 'En attente des joueurs…' : `${n} joueur${n > 1 ? 's' : ''} sur ${MAX_PLAYERS}`}</h2>
         <ul className="grid flex-1 grid-cols-4 content-start gap-2">
           {room.players.map((p) => (
-            <li key={p.id} className="pop-in relative flex min-w-0 flex-col items-center rounded-xl border-2 border-ink bg-white px-2 pb-1">
+            <li key={p.id} className="pop-in relative flex min-w-0 flex-col items-center rounded-xl bg-white px-2 pb-1">
               <span className={n > 8 ? 'text-2xl' : 'text-3xl'} aria-hidden>{p.avatar}</span>
               <span className="max-w-full truncate font-bold">{p.pseudo}</span>
               <Cheer vm={vm} id={p.id} />
@@ -143,8 +146,8 @@ function Question({ vm }: { vm: ScreenVM }) {
         {q.choices && (
           <ol className="flex flex-wrap justify-center gap-4">
             {q.choices.map((c, i) => (
-              <li key={i} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-white px-4 py-2 font-display text-xl font-bold">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-marker text-lg" aria-hidden>{i + 1}</span>
+              <li key={i} className="flex items-center gap-3 rounded-xl bg-white px-4 py-2 font-display text-xl font-bold">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-marker text-lg" aria-hidden>{i + 1}</span>
                 {c}
               </li>
             ))}
@@ -223,7 +226,7 @@ function Podium({ vm }: { vm: ScreenVM }) {
               <span className="text-5xl" aria-hidden>{r.avatar}</span>
               <span className="max-w-full truncate font-display text-xl font-bold">{r.pseudo}</span>
               <span>{r.correctCount} juste{r.correctCount > 1 ? 's' : ''} · {r.score} pts</span>
-              <span className={`mt-1 flex w-full items-start justify-center rounded-t-xl border-2 border-b-0 border-ink pt-2 font-display text-4xl font-extrabold ${height[Math.min(r.rank, 3) - 1]} ${r.winner ? 'bg-marker' : 'bg-pen-light'}`}>
+              <span className={`mt-1 flex w-full items-start justify-center rounded-t-3xl pt-2 font-display text-4xl font-extrabold ${height[Math.min(r.rank, 3) - 1]} ${r.winner ? 'bg-marker' : 'bg-pen-light'}`}>
                 {r.rank}
               </span>
               <Cheer vm={vm} id={r.id} />

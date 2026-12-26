@@ -16,8 +16,8 @@ export function QrCode({ text, label, size = 220, className = '' }: { text: stri
   }, [text]);
   return (
     <svg viewBox={`0 0 ${n} ${n}`} width={size} height={size} role="img" aria-label={label}
-      className={`rounded-xl border-2 border-ink bg-white ${className}`} shapeRendering="crispEdges">
-      <path d={path} fill="#1D2B53" />
+      className={`rounded-xl  bg-white ${className}`} shapeRendering="crispEdges">
+      <path d={path} fill="#073B45" />
     </svg>
   );
 }

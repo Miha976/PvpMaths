@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { MENUS } from '../../features';
 import { LEVEL_NAMES } from '../../models/catalog';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { ModeCard } from '../components/ModeCard';
@@ -11,7 +12,7 @@ import { Stars } from '../components/Stars';
  */
 const SHOW_REAL_LIFE = false;
 
-/** Onglet « S'entraîner » : les entraînements, les erreurs à revoir et toutes les notions. */
+/** Onglet « S'entraîner » : les entraînements et toutes les notions. */
 export function TrainingScreen() {
   const { profile } = useApp();
   const navigate = useNavigate();
@@ -29,13 +30,13 @@ export function TrainingScreen() {
       <div className="mt-4 grid gap-3 md:grid-cols-2 md:gap-4">
         <ModeCard to="/practice/training/auto" icon="🎯" title="Entraînement du jour" text="10 questions là où tu en as le plus besoin." tone="bg-pen text-white" />
         <ModeCard to="/practice/chrono" icon="⏱️" title="Défi chrono" text={`60 secondes pour calculer. Ton record : ${profile.chrono_best}`} tone="bg-marker" />
-        <ModeCard
+        {MENUS.erreurs && <ModeCard
           to={profile.open_mistakes ? '/practice/review' : '/progress'}
           icon="📒"
           title="Mes erreurs"
           text={mistakes}
           badge={profile.open_mistakes ? String(profile.open_mistakes) : undefined}
-        />
+        />}
         {SHOW_REAL_LIFE && (
           <ModeCard to="/practice/training/vraie-vie" icon="🌍" title="Maths de la vraie vie" text="Cuisine, sport, espace… des situations de tous les jours." tone="bg-marker" />
         )}
@@ -50,7 +51,7 @@ export function TrainingScreen() {
               <button
                 type="button"
                 onClick={() => navigate(`/practice/training/${s.key}`)}
-                className="flex h-full w-full flex-col items-start gap-1 rounded-note border-2 border-ink bg-white p-3 text-left transition-transform hover:bg-marker-soft active:translate-y-0.5"
+                className="flex h-full w-full flex-col items-start gap-1 rounded-note bg-white p-3 text-left transition-transform hover:bg-marker-soft active:translate-y-0.5"
               >
                 <span className="text-3xl" aria-hidden>{s.icon}</span>
                 <span className="font-bold leading-tight">{s.label}</span>

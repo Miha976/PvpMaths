@@ -101,7 +101,7 @@ function Secrets({ secrets }: { secrets: FogSecret[] }) {
       </p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {secrets.map((s) => (
-          <li key={s.id} className={`flex items-center gap-3 rounded-xl border-2 px-3 py-2 ${s.trouve ? 'border-ink bg-marker-soft' : 'border-dashed border-ink/30'}`}>
+          <li key={s.id} className={`flex items-center gap-3 rounded-xl border-2 px-3 py-2 ${s.trouve ? 'border-marker bg-marker-soft' : 'border-dashed border-ink/30'}`}>
             <span className={`text-3xl ${s.trouve ? '' : 'opacity-40 grayscale'}`} aria-hidden>{s.trouve ? s.icone : '🔒'}</span>
             <span className="min-w-0">
               <span className="block font-bold">{s.trouve ? s.nom : 'Un secret à découvrir'}</span>

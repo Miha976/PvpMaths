@@ -51,14 +51,14 @@ export default defineConfig({
       manifest: {
         name: 'PvpMaths',
         short_name: 'PvpMaths',
-        description: 'Maths de CM2 en jouant : entraînement adaptatif, défi chrono et duels.',
+        description: 'Maths de CM2 en jouant : entraînement adaptatif, défi chrono et parties à plusieurs.',
         lang: 'fr',
         start_url: './',
         scope: './',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#F5F8FD',
-        theme_color: '#2F6BFF',
+        background_color: '#E9F7F6',
+        theme_color: '#12A3A8',
         categories: ['education', 'games', 'kids'],
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
