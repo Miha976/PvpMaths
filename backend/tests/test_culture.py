@@ -104,3 +104,31 @@ def test_training_session(app, client):
     assert sum(t.startswith("maths-") for t in recent) == repo.RECENT_MAX
     profile = client.get(f"/api/profiles/{pid}", headers=headers).get_json()
     assert [s["key"] for s in profile["mayotte"]] == list(culture.SUBJECTS)
+
+
+def test_daily_challenge_mixes_mayotte_and_maths(app, client):
+    p = client.post("/api/profiles", json={"pseudo": "Anli", "avatar": "🦊"}).get_json()
+    start = client.post("/api/sessions", json={"profileId": p["id"], "mode": "daily", "day": date.today().isoformat()},
+                        headers=auth(p)).get_json()
+    session = app.extensions["pvpmaths"]["sessions"]._get(start["sessionId"])
+    asked = []
+    for _ in range(5):
+        q = client.post(f"/api/sessions/{start['sessionId']}/next", headers=auth(p)).get_json()["question"]
+        asked.append(q["skill"])
+        # toujours juste : rien n'entre dans le cahier d'erreurs, la 5e question est donc une situation de maths
+        done = client.post(f"/api/sessions/{start['sessionId']}/answer",
+                           json={"questionId": q["id"], "answer": str(session.question.answer)}, headers=auth(p)).get_json()
+        assert done["correct"]
+    assert [s in culture.SUBJECTS for s in asked] == [True, False, True, False, False]
+
+
+def test_daily_challenge_does_not_ask_again_what_was_just_missed(app, client):
+    p = client.post("/api/profiles", json={"pseudo": "Anli", "avatar": "🦊"}).get_json()
+    sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "daily", "day": date.today().isoformat()},
+                      headers=auth(p)).get_json()["sessionId"]
+    prompts = []
+    for _ in range(5):
+        q = client.post(f"/api/sessions/{sid}/next", headers=auth(p)).get_json()["question"]
+        prompts.append(q["prompt"])
+        client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": "-1"}, headers=auth(p))
+    assert len(set(prompts)) == 5 and q["skill"] not in culture.SUBJECTS

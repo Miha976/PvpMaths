@@ -34,7 +34,7 @@ SESSION_TTL_S = 2 * 3600
 MODES = ("training", "chrono", "review", "mission", "daily", "epave", "carnet")
 # défi du jour : 5 questions variées, une fois par jour
 DAILY_LENGTH = 5
-DAILY_PLAN = ("mental", "fragile", "situation", "erreur", "forme")
+DAILY_PLAN = ("mayotte", "mental", "mayotte", "fragile", "erreur")
 
 
 def daily_bonus(streak: int) -> int:
@@ -59,6 +59,7 @@ class Session:
     question: Question | None = None
     question_started: float = 0.0
     mistake_id: int | None = None
+    old_mistakes: list[int] = field(default_factory=list)  # défi du jour : les erreurs d'avant le défi
     answered: int = 0
     correct: int = 0
     streak: int = 0
@@ -170,6 +171,8 @@ class SessionService:
         s = Session(uuid.uuid4().hex, profile_id, mode, skill, day=day if mode == "daily" else None)
         if mode in ("training", "daily", "epave", "review"):
             s.decors = self._found_islands(profile_id)
+        if mode == "daily":
+            s.old_mistakes = [i for i, _ in self.repo.open_mistakes(profile_id, 20)]
         if mode == "epave":
             s.wreck, s.mistake_id = twin(wreck[0], wreck[1], self.rng), wreck_id
         if mode == "carnet":
@@ -252,28 +255,26 @@ class SessionService:
         return q if s.is_relance else vary(q, self.rng)  # la relance reste simple
 
     def _daily_question(self, s: Session) -> Question:
-        """Le défi du jour mélange : un calcul mental, la notion la plus fragile, une situation de la vie,
-        une erreur du cahier à corriger, et une question sous une autre forme."""
+        """Le défi du jour mélange : deux questions sur Mayotte, un calcul mental, une notion de maths fragile,
+        et une erreur du cahier à corriger (sans erreur à revoir : une situation de la vie)."""
         pid, kind = s.profile_id, DAILY_PLAN[s.answered % len(DAILY_PLAN)]
         recent = self.repo.recent_templates(pid)
         level = lambda k: self.repo.get_skill_state(pid, k).level  # noqa: E731
         s.mistake_id = None
         if kind == "erreur":
-            pending = self.repo.open_mistakes(pid, 20)
+            # pas une question ratée il y a une minute, dans ce même défi
+            pending = [m for m in self.repo.open_mistakes(pid, 20) if m[0] in s.old_mistakes]
             if pending:
                 s.mistake_id, q = self.rng.choice(pending)
                 return twin(q, self.repo.mistake_box(s.mistake_id), self.rng)
-            kind = "situation"
+        if kind == "mayotte":
+            return culture.pick(culture.MIXED, self.rng, recent, level)
         if kind == "mental":
             skill = self.rng.choice(MENTAL_SKILLS)
             return pick_question(skill, level(skill), self.rng, mode="classic")
         if kind == "fragile":
             skill = self._pick_auto_skill(pid)
             return pick_question(skill, level(skill), self.rng, recent, decors=s.decors)
-        if kind == "forme":
-            levels = {k: level(k) for k in SKILLS}
-            q = pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__, decors=s.decors)
-            return vary(q, self.rng, share=1)
         levels = {k: level(k) for k in SKILLS}
         return pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__, decors=s.decors)
 

@@ -45,7 +45,7 @@ export function DailyCard({ compact = false }: { compact?: boolean }) {
           <p className="text-sm leading-snug sm:text-base">
             {done
               ? `Relevé : ${status.score} / ${status.total}. Reviens demain pour la suite\u00a0!`
-              : `5 questions pour garder ta série.${AVENTURE ? ' Une bouteille à la mer t’attend\u00a0!' : ''}`}
+              : `5 questions sur Mayotte et en maths.${AVENTURE ? ' Une bouteille à la mer t’attend\u00a0!' : ''}`}
           </p>
         </div>
       </div>
