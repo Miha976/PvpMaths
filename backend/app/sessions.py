@@ -15,6 +15,7 @@ from typing import Any
 from .pedagogy import bank, campaigns
 from .pedagogy.adaptive import apply_answer, xp_for
 from .pedagogy.diagnosis import diagnose
+from .pedagogy import culture
 from .pedagogy.generators import MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer, read_answer
 from .pedagogy.forms import vary
 from .pedagogy.guide import guide_steps
@@ -139,7 +140,7 @@ class SessionService:
             skill = "mission"
         elif mode == "training":
             skill = skill or "auto"
-            if skill not in ("auto", REAL_LIFE) and skill not in SKILLS:
+            if skill not in ("auto", REAL_LIFE) and skill not in SKILLS and not culture.is_culture(skill):
                 raise SessionError("Compétence inconnue.")
         elif mode == "epave":
             try:
@@ -293,7 +294,9 @@ class SessionService:
             if s.answered >= TRAINING_LENGTH:
                 return {"done": True, "summary": self.finish(sid)}
             recent = self.repo.recent_templates(s.profile_id)
-            if s.skill == REAL_LIFE:
+            if culture.is_culture(s.skill):
+                s.question = culture.pick(s.skill, self.rng, recent, lambda k: self.repo.get_skill_state(s.profile_id, k).level)
+            elif s.skill == REAL_LIFE:
                 # situations de toutes les notions, chacune au niveau atteint par l'enfant
                 levels = {k: self.repo.get_skill_state(s.profile_id, k).level for k in SKILLS}
                 s.question = pick_question(REAL_LIFE, 1, self.rng, recent, mode="bank", level_of=levels.__getitem__, decors=s.decors)

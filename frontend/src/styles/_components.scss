@@ -253,6 +253,12 @@
   @media #{$wide-short} { @apply p-3 text-base; }
   &:active { transform: scale(0.98); }
   svg { @apply absolute bottom-0 left-0 h-[5.25rem] w-full sm:h-28; }
+  // la carte large : le paysage, et le titre dans une pastille pour rester lisible
+  &.carte-mayotte {
+    @apply h-24 items-end bg-[#BDEBEA] p-3 sm:h-32;
+    svg { @apply h-28 sm:h-36; }
+    span { @apply relative rounded-full bg-white px-4 py-1.5; }
+  }
 }
 
 // la question : une carte blanche, toujours opaque et immobile pendant qu'on réfléchit

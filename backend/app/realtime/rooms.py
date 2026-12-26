@@ -22,6 +22,7 @@ from collections import deque
 
 from ..pedagogy.bank import THEMES
 from ..pedagogy.campaigns import METIERS
+from ..pedagogy import culture
 from ..pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer
 from ..pedagogy.questions import REAL_LIFE, pick_question
 
@@ -83,7 +84,7 @@ class Room:
     game_id: int = 0
     last_reveal: dict[str, Any] | None = None
     ranking: list[dict[str, Any]] | None = None
-    recent: deque = field(default_factory=lambda: deque(maxlen=60))  # situations déjà jouées
+    recent: deque = field(default_factory=lambda: deque(maxlen=120))  # questions déjà jouées
     # équipage : l'avance commune sur le poursuivant, et qui poursuit (tiré au départ parmi ceux de l'île)
     crew_gap: int = CREW_MAX_GAP - 1
     crew_rival: dict[str, str] | None = None
@@ -243,7 +244,9 @@ def round_question(settings: dict[str, Any], rng: random.Random, recent: deque) 
     """Une question de partie selon les réglages (notion, thème, difficulté). Sert aussi aux défis entre amis."""
     skill, theme = settings["skill"], settings.get("theme")
     level = int(settings["level"])
-    if theme:  # duel à thème : uniquement des situations de ce thème
+    if culture.is_culture(skill):  # Mayotte : les thèmes ne concernent que les maths
+        q = culture.pick(skill, rng, recent, lambda _s: level)
+    elif theme:  # duel à thème : uniquement des situations de ce thème
         target = skill if skill in SKILLS else REAL_LIFE
         q = pick_question(target, level, rng, recent, theme=theme, mode="bank")
     elif skill == "mental":
@@ -268,7 +271,7 @@ def sanitize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = 
     s = dict(base or DEFAULT_SETTINGS)
     raw = raw or {}
     skill = raw.get("skill", s["skill"])
-    if skill in ("mental", "all", REAL_LIFE) or skill in SKILLS:
+    if skill in ("mental", "all", REAL_LIFE) or skill in SKILLS or culture.is_culture(skill):
         s["skill"] = skill
     if "theme" in raw:
         s["theme"] = raw["theme"] if raw["theme"] in THEMES else None

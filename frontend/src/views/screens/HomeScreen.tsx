@@ -4,6 +4,7 @@ import type { Profile } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { DailyCard } from '../components/DailyCard';
 import { IllustrationEntrainement, IllustrationPlusieurs, Paysage } from '../components/Lagon';
+import { MAYOTTE_LABEL } from '../../models/catalog';
 import { ModeCard } from '../components/ModeCard';
 import { ErrorNote, Screen } from '../components/Screen';
 
@@ -39,7 +40,8 @@ export function HomeScreen() {
         <div className="grid gap-5 lg:grid-cols-2 lg:items-center lg:gap-8">
           <DailyCard />
           <div className="grid grid-cols-2 gap-3">
-            <Link to="/practice/training/auto" className="carte-lagon bg-[#BDEBEA]">Entraînement du jour<IllustrationEntrainement /></Link>
+            {profile.mayotte && <Link to="/practice/training/mayotte" className="carte-lagon carte-mayotte col-span-2"><Paysage /><span>{MAYOTTE_LABEL}</span></Link>}
+            <Link to="/practice/training/auto" className="carte-lagon bg-[#BDEBEA]">Maths du jour<IllustrationEntrainement /></Link>
             <Link to="/duel" className="carte-lagon bg-marker">Jouer à plusieurs<IllustrationPlusieurs /></Link>
           </div>
         </div>

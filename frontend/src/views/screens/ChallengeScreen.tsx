@@ -31,7 +31,7 @@ export function ChallengeNewScreen() {
   const { fid = '' } = useParams<{ fid: string }>();
   const { profileId } = useApp();
   const navigate = useNavigate();
-  const [s, setS] = useState({ skill: 'mental' as DuelSettings['skill'], level: 2, rounds: 10, roundTime: 20 });
+  const [s, setS] = useState({ skill: 'mayotte' as DuelSettings['skill'], level: 2, rounds: 10, roundTime: 20 });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => setS({ ...s, [k]: v });

@@ -10,7 +10,7 @@ from __future__ import annotations
 import random
 from datetime import datetime, timedelta
 
-from . import bank
+from . import bank, culture
 from .generators import SKILLS, Question, generate_classic
 
 REVIEW_DAYS = (1, 4)                 # délai après la 1re, puis la 2e bonne réponse
@@ -30,6 +30,9 @@ def after_review(box: int, correct: bool, now: datetime) -> tuple[int, datetime 
 
 def twin(q: Question, box: int, rng: random.Random) -> Question:
     """La question à poser pour cette révision : l'originale la première fois, ensuite une jumelle."""
+    current = culture.refresh(q, rng)
+    if current is not None:
+        return current      # culture générale : la version à jour, avec les choix remélangés
     if box == 0:
         return q
     sit = _SITUATIONS.get(q.template or "")

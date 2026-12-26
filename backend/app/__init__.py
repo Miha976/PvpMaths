@@ -58,7 +58,7 @@ def create_app(config: dict | None = None, timings: dict | None = None) -> Flask
             # le navigateur conserve ce qui suit le # : les liens de duel et de profil marchent toujours
             return redirect(web_url + "/", 302)
         if not dist.exists():
-            return jsonify(message="API PvpMaths en ligne. Construis le frontend (npm run build) pour l'interface web."), 200
+            return jsonify(message="API AnliQuiz en ligne. Construis le frontend (npm run build) pour l'interface web."), 200
         target = dist / path
         if path and target.is_file():
             return send_from_directory(dist, path)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DUEL_SKILLS, LEVEL_NAMES, THEMES } from '../../models/catalog';
+import { DUEL_SKILLS, LEVEL_NAMES, THEMES, isCulture } from '../../models/catalog';
 import { JEU_A_PLUSIEURS } from '../../features';
 import type { DuelPlayer, DuelSettings, RankingEntry, ThemeKey } from '../../models/types';
 import { sfx } from '../../services/sfx';
@@ -35,7 +35,7 @@ export function BigScreen() {
     <main className="big-screen">
       <FondLagon />
       <header className="flex items-center justify-between gap-4">
-        <p className="font-display text-2xl font-extrabold">Pvp<span className="marker">Maths</span></p>
+        <p className="font-display text-2xl font-extrabold">Anli<span className="marker">Quiz</span></p>
         {vm.round && playing && <p className="font-display text-xl font-bold">Question {vm.round.index} / {vm.round.total}</p>}
         <div className="flex items-center gap-2">
           {vm.room && status !== 'lobby' && <span className="tag bg-marker-soft text-ink">Partie {vm.room.code}</span>}
@@ -104,7 +104,7 @@ function Rules({ settings, onChange }: { settings: DuelSettings; onChange: (s: P
   return (
     <div className="grid grid-cols-[1.7fr_1.4fr_1.3fr_1fr_1fr] gap-2">
       <Pick label="Notion" value={settings.skill} options={DUEL_SKILLS.map((s) => [s.key, s.label])} onPick={(v) => onChange({ skill: v as DuelSettings['skill'] })} />
-      <Pick label="Thème" value={settings.theme ?? ''} options={[['', 'Tous'], ...themes.map((k): [string, string] => [k, THEMES[k].label])]} onPick={(v) => onChange({ theme: (v || null) as ThemeKey | null })} />
+      <Pick label="Thème" value={isCulture(settings.skill) ? '' : settings.theme ?? ''} options={isCulture(settings.skill) ? [['', 'Mayotte']] : [['', 'Tous'], ...themes.map((k): [string, string] => [k, THEMES[k].label])]} onPick={(v) => onChange({ theme: (v || null) as ThemeKey | null })} />
       <Pick label="Difficulté" value={settings.level} options={[1, 2, 3, 4, 5].map((l) => [l, LEVEL_NAMES[l]])} onPick={(v) => onChange({ level: Number(v) })} />
       <Pick label="Questions" value={settings.rounds} options={[5, 10, 15, 20].map((r) => [r, String(r)])} onPick={(v) => onChange({ rounds: Number(v) })} />
       <Pick label="Temps" value={settings.roundTime} options={[10, 15, 20, 30, 45, 60].map((t) => [t, `${t} s`])} onPick={(v) => onChange({ roundTime: Number(v) })} />
@@ -178,7 +178,7 @@ function Reveal({ vm }: { vm: ScreenVM }) {
         <p className="text-lg text-ink-soft">{reveal.prompt}</p>
         <p className="text-lg font-bold">La bonne réponse est</p>
         <p className="font-display text-4xl font-extrabold">
-          <span className="rounded-xl bg-ok-light px-3 text-ok">{reveal.expected}{reveal.unit ? ` ${reveal.unit}` : ''}</span>
+          <span className={`mt-1 inline-block rounded-xl bg-ok-light px-3 leading-tight text-ok ${reveal.expected.length > 12 ? 'text-4xl' : ''}`}>{reveal.expected}{reveal.unit ? ` ${reveal.unit}` : ''}</span>
         </p>
         <div className="flex flex-col gap-1 border-t-2 border-ink/10 pt-3">
           {reveal.explanation.slice(0, 4).map((line, i) => <p key={i}>{line}</p>)}

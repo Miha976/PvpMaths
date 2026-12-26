@@ -1,0 +1,141 @@
+# Les sources citées par les questions. `verifie` : le jour où la page a été consultée pour écrire les questions.
+[wiki-geo]
+titre = "Wikipédia, Géographie de Mayotte"
+url = "https://fr.wikipedia.org/wiki/G%C3%A9ographie_de_Mayotte"
+verifie = 2026-12-26
+[wiki-mayotte]
+titre = "Wikipédia, Mayotte"
+url = "https://fr.wikipedia.org/wiki/Mayotte"
+verifie = 2026-12-26
+[wiki-histoire]
+titre = "Wikipédia, Histoire de Mayotte"
+url = "https://fr.wikipedia.org/wiki/Histoire_de_Mayotte"
+verifie = 2026-12-26
+[wiki-villages]
+titre = "Wikipédia, Village (Mayotte)"
+url = "https://fr.wikipedia.org/wiki/Village_(Mayotte)"
+verifie = 2026-12-26
+[wiki-communes]
+titre = "Wikipédia, Liste des communes de Mayotte"
+url = "https://fr.wikipedia.org/wiki/Liste_des_communes_de_Mayotte"
+verifie = 2026-12-26
+[wiki-plages]
+titre = "Wikipédia, Liste des plages de Mayotte"
+url = "https://fr.wikipedia.org/wiki/Liste_des_plages_de_Mayotte"
+verifie = 2026-12-26
+[wiki-chatouilleuses]
+titre = "Wikipédia, Chatouilleuses"
+url = "https://fr.wikipedia.org/wiki/Chatouilleuses"
+verifie = 2026-12-26
+[decoupage]
+titre = "Etalab, découpage administratif (Insee, population 2017)"
+url = "https://github.com/etalab/decoupage-administratif"
+verifie = 2026-12-26
+[geonames]
+titre = "GeoNames, localités de Mayotte"
+url = "https://www.geonames.org/countries/YT/mayotte.html"
+verifie = 2026-12-26
+[cnes]
+titre = "CNES Géoimage, Mayotte"
+url = "https://cnes.fr/geoimage/mayotte-defis-nouveau-departement-francais"
+verifie = 2026-12-26
+[cnes-mamoudzou]
+titre = "CNES Géoimage, Mamoudzou et la Petite-Terre"
+url = "https://cnes.fr/geoimage/mayotte-mamoudzou-petite-terre-deux-iles-un-coeur-economique-politique"
+verifie = 2026-12-26
+[france-fr]
+titre = "France.fr, Mayotte"
+url = "https://www.france.fr/fr/destination/mayotte/"
+verifie = 2026-12-26
+[tourisme-plages]
+titre = "Mayotte Tourisme, les plages"
+url = "https://www.mayotte-tourisme.com/decouvrir/plus-grand-lagon-de-locean-indien/des-plages-pour-tous-les-gouts"
+verifie = 2026-12-26
+[tourisme-12]
+titre = "Mayotte Tourisme, 12 meilleures plages"
+url = "https://www.mayotte-tourisme.com/explorez/le-lagon-un-terrain-de-jeu-unique/profiter-du-lagon/12-meilleures-plages-de-mayotte/"
+verifie = 2026-12-26
+[tourisme-barge]
+titre = "Mayotte Tourisme, la barge"
+url = "https://www.mayotte-tourisme.com/explorez/terre-de-traditions/a-faire-absolument/la-barge-un-transport-du-quotidien/"
+verifie = 2026-12-26
+[ofb]
+titre = "OFB, Parc naturel marin de Mayotte"
+url = "https://ofb.gouv.fr/le-parc-naturel-marin-de-mayotte"
+verifie = 2026-12-26
+[forets]
+titre = "Décret du 3 mai 2021, réserve des forêts de Mayotte"
+url = "https://aida.ineris.fr/node/37917"
+verifie = 2026-12-26
+[ipgp]
+titre = "IPGP, campagne MAYOBS 33"
+url = "https://www.ipgp.fr/wp-content/uploads/2025/10/Note_finale_MAYOBS33_vf.pdf"
+verifie = 2026-12-26
+[tsingoni]
+titre = "Ministère de la Culture (DAC Mayotte), mosquée de Tsingoni"
+url = "https://www.culture.gouv.fr/regions/dac-mayotte/Patrimoines-et-architecture-a-Mayotte/Les-monuments-historiques-de-Mayotte/les-chantiers-en-cours"
+verifie = 2026-12-26
+[routard-tsingoni]
+titre = "Le Routard, Tsingoni"
+url = "https://www.routard.com/fr/guide/afrique/mayotte/grande-terre/tsingoni"
+verifie = 2026-12-26
+[soulou]
+titre = "Outremers 360, usine sucrière de Soulou"
+url = "https://outremers360.com/bassin-indien-appli/a-la-decouverte-du-patrimoine-de-mayotte-lusine-sucriere-de-soulou-a-mtsangamouji"
+verifie = 2026-12-26
+[hajangoua]
+titre = "Outremers 360, usine sucrière de Hajangoua"
+url = "https://outremers360.com/bassin-indien-appli/a-la-decouverte-du-patrimoine-de-mayotte-lusine-sucriere-de-hajangoua"
+verifie = 2026-12-26
+[monumentum]
+titre = "Monumentum, monuments historiques de Mayotte"
+url = "https://monumentum.fr/departement/976/mayotte"
+verifie = 2026-12-26
+[gouverneurs]
+titre = "Ministère de la Culture (Mérimée), résidence des Gouverneurs"
+url = "https://pop.culture.gouv.fr/notice/merimee/PA97600001"
+verifie = 2026-12-26
+[acoua]
+titre = "Ministère de la Culture (DAC Mayotte), la nécropole aux perles"
+url = "https://www.culture.gouv.fr/regions/dac-mayotte/publications-ressources-communication/la-collection-patrimoines-caches-de-mayotte/Acoua.-Antsiraka-Boira.-La-necropole-aux-perles"
+verifie = 2026-12-26
+[dembeni]
+titre = "Mayotte Hebdo, archéologie médiévale à Dembéni"
+url = "https://www.mayottehebdo.com/?p=89722"
+verifie = 2026-12-26
+[mjp]
+titre = "Digithèque MJP (université de Perpignan), Mayotte"
+url = "https://mjp.univ-perp.fr/constit/yt.htm"
+verifie = 2026-12-26
+[mjp-1841]
+titre = "Digithèque MJP, Mayotte colonie française"
+url = "https://mjp.univ-perp.fr/constit/yt1841.htm"
+verifie = 2026-12-26
+[mjp-1846]
+titre = "Digithèque MJP, abolition de l'esclavage à Mayotte"
+url = "https://mjp.univ-perp.fr/constit/yt1846.htm"
+verifie = 2026-12-26
+[herodote]
+titre = "Hérodote.net, les Comores avant la France"
+url = "https://www.herodote.net/Les_Comores_avant_la_France-synthese-3524-610.php"
+verifie = 2026-12-26
+[larousse]
+titre = "Larousse, Mayotte"
+url = "https://www.larousse.fr/encyclopedie/autre-region/wd/132452"
+verifie = 2026-12-26
+[zena]
+titre = "Collège Zéna M'Déré, la vie de Zéna M'Déré"
+url = "https://clg-pamandzi.ac-mayotte.fr/La-vie-de-Zena-M-Dere.html"
+verifie = 2026-12-26
+[zakia]
+titre = "Mayotte Hebdo, hommage à Zakia Madi"
+url = "https://www.mayottehebdo.com/actualite/politique/hommage-a-zakia-madi-suluhu-karivendeze/"
+verifie = 2026-12-26
+[notables]
+titre = "Histoire de Mayotte de 1946 à 2000 (histoireindianoceanie.fr)"
+url = "https://www.histoireindianoceanie.fr/IMG/pdf/histoiremayotte1946-2000.pdf"
+verifie = 2026-12-26
+[loi-2025]
+titre = "Vie-publique, loi du 11 août 2025"
+url = "https://www.vie-publique.fr/loi/298241-mayotte-loi-pour-la-refondation-departement-region-de-mayotte"
+verifie = 2026-12-26

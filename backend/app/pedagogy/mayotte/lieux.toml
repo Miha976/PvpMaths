@@ -1,0 +1,416 @@
+# Lieux de Mayotte. Une question = un bloc [[q]].
+#   id : ne change jamais (il sert à retrouver les questions déjà vues et les erreurs à revoir)
+#   niveau : 1 facile, 2 moyen, 3 difficile
+#   choix : la PREMIÈRE réponse est la bonne ; l'ordre est mélangé à l'affichage
+#   source : une clé de sources.toml (obligatoire)
+#   jusqu_au : facultatif, pour un fait qui peut changer. Passé ce jour, la question n'est plus posée.
+
+[[q]]
+id = "lie-comment-traverse-entre-petite-terre-grande"
+niveau = 1
+question = "Comment traverse-t-on entre Petite-Terre et Grande-Terre ?"
+choix = ["En barge", "Par un pont", "En train", "Par un tunnel"]
+explication = "Aucun pont ne relie les deux îles. La barge transporte les piétons et les véhicules."
+source = "cnes-mamoudzou"
+
+[[q]]
+id = "lie-entre-villes-barge-fait-navette"
+niveau = 2
+question = "Entre quelles villes la barge fait-elle la navette ?"
+choix = ["Mamoudzou et Dzaoudzi", "Sada et Bouéni", "Koungou et Pamandzi", "Acoua et Mtsamboro"]
+explication = "Mamoudzou est sur Grande-Terre et Dzaoudzi sur Petite-Terre."
+source = "cnes-mamoudzou"
+
+[[q]]
+id = "lie-temps-dure-environ-traversee-barge"
+niveau = 2
+question = "Combien de temps dure environ la traversée en barge ?"
+choix = ["15 minutes", "2 minutes", "1 heure", "3 heures"]
+explication = "Il faut compter une quinzaine de minutes."
+source = "tourisme-barge"
+jusqu_au = 2028-12-31
+
+[[q]]
+id = "lie-ile-trouve-aeroport"
+niveau = 1
+question = "Sur quelle île se trouve l'aéroport de Mayotte ?"
+choix = ["Petite-Terre", "Grande-Terre", "L'îlot Mbouzi", "L'îlot Mtsamboro"]
+explication = "En arrivant en avion, il faut prendre la barge pour rejoindre Grande-Terre."
+source = "tourisme-barge"
+jusqu_au = 2030-12-31
+
+[[q]]
+id = "lie-commune-trouve-aeroport"
+niveau = 2
+question = "Dans quelle commune se trouve l'aéroport de Mayotte ?"
+choix = ["Pamandzi", "Mamoudzou", "Koungou", "Dembéni"]
+explication = "L'aéroport est à Pamandzi, sur Petite-Terre."
+source = "cnes-mamoudzou"
+jusqu_au = 2030-12-31
+
+[[q]]
+id = "lie-nom-porte-aeroport"
+niveau = 3
+question = "Quel nom porte l'aéroport de Mayotte ?"
+choix = ["Marcel Henry", "Younoussa Bamana", "Roland Garros", "Andriantsouli"]
+explication = "Marcel Henry était un responsable du Mouvement populaire mahorais."
+source = "wiki-mayotte"
+jusqu_au = 2030-12-31
+
+[[q]]
+id = "lie-grand-port-commerce"
+niveau = 2
+question = "Quel est le grand port de commerce de Mayotte ?"
+choix = ["Longoni", "Moya", "Sakouli", "Saziley"]
+explication = "Moya, Sakouli et Saziley sont des plages."
+source = "cnes-mamoudzou"
+
+[[q]]
+id = "lie-commune-trouve-port-longoni"
+niveau = 3
+question = "Dans quelle commune se trouve le port de Longoni ?"
+choix = ["Koungou", "Mamoudzou", "Bandrélé", "Dzaoudzi"]
+explication = "Longoni est un village de la commune de Koungou, au nord de Grande-Terre."
+source = "cnes-mamoudzou"
+
+[[q]]
+id = "lie-commune-trouve-centre-universitaire"
+niveau = 3
+question = "Dans quelle commune se trouve le centre universitaire de Mayotte ?"
+choix = ["Dembéni", "Bouéni", "Acoua", "Pamandzi"]
+explication = "L'université de Mayotte est installée à Dembéni."
+source = "cnes-mamoudzou"
+jusqu_au = 2030-12-31
+
+[[q]]
+id = "lie-ville-trouve-prefecture"
+niveau = 1
+question = "Dans quelle ville se trouve la préfecture de Mayotte ?"
+choix = ["Mamoudzou", "Dzaoudzi", "Sada", "Koungou"]
+explication = "Mamoudzou est aussi le siège du conseil départemental."
+source = "wiki-mayotte"
+jusqu_au = 2030-12-31
+
+[[q]]
+id = "lie-ville-trouve-grand-marche-couvert-pres"
+niveau = 2
+question = "Dans quelle ville trouve-t-on un grand marché couvert, près du lagon ?"
+choix = ["Mamoudzou", "Acoua", "Kani-Kéli", "Ouangani"]
+explication = "On y trouve des épices et des plats de la cuisine mahoraise."
+source = "france-fr"
+
+[[q]]
+id = "lie-trouve-plus-ancienne-mosquee-encore-activite"
+niveau = 1
+question = "Où se trouve la plus ancienne mosquée de Mayotte encore en activité ?"
+choix = ["À Tsingoni", "À Mamoudzou", "À Koungou", "À Bandrélé"]
+explication = "Elle est même considérée comme la plus ancienne mosquée en activité de France."
+source = "routard-tsingoni"
+
+[[q]]
+id = "lie-date-inscrite-mosquee-tsingoni"
+niveau = 2
+question = "Quelle date est inscrite dans la mosquée de Tsingoni ?"
+choix = ["1538", "1238", "1841", "1976"]
+explication = "La date est gravée sur le mihrab, la niche qui indique la direction de la prière."
+source = "tsingoni"
+
+[[q]]
+id = "lie-mihrab-mosquee"
+niveau = 3
+question = "Qu'est-ce que le mihrab d'une mosquée ?"
+choix = ["La niche qui indique la direction de la prière", "La tour d'où l'on appelle à la prière", "La cour d'entrée", "Le bassin pour se laver"]
+explication = "À Tsingoni, le mihrab est en pierre de corail et porte la date de 1538."
+source = "tsingoni"
+
+[[q]]
+id = "lie-avec-materiau-lagon-murs-ancienne-mosquee"
+niveau = 3
+question = "Avec quel matériau du lagon les murs de l'ancienne mosquée de Tsingoni ont-ils été construits ?"
+choix = ["Du corail", "Du marbre", "De l'ardoise", "Du verre"]
+explication = "Les murs sont faits de blocs de corail et de grès de plage."
+source = "tsingoni"
+
+[[q]]
+id = "lie-trouve-cote-mosquee-tsingoni"
+niveau = 3
+question = "Que trouve-t-on à côté de la mosquée de Tsingoni ?"
+choix = ["Des tombeaux anciens", "Un phare", "Une usine sucrière", "Un cratère"]
+explication = "Les deux mausolées shiraziens sont protégés avec la mosquée."
+source = "tsingoni"
+
+[[q]]
+id = "lie-annee-mosquee-ancienne-tsingoni-ete-classee"
+niveau = 3
+question = "En quelle année la mosquée ancienne de Tsingoni a-t-elle été classée monument historique ?"
+choix = ["2015", "1838", "1946", "1976"]
+explication = "Elle avait d'abord été inscrite en 2012, puis classée le 25 mars 2015."
+source = "tsingoni"
+
+[[q]]
+id = "lie-fabriquait-usine-soulou-aujourd-hui-ruine"
+niveau = 2
+question = "Que fabriquait-on dans l'usine de Soulou, aujourd'hui en ruine ?"
+choix = ["Du sucre", "Des bateaux", "Du verre", "Du savon"]
+explication = "C'est l'usine sucrière la mieux conservée de Mayotte."
+source = "soulou"
+
+[[q]]
+id = "lie-commune-trouve-ancienne-usine-sucriere-soulou"
+niveau = 2
+question = "Dans quelle commune se trouve l'ancienne usine sucrière de Soulou ?"
+choix = ["Mtsangamouji", "Mamoudzou", "Pamandzi", "Kani-Kéli"]
+explication = "Soulou est sur la côte ouest de Grande-Terre."
+source = "soulou"
+
+[[q]]
+id = "lie-energie-faisait-tourner-machines-usine-soulou"
+niveau = 3
+question = "Quelle énergie faisait tourner les machines de l'usine de Soulou ?"
+choix = ["La vapeur", "Le solaire", "Le pétrole", "Le nucléaire"]
+explication = "Le site témoigne de l'industrie du sucre à l'époque de la machine à vapeur."
+source = "soulou"
+
+[[q]]
+id = "lie-peut-voir-soulou-plus-ancienne-usine"
+niveau = 2
+question = "Que peut-on voir à Soulou, en plus de l'ancienne usine ?"
+choix = ["Une cascade", "Un volcan actif", "Un glacier", "Un château fort"]
+explication = "La cascade de Soulou est l'une des plus connues de Mayotte."
+source = "routard-tsingoni"
+
+[[q]]
+id = "lie-commune-trouve-ancienne-usine-sucriere-hajangoua"
+niveau = 3
+question = "Dans quelle commune se trouve l'ancienne usine sucrière de Hajangoua ?"
+choix = ["Dembéni", "Sada", "Acoua", "Dzaoudzi"]
+explication = "Le site est inscrit aux monuments historiques."
+source = "hajangoua"
+
+[[q]]
+id = "lie-commune-sud-possede-ancienne-usine-sucriere"
+niveau = 3
+question = "Quelle commune du sud possède une ancienne usine sucrière protégée, à Miréréni ?"
+choix = ["Chirongui", "Koungou", "Bandraboua", "Pamandzi"]
+explication = "L'ancienne usine de Miréréni est un monument historique de Chirongui."
+source = "monumentum"
+
+[[q]]
+id = "lie-reste-ancienne-usine-sucriere-cananga-mamoudzou"
+niveau = 3
+question = "Que reste-t-il de l'ancienne usine sucrière de Cananga, à Mamoudzou ?"
+choix = ["Sa cheminée", "Son quai", "Son moulin à vent", "Sa gare"]
+explication = "La cheminée de Cananga est protégée comme monument historique."
+source = "monumentum"
+
+[[q]]
+id = "lie-trouve-ancienne-residence-gouverneurs"
+niveau = 2
+question = "Où se trouve l'ancienne résidence des Gouverneurs ?"
+choix = ["À Dzaoudzi", "À Sada", "À Mtsamboro", "À Combani"]
+explication = "Elle est sur le rocher de Dzaoudzi, qui fut le centre du pouvoir de l'île."
+source = "gouverneurs"
+
+[[q]]
+id = "lie-siecle-residence-gouverneurs-ete-construite"
+niveau = 3
+question = "À quel siècle la résidence des Gouverneurs a-t-elle été construite ?"
+choix = ["Au 19e siècle", "Au 12e siècle", "Au 16e siècle", "Au 21e siècle"]
+explication = "Les grandes étapes de sa construction datent de 1844 et de 1890."
+source = "gouverneurs"
+
+[[q]]
+id = "lie-comment-appelle-route-construite-digue-relie"
+niveau = 2
+question = "Comment s'appelle la route construite sur une digue qui relie le rocher de Dzaoudzi au reste de Petite-Terre ?"
+choix = ["Le boulevard des Crabes", "Le boulevard des Tortues", "La route des Épices", "L'avenue des Baobabs"]
+explication = "Il a été construit en 1848."
+source = "wiki-mayotte"
+
+[[q]]
+id = "lie-trouve-muma-musee"
+niveau = 2
+question = "Où se trouve le MuMA, le musée de Mayotte ?"
+choix = ["À Dzaoudzi", "À Bandrélé", "À Tsingoni", "À Koungou"]
+explication = "Le MuMA a le label Musée de France."
+source = "monumentum"
+
+[[q]]
+id = "lie-decouvre-ecomusee-bandrele"
+niveau = 2
+question = "Que découvre-t-on à l'écomusée de Bandrélé ?"
+choix = ["La fabrication du sel", "La culture du riz", "La construction des avions", "La pêche à la baleine"]
+explication = "À Bandrélé, le sel est produit de façon artisanale."
+source = "france-fr"
+
+[[q]]
+id = "lie-peut-visiter-coconi"
+niveau = 2
+question = "Que peut-on visiter à Coconi ?"
+choix = ["Un jardin botanique", "Un aéroport", "Un phare", "Un port de commerce"]
+explication = "On y découvre des plantes tropicales et des espèces de l'île."
+source = "france-fr"
+
+[[q]]
+id = "lie-plante-cultive-autour-combani-centre-ile"
+niveau = 2
+question = "Quelle plante cultive-t-on autour de Combani, au centre de l'île ?"
+choix = ["L'ylang-ylang", "Le blé", "La vigne", "La betterave"]
+explication = "Combani est connu pour ses plantations d'ylang-ylang."
+source = "france-fr"
+
+[[q]]
+id = "lie-plage-sud-connue-pour-ses-tortues"
+niveau = 2
+question = "Quelle plage du sud est connue pour ses tortues et ses baobabs ?"
+choix = ["N'Gouja", "Moya", "Tanaraki", "Sohoa"]
+explication = "Le lagon y est peu profond, et on peut y observer des tortues."
+source = "france-fr"
+
+[[q]]
+id = "lie-commune-trouve-plage-n-gouja"
+niveau = 3
+question = "Dans quelle commune se trouve la plage de N'Gouja ?"
+choix = ["Kani-Kéli", "Pamandzi", "Koungou", "Tsingoni"]
+explication = "N'Gouja est dans le sud de Grande-Terre."
+source = "tourisme-plages"
+
+[[q]]
+id = "lie-ile-trouve-plage-moya-pondent-tortues"
+niveau = 2
+question = "Sur quelle île se trouve la plage de Moya, où pondent des tortues ?"
+choix = ["Petite-Terre", "Grande-Terre", "L'îlot Mbouzi", "L'îlot Mtsamboro"]
+explication = "Des tortues vertes viennent pondre à Moya."
+source = "france-fr"
+
+[[q]]
+id = "lie-commune-trouve-plage-sakouli"
+niveau = 3
+question = "Dans quelle commune se trouve la plage de Sakouli ?"
+choix = ["Bandrélé", "Mtsamboro", "Acoua", "Pamandzi"]
+explication = "Sakouli est une grande plage de sable sombre bordée de baobabs."
+source = "tourisme-plages"
+
+[[q]]
+id = "lie-plage-trouve-commune-bandrele"
+niveau = 3
+question = "Quelle plage se trouve dans la commune de Bandrélé ?"
+choix = ["Musicale Plage", "N'Gouja", "Moya", "Tanaraki"]
+explication = "N'Gouja est à Kani-Kéli, Moya sur Petite-Terre et Tanaraki à Mtsangamouji."
+source = "tourisme-plages"
+
+[[q]]
+id = "lie-commune-trouve-plage-tanaraki"
+niveau = 3
+question = "Dans quelle commune se trouve la plage de Tanaraki ?"
+choix = ["Mtsangamouji", "Bandrélé", "Dembéni", "Kani-Kéli"]
+explication = "Tanaraki est sur la côte ouest de Grande-Terre."
+source = "tourisme-plages"
+
+[[q]]
+id = "lie-quoi-fait-ilot-sable-blanc-large"
+niveau = 2
+question = "De quoi est fait l'îlot de Sable Blanc, au large de Saziley ?"
+choix = ["Uniquement de sable", "De roche noire et de forêt", "De mangrove", "D'anciennes maisons"]
+explication = "On ne peut y aller qu'en bateau."
+source = "wiki-plages"
+
+[[q]]
+id = "lie-relie-deux-ilots-choizil"
+niveau = 3
+question = "Qu'est-ce qui relie les deux îlots Choizil ?"
+choix = ["Une bande de sable blanc", "Un pont suspendu", "Un câble", "Une digue en béton"]
+explication = "Les îlots Choizil sont dans le nord du lagon."
+source = "wiki-plages"
+
+[[q]]
+id = "lie-depuis-village-part-pied-vers-plage"
+niveau = 3
+question = "Depuis quel village part-on à pied vers la plage de Saziley ?"
+choix = ["Mtsamoudou", "Longoni", "Acoua", "Labattoir"]
+explication = "Il faut marcher environ une heure et demie."
+source = "tourisme-12"
+
+[[q]]
+id = "lie-ilot-voit-depuis-plage-saziley"
+niveau = 3
+question = "Quel îlot voit-on depuis la plage de Saziley ?"
+choix = ["L'îlot de Sable Blanc", "L'îlot Mbouzi", "L'îlot Mtsamboro", "Les îlots Choizil"]
+explication = "Saziley est au sud-est ; Mtsamboro et les Choizil sont au nord."
+source = "tourisme-12"
+
+[[q]]
+id = "lie-marches-faut-monter-colline-acoua-pour"
+niveau = 3
+question = "Combien de marches faut-il monter sur la colline d'Acoua pour admirer le lagon ?"
+choix = ["210", "21", "1 000", "2 100"]
+explication = "Tout en haut, plusieurs points de vue donnent sur le lagon."
+source = "france-fr"
+
+[[q]]
+id = "lie-surnom-donne-dzaoudzi-cause-son-rocher"
+niveau = 3
+question = "Quel surnom a-t-on donné à Dzaoudzi, à cause de son rocher facile à défendre ?"
+choix = ["Le Gibraltar de la mer des Indes", "La Venise du Sud", "Le petit Paris", "La ville rose"]
+explication = "Gibraltar est un rocher fortifié, à l'entrée de la Méditerranée."
+source = "france-fr"
+
+[[q]]
+id = "lie-trouve-vasiere-badamiers"
+niveau = 2
+question = "Où trouve-t-on la vasière des Badamiers ?"
+choix = ["Sur Petite-Terre", "Au sommet du Choungui", "À Kani-Kéli", "Sur l'îlot Mbouzi"]
+explication = "Cette zone humide reliée à la mer abrite une mangrove."
+source = "wiki-geo"
+
+[[q]]
+id = "lie-ilot-trouve-quelques-kilometres-sud-mamoudzou"
+niveau = 3
+question = "Quel îlot se trouve à quelques kilomètres au sud de Mamoudzou ?"
+choix = ["Mbouzi", "Mtsamboro", "Choizil", "Sable Blanc"]
+explication = "L'îlot Mbouzi est une réserve naturelle."
+source = "cnes"
+
+[[q]]
+id = "lie-commune-trouve-lac-karihani"
+niveau = 3
+question = "Dans quelle commune se trouve le lac Karihani ?"
+choix = ["Tsingoni", "Pamandzi", "Bandraboua", "Bouéni"]
+explication = "C'est le seul lac naturel d'eau douce de Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "lie-commune-fouille-necropole-aux-perles-antsiraka"
+niveau = 3
+question = "Dans quelle commune a-t-on fouillé la « nécropole aux perles » d'Antsiraka Boira ?"
+choix = ["Acoua", "Koungou", "Bandrélé", "Pamandzi"]
+explication = "Les archéologues y ont trouvé des milliers de perles."
+source = "acoua"
+
+[[q]]
+id = "lie-voisins-forment-communaute-communes-petite-terre"
+niveau = 3
+question = "Quels voisins forment la communauté de communes de Petite-Terre ?"
+choix = ["Dzaoudzi et Pamandzi", "Mamoudzou et Dembéni", "Acoua et Mtsamboro", "Sada et Chiconi"]
+explication = "Mamoudzou et Dembéni forment une autre communauté, sur Grande-Terre."
+source = "decoupage"
+
+# Les villages et leur commune : chacun donne une question « Dans quelle commune se trouve… ? ».
+# Laissés de côté, car les sources se contredisent ou le nom existe deux fois : Combani, Majicavo Lamir, Miréréni.
+[villages]
+source = "geonames"
+[villages.communes]
+"Bandraboua" = ["Handréma", "Mtsangamboua", "Dzoumogné", "Bouyouni"]
+"Mtsamboro" = ["Hamjago", "Mtsahara"]
+"Acoua" = ["Mtsangadoua"]
+"Mtsangamouji" = ["Chembényoumba"]
+"Koungou" = ["Longoni", "Kangani", "Trévani", "Majicavo Koropa"]
+"Mamoudzou" = ["Passamaïnty", "Kawéni", "Cavani", "Mtsapéré", "Tsoundzou 1", "Tsoundzou 2", "Vahibé"]
+"Chiconi" = ["Sohoa"]
+"Dzaoudzi" = ["Labattoir"]
+"Dembéni" = ["Tsararano", "Ongoujou", "Iloni", "Hajangoua"]
+"Ouangani" = ["Barakani", "Kahani"]
+"Sada" = ["Mangajou"]
+"Chirongui" = ["Poroani", "Mramadoudou", "Tsimkoura"]
+"Bandrélé" = ["Hamouro", "Nyambadao", "Mtsamoudou"]
+"Bouéni" = ["Mzouazia", "Moinatrindri"]

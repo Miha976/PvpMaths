@@ -17,7 +17,7 @@ export function ProfileCode() {
   const share = async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Mon profil PvpMaths', text: 'Ouvre ce lien sur ton autre appareil :', url: link });
+        await navigator.share({ title: 'Mon profil AnliQuiz', text: 'Ouvre ce lien sur ton autre appareil :', url: link });
         return;
       }
       await navigator.clipboard.writeText(link);

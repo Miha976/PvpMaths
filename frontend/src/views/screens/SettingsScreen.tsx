@@ -12,7 +12,7 @@ export function SettingsScreen() {
       <section className="sheet flex flex-col gap-4 p-5 sm:p-6">
         <h2 className="text-2xl">Serveur de la maison</h2>
         <p>
-          PvpMaths enregistre les profils et organise les duels sur un ordinateur de la maison, lancé avec{' '}
+          AnliQuiz enregistre les profils et organise les duels sur un ordinateur de la maison, lancé avec{' '}
           <code className="rounded bg-paper px-1.5 py-0.5">python run.py</code>.
         </p>
 

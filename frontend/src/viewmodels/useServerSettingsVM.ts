@@ -28,7 +28,7 @@ export function useServerSettingsVM() {
     } catch {
       setServerUrl(previous);
       setStatus('error');
-      setMessage(`Aucun serveur PvpMaths à l'adresse ${url || '(vide)'}. Vérifie l'adresse affichée par le serveur et que les deux appareils sont sur le même réseau.`);
+      setMessage(`Aucun serveur AnliQuiz à l'adresse ${url || '(vide)'}. Vérifie l'adresse affichée par le serveur et que les deux appareils sont sur le même réseau.`);
     }
   }
 

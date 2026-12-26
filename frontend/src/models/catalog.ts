@@ -1,4 +1,4 @@
-import type { DuelSkill, SkillKey, ThemeKey } from './types';
+import type { CultureKey, DuelSkill, SkillKey, ThemeKey } from './types';
 
 /** Copie locale du catalogue, pour afficher l'interface même avant la réponse du serveur. */
 export const SKILL_LABELS: Record<SkillKey, { label: string; icon: string }> = {
@@ -11,7 +11,16 @@ export const SKILL_LABELS: Record<SkillKey, { label: string; icon: string }> = {
   problemes: { label: 'Résolution de problèmes', icon: '🧩' },
   mesures: { label: 'Mesures et durées', icon: '📏' },
   proportion: { label: 'Proportionnalité', icon: '⚖️' },
+  geographie: { label: 'Géographie', icon: '🏝️' },
+  lieux: { label: 'Lieux', icon: '📍' },
+  histoire: { label: 'Histoire', icon: '📜' },
 };
+
+/** Culture générale sur Mayotte. « mayotte » mélange les trois matières. */
+export const CULTURE: CultureKey[] = ['geographie', 'lieux', 'histoire'];
+export const MAYOTTE = 'mayotte';
+export const MAYOTTE_LABEL = 'Découvrir Mayotte';
+export const isCulture = (skill: string): boolean => skill === MAYOTTE || (CULTURE as string[]).includes(skill);
 
 /** Pseudo-notion : uniquement des situations de la vie courante, toutes notions confondues. */
 export const REAL_LIFE = 'vraie-vie';
@@ -34,10 +43,12 @@ export const THEMES: Record<ThemeKey, { label: string; icon: string }> = {
 };
 
 export const DUEL_SKILLS: { key: DuelSkill; label: string }[] = [
-  { key: 'mental', label: 'Calcul mental (mélange)' },
-  { key: 'all', label: 'Tout le programme' },
+  { key: 'mayotte', label: 'Mayotte : tout mélanger' },
+  ...CULTURE.map((key) => ({ key, label: `Mayotte : ${SKILL_LABELS[key].label.toLowerCase()}` })),
+  { key: 'mental', label: 'Maths : calcul mental' },
+  { key: 'all', label: 'Maths : tout le programme' },
   { key: 'vraie-vie', label: 'Maths de la vraie vie' },
-  ...Object.entries(SKILL_LABELS).map(([key, v]) => ({ key: key as SkillKey, label: v.label })),
+  ...(Object.keys(SKILL_LABELS) as SkillKey[]).filter((k) => !isCulture(k)).map((key) => ({ key, label: SKILL_LABELS[key].label })),
 ];
 
 export const LEVEL_NAMES = ['', 'Échauffement', 'Facile', 'Moyen', 'Costaud', 'Champion'];

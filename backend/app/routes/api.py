@@ -90,7 +90,7 @@ def health():
 def server_info():
     port = current_app.config["PORT"]
     return jsonify(
-        name="PvpMaths", port=port, hostname=socket.gethostname(), public=current_app.config["PUBLIC"],
+        name="AnliQuiz", port=port, hostname=socket.gethostname(), public=current_app.config["PUBLIC"],
         urls=[] if current_app.config["PUBLIC"] else [f"http://{ip}:{port}" for ip in lan_addresses()],
     )
 

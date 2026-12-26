@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
-import { DUEL_SKILLS, LEVEL_NAMES, THEMES } from '../../models/catalog';
-import { AVENTURE, BATEAUX, MENUS } from '../../features';
+import { DUEL_SKILLS, LEVEL_NAMES, THEMES, isCulture } from '../../models/catalog';
+import { AVENTURE, BATEAUX, JEU_A_PLUSIEURS, MENUS } from '../../features';
 import type { DuelPlayer, DuelSettings, Metier, ThemeKey } from '../../models/types';
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
@@ -252,7 +252,7 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
           {DUEL_SKILLS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
         </select>
       </label>
-      <label className="flex flex-col gap-1 sm:col-span-2">
+      {!isCulture(value.skill) && <label className="flex flex-col gap-1 sm:col-span-2">
         <span className="font-bold">Thème</span>
         <select
           className="field"
@@ -266,7 +266,7 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
           ))}
         </select>
         {value.theme && <span className="text-sm text-ink-soft">Uniquement des situations de ce thème, toutes notions confondues.</span>}
-      </label>
+      </label>}
       <label className="flex flex-col gap-1">
         <span className="font-bold">Difficulté</span>
         <select className="field" disabled={disabled} value={value.level} onChange={(e) => set('level', Number(e.target.value))}>
@@ -290,7 +290,7 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
 }
 
 function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useIslands> }) {
-  const [settings, setSettings] = useState<DuelSettings>({ skill: 'mental', level: 2, rounds: 10, roundTime: 20, theme: null, mode: 'duel', island: null });
+  const [settings, setSettings] = useState<DuelSettings>({ skill: 'mayotte', level: 2, rounds: 10, roundTime: 20, theme: null, mode: 'duel', island: null });
   // en équipage, on part par défaut vers l'île où mon bateau est amarré
   const pick = (s: DuelSettings) => setSettings(s.mode === 'coop' && settings.mode !== 'coop' && !s.island ? { ...s, island: islands.dock } : s);
   return (
@@ -379,9 +379,9 @@ function ShareButton({ code }: { code: string }) {
       type="button"
       className="btn btn-marker"
       onClick={async () => {
-        const text = `Viens jouer à PvpMaths avec moi ! Code de la partie : ${code}`;
+        const text = `Viens jouer à AnliQuiz avec moi ! Code de la partie : ${code}`;
         if (navigator.share) {
-          await navigator.share({ title: 'PvpMaths', text, url: link }).catch(() => undefined);
+          await navigator.share({ title: 'AnliQuiz', text, url: link }).catch(() => undefined);
         } else {
           await navigator.clipboard?.writeText(`${text}\n${link}`).catch(() => undefined);
           setCopied(true);
@@ -421,13 +421,13 @@ function Lobby({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
         {online ? (
           <>
             <p className="max-w-[36ch] text-ink-soft">
-              Envoie le lien à tes {vm.coop ? 'coéquipiers' : 'adversaires'}, ou donne-leur le code : dans PvpMaths, « Duel » puis « Rejoindre ».
+              Envoie le lien à tes {vm.coop ? 'coéquipiers' : 'adversaires'}, ou donne-leur le code : dans AnliQuiz, « {JEU_A_PLUSIEURS} » puis « Rejoindre ».
             </p>
             <ShareButton code={room.code} />
           </>
         ) : (
           <p className="max-w-[36ch] text-ink-soft">
-            Sur l’autre appareil, ouvre PvpMaths{otherUrl ? <> (ou <strong className="text-ink">{otherUrl}</strong> dans un navigateur)</> : null}, choisis
+            Sur l’autre appareil, ouvre AnliQuiz{otherUrl ? <> (ou <strong className="text-ink">{otherUrl}</strong> dans un navigateur)</> : null}, choisis
             {' '}« Duel » puis « Rejoindre ».
           </p>
         )}

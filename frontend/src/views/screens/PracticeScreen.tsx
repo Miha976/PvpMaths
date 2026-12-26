@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS } from '../../models/catalog';
+import { MAYOTTE, MAYOTTE_LABEL, REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS } from '../../models/catalog';
 import { AVENTURE, BATEAUX } from '../../features';
 import type { PracticeMode, ReviewInfo, SessionSummary, SkillKey } from '../../models/types';
 import { WeekStrip } from '../components/DailyCard';
@@ -37,7 +37,7 @@ export function PracticeScreen() {
   const sea = usePracticeSea(vm, skill);
   const wide = useMediaQuery(WIDE);
   const roomy = useMediaQuery(ROOMY);
-  const skillLabel = skill === REAL_LIFE ? REAL_LIFE_LABEL : skill && skill !== 'auto' ? SKILL_LABELS[skill as SkillKey]?.label : null;
+  const skillLabel = skill === MAYOTTE ? MAYOTTE_LABEL : skill === REAL_LIFE ? REAL_LIFE_LABEL : skill && skill !== 'auto' ? SKILL_LABELS[skill as SkillKey]?.label : null;
   const answering = (vm.phase === 'question' || vm.phase === 'feedback') && !!vm.question;
   const chrono = vm.mode === 'chrono' && !!vm.durationMs;
   // chrono : la nuit tombe avec le temps qui passe (et seulement avec lui)

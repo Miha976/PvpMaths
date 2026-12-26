@@ -1,4 +1,4 @@
-# PvpMaths
+# AnliQuiz (anciennement PvpMaths)
 
 Application de maths pour enfants de CM2 : entraînement en autonomie et duels, en famille ou avec n'importe qui
 grâce à un code de partie.
@@ -78,6 +78,15 @@ plus de 600 histoires différentes, à des nombres toujours nouveaux.
 - Une erreur revue plus tard (cahier, épave) revient avec d'autres nombres, sur la même île.
 - `tests/test_modeles.py` essaie chaque modèle sur chaque île, à chaque niveau : nombres valides, pas d'accolade
   oubliée, pas de « 1 croissants ». Pour en ajouter, écrire le bloc et lancer ce test.
+
+### Culture générale : Mayotte
+
+Les questions de géographie, de lieux et d'histoire sont dans `backend/app/pedagogy/mayotte/*.toml` : énoncé, choix (la
+première réponse est la bonne), explication et **source obligatoire**, à prendre dans `sources.toml`. Un fait qui peut
+changer reçoit une date `jusqu_au` : passé ce jour, la question n'est plus posée. Pour contrôler la banque et voir les
+questions à mettre à jour : `python questions_mayotte.py`, depuis `backend/`.
+
+### Maths : les situations
 
 **Ajouter une situation ne demande aucun code.** Il suffit d'écrire un bloc TOML :
 

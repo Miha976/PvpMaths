@@ -20,6 +20,7 @@ from .pedagogy import crew, report, shipyard, spaced, wrecks
 from .pedagogy.campaigns import METIERS
 from .pedagogy.parcours import Parcours, new_order
 from .pedagogy.adaptive import SkillState, player_level
+from .pedagogy import culture
 from .pedagogy.generators import SKILLS, Question
 
 PSEUDO_RE = re.compile(r"^[\w\-\. ]{2,20}$", re.UNICODE)
@@ -145,10 +146,11 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
         profile["boat"], profile["owned"], profile["boat_paint"] = boat["look"], boat["owned"], boat["paint"]
         # l'équipage à bord (du premier recruté au dernier : l'ordre des îles)
         profile["crew"] = [{"metier": k, "icone": crew.CREW[k][1]} for k in crew.recruited(self.parcours(pid))]
-        skills = []
-        for key, skill in SKILLS.items():
+        skills: list[dict[str, Any]] = []
+        mayotte: list[dict[str, Any]] = []
+        for key, skill in [*SKILLS.items(), *culture.SUBJECTS.items()]:
             st = self.get_skill_state(pid, key)
-            skills.append({
+            (mayotte if key in culture.SUBJECTS else skills).append({
                 "key": key, "label": skill.label, "icon": skill.icon,
                 "level": st.level, "mastered": st.mastered,
                 "answered": st.answered, "correct": st.correct,
@@ -170,7 +172,8 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
             (pid,))
         profile.update(player_level(profile["xp"]))
         profile["skills"] = skills
-        profile["stars"] = sum(s["mastered"] for s in skills)
+        profile["mayotte"] = mayotte
+        profile["stars"] = sum(s["mastered"] for s in skills + mayotte)
         profile["open_mistakes"] = open_mistakes          # à revoir aujourd'hui
         profile["waiting_mistakes"] = waiting_mistakes    # bien revues, elles reviendront plus tard
         profile["history"] = history
@@ -221,6 +224,7 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
             (1 if won else 0, pid))
 
     # ------------------------------------------------- situations déjà vues
+    CULTURE_MAX = 1000  # le stock est fini : on retient toutes les questions de culture déjà vues
     RECENT_MAX = 80  # ≈ 8 séances d'entraînement sans revoir la même situation
 
     def recent_templates(self, pid: int) -> list[str]:
@@ -232,8 +236,9 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
 
     def remember_template(self, pid: int, template: str) -> None:
         recent = [t for t in self.recent_templates(pid) if t != template] + [template]
-        self.db.execute("UPDATE profiles SET recent_templates = ? WHERE id = ?",
-                        (json.dumps(recent[-self.RECENT_MAX:]), pid))
+        facts = [t for t in recent if t.startswith(culture.PREFIX)][-self.CULTURE_MAX:]
+        maths = [t for t in recent if not t.startswith(culture.PREFIX)][-self.RECENT_MAX:]
+        self.db.execute("UPDATE profiles SET recent_templates = ? WHERE id = ?", (json.dumps(facts + maths), pid))
 
     # -------------------------------------------------------------- progression
     def get_skill_state(self, pid: int, skill: str) -> SkillState:
@@ -263,7 +268,8 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
         rows = self.db.query(
             f"""SELECT id, question_json FROM mistakes WHERE profile_id = ? AND {DUE}
                 ORDER BY COALESCE(due_at, created_at), id LIMIT ?""", (pid, now_iso(), limit))
-        return [(r["id"], Question.from_dict(json.loads(r["question_json"]))) for r in rows]
+        found = [(r["id"], Question.from_dict(json.loads(r["question_json"]))) for r in rows]
+        return [(i, q) for i, q in found if not culture.retired(q)]
 
     def all_mistakes(self, pid: int, limit: int = 100) -> list[dict[str, Any]]:
         """Tout le cahier : à revoir maintenant, ou plus tard (date de la prochaine révision)."""
@@ -570,7 +576,7 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
             expected = q.expected_label() + (f" {q.unit}" if q.unit and not q.choices else "")
             rows.append({"skill": r["skill"], "prompt": q.prompt, "given": given, "expected": expected,
                          "resolved": r["resolved_at"] is not None})
-        mistakes = report.frequent_mistakes(rows, {k: s.label for k, s in SKILLS.items()})
+        mistakes = report.frequent_mistakes(rows, {k: s.label for k, s in [*SKILLS.items(), *culture.SUBJECTS.items()]})
         return {"pseudo": pseudo, "from": start, "to": today, "week": this, "previous": prev, "days": days,
                 "skills": skills, "mistakes": mistakes, "advice": report.advice(pseudo, skills, this, mistakes)}
 

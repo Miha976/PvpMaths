@@ -13,7 +13,7 @@ socketio = app.extensions["pvpmaths"]["socketio"]
 
 if __name__ == "__main__":
     port = app.config["PORT"]
-    print("\n  PvpMaths est lancé !  Sur les autres appareils du réseau, ouvre :")
+    print("\n  AnliQuiz est lancé !  Sur les autres appareils du réseau, ouvre :")
     for ip in lan_addresses() or ["<adresse-ip-de-ce-pc>"]:
         print(f"    → http://{ip}:{port}")
     if app.config["DISCOVERY"]:

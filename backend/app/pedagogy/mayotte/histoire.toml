@@ -1,0 +1,407 @@
+# Histoire de Mayotte. Une question = un bloc [[q]].
+#   id : ne change jamais (il sert à retrouver les questions déjà vues et les erreurs à revoir)
+#   niveau : 1 facile, 2 moyen, 3 difficile
+#   choix : la PREMIÈRE réponse est la bonne ; l'ordre est mélangé à l'affichage
+#   source : une clé de sources.toml (obligatoire)
+#   jusqu_au : facultatif, pour un fait qui peut changer. Passé ce jour, la question n'est plus posée.
+
+[[q]]
+id = "his-epoque-remontent-plus-anciennes-traces-village"
+niveau = 2
+question = "À quelle époque remontent les plus anciennes traces d'habitants à Mayotte ?"
+choix = ["Vers les 8e et 9e siècles", "Au 16e siècle", "Au 19e siècle", "Au 20e siècle"]
+explication = "Des sites comme Koungou, Dembéni ou Bagamoyo montrent une présence humaine très ancienne."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-site-etait-grand-lieu-commerce-entre"
+niveau = 2
+question = "Quel site de Mayotte était un grand lieu de commerce entre le 9e et le 12e siècle ?"
+choix = ["Dembéni", "Mamoudzou", "Longoni", "Sakouli"]
+explication = "On y a trouvé des céramiques venues de Chine et du monde musulman."
+source = "dembeni"
+
+[[q]]
+id = "his-pierre-precieuse-pour-commerce-trouvee-quantite"
+niveau = 3
+question = "Quelle pierre précieuse pour le commerce a-t-on trouvée en quantité à Dembéni ?"
+choix = ["Le cristal de roche", "Le diamant", "Le jade", "L'émeraude"]
+explication = "Ce cristal venait de Madagascar et repartait vers d'autres pays."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-pays-asie-venaient-certaines-ceramiques-retrouvees"
+niveau = 3
+question = "De quel pays d'Asie venaient certaines céramiques retrouvées à Dembéni ?"
+choix = ["La Chine", "Le Japon", "La Corée", "La Mongolie"]
+explication = "Elles prouvent que Mayotte participait déjà au commerce de l'océan Indien."
+source = "dembeni"
+
+[[q]]
+id = "his-ont-trouve-archeologues-grand-nombre-necropole"
+niveau = 3
+question = "Qu'ont trouvé les archéologues en grand nombre dans la nécropole d'Antsiraka Boira ?"
+choix = ["Des perles", "Des pièces d'or romaines", "Des armures", "Des livres"]
+explication = "Cette nécropole du 12e siècle, à Acoua, est surnommée « la nécropole aux perles »."
+source = "acoua"
+
+[[q]]
+id = "his-etaient-fani-moyen-age"
+niveau = 3
+question = "Qui étaient les Fani, au Moyen Âge ?"
+choix = ["Des chefs de village", "Des marins portugais", "Des soldats français", "Des planteurs de canne"]
+explication = "Les Fani dirigeaient Mayotte avant l'époque des sultans."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-dirigeait-avant-arrivee-francais"
+niveau = 2
+question = "Qui dirigeait Mayotte avant l'arrivée des Français ?"
+choix = ["Des sultans", "Des empereurs", "Des présidents", "Des maires"]
+explication = "Les premiers sultanats apparaissent à Mayotte vers le 15e siècle."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-ville-fut-capitale-sultans-partir-16e"
+niveau = 2
+question = "Quelle ville fut la capitale des sultans de Mayotte à partir du 16e siècle ?"
+choix = ["Tsingoni", "Mamoudzou", "Koungou", "Bandrélé"]
+explication = "La mosquée de Tsingoni date de cette époque."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-ville-etait-capitale-avant-tsingoni"
+niveau = 3
+question = "Quelle ville était la capitale de Mayotte avant Tsingoni ?"
+choix = ["Mtsamboro", "Mamoudzou", "Pamandzi", "Sada"]
+explication = "La capitale est passée de Mtsamboro à Tsingoni vers 1530."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-pourquoi-capitale-quitte-tsingoni-pour-dzaoudzi"
+niveau = 3
+question = "Pourquoi la capitale a-t-elle quitté Tsingoni pour Dzaoudzi à la fin du 18e siècle ?"
+choix = ["Dzaoudzi était plus facile à défendre", "Un volcan avait détruit Tsingoni", "Dzaoudzi avait un aéroport", "Il n'y avait plus de poisson"]
+explication = "L'île subissait alors des attaques venues de la mer. Dzaoudzi est un rocher entouré d'eau."
+source = "herodote"
+
+[[q]]
+id = "his-range-ces-capitales-plus-ancienne-plus"
+niveau = 3
+question = "Range ces capitales de Mayotte de la plus ancienne à la plus récente."
+choix = ["Mtsamboro, Tsingoni, Dzaoudzi, Mamoudzou", "Mamoudzou, Dzaoudzi, Tsingoni, Mtsamboro", "Tsingoni, Mamoudzou, Mtsamboro, Dzaoudzi", "Dzaoudzi, Mtsamboro, Mamoudzou, Tsingoni"]
+explication = "Tsingoni vers 1530, Dzaoudzi à la fin du 18e siècle, Mamoudzou en 1977."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-navigateurs-europeens-signalent-debut-16e-siecle"
+niveau = 3
+question = "Quels navigateurs européens signalent Mayotte dès le début du 16e siècle ?"
+choix = ["Les Portugais", "Les Suédois", "Les Russes", "Les Grecs"]
+explication = "Leurs premiers signalements datent de 1506."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-pille-tsingoni-1701"
+niveau = 3
+question = "Qui a pillé Tsingoni en 1701 ?"
+choix = ["Des pirates", "Des pharaons", "Des Vikings", "Des Romains"]
+explication = "Des pirates européens fréquentaient l'île entre 1680 et 1720 environ."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-venaient-raids-ont-ravage-vers-1800"
+niveau = 2
+question = "D'où venaient les raids qui ont ravagé Mayotte vers 1800 ?"
+choix = ["De Madagascar", "D'Australie", "Du Brésil", "Du Japon"]
+explication = "Ces raids capturaient des habitants pour en faire des esclaves."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-sultan-cede-france"
+niveau = 1
+question = "Quel sultan a cédé Mayotte à la France ?"
+choix = ["Andriantsouli", "Saïd Ali", "Soliman", "Saladin"]
+explication = "Il a signé le traité le 25 avril 1841."
+source = "mjp"
+
+[[q]]
+id = "his-annee-traite-cede-france-ete-signe"
+niveau = 1
+question = "En quelle année le traité qui cède Mayotte à la France a-t-il été signé ?"
+choix = ["1841", "1541", "1941", "2011"]
+explication = "Le traité a été signé le 25 avril 1841 par le sultan Andriantsouli."
+source = "mjp"
+
+[[q]]
+id = "his-ile-sultan-andriantsouli-etait-originaire"
+niveau = 3
+question = "De quelle île le sultan Andriantsouli était-il originaire ?"
+choix = ["Madagascar", "Mayotte", "La Réunion", "Zanzibar"]
+explication = "Ancien roi à Madagascar, il s'était réfugié à Mayotte vers 1832."
+source = "herodote"
+
+[[q]]
+id = "his-officier-francais-signe-traite-1841-avec"
+niveau = 3
+question = "Quel officier français a signé le traité de 1841 avec Andriantsouli ?"
+choix = ["Le capitaine Passot", "Le général de Gaulle", "L'amiral Nelson", "Le capitaine Cook"]
+explication = "Pierre Passot a ensuite pris possession de l'île en 1843."
+source = "mjp-1841"
+
+[[q]]
+id = "his-roi-francais-ratifie-traite-1843"
+niveau = 3
+question = "Quel roi des Français a ratifié le traité sur Mayotte en 1843 ?"
+choix = ["Louis-Philippe", "Louis XIV", "Henri IV", "François Ier"]
+explication = "Le traité signé en 1841 a été ratifié le 10 février 1843."
+source = "mjp"
+
+[[q]]
+id = "his-annee-esclavage-ete-aboli-par-ordonnance"
+niveau = 2
+question = "En quelle année l'esclavage a-t-il été aboli à Mayotte par une ordonnance du roi ?"
+choix = ["1846", "1746", "1901", "1976"]
+explication = "L'ordonnance date du 9 décembre 1846, avant l'abolition de 1848 dans les autres colonies françaises."
+source = "mjp-1846"
+
+[[q]]
+id = "his-esclavage-ete-aboli-avant-apres-autres"
+niveau = 3
+question = "L'esclavage a-t-il été aboli à Mayotte avant ou après les autres colonies françaises ?"
+choix = ["Avant, en 1846", "Après, en 1900", "Le même jour, en 1789", "Après, en 1946"]
+explication = "L'abolition dans l'ensemble des colonies françaises date de 1848."
+source = "mjp-1846"
+
+[[q]]
+id = "his-plante-beaucoup-cultivee-19e-siecle-pour"
+niveau = 2
+question = "Quelle plante a-t-on beaucoup cultivée à Mayotte au 19e siècle pour l'exporter ?"
+choix = ["La canne à sucre", "Le blé", "La pomme de terre", "Le coton d'Égypte"]
+explication = "Dix-sept usines sucrières ont été construites sur l'île."
+source = "soulou"
+
+[[q]]
+id = "his-comptait-usines-sucrieres-fin-19e-siecle"
+niveau = 3
+question = "Combien Mayotte comptait-elle d'usines sucrières à la fin du 19e siècle ?"
+choix = ["17", "2", "70", "170"]
+explication = "Elles sont toutes en ruine aujourd'hui."
+source = "soulou"
+
+[[q]]
+id = "his-pourquoi-industrie-sucre-decline-partir-annees"
+niveau = 3
+question = "Pourquoi l'industrie du sucre a-t-elle décliné à Mayotte à partir des années 1880 ?"
+choix = ["La concurrence des autres pays", "Une éruption volcanique", "Une loi interdisant le sucre", "L'arrivée du froid"]
+explication = "Le sucre de Mayotte se vendait mal face aux grands producteurs."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-contre-quoi-bakari-koussou-autres-habitants"
+niveau = 3
+question = "Contre quoi Bakari Koussou et d'autres habitants se sont-ils révoltés en 1856 ?"
+choix = ["Le travail forcé", "La fermeture d'une école", "La construction d'un pont", "Le prix des bateaux"]
+explication = "Les travailleurs étaient obligés de servir dans les plantations. La révolte a été durement réprimée."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-culture-developpe-debut-20e-siecle-apres"
+niveau = 3
+question = "Quelle culture se développe à Mayotte au début du 20e siècle, après le sucre ?"
+choix = ["L'ylang-ylang", "Le tabac blond", "Le thé vert", "Le tournesol"]
+explication = "L'ylang-ylang est planté à Kangani en 1905."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-grande-ile-comores-sont-elles-rattachees"
+niveau = 3
+question = "À quelle grande île Mayotte et les Comores sont-elles rattachées en 1912 ?"
+choix = ["Madagascar", "L'Australie", "Ceylan", "La Corse"]
+explication = "La loi du 25 juillet 1912 rattache les Comores à la colonie de Madagascar."
+source = "mjp"
+
+[[q]]
+id = "his-annee-comores-dont-deviennent-elles-territoire"
+niveau = 3
+question = "En quelle année les Comores, dont Mayotte, deviennent-elles un territoire d'outre-mer ?"
+choix = ["1946", "1846", "1912", "2011"]
+explication = "Un territoire d'outre-mer a ses propres institutions, au sein de la République française."
+source = "mjp"
+
+[[q]]
+id = "his-vers-ville-capitale-comores-ete-transferee"
+niveau = 2
+question = "Vers quelle ville la capitale des Comores a-t-elle été transférée dans les années 1960 ?"
+choix = ["Moroni", "Mamoudzou", "Antananarivo", "Tsingoni"]
+explication = "Elle était jusque-là à Dzaoudzi. Ce départ a beaucoup marqué les Mahorais."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-village-tenu-congres-notables-2-novembre"
+niveau = 3
+question = "Dans quel village s'est tenu le congrès des Notables, le 2 novembre 1958 ?"
+choix = ["Tsoundzou", "Longoni", "Moya", "Combani"]
+explication = "Des centaines de personnes s'y sont réunies pour défendre les intérêts des Mahorais."
+source = "notables"
+
+[[q]]
+id = "his-comment-appelle-femmes-ont-milite-pour"
+niveau = 1
+question = "Comment appelle-t-on les femmes qui ont milité pour que Mayotte reste française dans les années 1960 et 1970 ?"
+choix = ["Les Chatouilleuses", "Les Suffragettes", "Les Amazones", "Les Tricoteuses"]
+explication = "Elles chatouillaient les responsables politiques en visite pour les faire repartir."
+source = "wiki-chatouilleuses"
+
+[[q]]
+id = "his-methode-donne-leur-nom-aux-chatouilleuses"
+niveau = 2
+question = "Quelle méthode a donné leur nom aux Chatouilleuses ?"
+choix = ["Chatouiller les responsables politiques", "Chatouiller les cordes d'une guitare", "Pêcher à la main", "Faire rire les enfants à l'école"]
+explication = "Elles les obligeaient ainsi à repartir ou à changer d'avis."
+source = "wiki-chatouilleuses"
+
+[[q]]
+id = "his-dirigeait-mouvement-chatouilleuses"
+niveau = 2
+question = "Qui dirigeait le mouvement des Chatouilleuses ?"
+choix = ["Zéna M'Déré", "Joséphine Baker", "Simone Veil", "Rosa Parks"]
+explication = "Née à Pamandzi, elle est morte en 1999. Un collège de Mayotte porte son nom."
+source = "zena"
+
+[[q]]
+id = "his-chatouilleuse-morte-mamoudzou-octobre-1969-pendant"
+niveau = 3
+question = "Quelle Chatouilleuse est morte à Mamoudzou en octobre 1969, pendant un affrontement ?"
+choix = ["Zakia Madi", "Zéna M'Déré", "Zaïna Méresse", "Echati Maoulida"]
+explication = "Elle est morte le 13 octobre 1969, à la jetée de Mamoudzou."
+source = "zakia"
+
+[[q]]
+id = "his-signifie-sigle-mpm-histoire"
+niveau = 3
+question = "Que signifie le sigle MPM, dans l'histoire de Mayotte ?"
+choix = ["Mouvement populaire mahorais", "Marché public de Mamoudzou", "Musée du patrimoine maritime", "Maison des pêcheurs de Moya"]
+explication = "Ce mouvement voulait que Mayotte reste dans la République française."
+source = "zakia"
+
+[[q]]
+id = "his-1974-ile-archipel-vote-majorite-contre"
+niveau = 2
+question = "En 1974, quelle île de l'archipel a voté en majorité contre l'indépendance des Comores ?"
+choix = ["Mayotte", "Anjouan", "Mohéli", "La Grande Comore"]
+explication = "La consultation a eu lieu le 22 décembre 1974. Les trois autres îles ont voté pour l'indépendance."
+source = "mjp"
+
+[[q]]
+id = "his-annee-comores-ont-elles-proclame-leur"
+niveau = 3
+question = "En quelle année les Comores ont-elles proclamé leur indépendance ?"
+choix = ["1975", "1946", "1958", "2001"]
+explication = "L'indépendance a été proclamée le 6 juillet 1975."
+source = "mjp"
+
+[[q]]
+id = "his-annee-mahorais-ont-ils-confirme-par"
+niveau = 2
+question = "En quelle année les Mahorais ont-ils confirmé par un second vote leur choix de rester français ?"
+choix = ["1976", "1846", "1912", "2019"]
+explication = "La consultation du 8 février 1976 a donné plus de 99 % des voix pour rester français."
+source = "mjp"
+
+[[q]]
+id = "his-annee-mamoudzou-devenue-chef-lieu-place"
+niveau = 3
+question = "En quelle année Mamoudzou est-elle devenue le chef-lieu de Mayotte, à la place de Dzaoudzi ?"
+choix = ["1977", "1841", "1946", "2011"]
+explication = "Un décret de 1977 a choisi Mamoudzou, sur Grande-Terre."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-quoi-mahorais-ont-ils-vote-29"
+niveau = 3
+question = "Sur quoi les Mahorais ont-ils voté le 29 mars 2009 ?"
+choix = ["Devenir un département français", "Changer de monnaie", "Construire un pont", "Choisir un drapeau"]
+explication = "Le « oui » a obtenu 95,2 % des voix."
+source = "larousse"
+
+[[q]]
+id = "his-annee-devenue-departement-francais"
+niveau = 1
+question = "En quelle année Mayotte est-elle devenue un département français ?"
+choix = ["2011", "1841", "1976", "2024"]
+explication = "Le changement a pris effet le 31 mars 2011."
+source = "larousse"
+
+[[q]]
+id = "his-devenue-departement-francais-numero-ordre"
+niveau = 2
+question = "Mayotte est devenue le ... département français. Quel numéro d'ordre ?"
+choix = ["101e", "50e", "96e", "976e"]
+explication = "Elle est le 101e département, mais son code est le 976."
+source = "larousse"
+
+[[q]]
+id = "his-devient-pour-union-europeenne-2014"
+niveau = 3
+question = "Que devient Mayotte pour l'Union européenne en 2014 ?"
+choix = ["Une région ultrapériphérique", "Un État membre", "Une capitale européenne", "Un pays candidat"]
+explication = "Ce statut concerne des régions de l'Union éloignées du continent, comme La Réunion."
+source = "mjp"
+
+[[q]]
+id = "his-comment-appelle-cyclone-ravage-decembre-2024"
+niveau = 2
+question = "Comment s'appelle le cyclone qui a ravagé Mayotte en décembre 2024 ?"
+choix = ["Chido", "Katrina", "Irma", "Kamisy"]
+explication = "Chido a détruit de très nombreux bâtiments et une grande partie de la végétation."
+source = "wiki-mayotte"
+
+[[q]]
+id = "his-nom-officiel-collectivite-porte-depuis-loi"
+niveau = 3
+question = "Quel nom officiel la collectivité porte-t-elle depuis la loi d'août 2025 ?"
+choix = ["Département-région de Mayotte", "République de Mayotte", "Territoire de Maoré", "Province de Mayotte"]
+explication = "La loi du 11 août 2025 a changé le nom de la collectivité."
+source = "loi-2025"
+jusqu_au = 2030-12-31
+
+[[q]]
+id = "his-evenement-passe-premier"
+niveau = 3
+question = "Quel événement s'est passé en premier ?"
+choix = ["La construction du mihrab de Tsingoni", "Le traité d'Andriantsouli", "L'abolition de l'esclavage à Mayotte", "La naissance du département de Mayotte"]
+explication = "1538, puis 1841, 1846 et 2011."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-evenement-plus-recent"
+niveau = 3
+question = "Quel événement est le plus récent ?"
+choix = ["Mayotte devient un département", "Le vote de 1976", "L'indépendance des Comores", "Le transfert du chef-lieu à Mamoudzou"]
+explication = "1975, 1976, 1977, puis 2011."
+source = "mjp"
+
+[[q]]
+id = "his-passe-entre-1841-1848"
+niveau = 2
+question = "Que s'est-il passé à Mayotte entre 1841 et 1848 ?"
+choix = ["L'esclavage a été aboli", "L'aéroport a ouvert", "Le département a été créé", "Le volcan Fani Maoré a été découvert"]
+explication = "L'ordonnance d'abolition date du 9 décembre 1846."
+source = "mjp-1846"
+
+[[q]]
+id = "his-annees-separent-traite-1841-naissance-departement"
+niveau = 3
+question = "Combien d'années séparent le traité de 1841 et la naissance du département en 2011 ?"
+choix = ["170 ans", "17 ans", "70 ans", "270 ans"]
+explication = "2011 − 1841 = 170."
+source = "mjp"
+
+[[q]]
+id = "his-designe-mot-shirazi-histoire"
+niveau = 3
+question = "Que désigne le mot « shirazi » dans l'histoire de Mayotte ?"
+choix = ["Des princes fondateurs de sultanats", "Une danse des pêcheurs", "Une variété de canne à sucre", "Une sorte de pirogue"]
+explication = "Selon la tradition, ces princes étaient liés à la ville de Chiraz, en Perse."
+source = "wiki-histoire"

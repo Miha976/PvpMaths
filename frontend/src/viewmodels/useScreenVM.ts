@@ -25,7 +25,7 @@ const saved = {
   },
 };
 
-const DEFAULTS: Partial<DuelSettings> = { skill: 'mental', level: 2, rounds: 10, roundTime: 30 };
+const DEFAULTS: Partial<DuelSettings> = { skill: 'mayotte', level: 2, rounds: 10, roundTime: 30 };
 
 /**
  * Vue-modèle du grand écran (PC, TV) : il ouvre la partie, choisit les règles, la lance et l'affiche.

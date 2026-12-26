@@ -1,0 +1,630 @@
+# Géographie de Mayotte. Une question = un bloc [[q]].
+#   id : ne change jamais (il sert à retrouver les questions déjà vues et les erreurs à revoir)
+#   niveau : 1 facile, 2 moyen, 3 difficile
+#   choix : la PREMIÈRE réponse est la bonne ; l'ordre est mélangé à l'affichage
+#   source : une clé de sources.toml (obligatoire)
+#   jusqu_au : facultatif, pour un fait qui peut changer. Passé ce jour, la question n'est plus posée.
+
+[[q]]
+id = "geo-ocean-trouve"
+niveau = 1
+question = "Dans quel océan se trouve Mayotte ?"
+choix = ["L'océan Indien", "L'océan Atlantique", "L'océan Pacifique", "L'océan Arctique"]
+explication = "Mayotte est dans l'océan Indien, entre l'Afrique et Madagascar."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-bras-mer-trouve"
+niveau = 2
+question = "Dans quel bras de mer se trouve Mayotte ?"
+choix = ["Le canal du Mozambique", "Le canal de Suez", "La mer Rouge", "Le golfe du Bengale"]
+explication = "Le canal du Mozambique sépare l'Afrique de Madagascar. Mayotte est dans sa partie nord."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-grande-ile-trouve"
+niveau = 1
+question = "Quelle grande île se trouve à l'est de Mayotte ?"
+choix = ["Madagascar", "La Martinique", "La Corse", "L'Australie"]
+explication = "Madagascar est à environ 300 km à l'est de Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-archipel-appartient-par-sa-geographie"
+niveau = 1
+question = "À quel archipel Mayotte appartient-elle par sa géographie ?"
+choix = ["L'archipel des Comores", "L'archipel des Antilles", "L'archipel des Canaries", "L'archipel des Seychelles"]
+explication = "Les quatre grandes îles de l'archipel sont la Grande Comore, Mohéli, Anjouan et Mayotte."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-ile-archipel-comores-plus-proche"
+niveau = 2
+question = "Quelle île de l'archipel des Comores est la plus proche de Mayotte ?"
+choix = ["Anjouan", "La Grande Comore", "Mohéli", "La Réunion"]
+explication = "Anjouan est à environ 70 km au nord-ouest de Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-comment-appellent-deux-iles-principales"
+niveau = 1
+question = "Comment s'appellent les deux îles principales de Mayotte ?"
+choix = ["Grande-Terre et Petite-Terre", "Basse-Terre et Haute-Terre", "Île du Nord et Île du Sud", "Mbouzi et Mtsamboro"]
+explication = "Grande-Terre et Petite-Terre sont entourées d'un même lagon, avec de nombreux îlots."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-environ-superficie-terres"
+niveau = 2
+question = "Quelle est environ la superficie des terres de Mayotte ?"
+choix = ["375 km²", "37 km²", "3 750 km²", "37 500 km²"]
+explication = "Les terres de Mayotte couvrent environ 374 km²."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-environ-superficie-petite-terre"
+niveau = 3
+question = "Quelle est environ la superficie de Petite-Terre ?"
+choix = ["11 km²", "1 km²", "60 km²", "363 km²"]
+explication = "Petite-Terre mesure environ 11 km², contre plus de 360 km² pour Grande-Terre."
+source = "cnes"
+
+[[q]]
+id = "geo-environ-kilometres-mesure-grande-terre-nord"
+niveau = 3
+question = "Environ combien de kilomètres mesure Grande-Terre du nord au sud ?"
+choix = ["39 km", "9 km", "90 km", "190 km"]
+explication = "Grande-Terre mesure environ 39 km de long et 22 km de large."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-vue-ciel-animal-ressemble"
+niveau = 1
+question = "Vue du ciel, à quel animal Mayotte ressemble-t-elle ?"
+choix = ["Un hippocampe", "Une tortue", "Un requin", "Un crabe"]
+explication = "Sa forme lui vaut le surnom d'« île hippocampe »."
+source = "cnes"
+
+[[q]]
+id = "geo-surnom"
+niveau = 1
+question = "Quel est le surnom de Mayotte ?"
+choix = ["L'île aux parfums", "L'île aux glaces", "L'île rouge", "L'île d'émeraude"]
+explication = "Ce surnom vient de l'ylang-ylang, une fleur utilisée en parfumerie."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-fleur-donne-son-surnom-ile-aux"
+niveau = 1
+question = "Quelle fleur a donné à Mayotte son surnom d'« île aux parfums » ?"
+choix = ["L'ylang-ylang", "La tulipe", "La lavande", "Le tournesol"]
+explication = "L'ylang-ylang est une fleur jaune très parfumée, devenue un symbole de l'île."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-plus-haut-sommet"
+niveau = 1
+question = "Quel est le plus haut sommet de Mayotte ?"
+choix = ["Le mont Bénara", "Le mont Choungui", "Le mont Combani", "Le mont Mtsapéré"]
+explication = "Le mont Bénara culmine à 660 m, au centre de Grande-Terre."
+source = "cnes"
+
+[[q]]
+id = "geo-altitude-mont-benara"
+niveau = 2
+question = "Quelle est l'altitude du mont Bénara ?"
+choix = ["660 m", "160 m", "1 660 m", "3 070 m"]
+explication = "Avec 660 m, le mont Bénara est le point le plus haut de Mayotte."
+source = "cnes"
+
+[[q]]
+id = "geo-sommet-sud-forme-cone-bien-visible"
+niveau = 2
+question = "Quel sommet du sud de Mayotte a la forme d'un cône bien visible ?"
+choix = ["Le mont Choungui", "Le mont Combani", "Le mont Mtsapéré", "Le Dziani Bolé"]
+explication = "Le mont Choungui mesure environ 594 m. C'est l'un des plus hauts sommets de l'île."
+source = "france-fr"
+
+[[q]]
+id = "geo-range-ces-sommets-plus-haut-plus"
+niveau = 3
+question = "Range ces sommets du plus haut au plus bas."
+choix = ["Bénara, Choungui, Mtsapéré, Combani", "Choungui, Bénara, Combani, Mtsapéré", "Mtsapéré, Bénara, Choungui, Combani", "Combani, Mtsapéré, Choungui, Bénara"]
+explication = "Bénara 660 m, Choungui 594 m, Mtsapéré 572 m, Combani 477 m."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-comment-appelle-etendue-eau-calme-entre"
+niveau = 1
+question = "Comment appelle-t-on l'étendue d'eau calme entre les côtes de Mayotte et la barrière de corail ?"
+choix = ["Le lagon", "Le fleuve", "Le glacier", "L'estuaire"]
+explication = "Le lagon est protégé des vagues du large par la barrière de corail."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-protege-lagon-grosses-vagues"
+niveau = 1
+question = "Qu'est-ce qui protège le lagon de Mayotte des grosses vagues ?"
+choix = ["Une barrière de corail", "Une digue en béton", "Une chaîne de montagnes", "Une forêt de sapins"]
+explication = "Une grande barrière de corail entoure presque toute l'île."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-environ-superficie-lagon"
+niveau = 2
+question = "Quelle est environ la superficie du lagon de Mayotte ?"
+choix = ["Plus de 1 000 km²", "Environ 10 km²", "Environ 100 km²", "Plus de 100 000 km²"]
+explication = "Le lagon couvre au moins 1 100 km² : il est bien plus grand que les terres de l'île."
+source = "cnes"
+
+[[q]]
+id = "geo-comment-appelle-ouverture-barriere-corail-par"
+niveau = 2
+question = "Comment appelle-t-on une ouverture dans la barrière de corail, par où passent les bateaux ?"
+choix = ["Une passe", "Un cap", "Un col", "Un delta"]
+explication = "Mayotte compte une douzaine de passes entre le lagon et l'océan."
+source = "cnes"
+
+[[q]]
+id = "geo-passe-lagon-porte-nom-lettre"
+niveau = 2
+question = "Quelle passe du lagon de Mayotte porte le nom d'une lettre ?"
+choix = ["La passe en S", "La passe en T", "La passe en Z", "La passe en O"]
+explication = "Son tracé sinueux rappelle la lettre S. Elle est célèbre pour la plongée."
+source = "france-fr"
+
+[[q]]
+id = "geo-cote-trouve-passe"
+niveau = 3
+question = "De quel côté de Mayotte se trouve la passe en S ?"
+choix = ["À l'est", "À l'ouest", "Au nord", "Au sud"]
+explication = "La passe en S s'ouvre sur la côte est du lagon."
+source = "france-fr"
+
+[[q]]
+id = "geo-environ-passes-relient-lagon-ocean"
+niveau = 3
+question = "Environ combien de passes relient le lagon de Mayotte à l'océan ?"
+choix = ["Une douzaine", "Une seule", "Une cinquantaine", "Une centaine"]
+explication = "Il y a une douzaine de passes, dont la passe en S."
+source = "cnes"
+
+[[q]]
+id = "geo-troisieme-ile-par-sa-taille"
+niveau = 2
+question = "Quelle est la troisième île de Mayotte par sa taille ?"
+choix = ["L'îlot Mtsamboro", "L'îlot Mbouzi", "L'îlot Bandrélé", "L'îlot de Sable Blanc"]
+explication = "Mtsamboro mesure environ 2 km². Il se trouve au nord-ouest de Grande-Terre."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-ilot-classe-reserve-naturelle-nationale-depuis"
+niveau = 2
+question = "Quel îlot de Mayotte est classé réserve naturelle nationale depuis 2007 ?"
+choix = ["L'îlot Mbouzi", "L'îlot Mtsamboro", "L'îlot Bambo", "L'îlot de Sable Blanc"]
+explication = "La réserve de l'îlot Mbouzi protège la terre et une partie de la mer autour."
+source = "cnes-mamoudzou"
+
+[[q]]
+id = "geo-lac-dziani"
+niveau = 1
+question = "Qu'est-ce que le lac Dziani ?"
+choix = ["Un lac dans un ancien cratère", "Un lac gelé", "Un barrage", "Une piscine"]
+explication = "Le lac Dziani occupe un cratère volcanique, sur Petite-Terre."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-ile-trouve-lac-dziani"
+niveau = 2
+question = "Sur quelle île se trouve le lac Dziani ?"
+choix = ["Petite-Terre", "Grande-Terre", "L'îlot Mbouzi", "L'îlot Mtsamboro"]
+explication = "On peut voir son eau verte depuis le bord du cratère."
+source = "france-fr"
+
+[[q]]
+id = "geo-couleur-eau-lac-dziani"
+niveau = 2
+question = "De quelle couleur est l'eau du lac Dziani ?"
+choix = ["Verte", "Rouge", "Noire", "Violette"]
+explication = "Ses eaux sont vert émeraude. On ne peut pas s'y baigner."
+source = "france-fr"
+
+[[q]]
+id = "geo-seul-lac-naturel-eau-douce"
+niveau = 3
+question = "Quel est le seul lac naturel d'eau douce de Mayotte ?"
+choix = ["Le lac Karihani", "Le lac Dziani", "La retenue de Combani", "La retenue de Dzoumogné"]
+explication = "Le lac Karihani est à Tsingoni. Combani et Dzoumogné sont des retenues construites par l'homme."
+source = "france-fr"
+
+[[q]]
+id = "geo-quoi-servent-retenues-combani-dzoumogne"
+niveau = 3
+question = "À quoi servent les retenues de Combani et de Dzoumogné ?"
+choix = ["À stocker de l'eau douce", "À élever des requins", "À faire passer les bateaux", "À produire du sel"]
+explication = "Elles stockent l'eau des rivières. Celle de Combani date de 1998, celle de Dzoumogné de 2001."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-devient-lac-karihani-fin-saison-seche"
+niveau = 3
+question = "Que devient le lac Karihani à la fin de la saison sèche ?"
+choix = ["Il rétrécit beaucoup", "Il gèle", "Il déborde", "Il devient salé"]
+explication = "Il passe d'environ 5 hectares en saison des pluies à 0,25 hectare en fin de saison sèche."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-deviennent-beaucoup-rivieres-pendant-saison-seche"
+niveau = 2
+question = "Que deviennent beaucoup de rivières de Mayotte pendant la saison sèche ?"
+choix = ["Elles sont à sec", "Elles gèlent", "Elles débordent", "Elles deviennent navigables"]
+explication = "Aucun cours d'eau de Mayotte n'est navigable, et beaucoup s'assèchent."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-type-climat-y"
+niveau = 1
+question = "Quel type de climat y a-t-il à Mayotte ?"
+choix = ["Un climat tropical", "Un climat polaire", "Un climat désertique", "Un climat de montagne"]
+explication = "Il fait chaud toute l'année : entre 23 et 30 °C en général."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-sont-deux-grandes-saisons"
+niveau = 1
+question = "Quelles sont les deux grandes saisons de Mayotte ?"
+choix = ["La saison des pluies et la saison sèche", "L'hiver et l'été", "Le printemps et l'automne", "La saison des neiges et la saison des vents"]
+explication = "Deux courtes intersaisons les séparent."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-periode-tombe-saison-pluies"
+niveau = 2
+question = "À quelle période tombe la saison des pluies à Mayotte ?"
+choix = ["De novembre à avril environ", "De mai à août environ", "De juin à septembre environ", "Seulement en juillet"]
+explication = "La pluie est la plus forte vers janvier."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-comment-appelle-saison-pluies"
+niveau = 3
+question = "Comment appelle-t-on la saison des pluies à Mayotte ?"
+choix = ["Kashkasini", "Kussini", "Matulahi", "Mgnombéni"]
+explication = "Kashkasini est la saison des pluies, kussini la saison sèche."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-environ-temperature-moyenne-annee"
+niveau = 3
+question = "Quelle est environ la température moyenne à Mayotte sur l'année ?"
+choix = ["25 °C", "5 °C", "15 °C", "40 °C"]
+explication = "La moyenne annuelle est d'environ 25,6 °C."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-comment-formee"
+niveau = 1
+question = "Comment Mayotte s'est-elle formée ?"
+choix = ["Par des volcans", "Par un glacier", "Par des vagues de sable", "Par la construction d'une digue"]
+explication = "Mayotte est une île volcanique. Ses volcans terrestres sont très anciens."
+source = "cnes"
+
+[[q]]
+id = "geo-age-ont-environ-plus-anciennes-terres"
+niveau = 2
+question = "Quel âge ont environ les plus anciennes terres sorties de l'eau à Mayotte ?"
+choix = ["9 millions d'années", "9 000 ans", "900 ans", "9 milliards d'années"]
+explication = "Le volcan a commencé à se former sous l'eau encore plus tôt, il y a environ 15 millions d'années."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-comment-appelle-volcan-sous-marin-decouvert"
+niveau = 2
+question = "Comment s'appelle le volcan sous-marin découvert au large de Mayotte en 2019 ?"
+choix = ["Fani Maoré", "Karthala", "Piton de la Fournaise", "Dziani Dzaha"]
+explication = "Fani Maoré s'est formé au fond de l'océan Indien, à l'est de Mayotte."
+source = "ipgp"
+
+[[q]]
+id = "geo-distance-trouve-volcan-fani-maore"
+niveau = 3
+question = "À quelle distance de Mayotte se trouve le volcan Fani Maoré ?"
+choix = ["Environ 50 km", "Environ 5 km", "Environ 500 km", "Environ 1 000 km"]
+explication = "Il est à environ 50 km à l'est de Petite-Terre."
+source = "ipgp"
+
+[[q]]
+id = "geo-environ-hauteur-volcan-fani-maore"
+niveau = 3
+question = "Quelle est environ la hauteur du volcan Fani Maoré ?"
+choix = ["Un peu plus de 800 m", "Environ 80 m", "Environ 3 000 m", "Environ 8 000 m"]
+explication = "Il mesure environ 820 m, mais sa base est à 3 400 m de profondeur : on ne le voit pas."
+source = "ipgp"
+
+[[q]]
+id = "geo-phenomenes-ont-alerte-habitants-avant-decouverte"
+niveau = 3
+question = "Quels phénomènes ont alerté les habitants avant la découverte du volcan Fani Maoré ?"
+choix = ["De nombreux séismes", "Des chutes de neige", "Des éclipses", "Des tornades"]
+explication = "Les séismes ont commencé en mai 2018, un an avant la découverte du volcan."
+source = "ipgp"
+
+[[q]]
+id = "geo-annee-commence-serie-seismes-liee-volcan"
+niveau = 3
+question = "En quelle année a commencé la série de séismes liée au volcan Fani Maoré ?"
+choix = ["2018", "1998", "2008", "2024"]
+explication = "Les premiers séismes de la série datent du 10 mai 2018."
+source = "ipgp"
+
+[[q]]
+id = "geo-ile-archipel-trouve-volcan-karthala"
+niveau = 3
+question = "Sur quelle île de l'archipel se trouve le volcan Karthala ?"
+choix = ["La Grande Comore", "Mayotte", "Mohéli", "Anjouan"]
+explication = "Le Karthala est un volcan actif de la Grande Comore."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-petit-primate-longue-queue-vit-arbres"
+niveau = 1
+question = "Quel petit primate à longue queue vit dans les arbres de Mayotte ?"
+choix = ["Le maki", "Le gorille", "Le ouistiti", "Le chimpanzé"]
+explication = "Le maki de Mayotte est un lémurien."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-groupe-animaux-appartient-maki"
+niveau = 2
+question = "À quel groupe d'animaux appartient le maki de Mayotte ?"
+choix = ["Les lémuriens", "Les félins", "Les rongeurs", "Les reptiles"]
+explication = "Les lémuriens vivent surtout à Madagascar. On trouve aussi un lémur brun à Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-roussette"
+niveau = 1
+question = "À Mayotte, qu'est-ce qu'une roussette ?"
+choix = ["Une grande chauve-souris", "Un poisson rouge", "Un petit singe", "Un oiseau de mer"]
+explication = "À Mayotte, la roussette est une grande chauve-souris que l'on voit aussi en plein jour."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-tortues-marines-viennent-souvent-pondre-plages"
+niveau = 2
+question = "Quelles tortues marines viennent souvent pondre sur les plages de Mayotte ?"
+choix = ["Les tortues vertes", "Les tortues de Floride", "Les tortues d'Hermann", "Les tortues géantes des Galápagos"]
+explication = "On compte environ 4 000 montées de tortues vertes par an sur les plages."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-mammifere-marin-tres-rare-lagon-nourrit"
+niveau = 2
+question = "Quel mammifère marin très rare du lagon se nourrit d'herbes ?"
+choix = ["Le dugong", "Le dauphin", "Le phoque", "Le narval"]
+explication = "Il en reste moins de dix à Mayotte : l'espèce y est en grand danger."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-grands-animaux-viennent-avec-leurs-petits"
+niveau = 2
+question = "Quels grands animaux viennent avec leurs petits à Mayotte pendant l'hiver austral ?"
+choix = ["Les baleines", "Les ours polaires", "Les éléphants", "Les morses"]
+explication = "Les baleines viennent mettre au monde leurs petits dans les eaux chaudes de Mayotte."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-environ-especes-poissons-vivent-lagon"
+niveau = 3
+question = "Environ combien d'espèces de poissons vivent dans le lagon de Mayotte ?"
+choix = ["760", "16", "76", "76 000"]
+explication = "On recense environ 760 espèces de poissons et au moins 250 espèces de coraux."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-gros-arbre-tronc-tres-large-pousse"
+niveau = 1
+question = "Quel gros arbre au tronc très large pousse au bord de certaines plages de Mayotte ?"
+choix = ["Le baobab", "Le sapin", "Le chêne", "Le bouleau"]
+explication = "Certains baobabs de Mayotte ont plus de 400 ans."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-comment-appelle-foret-pousse-racines-eau"
+niveau = 2
+question = "Comment s'appelle la forêt qui pousse les racines dans l'eau salée, au bord du lagon ?"
+choix = ["La mangrove", "La savane", "La taïga", "La garrigue"]
+explication = "La mangrove protège la côte et abrite de nombreux animaux."
+source = "france-fr"
+
+[[q]]
+id = "geo-arbres-forment-mangrove"
+niveau = 3
+question = "Quels arbres forment la mangrove ?"
+choix = ["Les palétuviers", "Les baobabs", "Les cocotiers", "Les manguiers"]
+explication = "On trouve environ sept espèces de palétuviers à Mayotte."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-comment-appelle-terres-rouges-nues-usees"
+niveau = 3
+question = "Comment appelle-t-on à Mayotte les terres rouges et nues, usées par l'érosion ?"
+choix = ["Les padzas", "Les maars", "Les passes", "Les mangroves"]
+explication = "Les padzas ressemblent à un petit désert rouge."
+source = "france-fr"
+
+[[q]]
+id = "geo-protege-parc-naturel-marin"
+niveau = 2
+question = "Que protège le Parc naturel marin de Mayotte ?"
+choix = ["Le lagon et la mer autour de l'île", "Seulement les forêts", "Les monuments de Dzaoudzi", "Les champs d'ylang-ylang"]
+explication = "Le parc couvre toute la zone maritime de Mayotte, environ 68 000 km²."
+source = "ofb"
+
+[[q]]
+id = "geo-annee-ete-cree-parc-naturel-marin"
+niveau = 3
+question = "En quelle année a été créé le Parc naturel marin de Mayotte ?"
+choix = ["2010", "1976", "1999", "2021"]
+explication = "Créé le 18 janvier 2010, c'est le premier parc naturel marin d'outre-mer."
+source = "ofb"
+
+[[q]]
+id = "geo-protege-reserve-naturelle-nationale-creee-mai"
+niveau = 3
+question = "Que protège la réserve naturelle nationale créée à Mayotte en mai 2021 ?"
+choix = ["Des forêts", "Des récifs", "Des usines sucrières", "Des plages"]
+explication = "Elle réunit six massifs forestiers de l'île."
+source = "forets"
+
+[[q]]
+id = "geo-compte-communes"
+niveau = 1
+question = "Combien Mayotte compte-t-elle de communes ?"
+choix = ["17", "7", "37", "101"]
+explication = "Quinze communes sont sur Grande-Terre et deux sur Petite-Terre."
+source = "wiki-communes"
+
+[[q]]
+id = "geo-sont-deux-communes-petite-terre"
+niveau = 2
+question = "Quelles sont les deux communes de Petite-Terre ?"
+choix = ["Dzaoudzi et Pamandzi", "Mamoudzou et Koungou", "Sada et Chiconi", "Bouéni et Kani-Kéli"]
+explication = "Toutes les autres communes de Mayotte sont sur Grande-Terre."
+source = "wiki-communes"
+
+[[q]]
+id = "geo-environ-villages-compte"
+niveau = 3
+question = "Environ combien de villages compte Mayotte ?"
+choix = ["72", "12", "172", "720"]
+explication = "Les 17 communes sont divisées en 72 villages."
+source = "wiki-villages"
+
+[[q]]
+id = "geo-ville-plus-peuplee"
+niveau = 1
+question = "Quelle est la ville la plus peuplée de Mayotte ?"
+choix = ["Mamoudzou", "Sada", "Dzaoudzi", "Bandrélé"]
+explication = "Mamoudzou comptait 71 437 habitants au recensement de 2017."
+source = "decoupage"
+
+[[q]]
+id = "geo-recensement-2017-etait-deuxieme-commune-plus"
+niveau = 2
+question = "Au recensement de 2017, quelle était la deuxième commune la plus peuplée de Mayotte ?"
+choix = ["Koungou", "Sada", "Tsingoni", "Acoua"]
+explication = "Koungou comptait 32 156 habitants, derrière Mamoudzou."
+source = "decoupage"
+
+[[q]]
+id = "geo-recensement-2017-etait-commune-moins-peuplee"
+niveau = 3
+question = "Au recensement de 2017, quelle était la commune la moins peuplée de Mayotte ?"
+choix = ["Acoua", "Koungou", "Dembéni", "Pamandzi"]
+explication = "Acoua comptait 5 192 habitants, juste derrière Kani-Kéli (5 507)."
+source = "decoupage"
+
+[[q]]
+id = "geo-numero-departement"
+niveau = 1
+question = "Quel est le numéro de département de Mayotte ?"
+choix = ["976", "974", "971", "75"]
+explication = "Le 974 est celui de La Réunion et le 971 celui de la Guadeloupe."
+source = "wiki-communes"
+
+[[q]]
+id = "geo-commune-trouve-nord-grande-terre"
+niveau = 2
+question = "Quelle commune se trouve au nord de Grande-Terre ?"
+choix = ["Bandraboua", "Kani-Kéli", "Bandrélé", "Chirongui"]
+explication = "Bandraboua est au nord ; Kani-Kéli, Bandrélé et Chirongui sont au sud."
+source = "geonames"
+
+[[q]]
+id = "geo-commune-trouve-tout-sud-grande-terre"
+niveau = 2
+question = "Quelle commune se trouve tout au sud de Grande-Terre ?"
+choix = ["Kani-Kéli", "Mtsamboro", "Koungou", "Acoua"]
+explication = "Mtsamboro, Koungou et Acoua sont au nord de l'île."
+source = "geonames"
+
+[[q]]
+id = "geo-commune-trouve-cote-ouest-grande-terre"
+niveau = 2
+question = "Quelle commune se trouve sur la côte ouest de Grande-Terre ?"
+choix = ["Sada", "Mamoudzou", "Koungou", "Dembéni"]
+explication = "Sada est à l'ouest ; Mamoudzou, Koungou et Dembéni sont à l'est."
+source = "geonames"
+
+[[q]]
+id = "geo-commune-plus-proche-petite-terre"
+niveau = 3
+question = "Quelle commune est la plus proche de Petite-Terre ?"
+choix = ["Mamoudzou", "Bouéni", "Sada", "Mtsamboro"]
+explication = "Un bras de lagon sépare Mamoudzou de Dzaoudzi. On le traverse en barge."
+source = "cnes-mamoudzou"
+
+[[q]]
+id = "geo-hemisphere-trouve"
+niveau = 2
+question = "Dans quel hémisphère se trouve Mayotte ?"
+choix = ["L'hémisphère sud", "L'hémisphère nord", "Exactement sur l'équateur", "Au pôle Sud"]
+explication = "Mayotte est à environ 12 degrés au sud de l'équateur."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-quand-midi-paris-hiver-heure"
+niveau = 3
+question = "Quand il est midi à Paris en hiver, quelle heure est-il à Mayotte ?"
+choix = ["14 h", "10 h", "12 h", "20 h"]
+explication = "Mayotte a deux heures d'avance sur Paris en hiver, et une heure en été."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-comment-appelle-habitants"
+niveau = 1
+question = "Comment appelle-t-on les habitants de Mayotte ?"
+choix = ["Les Mahorais", "Les Mayottins", "Les Malgaches", "Les Réunionnais"]
+explication = "On dit un Mahorais, une Mahoraise."
+source = "larousse"
+
+[[q]]
+id = "geo-sont-deux-langues-mahoraises-parlees-avec"
+niveau = 2
+question = "Quelles sont les deux langues mahoraises parlées à Mayotte, avec le français ?"
+choix = ["Le shimaoré et le kibushi", "Le créole et le tamoul", "Le breton et le basque", "Le lingala et le wolof"]
+explication = "Le français est la langue officielle."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-langue-africaine-shimaore-proche"
+niveau = 3
+question = "De quelle langue africaine le shimaoré est-il proche ?"
+choix = ["Le swahili", "L'arabe", "Le wolof", "Le berbère"]
+explication = "Le shimaoré fait partie de la même famille que le swahili, parlé sur la côte est de l'Afrique."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-langue-kibushi-proche"
+niveau = 3
+question = "De quelle langue le kibushi est-il proche ?"
+choix = ["Le malgache", "Le swahili", "Le portugais", "L'hindi"]
+explication = "Le kibushi est une langue d'origine malgache."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-comment-dit-shimaore"
+niveau = 2
+question = "Comment dit-on « Mayotte » en shimaoré ?"
+choix = ["Maoré", "Ndzuwani", "Mwali", "Ngazidja"]
+explication = "Ndzuwani est Anjouan, Mwali est Mohéli et Ngazidja est la Grande Comore."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-profondeur-lagon-ses-endroits-plus-creux"
+niveau = 3
+question = "Quelle est la profondeur du lagon de Mayotte à ses endroits les plus creux ?"
+choix = ["Une centaine de mètres", "Un ou deux mètres", "Un millier de mètres", "Dix mille mètres"]
+explication = "Le lagon est peu profond près des plages, mais il peut atteindre une centaine de mètres."
+source = "wiki-geo"

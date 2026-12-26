@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'fr.pvpmaths.app',
-  appName: 'PvpMaths',
+  appName: 'AnliQuiz',
   webDir: 'dist',
   server: {
     // L'app est servie en http://localhost : elle peut ainsi joindre le serveur

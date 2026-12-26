@@ -13,7 +13,7 @@ export function ProfilesScreen() {
       <header className="flex items-center justify-between pt-6">
         <h1 className="flex items-center gap-3 text-3xl sm:text-4xl">
           <Maki className="h-16 w-16" />
-          <span>Pvp<span className="marker">Maths</span></span>
+          <span>Anli<span className="marker">Quiz</span></span>
         </h1>
         {(MENUS.reglages || isNative) && <Link to="/settings" className="btn btn-ghost text-base" aria-label="Réglages du serveur">
           ⚙️ Réglages

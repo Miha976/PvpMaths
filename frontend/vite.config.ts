@@ -49,9 +49,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'PvpMaths',
-        short_name: 'PvpMaths',
-        description: 'Maths de CM2 en jouant : entraînement adaptatif, défi chrono et parties à plusieurs.',
+        name: 'AnliQuiz',
+        short_name: 'AnliQuiz',
+        description: 'Mayotte et les maths en jouant : géographie, lieux, histoire et calcul, seul ou à plusieurs.',
         lang: 'fr',
         start_url: './',
         scope: './',
