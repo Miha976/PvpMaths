@@ -1,0 +1,9 @@
+@use '../../../frontend/src/styles/main';
+
+@layer components {
+  .field { @apply py-2 text-base; }
+  .libelle { @apply mb-1 block font-bold; }
+  .aide { @apply text-sm text-ink-soft; }
+  .btn { @apply min-h-[2.75rem] px-5 py-2 text-base; }
+  .etat { @apply inline-block whitespace-nowrap rounded-full px-3 py-0.5 text-sm font-bold; }
+}

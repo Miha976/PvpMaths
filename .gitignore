@@ -19,3 +19,7 @@ frontend/android/app/src/main/assets/public/
 
 # correctifs à appliquer, à ne pas enregistrer
 *.patch
+
+# Outil d'édition
+editeur/web/node_modules/
+editeur/web/dist/
