@@ -4,6 +4,7 @@ Client → serveur (avec accusé de réception {ok, error?, ...}) :
   room:create {profileId, settings}   room:join {code, profileId}   room:leave
   room:settings {settings}            room:start                    room:rematch
   round:answer {answer}               room:cheer {emoji}   (encouragement, un emoji de CHEERS)
+  screen:open {settings}              screen:attach {code, key}   (grand écran : hôte qui ne joue pas)
 
 Serveur → clients de la salle :
   room:state       état complet de la salle (joueurs, scores, statut)
@@ -12,6 +13,7 @@ Serveur → clients de la salle :
   round:reveal     {expected, explanation, results[]}
   game:over        {ranking[], crew?}
   room:cheer       {id, emoji}
+  room:closed      {}   (le grand écran a fermé la partie)
 """
 from __future__ import annotations
 
@@ -23,18 +25,20 @@ from flask import request
 from flask_socketio import SocketIO, join_room, leave_room
 
 from ..repositories import Repository
-from .rooms import CHEER_COOLDOWN_S, CHEERS, Room, RoomError, RoomManager, sanitize_settings
+from .rooms import CHEER_COOLDOWN_S, CHEERS, Room, RoomError, RoomManager, sanitize_settings, screen_settings
 
 log = logging.getLogger(__name__)
 
 COUNTDOWN_S = 3
 REVEAL_S = 4.5
+REVEAL_SCREEN_S = 8  # grand écran : le temps de lire l'explication et le classement ensemble
 TICK_S = 0.1
 
 
 def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repository,
                          timings: dict[str, float] | None = None) -> None:
     t = {"countdown": COUNTDOWN_S, "reveal": REVEAL_S, "tick": TICK_S, **(timings or {})}
+    t.setdefault("reveal_screen", REVEAL_SCREEN_S if "reveal" not in (timings or {}) else t["reveal"])
 
     def broadcast(room: Room) -> None:
         socketio.emit("room:state", room.public(), to=room.code)
@@ -60,6 +64,8 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
         return profile
 
     def require_host() -> tuple[Room, Any]:
+        if screen := rooms.screen_room(request.sid):
+            return screen, None
         found = rooms.by_sid(request.sid)
         if not found:
             raise RoomError("Tu n'es dans aucune partie.")
@@ -67,6 +73,17 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
         if room.host_id != player.profile_id:
             raise RoomError("Seul l'hôte peut faire ça.")
         return room, player
+
+    def catch_up(room: Room) -> None:
+        """Un appareil qui arrive en pleine partie récupère la question (ou la correction) en cours."""
+        if room.status == "question" and room.question:
+            socketio.emit("round:question", {
+                "index": room.round_index, "total": room.settings["rounds"],
+                "question": room.question.public(with_hints=False), "durationMs": room.round_duration_ms(),
+                "remainingMs": room.remaining_ms(),
+            }, to=request.sid)
+        elif room.status == "reveal" and room.last_reveal:
+            socketio.emit("round:reveal", room.last_reveal, to=request.sid)
 
     # ----------------------------------------------------------- boucle de jeu
     def game_loop(code: str, game_id: int) -> None:
@@ -100,7 +117,7 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
                 reveal = room.reveal()
             socketio.emit("round:reveal", reveal, to=code)
             broadcast(room)
-            socketio.sleep(t["reveal"])
+            socketio.sleep(t["reveal_screen"] if room.screen_key else t["reveal"])
             room = alive()
 
         if not room:
@@ -145,17 +162,35 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
         room = rooms.join(request.sid, data.get("code", ""), profile)
         join_room(room.code)
         broadcast(room)
-        # un joueur qui se reconnecte en pleine partie récupère la question en cours
-        if room.status == "question" and room.question:
-            socketio.emit("round:question", {
-                "index": room.round_index, "total": room.settings["rounds"],
-                "question": room.question.public(with_hints=False), "durationMs": room.round_duration_ms(),
-            }, to=request.sid)
+        catch_up(room)
         return {"code": room.code}
+
+    @socketio.on("screen:open")
+    @guarded
+    def on_screen_open(data):
+        room = rooms.open_screen(request.sid, data.get("settings"))
+        join_room(room.code)
+        broadcast(room)
+        return {"code": room.code, "key": room.screen_key}
+
+    @socketio.on("screen:attach")
+    @guarded
+    def on_screen_attach(data):
+        room = rooms.attach_screen(request.sid, data.get("code", ""), data.get("key", ""))
+        join_room(room.code)
+        broadcast(room)
+        catch_up(room)
+        return {"code": room.code, "key": room.screen_key}
 
     @socketio.on("room:leave")
     @guarded
     def on_leave(_data):
+        if screen := rooms.screen_room(request.sid):  # l'écran quitte exprès : la partie s'arrête pour tous
+            rooms.close(screen)
+            leave_room(screen.code)
+            socketio.emit("room:closed", {}, to=screen.code)
+            socketio.close_room(screen.code)
+            return {}
         found = rooms.by_sid(request.sid)
         room = rooms.leave(request.sid)
         if found:
@@ -170,7 +205,8 @@ def register_duel_events(socketio: SocketIO, rooms: RoomManager, repo: Repositor
         room, _ = require_host()
         if room.status != "lobby":
             raise RoomError("Impossible de changer les réglages pendant la partie.")
-        room.settings = sanitize_settings(data.get("settings"), room.settings)
+        clean = screen_settings if room.screen_key else sanitize_settings
+        room.settings = clean(data.get("settings"), room.settings)
         broadcast(room)
         return {}
 

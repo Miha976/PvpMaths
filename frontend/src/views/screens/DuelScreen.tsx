@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { DUEL_SKILLS, LEVEL_NAMES, THEMES } from '../../models/catalog';
 import { AVENTURE, BATEAUX } from '../../features';
@@ -328,6 +328,10 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
             Rejoindre
           </button>
         </form>
+        <div className="border-t-2 border-ink/10 pt-3 text-ink-soft">
+          <Link to="/ecran" className="btn btn-paper hidden w-full lg:flex">📺 Diffuser sur cet écran</Link>
+          <p className="lg:hidden">📺 Sur la TV ou l’ordinateur ? Ouvre <strong className="break-all text-ink">{window.location.host}/#/ecran</strong> : tout le monde joue avec son téléphone.</p>
+        </div>
       </section>
     </div>
   );
@@ -394,6 +398,19 @@ function Lobby({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
   const { publicMode } = useApp();
   const otherUrl = vm.serverInfo?.urls[0];
   const online = publicMode;
+  if (vm.onScreen) {
+    return (
+      <section className="sheet mt-2 flex flex-col items-center gap-4 p-6 text-center">
+        <span className="text-5xl" aria-hidden>{vm.me?.avatar}</span>
+        <h2 className="text-2xl">Tu es dans la partie !</h2>
+        <p className="rounded-xl bg-pen-light px-4 py-3 font-bold text-pen-dark" role="status">
+          {room.screen?.connected ? '📺 Regarde le grand écran : elle va bientôt commencer.' : 'Le grand écran est déconnecté, il va revenir…'}
+        </p>
+        <p className="text-ink-soft">Tu répondras ici, sur ton téléphone. Le plus de bonnes réponses gagne ; à égalité, les plus rapides passent devant.</p>
+        <Cheers vm={vm} />
+      </section>
+    );
+  }
   return (
     <div className="mt-2 grid gap-6 lg:grid-cols-2">
       <section className="sheet flex flex-col items-center gap-3 p-6 text-center">
@@ -500,7 +517,9 @@ function roundParts(vm: DuelVM, roomy: boolean): [ReactNode, ReactNode] {
       )}
       <div className="page-card p-3">
         <h2 className="sr-only">{vm.coop ? 'L’équipage' : 'Scores'}</h2>
-        <PlayerList players={room.players} showAnswered={!reveal} compact scores={!vm.coop} vm={vm} />
+        {vm.onScreen
+          ? <p className="text-center font-bold">📺 Les scores sont sur le grand écran</p>
+          : <PlayerList players={room.players} showAnswered={!reveal} compact scores={!vm.coop} vm={vm} />}
         {(reveal || vm.myAnswer !== null) && <div className="mt-2"><Cheers vm={vm} /></div>}
       </div>
     </>
@@ -542,7 +561,7 @@ function Podium({ vm }: { vm: DuelVM }) {
         {vm.isHost ? (
           <button className="btn btn-primary flex-1" onClick={() => void vm.rematch()}>Revanche</button>
         ) : (
-          <p className="flex-1 self-center text-center font-bold text-pen-dark">L’hôte peut proposer une revanche.</p>
+          <p className="flex-1 self-center text-center font-bold text-pen-dark">{vm.onScreen ? 'Pour rejouer, ça se passe sur le grand écran.' : 'L’hôte peut proposer une revanche.'}</p>
         )}
         <button className="btn btn-paper flex-1" onClick={() => void vm.leave()}>Quitter la partie</button>
       </div>

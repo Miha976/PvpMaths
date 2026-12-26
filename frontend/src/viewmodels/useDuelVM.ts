@@ -26,11 +26,46 @@ export function useDuelVM(initialCode = '') {
   /** Encouragements reçus (ils s'envolent au bout de quelques secondes). */
   const [cheers, setCheers] = useState<{ key: number; id: number; emoji: string }[]>([]);
   const cheerSeq = useRef(0);
+  /** La salle où je suis : après une coupure (écran verrouillé…), on y revient tout seul. */
+  const roomCode = useRef<string | null>(null);
+  const me0 = useRef({ profileId, profileToken });
+  me0.current = { profileId, profileToken };
 
   useEffect(() => {
+    let retry = 0;
+    const back = async (tries: number) => {
+      const code = roomCode.current;
+      const { profileId: pid, profileToken: token } = me0.current;
+      if (!code || pid === null || !socketRef.current) return;
+      const ack = await socketRef.current.join(code, pid, token);
+      if (ack.ok || roomCode.current !== code) return;
+      // le serveur peut croire l'ancienne connexion encore ouverte pendant quelques secondes
+      if (tries > 0) retry = window.setTimeout(() => void back(tries - 1), 3000);
+      else {
+        roomCode.current = null;
+        setRoom(null);
+        setRound(null);
+        setError(ack.error ?? 'La partie est terminée.');
+      }
+    };
     const s = new DuelSocket({
-      onConnection: setConnected,
-      onState: setRoom,
+      onConnection: (on) => {
+        setConnected(on);
+        window.clearTimeout(retry);
+        if (on) void back(8);
+      },
+      onState: (r) => {
+        roomCode.current = r.code;
+        setRoom(r);
+      },
+      onClosed: () => {
+        roomCode.current = null;
+        setRoom(null);
+        setRound(null);
+        setReveal(null);
+        setRanking(null);
+        setError('Le grand écran a arrêté la partie.');
+      },
       onCountdown: (sec) => {
         setRanking(null);
         setReveal(null);
@@ -40,7 +75,7 @@ export function useDuelVM(initialCode = '') {
         setCountdownEnd(null);
         setReveal(null);
         setMyAnswer(null);
-        setRound({ ...q, endAt: Date.now() + q.durationMs });
+        setRound({ ...q, endAt: Date.now() + (q.remainingMs ?? q.durationMs) });
       },
       onReveal: setReveal,
       onCheer: ({ id, emoji }) => {
@@ -57,6 +92,7 @@ export function useDuelVM(initialCode = '') {
     socketRef.current = s;
     profileService.serverInfo().then(setServerInfo).catch(() => undefined);
     return () => {
+      window.clearTimeout(retry);
       void s.leave();
       s.dispose();
       socketRef.current = null;
@@ -103,17 +139,20 @@ export function useDuelVM(initialCode = '') {
 
   const me = room?.players.find((p) => p.id === profileId) ?? null;
   const isHost = !!room && room.hostId === profileId;
+  /** Partie diffusée sur grand écran : c'est lui qui lance, et lui qui montre les scores. */
+  const onScreen = !!room?.screen;
   const coop = room?.settings.mode === 'coop';
   const myResult = reveal?.results.find((r) => r.id === profileId) ?? null;
 
   return {
-    connected, room, round, reveal, ranking, error, me, isHost, myAnswer, myResult, serverInfo, coop, cheers,
+    connected, room, round, reveal, ranking, error, me, isHost, myAnswer, myResult, serverInfo, coop, onScreen, cheers,
     cheer: (emoji: string) => run((s) => s.cheer(emoji)),
     joinCode, setJoinCode: (v: string) => setJoinCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4)),
     roundRemaining, countdownRemaining, input, canAnswer, answer,
     create: (settings: Partial<DuelSettings>) => run((s) => s.create(profileId!, profileToken, settings)),
     join: () => run((s) => s.join(joinCode, profileId!, profileToken)),
     leave: async () => {
+      roomCode.current = null;
       await run((s) => s.leave());
       setRoom(null);
       setRound(null);

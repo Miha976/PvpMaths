@@ -5,10 +5,14 @@ Deux façons de jouer dans une salle :
 - `coop` (équipage) : tout le monde sur le même bateau, face au poursuivant d'une île. Après chaque question,
   si au moins la moitié de l'équipage a trouvé, le bateau prend de l'avance ; si personne n'a trouvé, le
   poursuivant se rapproche. Comme en solo, être rattrapé ne fait jamais perdre : on arrive toujours à l'île.
+
+Une partie peut aussi être hébergée par un grand écran (PC, TV) : il choisit les règles, lance et affiche la partie,
+mais ne joue pas. Les joueurs répondent sur leur téléphone.
 """
 from __future__ import annotations
 
 import random
+import secrets
 import threading
 import time
 from dataclasses import dataclass, field
@@ -22,6 +26,8 @@ from ..pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer
 from ..pedagogy.questions import REAL_LIFE, pick_question
 
 MAX_PLAYERS = 6
+MAX_PLAYERS_SCREEN = 12  # partie diffusée sur grand écran
+SCREEN_HOST = 0  # « profil » de l'hôte quand c'est un grand écran (aucun joueur n'a cet identifiant)
 ROUND_CHOICES = (5, 10, 15, 20)
 TIME_CHOICES = (10, 15, 20, 30, 45, 60)
 BASE_POINTS = 100
@@ -83,6 +89,13 @@ class Room:
     crew_rival: dict[str, str] | None = None
     crew_island: str | None = None
     crew_caught: int = 0
+    # grand écran : sa connexion (None s'il est coupé) et la clé qui lui permet, à lui seul, de revenir
+    screen_sid: str | None = None
+    screen_key: str | None = None
+
+    @property
+    def max_players(self) -> int:
+        return MAX_PLAYERS_SCREEN if self.screen_key else MAX_PLAYERS
 
     @property
     def coop(self) -> bool:
@@ -98,6 +111,7 @@ class Room:
             "players": [p.public(self.host_id) for p in players],
             "ranking": self.ranking,
             "crew": self.crew_public() if self.coop else None,
+            "screen": {"connected": self.screen_sid is not None} if self.screen_key else None,
         }
 
     def crew_public(self) -> dict[str, Any]:
@@ -118,6 +132,10 @@ class Room:
 
     def round_duration_ms(self) -> int:
         return int(self.settings["roundTime"]) * 1000
+
+    def remaining_ms(self) -> int:
+        """Temps restant pour répondre (pour un appareil qui revient en pleine question)."""
+        return max(0, self.round_duration_ms() - int((time.monotonic() - self.round_started) * 1000))
 
     def all_answered(self) -> bool:
         active = self.connected_players()
@@ -269,12 +287,18 @@ def sanitize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = 
     return s
 
 
+def screen_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Réglages d'une partie sur grand écran : toujours chacun pour soi."""
+    return {**sanitize_settings(raw, base), "mode": "duel", "island": None}
+
+
 class RoomManager:
     def __init__(self, rng: random.Random | None = None):
         self.rng = rng or random.Random()
         self.lock = threading.RLock()
         self.rooms: dict[str, Room] = {}
         self.sid_index: dict[str, tuple[str, int]] = {}  # sid -> (code, profile_id)
+        self.screen_index: dict[str, str] = {}  # sid d'un grand écran -> code
 
     def _new_code(self) -> str:
         alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sans 0/O/1/I pour éviter la confusion
@@ -291,6 +315,42 @@ class RoomManager:
             self.rooms[room.code] = room
             self.sid_index[sid] = (room.code, profile["id"])
             return room
+
+    # --------------------------------------------------------- grand écran
+    def open_screen(self, sid: str, settings: dict[str, Any] | None) -> Room:
+        """Un grand écran ouvre une partie : il en est l'hôte, sans y jouer."""
+        with self.lock:
+            self.leave(sid)
+            room = Room(self._new_code(), SCREEN_HOST, screen_settings(settings),
+                        screen_sid=sid, screen_key=secrets.token_urlsafe(16))
+            self.rooms[room.code] = room
+            self.screen_index[sid] = room.code
+            return room
+
+    def attach_screen(self, sid: str, code: str, key: str) -> Room:
+        """Le grand écran revient (page rechargée, coupure) : seule sa clé lui rend la main."""
+        with self.lock:
+            room = self.rooms.get((code or "").strip().upper())
+            if not room or not room.screen_key or not secrets.compare_digest(room.screen_key, str(key)):
+                raise RoomError("Cette partie n'existe plus.")
+            if room.screen_sid != sid:
+                self.leave(sid)
+                self.screen_index.pop(room.screen_sid or "", None)
+                room.screen_sid = sid
+                self.screen_index[sid] = room.code
+            return room
+
+    def screen_room(self, sid: str) -> Room | None:
+        with self.lock:
+            return self.rooms.get(self.screen_index.get(sid, ""))
+
+    def close(self, room: Room) -> None:
+        with self.lock:
+            self.rooms.pop(room.code, None)
+            room.game_id += 1  # stoppe la boucle de jeu éventuelle
+            self.screen_index.pop(room.screen_sid or "", None)
+            for p in room.players.values():
+                self.sid_index.pop(p.sid or "", None)
 
     def join(self, sid: str, code: str, profile: dict[str, Any]) -> Room:
         with self.lock:
@@ -309,8 +369,8 @@ class RoomManager:
                 return room
             if room.status != "lobby":
                 raise RoomError("La partie a déjà commencé.")
-            if len(room.players) >= MAX_PLAYERS:
-                raise RoomError(f"La partie est complète ({MAX_PLAYERS} joueurs max).")
+            if len(room.players) >= room.max_players:
+                raise RoomError(f"La partie est complète ({room.max_players} joueurs max).")
             self.leave(sid)
             room.players[profile["id"]] = Player(profile["id"], profile["pseudo"], profile["avatar"], sid)
             self.sid_index[sid] = (code, profile["id"])
@@ -319,6 +379,16 @@ class RoomManager:
     def leave(self, sid: str) -> Room | None:
         """Retire (lobby) ou marque déconnecté (partie en cours). Retourne la salle impactée."""
         with self.lock:
+            screen_code = self.screen_index.pop(sid, None)
+            if screen_code:  # le grand écran est coupé : la partie continue sur les téléphones, il peut revenir
+                room = self.rooms.get(screen_code)
+                if not room or room.screen_sid != sid:
+                    return None
+                room.screen_sid = None
+                if not room.connected_players():
+                    self.close(room)
+                    return None
+                return room
             entry = self.sid_index.pop(sid, None)
             if not entry:
                 return None
@@ -332,10 +402,14 @@ class RoomManager:
                     del room.players[pid]
                 else:
                     player.connected, player.sid = False, None
+            if room.screen_sid:  # l'écran garde la partie ouverte, même sans joueur, et en reste l'hôte
+                return room
             if not room.connected_players():
                 del self.rooms[code]
                 room.game_id += 1  # stoppe la boucle de jeu éventuelle
                 return None
+            if room.screen_key:
+                return room
             if room.host_id not in room.players or not room.players[room.host_id].connected:
                 room.host_id = room.connected_players()[0].profile_id
             return room

@@ -20,6 +20,9 @@ import { FriendScreen } from './views/screens/FriendScreen';
 import { FriendsScreen } from './views/screens/FriendsScreen';
 import { TabLayout } from './views/components/TabBar';
 
+/** Le grand écran, chargé seulement par l'appareil qui diffuse. */
+const BigScreen = lazy(() => import('./views/screens/BigScreen').then((m) => ({ default: m.BigScreen })));
+
 type Aventure = typeof import('./views/aventure');
 /** Un écran de l'aventure, téléchargé à la première visite (jamais si elle est masquée). */
 const page = (name: keyof Aventure): ComponentType =>
@@ -75,6 +78,8 @@ function Router() {
     <Suspense fallback={null}>
     <Routes>
       <Route path="/rejoindre" element={<JoinScreen />} />
+      {/* sans profil : l'écran diffuse la partie, il ne joue pas */}
+      <Route path="/ecran" element={<BigScreen />} />
       {profileId === null ? (
         <>
           <Route path="/settings" element={<SettingsScreen />} />

@@ -467,6 +467,8 @@ export interface RoomState {
   players: DuelPlayer[];
   ranking: RankingEntry[] | null;
   crew: CrewState | null;
+  /** Partie hébergée par un grand écran (qui peut être coupé un moment), sinon null. */
+  screen?: { connected: boolean } | null;
 }
 
 export interface RoundQuestion {
@@ -474,6 +476,8 @@ export interface RoundQuestion {
   total: number;
   question: Question;
   durationMs: number;
+  /** Pour un appareil qui revient en pleine question. */
+  remainingMs?: number;
 }
 
 export interface RoundReveal {
@@ -491,6 +495,8 @@ export interface Ack {
   ok: boolean;
   error?: string;
   code?: string;
+  /** Grand écran : la clé qui lui permet de revenir dans sa partie. */
+  key?: string;
 }
 
 // ------------------------------------------------------------ suivi des parents

@@ -412,6 +412,12 @@ L'interface peut être hébergée sur Vercel, Flask restant sur Render : elle s'
 `render.yaml` ignore les commits qui ne touchent que l'interface : Flask ne redémarre pas.
 Les profils sont enregistrés par adresse web : pour passer de l'une à l'autre, utilise le code de profil.
 
+### Partie sur grand écran (PC, TV)
+
+Ouvre `/#/ecran` sur l'ordinateur ou la TV (ou « Diffuser une partie sur cet écran » à l'accueil) : l'écran affiche un QR code,
+jusqu'à 12 joueurs rejoignent avec leur téléphone, et la partie se lance depuis l'écran. Il est l'hôte, mais ne joue pas :
+s'il est coupé ou rechargé, la partie continue et il y revient tout seul.
+
 ## Installation à la maison
 
 ### 1. Serveur (sur l'ordinateur de la maison)

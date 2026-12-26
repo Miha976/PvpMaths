@@ -45,6 +45,11 @@ export function ProfilesScreen() {
         </ul>
       )}
 
+      <Link to="/ecran" className="sheet mt-8 hidden items-center gap-4 p-4 lg:flex">
+        <span className="text-4xl" aria-hidden>📺</span>
+        <span><strong className="font-display text-xl">Diffuser une partie sur cet écran</strong><br />Les joueurs répondent avec leur téléphone.</span>
+      </Link>
+
       <form
         className="sheet mt-8 flex flex-col gap-4 p-5"
         onSubmit={(e) => {

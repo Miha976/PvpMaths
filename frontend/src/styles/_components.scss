@@ -571,3 +571,25 @@
 @keyframes hud-hint-out {
   to { opacity: 0; visibility: hidden; }
 }
+
+// partie sur grand écran : tout tient dans la hauteur, sans défiler (le rem suit l'écran, voir BigScreen)
+.big-screen {
+  @apply fixed inset-0 z-10 flex flex-col gap-3 overflow-y-auto px-6 py-4;
+  background-color: $paper;
+  background-image:
+    linear-gradient(rgba($paper-line, 0.7) 1px, transparent 1px),
+    linear-gradient(90deg, rgba($paper-line, 0.7) 1px, transparent 1px);
+  background-size: $grid $grid;
+  .big-body { @apply flex min-h-0 flex-1 flex-col; }
+  .big-tool { @apply min-h-0 px-3 py-1 text-sm; }
+  .timebar { @apply h-5; }
+  // les traits grossissent avec l'écran
+  .border-2, .sheet, .btn, .field { border-width: 0.09rem; }
+  .border-b-0 { border-bottom-width: 0; }
+  .border-t-2 { border-top-width: 0.09rem; }
+}
+@keyframes podium-rise {
+  from { transform: translateY(40%); opacity: 0; }
+}
+.podium-step { animation: podium-rise 0.6s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .podium-step { animation: none; } }

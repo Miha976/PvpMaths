@@ -10,6 +10,8 @@ export interface DuelHandlers {
   onOver: (ranking: RankingEntry[], crew: CrewState | null) => void;
   onCheer: (cheer: { id: number; emoji: string }) => void;
   onConnection: (connected: boolean) => void;
+  /** Le grand écran a fermé la partie. */
+  onClosed: () => void;
 }
 
 /** Enveloppe Socket.IO : la vue-modèle ne manipule jamais le socket directement. */
@@ -26,6 +28,7 @@ export class DuelSocket {
     this.socket.on('round:reveal', handlers.onReveal);
     this.socket.on('game:over', (d: { ranking: RankingEntry[]; crew?: CrewState | null }) => handlers.onOver(d.ranking, d.crew ?? null));
     this.socket.on('room:cheer', handlers.onCheer);
+    this.socket.on('room:closed', handlers.onClosed);
   }
 
   private call(event: string, payload: object = {}): Promise<Ack> {
@@ -43,6 +46,8 @@ export class DuelSocket {
   create = (profileId: number, token: string | null, settings: Partial<DuelSettings>) =>
     this.call('room:create', { profileId, token, settings });
   join = (code: string, profileId: number, token: string | null) => this.call('room:join', { code, profileId, token });
+  openScreen = (settings: Partial<DuelSettings>) => this.call('screen:open', { settings });
+  attachScreen = (code: string, key: string) => this.call('screen:attach', { code, key });
   leave = () => this.call('room:leave');
   updateSettings = (settings: Partial<DuelSettings>) => this.call('room:settings', { settings });
   start = () => this.call('room:start');
