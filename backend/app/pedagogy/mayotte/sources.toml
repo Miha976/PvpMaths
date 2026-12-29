@@ -203,3 +203,63 @@ verifie = 2026-12-29
 titre = "La Revue du praticien, l'hôpital de Dzaoudzi"
 url = "https://www.larevuedupraticien.fr/article/lhopital-de-dzaoudzi-reference-medicale-des-comores-pendant-150-ans"
 verifie = 2026-12-29
+[iedom]
+titre = "IEDOM, rapport annuel Mayotte 2020, géographie et climat"
+url = "https://www.iedom.fr/IMG/rapport_annuel_iedom_mayotte_2020/index-18.html"
+verifie = 2026-12-29
+[wiki-en-mayotte]
+titre = "Wikipedia (en), Mayotte"
+url = "https://en.wikipedia.org/wiki/Mayotte"
+verifie = 2026-12-29
+[ird]
+titre = "IRD, Mayotte : présentation du milieu"
+url = "https://horizon.documentation.ird.fr/exl-doc/pleins_textes/divers19-07/010076429.pdf"
+verifie = 2026-12-29
+[recifs]
+titre = "Les récifs coralliens de Mayotte (Wickel, Thomassin)"
+url = "https://core.ac.uk/download/33521222.pdf"
+verifie = 2026-12-29
+[maree]
+titre = "VertigO, mangroves en érosion de Mayotte (marnage)"
+url = "https://www.erudit.org/fr/revue/vertigo/2018/v18/n2/1059923ar.pdf"
+verifie = 2026-12-29
+[wiki-parc-marin]
+titre = "Wikipédia, Parc naturel marin de Mayotte"
+url = "https://fr.wikipedia.org/wiki/Parc_naturel_marin_de_Mayotte"
+verifie = 2026-12-29
+[drongo]
+titre = "Oiseaux.net, drongo de Mayotte"
+url = "https://www.oiseaux.net/birds/mayotte.drongo.html"
+verifie = 2026-12-29
+[souimanga]
+titre = "Oiseaux.net, souimanga de Mayotte"
+url = "https://www.oiseaux.net/birds/mayotte.sunbird.html"
+verifie = 2026-12-29
+[prefecture-cyclones]
+titre = "Préfecture de Mayotte, plaquette sur les risques météo"
+url = "https://www.mayotte.gouv.fr/index.php/contenu/telechargement/10970/82751/file/Plaquette+EMD_MayotteX4.pdf"
+verifie = 2026-12-29
+[senat-seismes]
+titre = "Sénat, question sur l'essaim de séismes à Mayotte (2018)"
+url = "https://www.senat.fr/questions/base/2018/qSEQ18050357G.html"
+verifie = 2026-12-29
+[hebdo-seismes]
+titre = "Mayotte Hebdo, déjà un an au rythme des secousses"
+url = "https://www.mayottehebdo.com/actualite/societe/deja-un-an-au-rythme-des-secousses"
+verifie = 2026-12-29
+[insee-2026]
+titre = "Insee, population de Mayotte au 1er janvier 2026"
+url = "https://www.insee.fr/fr/information/9022279"
+verifie = 2026-12-29
+[insee-essentiel]
+titre = "Insee, l'essentiel sur Mayotte"
+url = "https://www.insee.fr/fr/statistiques/4632225"
+verifie = 2026-12-29
+[insee-2017]
+titre = "Insee, 256 500 habitants à Mayotte en 2017"
+url = "https://www.insee.fr/fr/statistiques/3284395"
+verifie = 2026-12-29
+[wiki-communes-en]
+titre = "Wikipedia (en), Communes of Mayotte"
+url = "https://en.wikipedia.org/wiki/Communes_of_Mayotte"
+verifie = 2026-12-29

@@ -628,3 +628,805 @@ question = "Quelle est la profondeur du lagon de Mayotte à ses endroits les plu
 choix = ["Une centaine de mètres", "Un ou deux mètres", "Un millier de mètres", "Dix mille mètres"]
 explication = "Le lagon est peu profond près des plages, mais il peut atteindre une centaine de mètres."
 source = "wiki-geo"
+
+[[q]]
+id = "geo-equateur-proche"
+niveau = 2
+question = "Mayotte est-elle plus proche de l'équateur ou du pôle Sud ?"
+choix = ["De l'équateur", "Du pôle Sud", "À égale distance des deux", "Elle est pile sur l'équateur"]
+explication = "Mayotte est vers 12° de latitude sud : bien plus près de l'équateur (0°) que du pôle Sud (90°)."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-madagascar-distance"
+niveau = 2
+question = "À environ quelle distance de Madagascar se trouve Mayotte ?"
+choix = ["Environ 300 km", "Environ 30 km", "Environ 3 000 km", "Environ 8 000 km"]
+explication = "Mayotte est à environ 295 km à l'ouest de Madagascar."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-anjouan-distance"
+niveau = 2
+question = "À environ quelle distance d'Anjouan se trouve Mayotte ?"
+choix = ["Environ 70 km", "Environ 7 km", "Environ 700 km", "Environ 7 000 km"]
+explication = "Mayotte est à environ 67 km au sud-est d'Anjouan, l'île la plus proche."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-anjouan-direction"
+niveau = 3
+question = "Quand on est à Mayotte, dans quelle direction se trouve Anjouan ?"
+choix = ["Au nord-ouest", "Au sud-est", "Plein sud", "Plein est"]
+explication = "Mayotte est au sud-est d'Anjouan, donc Anjouan est au nord-ouest de Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-reunion-distance"
+niveau = 2
+question = "À environ quelle distance de La Réunion se trouve Mayotte ?"
+choix = ["Environ 1 400 km", "Environ 140 km", "Environ 14 000 km", "Environ 40 km"]
+explication = "Mayotte et La Réunion sont séparées par environ 1 400 km de mer."
+source = "iedom"
+
+[[q]]
+id = "geo-paris-distance"
+niveau = 1
+question = "À environ quelle distance de Paris se trouve Mayotte ?"
+choix = ["Environ 8 000 km", "Environ 800 km", "Environ 80 000 km", "Environ 80 km"]
+explication = "Environ 8 000 km séparent Mayotte de l'Hexagone."
+source = "iedom"
+
+[[q]]
+id = "geo-autre-dom-indien"
+niveau = 1
+question = "Quel autre département français se trouve aussi dans l'océan Indien ?"
+choix = ["La Réunion", "La Martinique", "La Guyane", "La Corse"]
+explication = "Mayotte et La Réunion sont les deux départements français de l'océan Indien."
+source = "cnes"
+
+[[q]]
+id = "geo-plus-orientale"
+niveau = 2
+question = "Quelle est la place de Mayotte dans l'archipel des Comores ?"
+choix = ["C'est l'île la plus à l'est", "C'est l'île la plus à l'ouest", "C'est l'île la plus au nord", "C'est l'île du milieu"]
+explication = "Mayotte est l'île la plus orientale de l'archipel, donc la plus proche de Madagascar."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-moheli"
+niveau = 1
+question = "Laquelle de ces îles fait partie de l'archipel des Comores ?"
+choix = ["Mohéli", "Maurice", "Zanzibar", "La Réunion"]
+explication = "L'archipel des Comores réunit Grande Comore, Mohéli, Anjouan et Mayotte."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-plus-ancienne-comores"
+niveau = 2
+question = "Parmi les îles de la région, laquelle est la plus ancienne ?"
+choix = ["Mayotte", "Grande Comore", "Mohéli", "Anjouan"]
+explication = "Mayotte est l'île la plus ancienne de la région : ses volcans se sont éteints depuis longtemps."
+source = "iedom"
+
+[[q]]
+id = "geo-montagnes-basses"
+niveau = 3
+question = "Pourquoi les montagnes de Mayotte sont-elles moins hautes que celles des îles voisines ?"
+choix = ["Elles sont plus vieilles et usées par l'érosion", "Elles ont été rasées par l'homme", "Elles sont faites de sable", "La mer les recouvre chaque hiver"]
+explication = "Mayotte est la plus vieille île de la région : la pluie et l'enfoncement de l'île ont usé ses reliefs."
+source = "iedom"
+
+[[q]]
+id = "geo-heure-ete"
+niveau = 3
+question = "Quand il est midi à Paris en été, quelle heure est-il à Mayotte ?"
+choix = ["13 h", "14 h", "11 h", "Midi"]
+explication = "Mayotte ne change pas d'heure. En été Paris avance d'une heure : l'écart n'est plus que d'1 h."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-grande-terre-superficie"
+niveau = 2
+question = "Quelle est environ la superficie de Grande-Terre ?"
+choix = ["Environ 360 km²", "Environ 36 km²", "Environ 3 600 km²", "Environ 11 km²"]
+explication = "Grande-Terre mesure environ 363 km² : presque toute la surface de Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-martinique-taille"
+niveau = 3
+question = "La Martinique est environ combien de fois plus grande que Mayotte ?"
+choix = ["Environ 3 fois", "Environ 30 fois", "Elles ont la même taille", "Elle est 2 fois plus petite"]
+explication = "La Martinique mesure 1 128 km², environ trois fois les 374 km² de Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-plus-petit-dom"
+niveau = 2
+question = "Parmi les départements d'outre-mer, quelle place a Mayotte par sa superficie ?"
+choix = ["C'est le plus petit", "C'est le plus grand", "C'est le deuxième plus grand", "C'est le troisième plus grand"]
+explication = "Avec environ 374 km², Mayotte est de loin le plus petit département d'outre-mer."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-reunion-taille"
+niveau = 2
+question = "La Réunion est-elle plus grande ou plus petite que Mayotte ?"
+choix = ["Plus grande, presque 7 fois", "Plus petite, 2 fois", "Exactement de la même taille", "Plus petite, 10 fois"]
+explication = "La Réunion mesure 2 512 km², contre 375 km² pour Mayotte."
+source = "iedom"
+
+[[q]]
+id = "geo-bandrele-ilot"
+niveau = 3
+question = "Quelle est la cinquième île de Mayotte par sa taille ?"
+choix = ["L'îlot Bandrélé", "L'îlot Mtsamboro", "Petite-Terre", "Grande-Terre"]
+explication = "Après Grande-Terre, Petite-Terre, Mtsamboro et Mbouzi vient l'îlot Bandrélé."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-petite-terre-separation"
+niveau = 3
+question = "Il y a environ combien de temps Petite-Terre s'est-elle séparée de Grande-Terre ?"
+choix = ["Environ 7 000 ans", "Environ 70 ans", "Environ 700 ans", "Environ 70 millions d'années"]
+explication = "Petite-Terre s'est séparée il y a environ 7 000 ans, lors de la dernière explosion du Dziani."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-forme-actuelle"
+niveau = 3
+question = "Depuis environ quand Mayotte a-t-elle à peu près sa forme actuelle ?"
+choix = ["Environ 3 000 ans", "Environ 30 ans", "Environ 300 millions d'années", "Elle l'a toujours eue"]
+explication = "L'aspect actuel de l'île date d'il y a environ 3 000 ans."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-ancienne-taille"
+niveau = 3
+question = "Il y a très longtemps, Mayotte était-elle plus grande qu'aujourd'hui ?"
+choix = ["Oui, environ 5 fois plus grande", "Non, elle était plus petite", "Elle avait la même taille", "Elle était sous la mer"]
+explication = "Il y a des dizaines de milliers d'années, l'île couvrait environ 1 800 km², contre 374 km² aujourd'hui."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-choungui-altitude"
+niveau = 2
+question = "Quelle est environ l'altitude du mont Choungui ?"
+choix = ["Environ 590 m", "Environ 59 m", "Environ 5 900 m", "Environ 1 500 m"]
+explication = "Le mont Choungui culmine vers 593-594 m."
+source = "iedom"
+
+[[q]]
+id = "geo-mtsapere-sommet"
+niveau = 3
+question = "Quel sommet de Mayotte mesure 572 m d'altitude ?"
+choix = ["Le mont Mtsapéré", "Le mont Bénara", "Le mont Choungui", "Le mont Dziani Bolé"]
+explication = "Le mont Mtsapéré mesure 572 m."
+source = "iedom"
+
+[[q]]
+id = "geo-sommet-plus-bas"
+niveau = 3
+question = "Quel est le plus bas des cinq principaux sommets de Mayotte ?"
+choix = ["Le mont Dziani Bolé", "Le mont Bénara", "Le mont Choungui", "Le mont Mtsapéré"]
+explication = "Le mont Dziani Bolé mesure 472 m, juste sous le mont Combani (477 m)."
+source = "iedom"
+
+[[q]]
+id = "geo-benara-autre-nom"
+niveau = 3
+question = "Quel autre nom porte le mont Bénara ?"
+choix = ["Mavingoni", "Choungui", "Dziani", "Kwalé"]
+explication = "Le plus haut sommet de Mayotte s'appelle mont Bénara ou Mavingoni."
+source = "wiki-en-mayotte"
+
+[[q]]
+id = "geo-relief"
+niveau = 1
+question = "Comment est le relief de Grande-Terre ?"
+choix = ["Accidenté, avec beaucoup de pentes", "Tout plat", "Fait de grandes plaines", "Couvert de glaciers"]
+explication = "Grande-Terre a un relief accidenté : collines, pentes raides et ravines."
+source = "iedom"
+
+[[q]]
+id = "geo-pentes"
+niveau = 3
+question = "Sur quelle part de Grande-Terre les pentes sont-elles raides (plus de 15°) ?"
+choix = ["Environ 60 %", "Environ 6 %", "Toute l'île", "Nulle part"]
+explication = "Des pentes de plus de 15 degrés couvrent environ 60 % de Grande-Terre."
+source = "ird"
+
+[[q]]
+id = "geo-mtsapere-volcan"
+niveau = 3
+question = "Quel est le dernier grand volcan de Mayotte, éteint depuis environ 1,5 million d'années ?"
+choix = ["Le Mtsapéré", "Le Karthala", "Le Fani Maoré", "Le Piton de la Fournaise"]
+explication = "Le Mtsapéré est le dernier grand volcan de l'île ; il s'est éteint il y a environ 1,5 million d'années."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-maar"
+niveau = 3
+question = "Comment appelle-t-on un cratère creusé par une explosion volcanique, comme celui du Dziani ?"
+choix = ["Un maar", "Une passe", "Un padza", "Un îlot"]
+explication = "Un maar est un cratère d'explosion. On en trouve en Petite-Terre et sur Grande-Terre."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-basalte"
+niveau = 2
+question = "Quelle roche noire, venue de la lave, trouve-t-on beaucoup à Mayotte ?"
+choix = ["Le basalte", "Le marbre", "La craie", "Le calcaire blanc"]
+explication = "La lave refroidie donne du basalte, une roche noire très présente sur l'île."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-terre-rouge"
+niveau = 2
+question = "Pourquoi beaucoup de terres de Mayotte sont-elles rouges ?"
+choix = ["Elles contiennent du fer", "Elles sont peintes", "Elles contiennent du sucre", "Elles ont brûlé"]
+explication = "Ces sols, appelés latérites, sont riches en fer qui rouille et les colore en rouge."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-lagon-marron"
+niveau = 2
+question = "Après une forte pluie, pourquoi le lagon devient-il marron près des rivières ?"
+choix = ["La pluie emporte la terre vers la mer", "Les poissons changent de couleur", "Le volcan rejette de la cendre", "Les bateaux salissent l'eau"]
+explication = "La pluie arrache la terre rouge des pentes ; elle se dépose dans le lagon et abîme les coraux."
+source = "ird"
+
+[[q]]
+id = "geo-double-barriere"
+niveau = 2
+question = "Qu'a de rare la barrière de corail de Mayotte ?"
+choix = ["Elle est double par endroits", "Elle est en béton", "Elle flotte sur l'eau", "Elle est toute neuve"]
+explication = "Le lagon est entouré par endroits d'une double barrière de corail, un phénomène très rare."
+source = "ofb"
+
+[[q]]
+id = "geo-double-barriere-monde"
+niveau = 3
+question = "Environ combien de doubles barrières de corail existe-t-il dans le monde ?"
+choix = ["Une dizaine", "Une seule", "Un millier", "Plusieurs millions"]
+explication = "On ne connaît qu'une dizaine de doubles barrières dans le monde."
+source = "ofb"
+
+[[q]]
+id = "geo-lagon-largeur"
+niveau = 3
+question = "En général, quelle largeur a le lagon entre la côte et la barrière ?"
+choix = ["De 5 à 10 km", "De 5 à 10 m", "De 500 à 1 000 km", "Moins de 1 m"]
+explication = "Le lagon mesure en général de 5 à 10 km de large."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-lagon-profondeur-moyenne"
+niveau = 3
+question = "Quelle est environ la profondeur moyenne du lagon de Mayotte ?"
+choix = ["Entre 35 et 40 m", "Entre 3 et 4 m", "Entre 350 et 400 m", "Moins de 1 m"]
+explication = "Le lagon a une profondeur moyenne de 35 à 40 m, ce qui en fait un lagon profond."
+source = "ird"
+
+[[q]]
+id = "geo-recif-frangeant"
+niveau = 3
+question = "Comment appelle-t-on le récif de corail collé au bord de la côte ?"
+choix = ["Un récif frangeant", "Un récif barrière", "Une passe", "Une mangrove"]
+explication = "Le récif frangeant borde la côte ; le récif barrière est plus loin, au large."
+source = "recifs"
+
+[[q]]
+id = "geo-maree-amplitude"
+niveau = 2
+question = "Lors des grandes marées, de combien la mer peut-elle monter et descendre à Mayotte ?"
+choix = ["Plus de 3 mètres", "Quelques centimètres", "Environ 30 mètres", "Elle ne bouge jamais"]
+explication = "Aux marées de vives-eaux, l'écart entre la mer haute et la mer basse dépasse 3 m."
+source = "maree"
+
+[[q]]
+id = "geo-marees-par-jour"
+niveau = 2
+question = "Combien de marées hautes y a-t-il environ chaque jour à Mayotte ?"
+choix = ["Deux", "Une seule", "Six", "Aucune"]
+explication = "La marée de Mayotte est semi-diurne : deux marées hautes et deux marées basses par jour."
+source = "maree"
+
+[[q]]
+id = "geo-temperature-mer"
+niveau = 1
+question = "Quelle est environ la température moyenne de la mer à Mayotte ?"
+choix = ["Environ 26 °C", "Environ 6 °C", "Environ 16 °C", "Environ 46 °C"]
+explication = "L'eau est chaude toute l'année, environ 25,6 °C en moyenne, parfois plus de 30 °C."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-plages-nombre"
+niveau = 2
+question = "Environ combien de plages compte Mayotte ?"
+choix = ["Environ 170", "Environ 7", "Environ 1 700", "Environ 17 000"]
+explication = "Mayotte compte environ 170 plages, importantes pour la vie du lagon."
+source = "iedom"
+
+[[q]]
+id = "geo-banc-geyser"
+niveau = 3
+question = "Quel banc de récifs, au large de Mayotte, est très riche en poissons ?"
+choix = ["Le banc du Geyser", "Le banc des Badamiers", "Le banc de Combani", "Le banc de Soulou"]
+explication = "Les bancs du Geyser, de l'Iris et de la Zélée abritent plus de 100 espèces de poissons par 100 m²."
+source = "wiki-parc-marin"
+
+[[q]]
+id = "geo-parc-superficie"
+niveau = 3
+question = "Quelle est environ la superficie du Parc naturel marin de Mayotte ?"
+choix = ["Environ 68 000 km²", "Environ 68 km²", "Environ 680 km²", "Environ 6 800 000 km²"]
+explication = "Le parc couvre toute la zone économique exclusive de Mayotte : environ 68 381 km²."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-parc-rang"
+niveau = 3
+question = "Le Parc naturel marin de Mayotte est le deuxième de France. Lequel a été créé avant ?"
+choix = ["Celui d'Iroise, en Bretagne", "Celui de Guadeloupe", "Celui de Corse", "Celui de Méditerranée"]
+explication = "Le parc d'Iroise (2007) est le premier parc naturel marin français ; celui de Mayotte a suivi en 2010."
+source = "wiki-parc-marin"
+
+[[q]]
+id = "geo-mammiferes-marins"
+niveau = 2
+question = "Environ combien d'espèces de mammifères marins fréquentent les eaux de Mayotte ?"
+choix = ["Une vingtaine", "Deux", "Deux cents", "Deux mille"]
+explication = "22 espèces de mammifères marins y ont été vues, environ un quart de celles connues."
+source = "wiki-parc-marin"
+
+[[q]]
+id = "geo-dauphins"
+niveau = 1
+question = "Quels mammifères marins peut-on voir à Mayotte toute l'année ?"
+choix = ["Les dauphins", "Les phoques", "Les ours blancs", "Les morses"]
+explication = "Les dauphins vivent toute l'année dans les eaux de Mayotte."
+source = "wiki-parc-marin"
+
+[[q]]
+id = "geo-dugongs-nombre"
+niveau = 2
+question = "Environ combien de dugongs reste-t-il à Mayotte ?"
+choix = ["Moins d'une dizaine", "Environ 1 000", "Environ 10 000", "Plus d'un million"]
+explication = "Le dugong est très menacé : il en reste moins d'une dizaine à Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-tortue-imbriquee"
+niveau = 3
+question = "Quelle autre tortue marine vit toute l'année à Mayotte, avec la tortue verte ?"
+choix = ["La tortue imbriquée", "La tortue d'Hermann", "La tortue grecque", "La tortue de Floride"]
+explication = "Les tortues verte et imbriquée vivent à Mayotte ; la caouanne et la luth y sont rares."
+source = "wiki-parc-marin"
+
+[[q]]
+id = "geo-pontes-tortues"
+niveau = 3
+question = "Environ combien de pontes de tortues vertes a-t-on chaque année à Mayotte ?"
+choix = ["Environ 4 000", "Environ 40", "Environ 400 000", "Aucune"]
+explication = "On compte environ 4 000 pontes de tortues vertes par an."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-coraux-especes"
+niveau = 2
+question = "Combien d'espèces de coraux au moins vivent à Mayotte ?"
+choix = ["Au moins 250", "Au moins 2", "Au moins 25 000", "Aucune"]
+explication = "On a recensé au moins 250 espèces de coraux autour de Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-crabier-blanc"
+niveau = 2
+question = "Quel petit héron menacé niche à Mayotte ?"
+choix = ["Le crabier blanc", "Le flamant rose", "La cigogne noire", "Le grand cormoran"]
+explication = "Le crabier blanc, petit héron menacé dans le monde, niche à Mayotte."
+source = "wiki-parc-marin"
+
+[[q]]
+id = "geo-drongo"
+niveau = 2
+question = "Quel oiseau noir à longue queue ne vit nulle part ailleurs qu'à Mayotte ?"
+choix = ["Le drongo de Mayotte", "Le corbeau freux", "Le merle noir", "La pie bavarde"]
+explication = "Le drongo de Mayotte est endémique : il ne vit que sur Grande-Terre, surtout dans les forêts des hauteurs."
+source = "drongo"
+
+[[q]]
+id = "geo-souimanga"
+niveau = 3
+question = "Quel petit oiseau qui boit le nectar des fleurs ne vit qu'à Mayotte ?"
+choix = ["Le souimanga de Mayotte", "Le colibri", "Le moineau", "Le rouge-gorge"]
+explication = "Le souimanga de Mayotte est endémique. On l'appelle mwanatse en shimaoré."
+source = "souimanga"
+
+[[q]]
+id = "geo-oiseaux-nombre"
+niveau = 2
+question = "Environ combien d'espèces d'oiseaux a-t-on observées à Mayotte ?"
+choix = ["Environ 140", "Environ 14", "Environ 1 400", "Environ 14 000"]
+explication = "Environ 140 espèces d'oiseaux ont été observées à Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-especes-protegees"
+niveau = 3
+question = "Environ combien d'espèces animales et végétales sont protégées à Mayotte ?"
+choix = ["Environ 470", "Environ 4", "Environ 47 000", "Aucune"]
+explication = "470 espèces sont protégées : environ 220 animaux et 250 plantes."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-mangrove-superficie"
+niveau = 3
+question = "Quelle surface couvrent environ les mangroves de Mayotte ?"
+choix = ["Environ 7 km²", "Environ 700 km²", "Toute l'île", "Environ 7 m²"]
+explication = "Les mangroves couvrent environ 7 km², surtout au fond des baies."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-paletuviers-especes"
+niveau = 3
+question = "Combien d'espèces de palétuviers trouve-t-on dans la mangrove de Mayotte ?"
+choix = ["Sept", "Une seule", "Cent", "Mille"]
+explication = "La mangrove de Mayotte compte sept espèces de palétuviers."
+source = "iedom"
+
+[[q]]
+id = "geo-mangrove-role"
+niveau = 2
+question = "À quoi sert la mangrove pour le lagon ?"
+choix = ["Elle filtre l'eau et retient la terre", "Elle réchauffe la mer", "Elle produit du sel", "Elle attire les requins"]
+explication = "La mangrove filtre les eaux, retient la terre et protège les coraux et les côtes."
+source = "iedom"
+
+[[q]]
+id = "geo-reserves-forestieres"
+niveau = 3
+question = "Quelle part de Mayotte est couverte par les réserves forestières ?"
+choix = ["Environ 15 %", "Environ 90 %", "Environ 1 %", "La moitié"]
+explication = "Les réserves forestières couvrent environ 5 577 ha, soit près de 15 % de l'île."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-deforestation"
+niveau = 2
+question = "Pourquoi la forêt de Mayotte est-elle menacée ?"
+choix = ["Elle recule à cause des défrichements", "Elle gèle chaque hiver", "Les makis la mangent", "La mer la recouvre"]
+explication = "La forêt recule chaque année, défrichée pour les cultures et les constructions."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-saison-seche-nom"
+niveau = 2
+question = "Comment appelle-t-on la saison sèche à Mayotte ?"
+choix = ["Kussini", "Kashkasini", "Matulahi", "Mgnombéni"]
+explication = "La saison sèche s'appelle kussini ; la saison des pluies, kashkasini."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-saison-seche-periode"
+niveau = 1
+question = "À quelle période tombe la saison sèche à Mayotte ?"
+choix = ["De juin à septembre environ", "De décembre à mars environ", "Seulement en janvier", "Toute l'année"]
+explication = "La saison sèche, plus fraîche, va de juin à septembre environ."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-mois-pluvieux"
+niveau = 2
+question = "Quel est en général le mois le plus pluvieux à Mayotte ?"
+choix = ["Janvier", "Juillet", "Septembre", "Mai"]
+explication = "C'est en janvier qu'il pleut le plus, au cœur de la saison des pluies."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-intersaison-avril"
+niveau = 3
+question = "Comment appelle-t-on l'intersaison d'avril et mai à Mayotte ?"
+choix = ["Matulahi", "Kashkasini", "Kussini", "Mgnombéni"]
+explication = "Entre les deux grandes saisons, il y a deux intersaisons : matulahi (avril-mai) et mgnombéni (octobre-novembre)."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-mousson"
+niveau = 2
+question = "Quel vent souffle sur Mayotte pendant la saison des pluies ?"
+choix = ["La mousson de nord-ouest", "Le mistral", "La tramontane", "Le foehn"]
+explication = "La saison des pluies est le temps de la mousson, qui vient du nord-ouest."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-alize"
+niveau = 2
+question = "Quel vent souffle sur Mayotte pendant la saison sèche ?"
+choix = ["L'alizé", "La mousson", "Le mistral", "Le sirocco"]
+explication = "Pendant la saison sèche, c'est l'alizé qui souffle."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-humidite"
+niveau = 1
+question = "À Mayotte, comment est l'air la plupart du temps ?"
+choix = ["Très humide", "Très sec", "Glacé", "Plein de sable"]
+explication = "L'humidité de l'air dépasse en moyenne 85 %."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-temp-saison-seche"
+niveau = 2
+question = "Quelle est environ la température moyenne pendant la saison sèche ?"
+choix = ["Environ 25 °C", "Environ 5 °C", "Environ 15 °C", "Environ 40 °C"]
+explication = "Pendant la saison sèche, il fait en moyenne environ 24,7 °C."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-saison-chaude"
+niveau = 1
+question = "Quelle est la saison la plus chaude à Mayotte ?"
+choix = ["La saison des pluies", "La saison sèche", "Il n'y a aucune différence", "L'hiver austral"]
+explication = "La saison des pluies est aussi la plus chaude, environ 27,4 °C en moyenne."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-pluie-dzaoudzi"
+niveau = 3
+question = "Combien de pluie tombe environ chaque année à Dzaoudzi ?"
+choix = ["Plus d'un mètre", "Quelques millimètres", "Plus de 10 mètres", "Jamais de pluie"]
+explication = "Il tombe plus d'un mètre de pluie par an à Dzaoudzi, dont 80 % pendant la saison des pluies."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-cyclones-rares"
+niveau = 2
+question = "Pourquoi les cyclones frappent-ils rarement Mayotte ?"
+choix = ["Madagascar la protège", "Le lagon les arrête", "Les montagnes les repoussent", "Il n'y a jamais de vent ici"]
+explication = "La plupart des cyclones de l'océan Indien s'épuisent sur Madagascar avant d'atteindre Mayotte."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-saison-cyclones"
+niveau = 2
+question = "À quelle période les cyclones se forment-ils surtout dans la région de Mayotte ?"
+choix = ["De novembre à avril", "De juin à août", "Seulement en septembre", "Pareil toute l'année"]
+explication = "Les cyclones naissent surtout de novembre à avril, avec un pic en janvier et février."
+source = "prefecture-cyclones"
+
+[[q]]
+id = "geo-kamisy-annee"
+niveau = 2
+question = "En quelle année le cyclone Kamisy a-t-il frappé Mayotte ?"
+choix = ["1984", "1954", "2004", "2024"]
+explication = "Kamisy est passé au sud de Mayotte le 10 avril 1984, avec des rafales de 148 km/h à Pamandzi."
+source = "prefecture-cyclones"
+
+[[q]]
+id = "geo-cyclone-1829"
+niveau = 3
+question = "Quel mont se serait effondré lors d'un cyclone en 1829 ?"
+choix = ["Le mont Kwalé", "Le mont Bénara", "Le mont Choungui", "Le Karthala"]
+explication = "Un cyclone de 1829 aurait provoqué l'effondrement du mont Kwalé."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-chido-rafales"
+niveau = 2
+question = "Quelle vitesse ont atteint les rafales du cyclone Chido en 2024 ?"
+choix = ["Environ 226 km/h", "Environ 22 km/h", "Environ 60 km/h", "Environ 2 260 km/h"]
+explication = "Le 14 décembre 2024, Chido a soufflé avec des rafales d'environ 226 km/h."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-secheresse-2023"
+niveau = 1
+question = "Quel problème a touché Mayotte à la fin de l'année 2023 ?"
+choix = ["Une grave sécheresse et un manque d'eau", "Une chute de neige", "Une éruption du Bénara", "Un tremblement de terre géant"]
+explication = "Fin 2023, une sécheresse historique a vidé les réserves ; de l'eau en bouteille a été distribuée."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-dessalement-lieu"
+niveau = 2
+question = "Où se trouve l'usine qui transforme l'eau de mer en eau potable ?"
+choix = ["En Petite-Terre", "Au sommet du Bénara", "À Acoua", "Sur l'îlot Mbouzi"]
+explication = "L'usine de dessalement de Petite-Terre fournit une petite part de l'eau potable de l'île."
+source = "wiki-mayotte"
+
+[[q]]
+id = "geo-combani-annee"
+niveau = 3
+question = "En quelle année la retenue d'eau de Combani a-t-elle été mise en eau ?"
+choix = ["1998", "1958", "2018", "1898"]
+explication = "La retenue de Combani (1,5 million de m³) date de 1998, celle de Dzoumogné de 2001."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-retenue-plus-grande"
+niveau = 3
+question = "Quelle retenue d'eau de Mayotte contient le plus d'eau ?"
+choix = ["Dzoumogné", "Combani", "Elles sont identiques", "Karihani"]
+explication = "Dzoumogné contient environ 2 millions de m³, Combani environ 1,5 million."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-doujani"
+niveau = 3
+question = "Quelle est l'origine du lac de Doujani ?"
+choix = ["Une ancienne exploitation minière", "Un cratère de volcan", "Une météorite", "Un glacier"]
+explication = "Le lac de Doujani est un lac artificiel, né d'une ancienne exploitation minière."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-rivieres-navigables"
+niveau = 2
+question = "Peut-on naviguer en bateau sur les rivières de Mayotte ?"
+choix = ["Non, aucune n'est navigable", "Oui, sur toutes", "Oui, jusqu'au mont Bénara", "Seulement en saison sèche"]
+explication = "Les rivières de Mayotte sont courtes et peu profondes : aucune n'est navigable."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-dziani-baignade"
+niveau = 2
+question = "A-t-on le droit de se baigner dans le lac Dziani ?"
+choix = ["Non, la baignade y est interdite", "Oui, c'est permis", "Seulement le dimanche", "Seulement avec des palmes"]
+explication = "La baignade est interdite dans le lac Dziani."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-seisme-magnitude"
+niveau = 3
+question = "Quelle était la magnitude du plus fort séisme ressenti à Mayotte en mai 2018 ?"
+choix = ["5,8", "2,1", "9,5", "12"]
+explication = "Le 15 mai 2018, un séisme de magnitude 5,8 a secoué toute l'île."
+source = "senat-seismes"
+
+[[q]]
+id = "geo-essaim"
+niveau = 2
+question = "Comment appelle-t-on une longue série de séismes rapprochés, comme à Mayotte en 2018 ?"
+choix = ["Un essaim de séismes", "Une marée de séismes", "Une mousson de séismes", "Une passe de séismes"]
+explication = "Les spécialistes parlent d'un essaim : beaucoup de secousses, au même endroit, sur une longue période."
+source = "senat-seismes"
+
+[[q]]
+id = "geo-seismes-premiere-annee"
+niveau = 3
+question = "Combien de séismes de magnitude 3,5 ou plus Mayotte a-t-elle subis en un an de crise ?"
+choix = ["Plus de 1 800", "Moins de 10", "Une centaine", "Plus d'un million"]
+explication = "Entre mai 2018 et mai 2019, plus de 1 800 séismes de magnitude 3,5 ou plus ont été enregistrés."
+source = "hebdo-seismes"
+
+[[q]]
+id = "geo-affaissement"
+niveau = 3
+question = "Qu'est-il arrivé au sol de Mayotte pendant la crise volcanique ?"
+choix = ["Il s'est affaissé et a glissé vers l'est", "Il est monté de 100 m", "Il est resté immobile", "Il s'est coupé en deux"]
+explication = "L'île s'est enfoncée de quelques millimètres par mois et a glissé vers l'est, vers le volcan."
+source = "wiki-geo"
+
+[[q]]
+id = "geo-volcan-profondeur"
+niveau = 3
+question = "À quelle profondeur se trouve le fond marin d'où s'élève le volcan Fani Maoré ?"
+choix = ["Environ 3 500 m", "Environ 35 m", "Environ 350 m", "Environ 35 000 m"]
+explication = "Le volcan s'élève de 800 m au-dessus d'un fond marin situé à 3 500 m de profondeur."
+source = "ofb"
+
+[[q]]
+id = "geo-population-2026"
+niveau = 2
+question = "Combien d'habitants comptait Mayotte au 1er janvier 2026, selon l'Insee ?"
+choix = ["Environ 320 000", "Environ 32 000", "Environ 3 200 000", "Environ 3 200"]
+explication = "Le recensement complet donne 323 153 habitants au 1er janvier 2026."
+source = "insee-2026"
+
+[[q]]
+id = "geo-population-jeune"
+niveau = 2
+question = "Quelle part des habitants de Mayotte a moins de 18 ans ?"
+choix = ["Environ la moitié", "Presque personne", "Un sur dix", "Tout le monde"]
+explication = "La population est très jeune : environ un habitant sur deux a moins de 18 ans."
+source = "insee-essentiel"
+jusqu_au = 2031-12-31
+
+[[q]]
+id = "geo-population-2017"
+niveau = 2
+question = "Combien d'habitants comptait Mayotte au recensement de 2017 ?"
+choix = ["Environ 256 000", "Environ 25 600", "Environ 2 560 000", "Environ 2 560"]
+explication = "Le recensement de 2017 a compté 256 518 habitants."
+source = "wiki-communes"
+
+[[q]]
+id = "geo-croissance-2012-2017"
+niveau = 3
+question = "Entre 2012 et 2017, de combien la population a-t-elle augmenté chaque année en moyenne ?"
+choix = ["De 3,8 %", "De 0,1 %", "De 38 %", "Elle a baissé"]
+explication = "De 2012 à 2017, la population a crû d'environ 3,8 % par an."
+source = "insee-essentiel"
+
+[[q]]
+id = "geo-densite"
+niveau = 3
+question = "Quels départements français sont plus densément peuplés que Mayotte ?"
+choix = ["Seulement ceux d'Île-de-France", "Tous les autres", "Aucun", "Ceux de Bretagne"]
+explication = "Avec environ 690 habitants par km², Mayotte n'est dépassée que par les départements d'Île-de-France."
+source = "iedom"
+jusqu_au = 2031-12-31
+
+[[q]]
+id = "geo-commune-plus-etendue"
+niveau = 2
+question = "Quelle est la commune la plus étendue de Mayotte ?"
+choix = ["Mamoudzou", "Pamandzi", "Chiconi", "Acoua"]
+explication = "Mamoudzou est la plus grande commune, avec environ 42 km²."
+source = "wiki-communes-en"
+
+[[q]]
+id = "geo-commune-plus-petite"
+niveau = 2
+question = "Quelle est la plus petite commune de Mayotte par sa superficie ?"
+choix = ["Pamandzi", "Mamoudzou", "Dembéni", "Tsingoni"]
+explication = "Pamandzi, en Petite-Terre, mesure environ 4 km²."
+source = "wiki-communes-en"
+
+[[q]]
+id = "geo-commune-petite-gt"
+niveau = 3
+question = "Quelle est la plus petite commune de Grande-Terre par sa superficie ?"
+choix = ["Chiconi", "Bandrélé", "Dembéni", "Tsingoni"]
+explication = "Chiconi mesure environ 8 km², la plus petite surface de Grande-Terre."
+source = "wiki-communes-en"
+
+[[q]]
+id = "geo-mamoudzou-population"
+niveau = 2
+question = "Combien d'habitants comptait la commune de Mamoudzou en 2017 ?"
+choix = ["Environ 71 000", "Environ 7 100", "Environ 710 000", "Environ 710"]
+explication = "Mamoudzou comptait 71 437 habitants en 2017, plus d'un quart de la population de l'île."
+source = "wiki-communes-en"
+
+[[q]]
+id = "geo-dzaoudzi-population"
+niveau = 2
+question = "En 2017, quelle commune de Petite-Terre était la plus peuplée ?"
+choix = ["Dzaoudzi", "Pamandzi", "Elles étaient à égalité", "Mtsamboro"]
+explication = "En 2017, Dzaoudzi comptait 17 831 habitants et Pamandzi 11 442."
+source = "wiki-communes-en"
+
+[[q]]
+id = "geo-intercommunalites"
+niveau = 3
+question = "Combien d'intercommunalités regroupent les 17 communes de Mayotte ?"
+choix = ["5", "1", "12", "17"]
+explication = "Les communes sont regroupées en 5 intercommunalités : 2 communautés d'agglomération et 3 communautés de communes."
+source = "wiki-communes"
+
+[[q]]
+id = "geo-cadema"
+niveau = 3
+question = "Quelles communes forment la communauté d'agglomération CADEMA ?"
+choix = ["Dembéni et Mamoudzou", "Dzaoudzi et Pamandzi", "Acoua et Mtsamboro", "Sada et Chiconi"]
+explication = "CADEMA veut dire communauté d'agglomération de Dembéni-Mamoudzou."
+source = "wiki-communes-en"
+
+[[q]]
+id = "geo-dembeni-croissance"
+niveau = 3
+question = "Entre 2012 et 2017, quelle commune a vu sa population grandir le plus vite ?"
+choix = ["Dembéni", "Acoua", "Pamandzi", "Mtsamboro"]
+explication = "Dembéni a gagné environ 7,7 % d'habitants par an entre 2012 et 2017."
+source = "insee-2017"
+
+[[q]]
+id = "geo-cc-sud"
+niveau = 3
+question = "Laquelle de ces communes fait partie de la communauté de communes du Sud ?"
+choix = ["Kani-Kéli", "Koungou", "Sada", "Acoua"]
+explication = "La communauté de communes du Sud réunit Bandrélé, Bouéni, Chirongui et Kani-Kéli."
+source = "wiki-communes-en"
