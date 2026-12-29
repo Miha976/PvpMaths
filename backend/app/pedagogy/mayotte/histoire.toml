@@ -756,3 +756,806 @@ question = "Comment appelle-t-on à Mayotte un maître qui s'appuie sur le Coran
 choix = ["Un fundi", "Un mzungu", "Un banga", "Un maki"]
 explication = "Un mzungu est un Européen, un banga une petite case, un maki un lémurien."
 source = "henry-ars"
+
+[[q]]
+id = "pol-traite-jour"
+niveau = 3
+question = "Quel jour a été signé le traité par lequel la France s'installe à Mayotte ?"
+choix = ["Le 25 avril 1841", "Le 14 juillet 1841", "Le 1er janvier 1841", "Le 25 décembre 1841"]
+explication = "Le traité avec le sultan Andriantsouli date du 25 avril 1841."
+source = "mjp"
+
+[[q]]
+id = "pol-mayotte-dependances"
+niveau = 3
+question = "Comment s'appelait au 19e siècle la colonie française dirigée depuis Mayotte ?"
+choix = ["Mayotte et dépendances", "Les Comores françaises", "Madagascar et Mayotte", "La France australe"]
+explication = "Dès 1844, la colonie prend le nom de « Mayotte et dépendances »."
+source = "mjp-1886"
+
+[[q]]
+id = "pol-protectorats-1886"
+niveau = 2
+question = "En quelle année la France place-t-elle les trois autres îles des Comores sous protectorat ?"
+choix = ["1886", "1841", "1946", "1975"]
+explication = "Mayotte est française depuis 1841 ; les trois autres îles passent sous protectorat en 1886."
+source = "vie-publique-mayotte"
+
+[[q]]
+id = "pol-colonie-avant"
+niveau = 3
+question = "Mayotte est devenue colonie environ combien d'années avant les autres îles des Comores ?"
+choix = ["Environ 70 ans", "Environ 7 ans", "Environ 700 ans", "Le même jour"]
+explication = "Les trois autres îles ne deviennent colonies qu'en 1912, environ 70 ans après Mayotte."
+source = "diplomatie"
+
+[[q]]
+id = "pol-decret-1908"
+niveau = 3
+question = "En quelle année un décret rattache-t-il Mayotte et les Comores au gouvernement de Madagascar ?"
+choix = ["1908", "1808", "1958", "1998"]
+explication = "Le décret du 9 avril 1908 rattache Mayotte et les protectorats au gouvernement général de Madagascar."
+source = "mjp-1896"
+
+[[q]]
+id = "pol-loi-1946"
+niveau = 3
+question = "Que donne aux Comores la loi du 9 mai 1946 ?"
+choix = ["L'autonomie administrative et financière", "L'indépendance", "Une monnaie à elles", "Un roi"]
+explication = "La loi de 1946 met fin au rattachement à Madagascar et donne à l'archipel son autonomie administrative et financière."
+source = "senat-1974"
+
+[[q]]
+id = "pol-1958-tom"
+niveau = 2
+question = "Après le référendum de 1958, quel statut gardent les Comores, dont Mayotte ?"
+choix = ["Territoire d'outre-mer", "Département", "Pays indépendant", "Protectorat"]
+explication = "En 1958, les Comores approuvent la Constitution et restent un territoire d'outre-mer."
+source = "mjp"
+
+[[q]]
+id = "pol-tsoundzou-souhait"
+niveau = 2
+question = "Que souhaitent les Mahorais réunis au congrès de Tsoundzou en 1958 ?"
+choix = ["Devenir un département français", "L'indépendance", "Rejoindre Madagascar", "Devenir un royaume"]
+explication = "Au congrès de Tsoundzou, les Mahorais veulent se séparer des Comores et devenir un département français."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-1966-femmes"
+niveau = 3
+question = "Le 2 août 1966, quelles femmes mènent la manifestation avec Zéna M'Déré ?"
+choix = ["Bouéni M'titi et Zaïna Méresse", "Simone Veil et Louise Michel", "Joséphine Baker et Marie Curie", "Rosa Parks et Olympe de Gouges"]
+explication = "Bouéni M'titi, Zaïna Méresse et Zéna M'Déré conduisent les femmes devant la résidence du conseil de gouvernement."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-mpm-soroda"
+niveau = 3
+question = "Sur quel réseau le Mouvement populaire mahorais s'est-il appuyé pour grandir ?"
+choix = ["Les militantes appelées soroda", "Les pêcheurs de Moya", "Les élèves du lycée", "Les marins de la barge"]
+explication = "Les dirigeants du MPM ont bâti le parti sur le réseau des femmes militantes soroda."
+source = "wiki-mpm"
+
+[[q]]
+id = "pol-mpm-fondateur"
+niveau = 2
+question = "Quel homme politique a participé à la fondation du MPM ?"
+choix = ["Marcel Henry", "Ahmed Abdallah", "Ali Soilih", "Saïd Mohamed Cheikh"]
+explication = "Marcel Henry fait partie des fondateurs du Mouvement populaire mahorais."
+source = "wiki-mpm"
+
+[[q]]
+id = "pol-mpm-successeur"
+niveau = 3
+question = "Quel parti est né du Mouvement populaire mahorais ?"
+choix = ["Le Mouvement départementaliste mahorais", "Le Parti des pêcheurs", "L'Union pour Madagascar", "Le Parti du lagon"]
+explication = "Le Mouvement départementaliste mahorais (MDM) est issu du MPM."
+source = "wiki-mpm"
+
+[[q]]
+id = "pol-bamana-prison"
+niveau = 3
+question = "Quel représentant de Mayotte est emprisonné en novembre 1973 ?"
+choix = ["Younoussa Bamana", "Marcel Henry", "Zéna M'Déré", "Ahmed Abdallah"]
+explication = "Le 11 novembre 1973, Younoussa Bamana, représentant de Mayotte à la Chambre des Comores, est emprisonné."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-1974-ile-par-ile"
+niveau = 2
+question = "En 1974, comment le Parlement français décide-t-il de compter les votes ?"
+choix = ["Île par île", "Pour tout l'archipel ensemble", "Seulement à Moroni", "Par tirage au sort"]
+explication = "La loi de novembre 1974 prévoit des résultats connus île par île."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-1974-jour"
+niveau = 3
+question = "Quel jour a eu lieu la consultation sur l'indépendance des Comores ?"
+choix = ["Le 22 décembre 1974", "Le 14 juillet 1974", "Le 22 décembre 1984", "Le 1er janvier 1974"]
+explication = "La consultation a lieu le 22 décembre 1974."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-1974-part"
+niveau = 2
+question = "En 1974, quelle part des votants de Mayotte veut rester dans la République française ?"
+choix = ["Environ deux tiers", "Environ un tiers", "Presque personne", "Exactement la moitié"]
+explication = "Environ deux électeurs mahorais sur trois votent pour rester français."
+source = "wiki-histoire"
+
+[[q]]
+id = "pol-1974-autres-iles"
+niveau = 2
+question = "En 1974, comment votent les trois autres îles des Comores ?"
+choix = ["Très largement pour l'indépendance", "Très largement contre l'indépendance", "Moitié pour, moitié contre", "Elles ne votent pas"]
+explication = "Grande Comore, Anjouan et Mohéli votent à près de 95 % pour l'indépendance."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-independance-jour"
+niveau = 3
+question = "Quel jour l'indépendance des Comores est-elle proclamée ?"
+choix = ["Le 6 juillet 1975", "Le 14 juillet 1975", "Le 22 décembre 1974", "Le 8 février 1976"]
+explication = "La Chambre des députés des Comores proclame l'indépendance le 6 juillet 1975."
+source = "mjp"
+
+[[q]]
+id = "pol-abdallah"
+niveau = 2
+question = "Qui proclame l'indépendance des Comores en 1975 ?"
+choix = ["Ahmed Abdallah", "Ali Soilih", "Younoussa Bamana", "Marcel Henry"]
+explication = "Ahmed Abdallah proclame l'indépendance et devient président."
+source = "mjp"
+
+[[q]]
+id = "pol-elus-illegale"
+niveau = 2
+question = "Comment les élus de Mayotte jugent-ils la proclamation d'indépendance de 1975 ?"
+choix = ["Illégale", "Excellente", "Trop tardive", "Sans importance"]
+explication = "Les élus mahorais dénoncent une décision illégale, car Mayotte avait voté pour rester française."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-france-garde"
+niveau = 1
+question = "Le 9 juillet 1975, la France reconnaît l'indépendance des Comores. Quelle île garde-t-elle ?"
+choix = ["Mayotte", "Anjouan", "Mohéli", "La Grande Comore"]
+explication = "La France reconnaît l'indépendance des trois îles où le oui l'a emporté et garde Mayotte."
+source = "mjp"
+
+[[q]]
+id = "pol-pourquoi-reste"
+niveau = 1
+question = "Pourquoi Mayotte n'a-t-elle pas suivi les Comores dans l'indépendance ?"
+choix = ["Ses habitants ont voté pour rester français", "Elle était trop loin", "Elle n'avait pas d'habitants", "Un volcan l'en a empêchée"]
+explication = "Aux votes de 1974 puis 1976, la majorité des Mahorais a choisi de rester dans la République."
+source = "mjp"
+
+[[q]]
+id = "pol-onu-admission"
+niveau = 3
+question = "En quelle année les Comores sont-elles admises à l'ONU ?"
+choix = ["1975", "1946", "1990", "2011"]
+explication = "Les Comores entrent à l'ONU le 12 novembre 1975."
+source = "mjp"
+
+[[q]]
+id = "pol-soilih-coup"
+niveau = 3
+question = "Qui renverse le président Ahmed Abdallah le 3 août 1975 ?"
+choix = ["Ali Soilih", "Younoussa Bamana", "Saïd Mohamed Cheikh", "Marcel Henry"]
+explication = "Moins d'un mois après l'indépendance, Ali Soilih prend le pouvoir aux Comores."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-marche-rose"
+niveau = 2
+question = "Comment appelle-t-on la venue d'Ali Soilih à Mayotte le 21 novembre 1975 ?"
+choix = ["La marche rose", "La marche verte", "La marche blanche", "La marche du sel"]
+explication = "Ali Soilih débarque avec une cinquantaine d'hommes sans armes : c'est la « marche rose »."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-marche-rose-aeroport"
+niveau = 3
+question = "Pendant la marche rose, qu'empêche la foule mahoraise à l'aéroport ?"
+choix = ["L'atterrissage d'un second avion", "Le départ de la barge", "L'ouverture du marché", "Un match de football"]
+explication = "La foule empêche l'atterrissage d'un second avion, soupçonné de transporter des hommes armés."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-bamana-prefet"
+niveau = 2
+question = "Quel Mahorais devient préfet de Mayotte en juillet 1975 ?"
+choix = ["Younoussa Bamana", "Marcel Henry", "Ahmed Abdallah", "Ali Soilih"]
+explication = "Younoussa Bamana est proclamé préfet par les partisans du maintien dans la France."
+source = "wiki-en-heads"
+
+[[q]]
+id = "pol-prefet-elu"
+niveau = 2
+question = "Pourquoi Younoussa Bamana était-il un préfet pas comme les autres ?"
+choix = ["Il avait été élu, pas nommé", "Il avait 12 ans", "Il était aussi sultan", "Il vivait à Paris"]
+explication = "Jacques Chirac l'a appelé « le seul préfet élu de la France »."
+source = "hebdo-bamana"
+
+[[q]]
+id = "pol-timbres"
+niveau = 3
+question = "Pendant la pénurie de 1975-1976, que faisait-on avec les timbres à Mayotte ?"
+choix = ["On les découpait en morceaux", "On les brûlait", "On les peignait", "On les vendait aux Comores"]
+explication = "Des arrêtés du préfet ont autorisé le découpage des timbres, faute d'en recevoir assez."
+source = "wiki-en-bamana"
+
+[[q]]
+id = "pol-premier-prefet-nomme"
+niveau = 3
+question = "Qui est le premier préfet nommé par le gouvernement à Mayotte, en 1976 ?"
+choix = ["Jean-Marie Coussirou", "Younoussa Bamana", "Pierre Passot", "Thomas Degos"]
+explication = "Jean-Marie Coussirou est nommé le 30 avril 1976 et arrive à Mayotte fin juillet."
+source = "hebdo-bamana-depute"
+
+[[q]]
+id = "pol-loi-31-decembre-1975"
+niveau = 3
+question = "Quelle loi prévoit de consulter à nouveau les Mahorais après l'indépendance des Comores ?"
+choix = ["La loi du 31 décembre 1975", "La loi du 14 juillet 1975", "La loi du 1er mai 1975", "La loi du 25 décembre 1975"]
+explication = "La loi du 31 décembre 1975 prend acte de l'indépendance et organise une nouvelle consultation à Mayotte."
+source = "rapport-1999"
+
+[[q]]
+id = "pol-1976-jour"
+niveau = 3
+question = "Quel jour les Mahorais votent-ils à plus de 99 % pour rester français ?"
+choix = ["Le 8 février 1976", "Le 22 décembre 1974", "Le 11 avril 1976", "Le 29 mars 2009"]
+explication = "Le 8 février 1976, 99,4 % des votants choisissent de rester dans la République."
+source = "iedom-chrono"
+
+[[q]]
+id = "pol-1976-pourcentage"
+niveau = 2
+question = "En février 1976, quelle part des votants choisit de rester dans la République ?"
+choix = ["Plus de 99 %", "Environ 50 %", "Environ 65 %", "Moins de 10 %"]
+explication = "Le résultat est sans appel : 99,4 % des suffrages pour rester français."
+source = "iedom-chrono"
+
+[[q]]
+id = "pol-onu-veto"
+niveau = 3
+question = "Que fait la France au Conseil de sécurité de l'ONU en février 1976, au sujet de Mayotte ?"
+choix = ["Elle vote contre un texte et le bloque", "Elle quitte l'ONU", "Elle cède Mayotte aux Comores", "Elle propose un drapeau"]
+explication = "Onze pays votent pour le texte des Comores, mais le vote contre de la France, membre permanent, le bloque."
+source = "wiki-histoire"
+
+[[q]]
+id = "pol-onu-31-4"
+niveau = 3
+question = "Quel organe de l'ONU adopte la résolution 31/4 sur Mayotte, le 21 octobre 1976 ?"
+choix = ["L'Assemblée générale", "Le Conseil de sécurité", "L'UNESCO", "La Croix-Rouge"]
+explication = "La résolution 31/4, « Question de l'île comorienne de Mayotte », est votée par l'Assemblée générale."
+source = "un-31-4"
+
+[[q]]
+id = "pol-onu-demande"
+niveau = 3
+question = "Que demande l'Assemblée générale de l'ONU à la France dans sa résolution de 1976 ?"
+choix = ["De négocier avec les Comores", "De vendre Mayotte", "De fermer l'aéroport", "De changer de drapeau"]
+explication = "La résolution appelle la France à négocier immédiatement avec le gouvernement des Comores."
+source = "un-31-4"
+
+[[q]]
+id = "pol-oua"
+niveau = 3
+question = "Quelle organisation africaine soutient en 1976 la position des Comores sur Mayotte ?"
+choix = ["L'Organisation de l'unité africaine", "L'Union européenne", "L'OTAN", "Le Commonwealth"]
+explication = "L'OUA déclare en 1976 que Mayotte fait partie des Comores."
+source = "oua-1976"
+
+[[q]]
+id = "pol-11-avril-1976"
+niveau = 2
+question = "Le 11 avril 1976, quel statut les Mahorais refusent-ils ?"
+choix = ["Territoire d'outre-mer", "Département", "Commune", "République"]
+explication = "Lors de la consultation du 11 avril 1976, les Mahorais rejettent le statut de territoire d'outre-mer."
+source = "vie-publique-mayotte"
+
+[[q]]
+id = "pol-bulletins-sauvages"
+niveau = 3
+question = "Le 11 avril 1976, comment de nombreux électeurs réclament-ils le statut de département ?"
+choix = ["Avec des bulletins faits à la main", "En chantant", "Par lettre au roi", "En faisant grève"]
+explication = "Le choix du département n'était pas proposé : beaucoup ont voté avec des bulletins « sauvages »."
+source = "senat-1999"
+
+[[q]]
+id = "pol-loi-1976"
+niveau = 2
+question = "Quel statut la loi du 24 décembre 1976 donne-t-elle à Mayotte ?"
+choix = ["Collectivité territoriale", "Département", "Pays indépendant", "Protectorat"]
+explication = "La loi du 24 décembre 1976 fait de Mayotte une collectivité territoriale."
+source = "vie-publique-mayotte"
+
+[[q]]
+id = "pol-1976-provisoire"
+niveau = 2
+question = "Le statut donné à Mayotte en 1976 devait-il durer pour toujours ?"
+choix = ["Non, il était provisoire", "Oui, pour toujours", "Il ne durait qu'un mois", "Il n'a jamais servi"]
+explication = "Ce statut était provisoire : la population devait être consultée à nouveau sur son avenir."
+source = "vie-publique-mayotte"
+
+[[q]]
+id = "pol-conseil-general-elu"
+niveau = 3
+question = "Selon la loi de 1976, comment le conseil général de Mayotte est-il désigné ?"
+choix = ["Il est élu au suffrage universel direct", "Il est nommé par le roi", "Il est tiré au sort", "Il est choisi par le préfet"]
+explication = "La loi prévoit un conseil général élu directement par les habitants."
+source = "senat-loi-1976"
+
+[[q]]
+id = "pol-communes-1977"
+niveau = 2
+question = "En quelle année les 17 communes de Mayotte ont-elles été créées ?"
+choix = ["1977", "1841", "1946", "2011"]
+explication = "En 1977, des ordonnances créent le conseil général et les 17 communes."
+source = "hebdo-bamana-depute"
+
+[[q]]
+id = "pol-1977-circonscriptions"
+niveau = 3
+question = "En 1977, dans combien de circonscriptions les premiers conseillers généraux sont-ils élus ?"
+choix = ["Cinq", "Une", "Dix-sept", "Cent"]
+explication = "Les 17 candidats du MPM l'emportent largement dans les cinq circonscriptions."
+source = "hebdo-bamana-depute"
+
+[[q]]
+id = "pol-1977-elections"
+niveau = 2
+question = "Quel parti remporte les premières élections cantonales et municipales de 1977 ?"
+choix = ["Le Mouvement populaire mahorais", "Le Parti socialiste", "Les Verts", "Aucun parti"]
+explication = "En 1977, le MPM gagne les élections cantonales puis municipales : un « grand chelem »."
+source = "hebdo-marcel-henry"
+
+[[q]]
+id = "pol-cg-premier-president"
+niveau = 2
+question = "Qui devient en 1977 le premier président du conseil général de Mayotte ?"
+choix = ["Younoussa Bamana", "Marcel Henry", "Saïd Omar Oili", "Daniel Zaïdani"]
+explication = "Younoussa Bamana préside le conseil général à partir du 6 juillet 1977."
+source = "hebdo-bamana"
+
+[[q]]
+id = "pol-bamana-fin"
+niveau = 3
+question = "Jusqu'en quelle année Younoussa Bamana a-t-il présidé le conseil général ?"
+choix = ["2004", "1981", "1991", "2011"]
+explication = "Il préside le conseil général de 1977 à avril 2004, sauf une courte pause en 1991."
+source = "hebdo-bamana"
+
+[[q]]
+id = "pol-bamana-depute"
+niveau = 2
+question = "En 1977, quel Mahorais devient le premier député de Mayotte à l'Assemblée nationale ?"
+choix = ["Younoussa Bamana", "Marcel Henry", "Mansour Kamardine", "Ramlati Ali"]
+explication = "Younoussa Bamana est élu député le 13 mars 1977 et le reste jusqu'en 1981."
+source = "hebdo-bamana"
+
+[[q]]
+id = "pol-bamana-naissance"
+niveau = 2
+question = "Dans quelle commune est né Younoussa Bamana ?"
+choix = ["Kani-Kéli", "Mamoudzou", "Acoua", "Pamandzi"]
+explication = "Younoussa Bamana est né en 1935 à Kani-Kéli, dans le sud de Mayotte."
+source = "wiki-bamana"
+
+[[q]]
+id = "pol-bamana-metier"
+niveau = 1
+question = "Quel était le métier de Younoussa Bamana ?"
+choix = ["Instituteur", "Pêcheur", "Médecin", "Pilote d'avion"]
+explication = "Avant la politique, Younoussa Bamana était instituteur."
+source = "wiki-bamana"
+
+[[q]]
+id = "pol-bamana-lycee"
+niveau = 2
+question = "Quel établissement de Mamoudzou porte le nom de Younoussa Bamana ?"
+choix = ["Le plus grand lycée de Mamoudzou", "L'aéroport", "Le port de Longoni", "Le marché couvert"]
+explication = "Depuis 2010, le plus grand lycée de Mamoudzou porte son nom."
+source = "wiki-bamana"
+
+[[q]]
+id = "pol-bamana-mze"
+niveau = 3
+question = "Comment appelait-on Younoussa Bamana, « père de Mayotte moderne » ?"
+choix = ["Le Mzé", "Le Fundi", "Le Sultan", "Le Capitaine"]
+explication = "On l'appelait affectueusement le Mzé, l'aîné respecté."
+source = "hebdo-bamana"
+
+[[q]]
+id = "pol-marcel-henry-senat"
+niveau = 2
+question = "De quelle assemblée Marcel Henry fut-il membre de 1977 à 2004 ?"
+choix = ["Le Sénat", "L'Assemblée nationale", "Le Parlement européen", "L'ONU"]
+explication = "Marcel Henry a été sénateur de Mayotte de 1977 à 2004."
+source = "wiki-marcel-henry"
+
+[[q]]
+id = "pol-marcel-henry-naissance"
+niveau = 3
+question = "Dans quel village est né Marcel Henry ?"
+choix = ["Mtsapéré", "Kani-Kéli", "Sada", "Acoua"]
+explication = "Marcel Henry est né à Mtsapéré."
+source = "wiki-marcel-henry"
+
+[[q]]
+id = "pol-loi-1979"
+niveau = 3
+question = "Que réaffirme la loi du 22 décembre 1979 ?"
+choix = ["Mayotte ne quitte pas la France sans l'accord des Mahorais", "Mayotte devient indépendante", "Mayotte change de nom", "Mayotte rejoint Madagascar"]
+explication = "La loi de 1979 rappelle que Mayotte ne peut sortir de la République sans le consentement de sa population."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-population-1978"
+niveau = 3
+question = "Environ combien d'habitants comptait Mayotte en 1978 ?"
+choix = ["47 000", "4 700", "470 000", "4 700 000"]
+explication = "Mayotte comptait environ 47 000 habitants en 1978, contre plus de 300 000 aujourd'hui."
+source = "wiki-histoire"
+
+[[q]]
+id = "pol-garnison"
+niveau = 3
+question = "Qu'installe la France à Mayotte en 1977-1978 ?"
+choix = ["Une garnison militaire", "Une université", "Un casino", "Une centrale nucléaire"]
+explication = "Une garnison militaire française s'installe à Mayotte en 1977-1978."
+source = "wiki-histoire"
+
+[[q]]
+id = "pol-visa-1995"
+niveau = 2
+question = "Qu'est-ce qui change en 1995 pour voyager des Comores vers Mayotte ?"
+choix = ["Un visa devient obligatoire", "Un pont est construit", "Les avions sont interdits", "Le voyage devient gratuit"]
+explication = "En 1995, la libre circulation prend fin : il faut un visa pour venir des Comores."
+source = "wiki-histoire"
+
+[[q]]
+id = "pol-visa-balladur"
+niveau = 3
+question = "Quel gouvernement instaure le visa entre les Comores et Mayotte en 1995 ?"
+choix = ["Celui d'Édouard Balladur", "Celui de Lionel Jospin", "Celui de Michel Rocard", "Celui de Jean-Pierre Raffarin"]
+explication = "Le visa est instauré sous le gouvernement d'Édouard Balladur."
+source = "wiki-histoire"
+
+[[q]]
+id = "pol-azali-2005"
+niveau = 3
+question = "En 2005, quel président comorien parle de cesser les revendications opposées sur Mayotte ?"
+choix = ["Azali Assoumani", "Ahmed Abdallah", "Ali Soilih", "Saïd Mohamed Cheikh"]
+explication = "En 2005, Azali Assoumani déclare que les deux parties devraient cesser leurs revendications opposées."
+source = "wiki-histoire"
+
+[[q]]
+id = "pol-accord-2000"
+niveau = 3
+question = "Quel jour l'accord sur l'avenir de Mayotte est-il signé ?"
+choix = ["Le 27 janvier 2000", "Le 1er janvier 2000", "Le 14 juillet 2000", "Le 31 mars 2011"]
+explication = "L'accord est signé le 27 janvier 2000 par l'État, le président du conseil général et les principaux partis."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-2000-consultation"
+niveau = 3
+question = "En juillet 2000, quelle part des votants approuve l'accord sur l'avenir de Mayotte ?"
+choix = ["Environ 73 %", "Environ 13 %", "Environ 99 %", "Environ 50 %"]
+explication = "Le 2 juillet 2000, l'accord est approuvé par 72,94 % des votants."
+source = "hebdo-retro"
+
+[[q]]
+id = "pol-2001-statut"
+niveau = 2
+question = "Quel statut Mayotte reçoit-elle avec la loi du 11 juillet 2001 ?"
+choix = ["Collectivité départementale", "Territoire d'outre-mer", "Région européenne", "Pays associé"]
+explication = "La loi de 2001 fait de Mayotte une collectivité départementale, étape vers le département."
+source = "vie-publique-mayotte"
+
+[[q]]
+id = "pol-2001-duree"
+niveau = 2
+question = "Pendant combien d'années Mayotte a-t-elle été une collectivité départementale ?"
+choix = ["10 ans", "1 an", "50 ans", "100 ans"]
+explication = "Mayotte a eu ce statut de 2001 à 2011, avant de devenir un département."
+source = "wiki-en-collectivite"
+
+[[q]]
+id = "pol-2004-executif"
+niveau = 3
+question = "Que change le renouvellement du conseil général de 2004 ?"
+choix = ["Son président dirige la collectivité à la place du préfet", "Le préfet est supprimé", "Mayotte devient indépendante", "Le conseil général disparaît"]
+explication = "À partir de 2004, l'exécutif passe du préfet au président du conseil général."
+source = "loi-2001"
+
+[[q]]
+id = "pol-said-omar-oili"
+niveau = 3
+question = "Qui succède à Younoussa Bamana à la tête du conseil général en 2004 ?"
+choix = ["Saïd Omar Oili", "Daniel Zaïdani", "Marcel Henry", "Ben Issa Ousseni"]
+explication = "Saïd Omar Oili préside le conseil général de 2004 à 2008."
+source = "cg-presidents"
+
+[[q]]
+id = "pol-2009-article"
+niveau = 3
+question = "Quel article de la Constitution est cité dans la question posée aux Mahorais en 2009 ?"
+choix = ["L'article 73", "L'article 1", "L'article 16", "L'article 89"]
+explication = "La question parle d'un « Département » régi par l'article 73 de la Constitution."
+source = "an-2009"
+
+[[q]]
+id = "pol-2009-oui"
+niveau = 2
+question = "Quel pourcentage de « oui » obtient la départementalisation en mars 2009 ?"
+choix = ["95,2 %", "52,9 %", "65,3 %", "99,4 %"]
+explication = "Le oui l'emporte avec 95,2 % des voix."
+source = "universalis-2009"
+
+[[q]]
+id = "pol-2009-participation"
+niveau = 3
+question = "Quel a été le taux de participation au vote du 29 mars 2009 ?"
+choix = ["Environ 61 %", "Environ 16 %", "Environ 99 %", "Environ 31 %"]
+explication = "Environ 61 % des inscrits sont allés voter."
+source = "universalis-2009"
+
+[[q]]
+id = "pol-2009-sarkozy"
+niveau = 2
+question = "Quel président a parlé d'un « moment historique » après le vote du 29 mars 2009 ?"
+choix = ["Nicolas Sarkozy", "Jacques Chirac", "François Hollande", "Emmanuel Macron"]
+explication = "Nicolas Sarkozy salue « un moment historique pour Mayotte et pour les Mahorais »."
+source = "hebdo-2009"
+
+[[q]]
+id = "pol-departement-jour"
+niveau = 2
+question = "Quel jour Mayotte est-elle officiellement devenue un département ?"
+choix = ["Le 31 mars 2011", "Le 1er janvier 2011", "Le 14 juillet 2011", "Le 29 mars 2009"]
+explication = "Mayotte devient le 101e département français le 31 mars 2011."
+source = "vie-publique-mayotte"
+
+[[q]]
+id = "pol-cinquieme-dom"
+niveau = 2
+question = "Mayotte est devenue le combientième département d'outre-mer ?"
+choix = ["Le cinquième", "Le premier", "Le dixième", "Le deuxième"]
+explication = "Mayotte est le 101e département français et le 5e d'outre-mer."
+source = "laviedesidees"
+
+[[q]]
+id = "pol-autres-dom"
+niveau = 2
+question = "Lequel de ces territoires était déjà un département d'outre-mer avant Mayotte ?"
+choix = ["La Guadeloupe", "La Polynésie française", "La Nouvelle-Calédonie", "Saint-Pierre-et-Miquelon"]
+explication = "Avant Mayotte, les départements d'outre-mer étaient la Guadeloupe, la Martinique, la Guyane et La Réunion."
+source = "iedom-admin"
+
+[[q]]
+id = "pol-departement-region"
+niveau = 2
+question = "Quelle particularité a la collectivité de Mayotte ?"
+choix = ["Elle est à la fois département et région", "Elle n'a aucun élu", "Elle n'a pas de communes", "Elle dépend de La Réunion"]
+explication = "Mayotte est une collectivité unique : son assemblée exerce les rôles du département et de la région."
+source = "vie-publique-mayotte"
+
+[[q]]
+id = "pol-zaidani"
+niveau = 3
+question = "Qui devient président du conseil général le 3 avril 2011, juste après la départementalisation ?"
+choix = ["Daniel Zaïdani", "Younoussa Bamana", "Saïd Omar Oili", "Marcel Henry"]
+explication = "Daniel Zaïdani est élu président trois jours après la naissance du département."
+source = "cg-presidents"
+
+[[q]]
+id = "pol-zaidani-une-voix"
+niveau = 3
+question = "En 2011, avec quel écart Daniel Zaïdani est-il élu président du conseil général ?"
+choix = ["Une seule voix", "Cent voix", "Mille voix", "À l'unanimité"]
+explication = "Il l'emporte par 10 voix contre 9."
+source = "wiki-en-douchina"
+
+[[q]]
+id = "pol-greve-2011-cause"
+niveau = 1
+question = "Contre quoi les Mahorais ont-ils fait une grande grève en 2011 ?"
+choix = ["La vie chère", "Le froid", "Le bruit des avions", "La fermeture des plages"]
+explication = "Fin 2011, syndicats et associations protestent contre le prix trop élevé des produits."
+source = "sante-2011"
+
+[[q]]
+id = "pol-greve-2011-duree"
+niveau = 2
+question = "Combien de jours a duré le mouvement contre la vie chère de 2011 ?"
+choix = ["44 jours", "4 jours", "144 jours", "1 an"]
+explication = "Le mouvement a duré 44 jours, du 27 septembre au 9 novembre 2011."
+source = "sante-2011"
+
+[[q]]
+id = "pol-greve-2011-annee"
+niveau = 2
+question = "Quel autre grand événement a eu lieu à Mayotte la même année que la grève contre la vie chère ?"
+choix = ["La naissance du département", "L'indépendance des Comores", "Le cyclone Kamisy", "Le traité d'Andriantsouli"]
+explication = "2011 est l'année de la départementalisation et du mouvement contre la vie chère."
+source = "insee-2011"
+
+[[q]]
+id = "pol-cd-nom"
+niveau = 1
+question = "Depuis 2015, comment s'appelle l'ancien conseil général de Mayotte ?"
+choix = ["Le conseil départemental", "Le conseil des sages", "Le parlement mahorais", "Le conseil des sultans"]
+explication = "Le conseil général devient conseil départemental le 2 avril 2015."
+source = "iedom-admin"
+
+[[q]]
+id = "pol-cd-sieges"
+niveau = 3
+question = "Combien de conseillers siègent au conseil départemental de Mayotte ?"
+choix = ["26", "17", "101", "5"]
+explication = "Le conseil départemental compte 26 élus."
+source = "wiki-cd"
+
+[[q]]
+id = "pol-cd-ville"
+niveau = 1
+question = "Dans quelle ville siège le conseil départemental de Mayotte ?"
+choix = ["Mamoudzou", "Dzaoudzi", "Sada", "Bandrélé"]
+explication = "Le conseil départemental siège à Mamoudzou, le chef-lieu."
+source = "wiki-cd"
+
+[[q]]
+id = "pol-cd-president"
+niveau = 2
+question = "Qui préside le conseil départemental de Mayotte depuis 2021 ?"
+choix = ["Ben Issa Ousseni", "Younoussa Bamana", "Marcel Henry", "Zéna M'Déré"]
+explication = "Ben Issa Ousseni, élu du canton de Tsingoni, préside le conseil départemental depuis 2021."
+source = "wiki-cd"
+jusqu_au = 2028-03-31
+
+[[q]]
+id = "pol-soibahadine"
+niveau = 3
+question = "Qui fut le premier président du conseil départemental, de 2015 à 2021 ?"
+choix = ["Soibahadine Ibrahim Ramadani", "Daniel Zaïdani", "Ben Issa Ousseni", "Saïd Omar Oili"]
+explication = "Soibahadine Ibrahim Ramadani préside le conseil départemental de 2015 à 2021."
+source = "cg-presidents"
+
+[[q]]
+id = "pol-deputes-nombre"
+niveau = 2
+question = "Combien de députés Mayotte élit-elle à l'Assemblée nationale ?"
+choix = ["Deux", "Un", "Dix", "Dix-sept"]
+explication = "Mayotte compte deux circonscriptions, donc deux députés."
+source = "datan"
+jusqu_au = 2031-12-31
+
+[[q]]
+id = "pol-ramlati"
+niveau = 2
+question = "Qui est la première femme élue députée de Mayotte, en 2017 ?"
+choix = ["Ramlati Ali", "Estelle Youssouffa", "Zéna M'Déré", "Zakia Madi"]
+explication = "Ramlati Ali devient en 2017 la première femme députée de Mayotte."
+source = "publicsenat-ramlati"
+
+[[q]]
+id = "pol-ramlati-medecin"
+niveau = 3
+question = "Ramlati Ali, première femme députée de Mayotte, avait aussi été la première femme…"
+choix = ["Médecin de Mayotte", "Pilote de Mayotte", "Astronaute de France", "Préfète de France"]
+explication = "Ramlati Ali était la première femme médecin de Mayotte."
+source = "wiki-ramlati"
+
+[[q]]
+id = "pol-estelle"
+niveau = 3
+question = "Qui est élue députée de la 1re circonscription de Mayotte en 2022 ?"
+choix = ["Estelle Youssouffa", "Ramlati Ali", "Zéna M'Déré", "Zakia Madi"]
+explication = "Estelle Youssouffa succède à Ramlati Ali en 2022 et est réélue en 2024."
+source = "wiki-estelle"
+
+[[q]]
+id = "pol-thani-gouvernement"
+niveau = 2
+question = "Quel Mahorais est le premier à entrer dans un gouvernement français, en 2024 ?"
+choix = ["Thani Mohamed Soilihi", "Younoussa Bamana", "Marcel Henry", "Daniel Zaïdani"]
+explication = "En septembre 2024, Thani Mohamed Soilihi devient le premier Mahorais membre d'un gouvernement."
+source = "outremers-thani"
+
+[[q]]
+id = "pol-thani-francophonie"
+niveau = 3
+question = "De quoi Thani Mohamed Soilihi est-il chargé en entrant au gouvernement en 2024 ?"
+choix = ["De la Francophonie", "Des Sports", "De l'Agriculture", "De la Défense"]
+explication = "Il devient secrétaire d'État chargé de la Francophonie et des Partenariats internationaux."
+source = "info-gouv-thani"
+
+[[q]]
+id = "pol-thani-senateur"
+niveau = 2
+question = "Quel mandat Thani Mohamed Soilihi avait-il avant d'entrer au gouvernement ?"
+choix = ["Sénateur de Mayotte", "Maire de Paris", "Député européen", "Préfet de Mayotte"]
+explication = "Il était sénateur de Mayotte depuis 2011."
+source = "info-gouv-thani"
+
+[[q]]
+id = "pol-thani-sada"
+niveau = 3
+question = "Dans quelle commune est né Thani Mohamed Soilihi ?"
+choix = ["Sada", "Kani-Kéli", "Mamoudzou", "Pamandzi"]
+explication = "Thani Mohamed Soilihi est né en 1972 à Sada."
+source = "diplomatie-thani"
+
+[[q]]
+id = "pol-droit-sol-2018"
+niveau = 3
+question = "En 2018, quelle condition est ajoutée au droit du sol pour un enfant né à Mayotte ?"
+choix = ["Un parent en séjour régulier depuis plus de 3 mois", "Parler trois langues", "Être né un lundi", "Avoir un passeport européen"]
+explication = "Depuis la loi de 2018, l'un des parents doit résider régulièrement en France depuis plus de trois mois à la naissance."
+source = "senat-droit-sol"
+
+[[q]]
+id = "pol-wuambushu"
+niveau = 2
+question = "En quelle année l'opération « Wuambushu » est-elle lancée à Mayotte ?"
+choix = ["2023", "2003", "1983", "2013"]
+explication = "L'opération est lancée en avril 2023 contre l'immigration irrégulière, la délinquance et l'habitat illégal."
+source = "guevenoux-2024"
+
+[[q]]
+id = "pol-forces-vives"
+niveau = 3
+question = "En 2024, quel collectif installe des barrages routiers à Mayotte à partir du 22 janvier ?"
+choix = ["Les Forces vives", "Les Chatouilleuses", "Le MPM", "Les Soroda"]
+explication = "Le collectif des Forces vives bloque une grande partie de l'île à partir du 22 janvier 2024."
+source = "maire-info-2024"
+
+[[q]]
+id = "pol-titre-territorialise"
+niveau = 3
+question = "Qu'est-ce qu'un titre de séjour « territorialisé » à Mayotte ?"
+choix = ["Un titre valable seulement à Mayotte", "Un passeport européen", "Une carte d'électeur", "Un permis de pêche"]
+explication = "Ce titre de séjour ne permet pas de se rendre dans les autres départements français ; les Forces vives en demandaient la fin."
+source = "maire-info-2024"
+
+[[q]]
+id = "pol-mayotte-debout"
+niveau = 2
+question = "Quel nom porte le plan présenté par le Premier ministre fin 2024, après le cyclone Chido ?"
+choix = ["Mayotte debout", "Mayotte libre", "Mayotte 2000", "Mayotte unie"]
+explication = "Le plan « Mayotte debout » est présenté le 30 décembre 2024."
+source = "anil"
+
+[[q]]
+id = "pol-loi-refondation-annee"
+niveau = 2
+question = "En quelle année la loi pour la refondation de Mayotte est-elle promulguée ?"
+choix = ["2025", "2011", "2015", "2001"]
+explication = "La loi de programmation pour la refondation de Mayotte est promulguée le 11 août 2025."
+source = "loi-2025"
+
+[[q]]
+id = "pol-loi-refondation-cc"
+niveau = 3
+question = "Quelle institution a examiné la loi de refondation de Mayotte avant sa promulgation ?"
+choix = ["Le Conseil constitutionnel", "Le conseil municipal de Sada", "L'ONU", "La Cour européenne"]
+explication = "Le Conseil constitutionnel rend sa décision le 7 août 2025, quelques jours avant la promulgation."
+source = "loi-2025"
+
+[[q]]
+id = "pol-comores-revendication"
+niveau = 2
+question = "Quel pays revendique encore Mayotte aujourd'hui ?"
+choix = ["L'Union des Comores", "Madagascar", "Le Mozambique", "Maurice"]
+explication = "Les Comores continuent de revendiquer Mayotte, qui a choisi de rester française."
+source = "senat-droit-sol"
+jusqu_au = 2031-12-31
