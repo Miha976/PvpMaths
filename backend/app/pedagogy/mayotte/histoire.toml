@@ -66,7 +66,7 @@ id = "his-ville-fut-capitale-sultans-partir-16e"
 niveau = 2
 question = "Quelle ville fut la capitale des sultans de Mayotte à partir du 16e siècle ?"
 choix = ["Tsingoni", "Mamoudzou", "Koungou", "Bandrélé"]
-explication = "La mosquée de Tsingoni date de cette époque."
+explication = "La mosquée de Tsingoni porte la date de 1538."
 source = "wiki-histoire"
 
 [[q]]
@@ -405,3 +405,354 @@ question = "Que désigne le mot « shirazi » dans l'histoire de Mayotte ?"
 choix = ["Des princes fondateurs de sultanats", "Une danse des pêcheurs", "Une variété de canne à sucre", "Une sorte de pirogue"]
 explication = "Selon la tradition, ces princes étaient liés à la ville de Chiraz, en Perse."
 source = "wiki-histoire"
+
+# Des origines à 1841
+
+[[q]]
+id = "his-cereale-asie"
+niveau = 2
+question = "Quelle céréale venue d'Asie était la plus cultivée dans les plus anciens villages connus des Comores ?"
+choix = ["Le riz", "Le blé", "Le maïs", "L'orge"]
+explication = "Des grains de riz très anciens ont été retrouvés, notamment à Dembéni."
+source = "plantes"
+
+[[q]]
+id = "his-cristal-origine"
+niveau = 2
+question = "De quelle île venait le cristal de roche taillé autrefois à Dembéni ?"
+choix = ["Madagascar", "Ceylan", "Sumatra", "Zanzibar"]
+explication = "Il était taillé à Mayotte, puis vendu vers d'autres pays."
+source = "archeo-mahoraises"
+
+[[q]]
+id = "his-califat-850"
+niveau = 3
+question = "À quel califat Mayotte était-elle reliée par le commerce dès les années 850 ?"
+choix = ["Le califat abbasside de Bagdad", "Le califat omeyyade de Damas", "Le califat fatimide du Caire", "Le califat ottoman d'Istanbul"]
+explication = "Les objets trouvés à Dembéni le montrent."
+source = "califat"
+
+[[q]]
+id = "his-nombre-perles"
+niveau = 3
+question = "Environ combien de perles a-t-on retrouvées à Antsiraka Boira, à Acoua ?"
+choix = ["20 000", "200", "1 000", "500 000"]
+explication = "Elles formaient des colliers, des ceintures et des pagnes, dans des tombes du 12e siècle."
+source = "archeo-mahoraises"
+
+[[q]]
+id = "his-mur-agnala-mkiri"
+niveau = 3
+question = "Qu'est-ce qui entourait le village d'Agnala M'kiri, à Acoua, dès le début du 13e siècle ?"
+choix = ["Un mur", "Un canal", "Une voie pavée", "Une digue"]
+explication = "Les archéologues ont retrouvé cet enclos en pierre."
+source = "archeo-mahoraises"
+
+[[q]]
+id = "his-fani-homme-femme"
+niveau = 2
+question = "Avant les sultans, qui pouvait être fani, c'est-à-dire chef de village ?"
+choix = ["Un homme ou une femme", "Seulement un homme", "Seulement une femme", "Seulement un prince étranger"]
+explication = "Chaque village était alors indépendant, avec son fani à sa tête."
+source = "wiki-histoire"
+
+[[q]]
+id = "his-ibn-majid"
+niveau = 3
+question = "Quel auteur arabe est le premier à citer Mayotte par écrit, vers 1490 ?"
+choix = ["Ibn Majid", "Ibn Battûta", "Al-Idrisi", "Al-Mas'ûdî"]
+explication = "Ce navigateur appelle l'île « Mawutu »."
+source = "inrap-frise"
+
+[[q]]
+id = "his-piri-reis"
+niveau = 3
+question = "En 1521, l'amiral Piri Reis cite Tsingoni. Quel empire servait-il ?"
+choix = ["L'Empire ottoman", "L'Empire moghol", "L'Empire perse", "L'Empire byzantin"]
+explication = "C'est la première mention écrite connue de Tsingoni."
+source = "inrap-frise"
+
+[[q]]
+id = "his-premiere-mosquee-pierre"
+niveau = 3
+question = "D'après les fouilles de 2023, de quel siècle date la première mosquée en pierre de Tsingoni ?"
+choix = ["Du 13e siècle", "Du 16e siècle", "Du 18e siècle", "Du 19e siècle"]
+explication = "La date de 1538 inscrite dans la mosquée est donc plus récente que le premier bâtiment."
+source = "tsingoni-fouilles"
+
+[[q]]
+id = "his-an-944"
+niveau = 2
+question = "La mosquée de Tsingoni porte la date « 944 ». De quel calendrier s'agit-il ?"
+choix = ["Le calendrier musulman", "Le calendrier républicain", "Le calendrier hébraïque", "Le calendrier chinois"]
+explication = "L'an 944 de l'hégire correspond à 1537-1538."
+source = "tsingoni-merimee"
+
+[[q]]
+id = "his-trente-villes"
+niveau = 3
+question = "Au 16e siècle, combien de « villes » le Portugais Balthazar Lobo de Sousa compte-t-il à Mayotte ?"
+choix = ["30", "3", "300", "1 000"]
+explication = "Il leur donne 300 à 400 habitants chacune."
+source = "african-history"
+
+[[q]]
+id = "his-cargaison-1620"
+niveau = 3
+question = "En 1620, que transportent deux navires partis de Mayotte, en plus de nombreux esclaves ?"
+choix = ["Du riz et de la viande fumée", "Du sucre et du rhum", "Du café et du cacao", "De la vanille et de l'ylang-ylang"]
+explication = "Le Français Beaulieu les a croisés près de la Grande Comore."
+source = "african-history"
+
+[[q]]
+id = "his-expeditions-1790"
+niveau = 2
+question = "Quelle île a lancé des expéditions contre Mayotte en 1790 et en 1791 ?"
+choix = ["Anjouan", "Mohéli", "La Réunion", "Zanzibar"]
+explication = "Le sultan d'Anjouan réclamait un tribut à Mayotte."
+source = "tournadre"
+
+[[q]]
+id = "his-rempart-salim"
+niveau = 3
+question = "Quel ouvrage du rocher de Dzaoudzi attribue-t-on au sultan Salim II ?"
+choix = ["Un rempart", "Un phare", "Un pont", "Un aqueduc"]
+explication = "Le rocher servait de refuge contre les attaques venues de la mer."
+source = "tournadre"
+
+[[q]]
+id = "his-radama-razzias"
+niveau = 3
+question = "Quel roi de Madagascar a officiellement interdit les razzias qui frappaient l'archipel ?"
+choix = ["Radama Ier", "Radama II", "Andrianampoinimerina", "Andriantsouli"]
+explication = "Il l'a fait à la suite d'un traité avec l'Angleterre."
+source = "tournadre"
+
+[[q]]
+id = "his-royaume-boina"
+niveau = 3
+question = "Quel royaume de Madagascar Andriantsouli dirigeait-il avant de venir à Mayotte ?"
+choix = ["Le Boina", "Le Menabe", "L'Imerina", "Le Betsileo"]
+explication = "Le Boina était un royaume sakalave. Andriantsouli en devient roi en 1822."
+source = "tournadre"
+
+[[q]]
+id = "his-accueil-andriantsouli"
+niveau = 3
+question = "Quel sultan de Mayotte accueille Andriantsouli en 1832 ?"
+choix = ["Bwana Combo II", "Salim II", "Ramanétaka", "Abdallah"]
+explication = "Les deux hommes se sont ensuite fait la guerre."
+source = "tournadre"
+
+[[q]]
+id = "his-refuge-bwana-combo"
+niveau = 3
+question = "Où le sultan Bwana Combo II se réfugie-t-il après sa guerre contre Andriantsouli ?"
+choix = ["À Mohéli", "À Anjouan", "À la Grande Comore", "À Zanzibar"]
+explication = "La guerre entre les deux camps avait duré six mois."
+source = "tournadre"
+
+[[q]]
+id = "his-rente-1841"
+niveau = 2
+question = "Que promet la France à Andriantsouli en échange de Mayotte, en 1841 ?"
+choix = ["Une rente de 1 000 piastres par an", "Un palais à Paris", "Une flotte de dix navires", "Le trône de La Réunion"]
+explication = "La rente était « viagère » : elle devait être versée tant qu'il vivrait."
+source = "gevrey"
+
+[[q]]
+id = "his-enfants-bourbon"
+niveau = 3
+question = "Selon le traité de 1841, où deux enfants d'Andriantsouli pouvaient-ils être élevés aux frais de la France ?"
+choix = ["À La Réunion", "À Paris", "À Marseille", "À Pondichéry"]
+explication = "L'île de La Réunion s'appelait alors Bourbon."
+source = "gevrey"
+
+[[q]]
+id = "his-prise-possession"
+niveau = 2
+question = "En quelle année la France prend-elle officiellement possession de Mayotte, après le traité de 1841 ?"
+choix = ["1843", "1858", "1886", "1912"]
+explication = "La cérémonie a lieu le 13 juin 1843, avec le capitaine Passot."
+source = "gevrey"
+
+# Zéna M'Déré et les Chatouilleuses
+
+[[q]]
+id = "his-zena-ecole"
+niveau = 2
+question = "Que dirigeait Zéna M'Déré à Madagascar, avant de revenir à Mayotte ?"
+choix = ["Une école coranique", "Un journal", "Une plantation de vanille", "Un hôpital"]
+explication = "Elle est ensuite devenue la cheffe des Chatouilleuses, en 1966."
+source = "zena-outremers"
+
+[[q]]
+id = "his-zena-diego"
+niveau = 3
+question = "Dans quelle ville de Madagascar Zéna M'Déré dirigeait-elle une école ?"
+choix = ["Diego Suarez", "Tananarive", "Tamatave", "Tuléar"]
+explication = "Cette ville du nord de Madagascar s'appelle aujourd'hui Antsiranana."
+source = "zena-outremers"
+
+[[q]]
+id = "his-vote-1958"
+niveau = 3
+question = "En 1958, comment votent les quatre élus de Mayotte sur le transfert de la capitale à Moroni ?"
+choix = ["Tous contre", "Tous pour", "Deux pour, deux contre", "Ils s'abstiennent tous"]
+explication = "Les 26 élus des autres îles votent pour : le transfert est adopté."
+source = "notables"
+
+[[q]]
+id = "his-cheikh-1966"
+niveau = 3
+question = "Quel dirigeant des Comores doit quitter Mayotte sous les huées le 2 août 1966 ?"
+choix = ["Saïd Mohamed Cheikh", "Saïd Ibrahim", "Ahmed Abdallah", "Ali Soilihi"]
+explication = "Les Chatouilleuses avaient demandé à le voir, et la manifestation a dégénéré."
+source = "notables"
+
+[[q]]
+id = "his-siege-radio"
+niveau = 3
+question = "En février 1967, devant quel lieu les Chatouilleuses font-elles un siège ?"
+choix = ["La radio (l'ORTF)", "L'aéroport", "L'hôpital", "Le port de Longoni"]
+explication = "Le siège a lieu le 4 février 1967."
+source = "notables"
+
+[[q]]
+id = "his-slogan-libres"
+niveau = 2
+question = "Quel slogan les Chatouilleuses scandaient-elles en 1967 ?"
+choix = ["« Nous voulons rester français pour être libres »", "« Mayotte, île aux parfums »", "« L'union fait la force »", "« Un pour tous, tous pour un »"]
+explication = "Elles l'ont crié pendant le siège de la radio, en février 1967."
+source = "notables"
+
+[[q]]
+id = "his-kari-vendze"
+niveau = 2
+question = "Que veut dire « Kari vendzé », un cri de ralliement des Chatouilleuses ?"
+choix = ["Nous n'en voulons pas", "Nous sommes d'accord", "Bienvenue à tous", "Merci beaucoup"]
+explication = "Elles disaient ainsi non à l'indépendance avec les Comores."
+source = "zena-jdm"
+
+[[q]]
+id = "his-maoulida-shenge"
+niveau = 3
+question = "Quelle cérémonie rend hommage chaque année à Zéna M'Déré en Petite-Terre ?"
+choix = ["Un maoulida shenge", "Une course de pneus", "Une régate de pirogues", "Un feu d'artifice"]
+explication = "On y mêle prières, chants et danses de femmes."
+source = "zena-jdm"
+
+[[q]]
+id = "his-femme-maire"
+niveau = 3
+question = "Selon une phrase qu'on lui attribue, que voulait voir Zéna M'Déré avant de mourir ?"
+choix = ["Une femme devenir maire", "Un pont vers Petite-Terre", "La tour Eiffel", "Un volcan en éruption"]
+explication = "À son époque, très peu de Mahoraises étaient élues."
+source = "idriss-2020"
+
+[[q]]
+id = "his-maison-epouse"
+niveau = 2
+question = "Selon la tradition mahoraise, où s'installe le mari après le mariage ?"
+choix = ["Chez son épouse", "Chez ses propres parents", "Chez le chef du village", "Chez son frère aîné"]
+explication = "Le plus souvent, c'est la femme qui possède la maison."
+source = "idriss-2020"
+
+# Le docteur Martial Henry et la santé
+
+[[q]]
+id = "his-premier-medecin"
+niveau = 2
+question = "Qui est le premier médecin originaire de Mayotte ?"
+choix = ["Martial Henry", "Marcel Henry", "Younoussa Bamana", "Henry Jean-Baptiste"]
+explication = "Il a aussi été vice-président du conseil général."
+source = "henry-hebdo"
+
+[[q]]
+id = "his-hopital-petite-terre"
+niveau = 1
+question = "Quel médecin mahorais a donné son nom à l'hôpital de Petite-Terre ?"
+choix = ["Martial Henry", "Louis Pasteur", "Albert Schweitzer", "Alexandre Yersin"]
+explication = "Les trois autres sont des médecins ou des savants célèbres, mais pas mahorais."
+source = "chm"
+jusqu_au = 2030-12-31
+
+[[q]]
+id = "his-hopital-2021"
+niveau = 3
+question = "En quelle année l'hôpital Martial Henry a-t-il ouvert en Petite-Terre ?"
+choix = ["2021", "1976", "1999", "2011"]
+explication = "Il a ouvert le 1er juillet 2021."
+source = "chm"
+
+[[q]]
+id = "his-henry-paris"
+niveau = 3
+question = "Dans quelle ville Martial Henry a-t-il terminé ses études de médecine ?"
+choix = ["Paris", "Lyon", "Marseille", "Montpellier"]
+explication = "Il avait commencé ses études de médecine à Tananarive, à Madagascar."
+source = "henry-ars"
+
+[[q]]
+id = "his-lycee-bamana"
+niveau = 3
+question = "Au lycée de Tananarive, quel autre Mahorais étudiait avec Martial Henry ?"
+choix = ["Younoussa Bamana", "Marcel Henry", "Henry Jean-Baptiste", "Bakari Koussou"]
+explication = "Ils étaient les deux seuls Mahorais du lycée. Younoussa Bamana a ensuite dirigé le conseil général."
+source = "henry-ars"
+
+[[q]]
+id = "his-chirurgie-dzaoudzi"
+niveau = 3
+question = "Quel service Martial Henry a-t-il créé à l'hôpital de Dzaoudzi dans les années 1960 ?"
+choix = ["La chirurgie d'urgence", "Le service dentaire", "La radiologie", "La pharmacie"]
+explication = "C'était la première unité de ce type dans cet hôpital."
+source = "henry-ars"
+
+[[q]]
+id = "his-ministre-sante"
+niveau = 3
+question = "Quel ministère Martial Henry a-t-il dirigé dans le territoire des Comores à partir de 1970 ?"
+choix = ["La Santé", "L'Éducation", "Les Finances", "La Justice"]
+explication = "Mayotte faisait alors partie du territoire des Comores."
+source = "henry-ars"
+
+[[q]]
+id = "his-ecole-infirmiers"
+niveau = 2
+question = "Quelle école ouvre à Mayotte en 1978, à l'initiative du docteur Martial Henry ?"
+choix = ["Une école d'infirmiers", "Une école de pêche", "Une école de musique", "Une école de pilotes"]
+explication = "Elle formait des infirmiers sur place."
+source = "praticien"
+
+[[q]]
+id = "his-recul-paludisme"
+niveau = 2
+question = "Quelle maladie, transmise par des moustiques, a beaucoup reculé à Mayotte entre les années 1960 et 1982 ?"
+choix = ["Le paludisme", "La dengue", "Le chikungunya", "Le Zika"]
+explication = "Selon le docteur Martial Henry, elle est passée de 26 % à 2 %."
+source = "henry-ars"
+
+[[q]]
+id = "his-pian"
+niveau = 3
+question = "Qu'est-ce que le pian, combattu à Mayotte par le docteur Martial Henry ?"
+choix = ["Une infection de la peau", "Une maladie des dents", "Une allergie au soleil", "Une piqûre de poisson"]
+explication = "Il provoque des plaies et se soigne avec un antibiotique."
+source = "henry-ars"
+
+[[q]]
+id = "his-hopital-dzaoudzi-1848"
+niveau = 3
+question = "En quelle année l'hôpital de Dzaoudzi a-t-il été créé ?"
+choix = ["1848", "1748", "1908", "1976"]
+explication = "C'était au départ un hôpital militaire."
+source = "praticien"
+
+[[q]]
+id = "his-fundi"
+niveau = 2
+question = "Comment appelle-t-on à Mayotte un maître qui s'appuie sur le Coran pour enseigner ou soigner ?"
+choix = ["Un fundi", "Un mzungu", "Un banga", "Un maki"]
+explication = "Un mzungu est un Européen, un banga une petite case, un maki un lémurien."
+source = "henry-ars"
