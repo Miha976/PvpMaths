@@ -1,11 +1,12 @@
 # AnliQuiz (anciennement PvpMaths)
 
-Application de maths pour enfants de CM2 : entraînement en autonomie et duels, en famille ou avec n'importe qui
-grâce à un code de partie.
+Application de quiz **tout public** : culture générale de Mayotte (géographie, lieux, histoire et histoire
+politique) et maths, en autonomie ou en duel, en famille ou avec n'importe qui grâce à un code de partie.
+La partie maths suit le programme de CM2 ; les questions sur Mayotte vont du niveau facile au niveau expert.
 
 Deux façons de l'utiliser :
 
-- **En ligne** (Render + Neon, gratuit) : une **PWA** à installer depuis le navigateur sur téléphone,
+- **En ligne** (interface sur Vercel, serveur sur Render, base Neon, gratuit) : une **PWA** à installer depuis le navigateur sur téléphone,
   tablette ou ordinateur. Rien à lancer à la maison, et les duels marchent à distance.
 - **À la maison** : le serveur tourne sur un PC du réseau local (`python run.py`), avec l'app Android
   (APK Capacitor) qui le trouve toute seule.
@@ -85,6 +86,11 @@ Les questions de géographie, de lieux et d'histoire sont dans `backend/app/peda
 première réponse est la bonne), explication et **source obligatoire**, à prendre dans `sources.toml`. Un fait qui peut
 changer reçoit une date `jusqu_au` : passé ce jour, la question n'est plus posée. Pour contrôler la banque et voir les
 questions à mettre à jour : `python questions_mayotte.py`, depuis `backend/`.
+
+La banque compte environ 455 questions : 178 de géographie, 84 sur les lieux (dont les questions village → commune
+générées automatiquement) et 193 d'histoire, dont 100 d'histoire politique (de 1841 à la loi de 2025). Chaque question
+a un niveau de 1 (facile) à 3 (difficile). Les nouvelles questions passent par une branche à relire avant d'aller sur
+`main` : au moins deux personnes vérifient les faits et les sources.
 
 ### Maths : les situations
 
