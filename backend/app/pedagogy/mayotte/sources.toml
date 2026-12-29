@@ -139,3 +139,67 @@ verifie = 2026-12-26
 titre = "Vie-publique, loi du 11 août 2025"
 url = "https://www.vie-publique.fr/loi/298241-mayotte-loi-pour-la-refondation-departement-region-de-mayotte"
 verifie = 2026-12-26
+[inrap-frise]
+titre = "Inrap, frise chronologique de Mayotte"
+url = "https://www.inrap.fr/sites/inrap.fr/files/atoms/files/frise_mayotte_.pdf"
+verifie = 2026-12-29
+[archeo-mahoraises]
+titre = "Ministère de la Culture (DAC Mayotte), Archéologies mahoraises"
+url = "https://www.culture.gouv.fr/content/download/168793/file/ArcheologiesMahoraises-SP.pdf"
+verifie = 2026-12-29
+[califat]
+titre = "Outremers 360, les fouilles de Dembéni"
+url = "https://outremers360.com/bassin-indien-appli/archeologie-des-fouilles-prouvent-que-mayotte-etait-liee-aux-grands-califats-des-le-ixeme-siecle"
+verifie = 2026-12-29
+[plantes]
+titre = "PNAS 2016, étude sur les plantes anciennes des Comores (en anglais)"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4914162"
+verifie = 2026-12-29
+[tsingoni-fouilles]
+titre = "Mayotte Hebdo, les fouilles de la mosquée de Tsingoni"
+url = "https://www.mayottehebdo.com/actualite/patrimoine/a-tsingoni-les-fouilles-archeologiques-racontent-une-nouvelle-histoire-de-la-plus-ancienne-mosquee-de-france/"
+verifie = 2026-12-29
+[tsingoni-merimee]
+titre = "Ministère de la Culture (Mérimée), mosquée de Tsingoni"
+url = "https://pop.culture.gouv.fr/notice/merimee/PA97600002"
+verifie = 2026-12-29
+[african-history]
+titre = "African History Extra, histoire de Mayotte de 800 à 1841 (en anglais)"
+url = "https://www.africanhistoryextra.com/p/an-island-bridge-in-the-indian-ocean"
+verifie = 2026-12-29
+[tournadre]
+titre = "Michaël Tournadre, Le rocher de Dzaoudzi jusqu'en 1841 (revue Tsingy)"
+url = "https://tsingy.univ-reunion.fr/1356?file=1"
+verifie = 2026-12-29
+[gevrey]
+titre = "Alfred Gevrey, Essai sur les Comores (1870)"
+url = "https://fr.wikisource.org/wiki/Essai_sur_les_Comores/3"
+verifie = 2026-12-29
+[zena-outremers]
+titre = "Outremers 360, le combat de Zéna M'Déré"
+url = "https://outremers360.com/bassin-indien-appli/memoire-mayotte-retour-sur-le-combat-de-la-chatouilleuse-zena-mdere-figure-de-lutte-de-mayotte-francaise"
+verifie = 2026-12-29
+[zena-jdm]
+titre = "Le Journal de Mayotte, hommage à Zéna M'Déré"
+url = "https://lejournaldemayotte.yt/articles/zena-mdere-une-figure-de-resistance-toujours-celebree-a-mayotte"
+verifie = 2026-12-29
+[idriss-2020]
+titre = "Mamaye Idriss, Carnets de recherches de l'océan Indien, n° 5"
+url = "https://carnets-oi.univ-reunion.fr/520?file=1"
+verifie = 2026-12-29
+[henry-ars]
+titre = "ARS océan Indien, témoignage du Dr Martial Henry (2013)"
+url = "https://www.pseau.org/outils/ouvrages/ars_oi_ars_oi_temoignage_du_dr_martial_henry_acteur_majeur_de_l_histoire_de_la_sante_a_mayotte_2013.pdf"
+verifie = 2026-12-29
+[henry-hebdo]
+titre = "Mayotte Hebdo, le livre du Dr Martial Henry"
+url = "https://www.mayottehebdo.com/actualite/breves/dr-martial-henry-raconte-50-ans-dhistoire-mayotte"
+verifie = 2026-12-29
+[chm]
+titre = "Centre hospitalier de Mayotte, site Martial Henry"
+url = "https://www.chmayotte.fr/site-martial-henry-de-petite-terre/"
+verifie = 2026-12-29
+[praticien]
+titre = "La Revue du praticien, l'hôpital de Dzaoudzi"
+url = "https://www.larevuedupraticien.fr/article/lhopital-de-dzaoudzi-reference-medicale-des-comores-pendant-150-ans"
+verifie = 2026-12-29
