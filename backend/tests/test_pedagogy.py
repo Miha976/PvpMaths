@@ -7,7 +7,7 @@ from app.pedagogy.generators import (GRADES, MAX_LEVEL, MIN_LEVEL, SKILLS, check
                                      level_bounds, parse_answer)
 
 
-@pytest.mark.parametrize("skill", [k for k, s in SKILLS.items() if s.generator])
+@pytest.mark.parametrize("skill", [k for k, s in SKILLS.items() if s.generator and s.min_level <= 1])  # école : réponses positives
 @pytest.mark.parametrize("level", range(1, 6))
 def test_generators_are_self_consistent(skill, level):
     rng = random.Random(skill + str(level))

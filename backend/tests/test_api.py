@@ -1,10 +1,10 @@
-from app.pedagogy.generators import SKILLS
+from app.pedagogy.generators import SCHOOL_SKILLS, SKILLS
 from tests.conftest import CLASSIC_ORDER, auth
 
 
 def test_profile_lifecycle(client, make_profile, public):
     p = make_profile("Anli")
-    assert p["pseudo"] == "Anli" and len(p["skills"]) == len(SKILLS) and p["level"] == 1
+    assert p["pseudo"] == "Anli" and len(p["skills"]) == len(SCHOOL_SKILLS) and p["level"] == 1  # le collège s'ouvre plus tard
     assert len(p["token"]) == 12 and "token_hash" not in p
     dup = client.post("/api/profiles", json={"pseudo": "anli"})
     # à la maison, pseudos uniques ; en ligne, des inconnus peuvent avoir le même pseudo

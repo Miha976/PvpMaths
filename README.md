@@ -46,6 +46,12 @@ les intérêts, les conversions d'aires, de volumes et de vitesses, les échelle
 Au CP et à partir de la 5e, l'entraînement ne pose que des calculs : la banque de situations couvre le CE1 à la 6e.
 Les duels et défis de maths se règlent sur cette échelle ; la culture garde ses 5 niveaux.
 
+**Notions du collège** (`pedagogy/college.py`) : nombres relatifs et calcul littéral (dès la 5e), puissances et
+équations (dès la 4e), jusqu'au niveau expert. Elles n'apparaissent qu'à l'approche de leur niveau : quand le
+meilleur niveau du joueur dans une notion de l'école atteint la classe juste avant (`open_skills`). Leurs réponses
+peuvent être négatives : le pavé ajoute alors une touche « ± » (et la touche « - » au clavier). Les pourcentages
+sont dans la proportionnalité (5e et 3e).
+
 ### Notions (programme de l'école)
 
 Calcul mental + / − · Tables de multiplication · × et ÷ par 10, 100, 1000 · Opérations posées

@@ -21,7 +21,7 @@ from .pedagogy.campaigns import METIERS
 from .pedagogy.parcours import Parcours, new_order
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy import culture
-from .pedagogy.generators import SKILLS, Question, level_bounds
+from .pedagogy.generators import SKILLS, Question, level_bounds, open_skills
 
 PSEUDO_RE = re.compile(r"^[\w\-\. ]{2,20}$", re.UNICODE)
 AVATARS = ["🦊", "🐼", "🐯", "🐸", "🐙", "🦁", "🐢", "🦄", "🐬", "🦉", "🐝", "🚀"]
@@ -148,8 +148,12 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
         profile["crew"] = [{"metier": k, "icone": crew.CREW[k][1]} for k in crew.recruited(self.parcours(pid))]
         skills: list[dict[str, Any]] = []
         mayotte: list[dict[str, Any]] = []
+        states = {key: self.get_skill_state(pid, key) for key in [*SKILLS, *culture.SUBJECTS]}
+        opened = set(open_skills(lambda k: states[k].level))
         for key, skill in [*SKILLS.items(), *culture.SUBJECTS.items()]:
-            st = self.get_skill_state(pid, key)
+            st = states[key]
+            if key in SKILLS and key not in opened and not st.answered:
+                continue  # notion du collège encore loin du niveau du joueur
             (mayotte if key in culture.SUBJECTS else skills).append({
                 "key": key, "label": skill.label, "icon": skill.icon,
                 "level": st.level, "mastered": st.mastered,
@@ -554,8 +558,12 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
             """SELECT skill, COUNT(*) AS n, SUM(correct) AS ok FROM answer_log
                WHERE profile_id = ? AND created_at >= ? GROUP BY skill""", (pid, recent_since))}
         skills = []
+        states = {key: self.get_skill_state(pid, key) for key in SKILLS}
+        opened = set(open_skills(lambda k: states[k].level))
         for key, sk in SKILLS.items():
-            st = self.get_skill_state(pid, key)
+            st = states[key]
+            if key not in opened and not st.answered:
+                continue
             r = recent.get(key, {"n": 0, "ok": 0})
             status = report.skill_status(st.level, st.answered, st.correct, r["n"], r["ok"] or 0)
             skills.append({"key": key, "label": sk.label, "icon": sk.icon, "level": st.level, "mastered": st.mastered,

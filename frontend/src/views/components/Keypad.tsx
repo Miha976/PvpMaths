@@ -17,15 +17,18 @@ interface Props {
   side?: ReactNode;
 }
 
+const NEGATIVE_SKILLS = ['relatifs', 'equations', 'litteral', 'puissances'];
+
 /** La touche en plus qui a du sens pour cette question. */
 export function extraKey(q: Question | null): ExtraKey | null {
   if (!q || q.choices || q.visual?.kind === 'droite') return null;
   if (q.skill === 'fractions' && !q.unit) return '/'; // une fraction, pas un nombre de cases
   if (q.unit === 'min') return 'h';
+  if (NEGATIVE_SKILLS.includes(q.skill)) return '±'; // la réponse peut être négative
   return null;
 }
 
-const LABELS: Record<string, string> = { back: 'Effacer', ',': 'Virgule', '/': 'Barre de fraction', h: 'heures' };
+const LABELS: Record<string, string> = { back: 'Effacer', ',': 'Virgule', '/': 'Barre de fraction', h: 'heures', '±': 'Changer le signe' };
 
 /** Pavé numérique géant, pensé pour des doigts d'enfant. */
 export function Keypad({ onKey, disabled, allowComma = true, extra = null, submitLabel = 'Valider', compact = false, side = null }: Props) {
@@ -35,7 +38,7 @@ export function Keypad({ onKey, disabled, allowComma = true, extra = null, submi
     <button
       key={k}
       type="button"
-      className={`key ${k === '/' || k === 'h' ? 'key-extra' : ''}`}
+      className={`key ${k === '/' || k === 'h' || k === '±' ? 'key-extra' : ''}`}
       disabled={disabled || (k === ',' && !allowComma)}
       onClick={() => onKey(k)}
       aria-label={LABELS[k] ?? k}

@@ -23,7 +23,7 @@ from collections import deque
 from ..pedagogy.bank import THEMES
 from ..pedagogy.campaigns import METIERS
 from ..pedagogy import culture
-from ..pedagogy.generators import MAX_LEVEL, MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer
+from ..pedagogy.generators import MAX_LEVEL, MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer, skills_at
 from ..pedagogy.questions import REAL_LIFE, pick_question
 
 MAX_PLAYERS = 6
@@ -252,7 +252,7 @@ def round_question(settings: dict[str, Any], rng: random.Random, recent: deque) 
     elif skill == "mental":
         q = pick_question(rng.choice(MENTAL_SKILLS), level, rng, recent, mode="classic")
     elif skill == "all":
-        q = pick_question(rng.choice(list(SKILLS)), level, rng, recent)
+        q = pick_question(rng.choice(skills_at(level) or list(SKILLS)), level, rng, recent)
     elif skill == REAL_LIFE:
         q = pick_question(REAL_LIFE, level, rng, recent, mode="bank")
     else:

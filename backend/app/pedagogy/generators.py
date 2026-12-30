@@ -936,6 +936,13 @@ class Skill:
     max_level: int = 9
 
 
+def _college(key: str) -> Callable[[int, random.Random], Question]:
+    def gen(level: int, rng: random.Random) -> Question:
+        from . import college
+        return getattr(college, key)(level, rng)
+    return gen
+
+
 SKILLS: dict[str, Skill] = {
     s.key: s
     for s in [
@@ -948,10 +955,17 @@ SKILLS: dict[str, Skill] = {
         Skill("problemes", "Résolution de problèmes", "Comprendre l'énoncé et choisir l'opération", "🧩", gen_problemes, False, min_level=0),
         Skill("mesures", "Mesures et durées", "Longueurs, masses, contenances, heures, aires", "📏", None, False),
         Skill("proportion", "Proportionnalité", "Recettes, échelles, vitesses et pourcentages", "⚖️", None, False),
+        # collège (college.py) : ces notions s'ouvrent quand le joueur approche de leur niveau (open_skills)
+        Skill("relatifs", "Nombres relatifs", "Calculer avec des nombres négatifs", "🌡️", _college("relatifs"), False, min_level=6),
+        Skill("litteral", "Calcul littéral", "Remplacer, réduire, développer, factoriser", "🔤", _college("litteral"), False, min_level=6),
+        Skill("puissances", "Puissances", "Carrés, cubes et règles de calcul", "⚡", _college("puissances"), False, min_level=7),
+        Skill("equations", "Équations", "Trouver l'inconnue x", "🔍", _college("equations"), False, min_level=7),
     ]
 }
 
 MENTAL_SKILLS = [k for k, s in SKILLS.items() if s.mental]
+
+SCHOOL_SKILLS = [k for k, s in SKILLS.items() if s.min_level <= 1]  # les notions ouvertes dès l'école
 
 CULTURE_BOUNDS = (1, 5)  # les matières de culture gardent leurs 5 niveaux
 
@@ -960,6 +974,18 @@ def level_bounds(skill: str) -> tuple[int, int]:
     """Niveaux possibles pour une notion de maths, ou pour une matière de culture."""
     s = SKILLS.get(skill)
     return (s.min_level, s.max_level) if s else CULTURE_BOUNDS
+
+
+def open_skills(level_of: Callable[[str], int]) -> list[str]:
+    """Notions proposées au joueur : celles de l'école, plus celles du collège dont il approche le niveau
+    (son meilleur niveau dans une notion de l'école, plus un)."""
+    reach = max(level_of(k) for k in SCHOOL_SKILLS) + 1
+    return [k for k, s in SKILLS.items() if s.min_level <= reach]
+
+
+def skills_at(level: int) -> list[str]:
+    """Notions qui savent poser une question de ce niveau (duel « tout le programme »)."""
+    return [k for k, s in SKILLS.items() if s.min_level <= level <= s.max_level]
 
 
 def clamp_level(skill: str, level: int) -> int:

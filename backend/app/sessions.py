@@ -16,7 +16,8 @@ from .pedagogy import bank, campaigns
 from .pedagogy.adaptive import apply_answer, xp_for
 from .pedagogy.diagnosis import diagnose
 from .pedagogy import culture
-from .pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer, clamp_level, read_answer
+from .pedagogy.generators import (MENTAL_SKILLS, SCHOOL_SKILLS, SKILLS, Question, check_answer, clamp_level, open_skills,
+                                  read_answer)
 from .pedagogy.forms import vary
 from .pedagogy.guide import guide_steps
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
@@ -111,11 +112,10 @@ class SessionService:
 
     def _pick_auto_skill(self, pid: int) -> str:
         """Choisit en priorité les compétences les moins maîtrisées."""
-        weights = []
-        for key in SKILLS:
-            st = self.repo.get_skill_state(pid, key)
-            weights.append(max(1, 7 - st.level - st.mastered // 2))
-        return self.rng.choices(list(SKILLS), weights=weights)[0]
+        states = {key: self.repo.get_skill_state(pid, key) for key in SKILLS}
+        keys = open_skills(lambda k: states[k].level)
+        weights = [max(1, 7 - states[k].level - states[k].mastered // 2) for k in keys]
+        return self.rng.choices(keys, weights=weights)[0]
 
     def _remaining_ms(self, s: Session) -> int | None:
         if s.deadline is None:
@@ -235,7 +235,7 @@ class SessionService:
             fresh = [q for q in mission.relance if q not in s.relance_used]
             sit = metier.situations[self.rng.choice(fresh)] if fresh and self.rng.random() < 0.5 else None
             if sit is None:
-                rough_skill = self.rng.choice(list(SKILLS))
+                rough_skill = self.rng.choice(SCHOOL_SKILLS)
                 rough = self.repo.get_skill_state(s.profile_id, rough_skill).level
                 sit = self._modele(s, None, clamp_level(rough_skill, rough - 1))
             if sit is None:

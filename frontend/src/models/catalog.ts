@@ -11,6 +11,10 @@ export const SKILL_LABELS: Record<SkillKey, { label: string; icon: string }> = {
   problemes: { label: 'Résolution de problèmes', icon: '🧩' },
   mesures: { label: 'Mesures et durées', icon: '📏' },
   proportion: { label: 'Proportionnalité', icon: '⚖️' },
+  relatifs: { label: 'Nombres relatifs', icon: '🌡️' },
+  litteral: { label: 'Calcul littéral', icon: '🔤' },
+  puissances: { label: 'Puissances', icon: '⚡' },
+  equations: { label: 'Équations', icon: '🔍' },
   geographie: { label: 'Géographie', icon: '🏝️' },
   lieux: { label: 'Lieux', icon: '📍' },
   histoire: { label: 'Histoire', icon: '📜' },
@@ -85,6 +89,7 @@ export function levelRatio(skill: string, level: number): number {
 
 /** Format "humain" à la française pour la saisie : 1250.5 → "1 250,5" */
 export function formatInput(raw: string): string {
+  if (raw.startsWith('-')) return `−${formatInput(raw.slice(1))}`;
   if (raw.includes('/')) return raw.replace('/', ' / ').trim();
   if (raw.includes('h')) return raw.replace('h', ' h ').trim();
   const [int, dec] = raw.split(',');
