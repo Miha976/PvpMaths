@@ -167,9 +167,9 @@ function Question({ vm }: { vm: ScreenVM }) {
         {q.choices && (
           <ol className="flex flex-wrap justify-center gap-4">
             {q.choices.map((c, i) => (
-              <li key={i} className="flex items-center gap-3 rounded-xl bg-white px-4 py-2 font-display text-xl font-bold">
+              <li key={i} className="flex max-w-full items-center gap-3 rounded-xl bg-white px-4 py-2 font-display text-xl font-bold">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-marker text-lg" aria-hidden>{i + 1}</span>
-                {c}
+                <span className="min-w-0 break-words">{c}</span>
               </li>
             ))}
           </ol>
