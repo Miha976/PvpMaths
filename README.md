@@ -43,7 +43,7 @@ problèmes ; les autres notions commencent au CE1. Les niveaux 6 à 9 (`pedagogy
 mental sur de grands nombres et des décimaux, les produits de tête, les puissances de 10 et l'écriture scientifique,
 les opérations posées avec décimaux, les fractions (somme, produit, quotient), les pourcentages, la vitesse moyenne,
 les intérêts, les conversions d'aires, de volumes et de vitesses, les échelles et la proportionnalité inverse.
-Au CP, l'entraînement ne pose que des calculs. La banque de situations couvre le CE1 à la 6e ; à partir de la 5e, elle n'a que les situations avancées des métiers, mêlées aux calculs quand la notion en a.
+Au CP, l'entraînement ne pose que des calculs. La banque de situations couvre surtout le CE1 à la 6e ; à partir de la 5e, elle a les situations avancées des métiers et celles du thème « Histoire et sciences », mêlées aux calculs quand la notion en a.
 Les duels et défis de maths se règlent sur cette échelle ; la culture garde ses 5 niveaux.
 
 **Test de placement** (`pedagogy/placement.py`, mode de session `placement`) : 8 questions de calcul mental,
