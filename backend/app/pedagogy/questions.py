@@ -67,7 +67,8 @@ def pick_question(skill: str, level: int, rng: random.Random, recent: Iterable[s
     skill_filter = None if skill == REAL_LIFE else skill
     has_classic = skill_filter is not None and SKILLS[skill_filter].generator is not None
 
-    if mode == "classic" and has_classic:
+    # au CP, la banque n'a pas encore de situations : seulement des calculs et petits problèmes du niveau
+    if (mode == "classic" or (mode == "mix" and level <= 0 and not theme)) and has_classic:
         q = generate_classic(skill_filter, level, rng)
         assert q is not None
         return q

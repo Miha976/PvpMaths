@@ -147,9 +147,11 @@ def which_operation(q: Question, rng: random.Random) -> Question | None:
     op, a, b = found
     answer = float(q.answer)
     wrong = _wrong_operations(op, a, b, answer)
+    if q.level <= 0:  # au CP, on ne connaît que + et −
+        wrong = [w for w in wrong if w[0] in ("+", "−")]
     rng.shuffle(wrong)
     wrong = wrong[: 3 if q.level >= 3 else 2]
-    if len(wrong) < 2:
+    if len(wrong) < (1 if q.level <= 0 else 2):
         return None
     right = _expr(op, a, b)
     options = [(right, None)] + [(_expr(o, x, y), (o, v)) for o, x, y, v in wrong]
@@ -353,6 +355,7 @@ def number_line_fraction(level: int, rng: random.Random) -> Question:
 # Choix de la forme
 # --------------------------------------------------------------------------- #
 WORD_FORMS = [which_operation, estimation, true_or_false, fix_mistake, useless_data]
+CP_FORMS = [which_operation, true_or_false]
 
 
 def vary(q: Question, rng: random.Random, share: float = SHARE) -> Question:
@@ -365,7 +368,7 @@ def vary(q: Question, rng: random.Random, share: float = SHARE) -> Question:
         return number_line_fraction(q.level, rng)
     if q.choices or q.visual or q.ask:
         return q
-    forms = WORD_FORMS[:]
+    forms = WORD_FORMS[:] if q.level > 0 else CP_FORMS[:]  # au CP : pas d'estimation ni de donnée inutile
     rng.shuffle(forms)
     for form in forms:
         out = form(q, rng)

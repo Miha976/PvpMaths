@@ -800,6 +800,127 @@ def gen_problemes(level: int, rng: random.Random) -> Question:
     )
 
 
+
+# --------------------------------------------------------------------------- #
+# Niveau 0 : CP (nombres jusqu'à 20, dizaines et unités, doubles et moitiés)
+# --------------------------------------------------------------------------- #
+def cp_addition(rng: random.Random) -> Question:
+    kind = rng.choice(["plus", "plus", "plus10", "moins", "complement"])
+    if kind == "complement":
+        x = rng.randint(1, 9)
+        return Question(
+            "addition", 0, f"Combien faut-il ajouter à {x} pour avoir 10 ?", 10 - x,
+            [f"{x} + {10 - x} = 10", f"Il faut ajouter {10 - x}."],
+            ["Compte sur tes doigts à partir de " f"{x} jusqu'à 10."],
+        )
+    if kind == "moins":
+        if rng.random() < 0.6:
+            a = rng.randint(5, 10)
+            b = rng.randint(2, a - 1)
+        else:  # sans passer sous la dizaine : 17 − 4
+            a = rng.randint(1, 8) + 11
+            b = rng.randint(2, a - 10)
+        expl = [f"J'enlève {b} à {a} : je recule de {b}.", f"{a} − {b} = {a - b}"]
+        return Question("addition", 0, f"{a} − {b}", a - b, expl,
+                        [f"Pars de {a} et recule de {b}.", "Tu peux aussi compter ce qu'il faut ajouter à " f"{b} pour arriver à {a}."])
+    if kind == "plus10":  # on passe la dizaine : on complète d'abord à 10
+        a = rng.randint(6, 9)
+        b = rng.randint(11 - a, 9)
+        fill = 10 - a
+        return Question(
+            "addition", 0, f"{a} + {b}", a + b,
+            [f"Je complète {a} jusqu'à 10 : il faut {fill}.", f"{b} = {fill} + {b - fill}",
+             f"10 + {b - fill} = {a + b}"],
+            [f"Combien faut-il ajouter à {a} pour faire 10 ?", f"Il te reste ensuite {b - fill} à ajouter."],
+        )
+    a = rng.randint(1, 9)
+    b = rng.randint(1, 9 - a) if a < 9 and rng.random() < 0.5 else rng.randint(1, 9)
+    if a + b > 10:
+        a, b = rng.randint(10, 15), rng.randint(1, 4)
+    expl = [f"{a} + {b} = {a + b}"]
+    if a == b:
+        expl.append(f"C'est un double : 2 fois {a}.")
+    return Question("addition", 0, f"{a} + {b}", a + b, expl,
+                    [f"Pars de {max(a, b)} et avance de {min(a, b)}."])
+
+
+def cp_doubles(rng: random.Random) -> Question:
+    n = rng.randint(1, 10)
+    if rng.random() < 0.5:
+        return Question(
+            "tables", 0, f"Quel est le double de {n} ?", 2 * n,
+            ["Le double, c'est deux fois le même nombre.", f"{n} + {n} = {2 * n}"],
+            [f"Calcule {n} + {n}."],
+        )
+    return Question(
+        "tables", 0, f"Quelle est la moitié de {2 * n} ?", n,
+        ["La moitié, c'est partager en deux parts égales.", f"{n} + {n} = {2 * n}, donc la moitié de {2 * n} est {n}."],
+        [f"Quel nombre, ajouté à lui-même, donne {2 * n} ?"],
+    )
+
+
+def cp_dizaines(rng: random.Random) -> Question:
+    tens, units = rng.randint(1, 9), rng.randint(0, 9)
+    n = tens * 10 + units
+    kind = rng.choice(["compose", "somme", "dizaines"])
+    d = "dizaine" if tens == 1 else "dizaines"
+    u = "unité" if units == 1 else "unités"
+    if kind == "dizaines":
+        return Question(
+            "mult10", 0, f"Combien y a-t-il de dizaines dans {tens * 10} ?", tens,
+            [f"Une dizaine, c'est 10.", f"{tens * 10}, c'est {tens} fois 10 : {tens} {d}."],
+            ["Compte de 10 en 10 : 10, 20, 30…"],
+        )
+    if kind == "somme" and units:
+        return Question(
+            "mult10", 0, f"{tens * 10} + {units}", n,
+            [f"{tens * 10}, ce sont {tens} {d} ; {units}, ce sont {units} {u}.", f"{tens * 10} + {units} = {n}"],
+            ["Le chiffre des dizaines ne change pas : il suffit d'écrire les unités."],
+        )
+    return Question(
+        "mult10", 0, f"Quel nombre fait {tens} {d} et {units} {u} ?" if units else f"Quel nombre fait {tens} {d} ?", n,
+        [f"{tens} {d}, c'est {tens * 10}.", f"{tens * 10} + {units} = {n}"],
+        ["Écris d'abord le chiffre des dizaines, puis celui des unités."],
+    )
+
+
+def cp_probleme(rng: random.Random) -> Question:
+    n = _name(rng)
+    p = _elle_il(n).lower()
+    obj = rng.choice(["billes", "images", "bonbons", "coquillages", "mangues"])
+    hints = ["Relis l'histoire : y en a-t-il plus ou moins à la fin ?"]
+    kind = rng.choice(["gagne", "donne", "plus"])
+    if kind == "gagne":
+        a, b = rng.randint(2, 12), rng.randint(2, 8)
+        return Question(
+            "problemes", 0, f"{n} a {a} {obj}. {p.capitalize()} en reçoit {b}. Combien en a-t-{p} maintenant ?",
+            a + b, ["Recevoir fait augmenter : c'est une addition.", f"{a} + {b} = {a + b}",
+                    f"{n} a maintenant {a + b} {obj}."], hints, unit=obj,
+        )
+    if kind == "donne":
+        a = rng.randint(6, 18)
+        b = rng.randint(2, min(a - 1, 9))
+        return Question(
+            "problemes", 0, f"{n} a {a} {obj}. {p.capitalize()} en donne {b}. Combien lui en reste-t-il ?",
+            a - b, ["Donner fait diminuer : c'est une soustraction.", f"{a} − {b} = {a - b}",
+                    f"Il reste {a - b} {obj} à {n}."], hints, unit=obj,
+        )
+    a, b = rng.randint(2, 10), rng.randint(2, 6)
+    m = _name(rng)
+    while m == n:
+        m = _name(rng)
+    q = _elle_il(m).lower()
+    return Question(
+        "problemes", 0, f"{n} a {a} {obj}. {m} en a {b} de plus. Combien de {obj} {m} a-t-{q} ?",
+        a + b, [f"« {b} de plus », c'est {a} et encore {b}.", f"{a} + {b} = {a + b}",
+                f"{m} a {a + b} {obj}."], hints, unit=obj,
+    )
+
+
+CP_GENERATORS: dict[str, Callable[[random.Random], Question]] = {
+    "addition": cp_addition, "tables": cp_doubles, "mult10": cp_dizaines, "problemes": cp_probleme,
+}
+
 # --------------------------------------------------------------------------- #
 # Catalogue
 # --------------------------------------------------------------------------- #
@@ -818,13 +939,13 @@ class Skill:
 SKILLS: dict[str, Skill] = {
     s.key: s
     for s in [
-        Skill("addition", "Calcul mental + / −", "Additions et soustractions de tête", "➕", gen_addition, True),
-        Skill("tables", "Tables de multiplication", "Connaître ses tables par cœur", "✖️", gen_tables, True),
-        Skill("mult10", "× et ÷ par 10, 100, 1000", "Décaler les chiffres", "🔟", gen_mult10, True),
+        Skill("addition", "Calcul mental + / −", "Additions et soustractions de tête", "➕", gen_addition, True, min_level=0),
+        Skill("tables", "Tables de multiplication", "Connaître ses tables par cœur", "✖️", gen_tables, True, min_level=0),
+        Skill("mult10", "× et ÷ par 10, 100, 1000", "Décaler les chiffres", "🔟", gen_mult10, True, min_level=0),
         Skill("posees", "Opérations posées", "Addition, soustraction, multiplication, division", "📝", gen_posees, False),
         Skill("decimaux", "Nombres décimaux", "Calculer, comparer et arrondir", "🔢", gen_decimaux, False),
         Skill("fractions", "Fractions", "Fractions d'une quantité, écritures décimales", "🍕", gen_fractions, False),
-        Skill("problemes", "Résolution de problèmes", "Comprendre l'énoncé et choisir l'opération", "🧩", gen_problemes, False),
+        Skill("problemes", "Résolution de problèmes", "Comprendre l'énoncé et choisir l'opération", "🧩", gen_problemes, False, min_level=0),
         Skill("mesures", "Mesures et durées", "Longueurs, masses, contenances, heures, aires", "📏", None, False),
         Skill("proportion", "Proportionnalité", "Recettes, échelles, vitesses et pourcentages", "⚖️", None, False),
     ]
@@ -853,7 +974,8 @@ def generate_classic(skill: str, level: int, rng: random.Random | None = None) -
     gen = SKILLS[skill].generator
     if gen is None:
         return None
-    q = gen(clamp_level(skill, level), rng or random.Random())
+    lv, rng = clamp_level(skill, level), rng or random.Random()
+    q = CP_GENERATORS[skill](rng) if lv == 0 and skill in CP_GENERATORS else gen(lv, rng)
     if q.skill == "problemes" and not q.choices and q.schema is None:
         from .schema import from_prompt
         q.schema = from_prompt(q.prompt, float(q.answer))
