@@ -868,7 +868,7 @@ def cp_dizaines(rng: random.Random) -> Question:
     if kind == "dizaines":
         return Question(
             "mult10", 0, f"Combien y a-t-il de dizaines dans {tens * 10} ?", tens,
-            [f"Une dizaine, c'est 10.", f"{tens * 10}, c'est {tens} fois 10 : {tens} {d}."],
+            ["Une dizaine, c'est 10.", f"{tens * 10}, c'est {tens} fois 10 : {tens} {d}."],
             ["Compte de 10 en 10 : 10, 20, 30…"],
         )
     if kind == "somme" and units:

@@ -5,7 +5,7 @@ import random
 from collections.abc import Iterable
 
 from . import bank
-from .generators import SKILLS, Question, can_generate, generate_classic
+from .generators import Question, can_generate, generate_classic
 
 ILES_WEIGHT = 3       # les modèles des îles sortent comme 3 thèmes : chacun se raconte sur 15 îles
 SITUATION_SHARE = 0.6  # part des situations quand une notion a aussi des calculs « nus »

@@ -1,4 +1,4 @@
-from app.pedagogy.generators import SCHOOL_SKILLS, SKILLS
+from app.pedagogy.generators import SCHOOL_SKILLS
 from tests.conftest import CLASSIC_ORDER, auth
 
 
