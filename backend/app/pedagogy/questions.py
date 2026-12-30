@@ -67,8 +67,10 @@ def pick_question(skill: str, level: int, rng: random.Random, recent: Iterable[s
     skill_filter = None if skill == REAL_LIFE else skill
     has_classic = skill_filter is not None and can_generate(skill_filter, level)
 
-    # au CP et au-delà du CM2, la banque n'a pas de situations du niveau : seulement des calculs
-    if (mode == "classic" or (mode == "mix" and (level <= 0 or level >= 6) and not theme)) and has_classic:
+    # au CP, la banque n'a pas de situations du niveau : seulement des calculs ; à partir de la 5e, seulement
+    # les situations avancées des métiers, quand la notion en a à ce niveau
+    no_bank = level <= 0 or (level >= bank.ADVANCED_LEVEL and not bank.situations_for(skill_filter, level))
+    if (mode == "classic" or (mode == "mix" and no_bank and not theme)) and has_classic:
         q = generate_classic(skill_filter, level, rng)
         assert q is not None
         return q

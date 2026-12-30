@@ -10,7 +10,7 @@ export type SkillKey =
 export type CultureKey = 'geographie' | 'lieux' | 'histoire';
 
 export type ThemeKey =
-  | 'cuisine' | 'courses' | 'sport' | 'voyage' | 'nature' | 'espace' | 'jeux' | 'maison' | 'temps' | 'loisirs' | 'corps' | 'planete' | 'iles';
+  | 'cuisine' | 'courses' | 'sport' | 'voyage' | 'nature' | 'espace' | 'jeux' | 'maison' | 'temps' | 'loisirs' | 'corps' | 'planete' | 'iles' | 'metiers';
 
 export interface Skill {
   key: SkillKey;

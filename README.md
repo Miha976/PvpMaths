@@ -43,7 +43,7 @@ problèmes ; les autres notions commencent au CE1. Les niveaux 6 à 9 (`pedagogy
 mental sur de grands nombres et des décimaux, les produits de tête, les puissances de 10 et l'écriture scientifique,
 les opérations posées avec décimaux, les fractions (somme, produit, quotient), les pourcentages, la vitesse moyenne,
 les intérêts, les conversions d'aires, de volumes et de vitesses, les échelles et la proportionnalité inverse.
-Au CP et à partir de la 5e, l'entraînement ne pose que des calculs : la banque de situations couvre le CE1 à la 6e.
+Au CP, l'entraînement ne pose que des calculs. La banque de situations couvre le CE1 à la 6e ; à partir de la 5e, elle n'a que les situations avancées des métiers, mêlées aux calculs quand la notion en a.
 Les duels et défis de maths se règlent sur cette échelle ; la culture garde ses 5 niveaux.
 
 **Notions du collège** (`pedagogy/college.py`) : nombres relatifs et calcul littéral (dès la 5e), puissances et
@@ -211,6 +211,9 @@ lumière pour l'astronome, hydratation de la pâte pour le boulanger·ère, vite
 seuil de rentabilité, nœuds marins, débit d'une lance, perfusion du vétérinaire… Quand le joueur a dépassé la 6e dans
 la notion d'une question de l'étape, elle est remplacée par une de ces situations (`Metier.avances`,
 `sessions._advanced`), de la même notion si possible et jamais deux fois dans la même course.
+Ces situations se comprennent seules : elles sont aussi dans la banque, sous le thème « Métiers » (`bank.METIERS_THEME`).
+L'entraînement les mêle aux calculs à partir de la 5e, le mode « vraie vie » et les duels à thème peuvent les tirer,
+et une erreur revient avec d'autres nombres.
 Les missions d'un métier se débloquent l'une après l'autre.
 
 **Paysage et ambiance.** Chaque mission garde un `decor` (lac, usine, ville, chantier, ferme, forêt, port, montagne,

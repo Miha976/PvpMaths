@@ -45,6 +45,7 @@ export const THEMES: Record<ThemeKey, { label: string; icon: string }> = {
   corps: { label: 'Corps et santé', icon: '🫀' },
   planete: { label: 'Écologie', icon: '🌍' },
   iles: { label: "Les îles de l'archipel", icon: '🏝️' },
+  metiers: { label: 'Métiers (5e à expert)', icon: '🧑‍🔧' },
 };
 
 export const DUEL_SKILLS: { key: DuelSkill; label: string }[] = [

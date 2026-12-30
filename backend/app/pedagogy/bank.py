@@ -72,8 +72,11 @@ THEMES: dict[str, tuple[str, str]] = {
     "corps": ("Corps et santé", "🫀"),
     "planete": ("Écologie", "🌍"),
     "iles": ("Les îles de l'archipel", "🏝️"),
+    "metiers": ("Métiers", "🧑‍🔧"),
 }
 ILES = "iles"  # thème des modèles racontés avec le décor d'une île
+METIERS_THEME = "metiers"  # situations avancées des métiers (5e à expert), aussi posées hors de l'aventure
+ADVANCED_LEVEL = 6
 
 
 class BankError(ValueError):
@@ -444,8 +447,16 @@ def parse_situations(entries: list[dict[str, Any]], default_theme: str, source: 
     return situations
 
 
-def load_bank(directory: Path = SITUATIONS_DIR, modeles: Path | None = MODELES_DIR) -> list[Situation]:
-    """Les situations « vraie vie », puis les modèles racontés avec le décor des îles (thème `iles`)."""
+def is_advanced(raw: dict[str, Any]) -> bool:
+    """Un bloc [[q]] d'un métier qui ne sort qu'à partir de la 5e."""
+    levels = raw.get("levels") or [0]
+    return all(isinstance(lv, int) for lv in levels) and min(levels) >= ADVANCED_LEVEL
+
+
+def load_bank(directory: Path = SITUATIONS_DIR, modeles: Path | None = MODELES_DIR,
+              metiers: Path | None = METIERS_DIR) -> list[Situation]:
+    """Les situations « vraie vie », les modèles racontés avec le décor des îles (thème `iles`), puis les situations
+    avancées des métiers (thème `metiers`) : elles se comprennent seules, et servent aussi hors de l'aventure."""
     situations: list[Situation] = []
     seen: set[str] = set()
     for path in sorted(directory.glob("*.toml")):
@@ -458,9 +469,19 @@ def load_bank(directory: Path = SITUATIONS_DIR, modeles: Path | None = MODELES_D
             if not sit.uses_decor:
                 raise BankError(f"{sit.id} ({path.name}) : un modèle doit utiliser le décor (@objet, @gens ou @lieu)")
         situations += found
+    for path in sorted(metiers.glob("*.toml")) if metiers else []:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        found = parse_situations([q for q in data.get("q", []) if is_advanced(q)], METIERS_THEME, path.name,
+                                 [METIERS_THEME], seen)
+        for sit in found:
+            if sit.uses_decor:
+                raise BankError(f"{sit.id} ({path.name}) : une situation avancée doit se comprendre sans le décor de l'île")
+            ADVANCED_BY_METIER.setdefault(str(data.get("metier", path.stem)), []).append(sit)
+        situations += found
     return situations
 
 
+ADVANCED_BY_METIER: dict[str, list[Situation]] = {}
 BANK: list[Situation] = load_bank()
 MODELES: list[Situation] = [s for s in BANK if s.theme == ILES]
 

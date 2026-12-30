@@ -62,7 +62,7 @@ if TYPE_CHECKING:
     from .parcours import Parcours
 
 
-ADVANCED_LEVEL = 6  # la 5e
+ADVANCED_LEVEL = bank.ADVANCED_LEVEL  # la 5e
 
 
 @dataclass
@@ -146,7 +146,9 @@ def parse_ile(raw: Any, where: str) -> Ile:
 
 def parse_metier(data: dict[str, Any], source: str, seen_ids: set[str]) -> Metier:
     key = _require(data, "metier", source)
-    situations = {s.id: s for s in bank.parse_situations(data.get("q", []), key, source, [key], seen_ids)}
+    situations = {s.id: s for s in bank.parse_situations([q for q in data.get("q", []) if not bank.is_advanced(q)],
+                                                         key, source, [key], seen_ids)}
+    situations.update({s.id: s for s in bank.ADVANCED_BY_METIER.get(key, [])})  # déjà dans la banque
     missions: list[Mission] = []
     mission_ids: set[str] = set()
 

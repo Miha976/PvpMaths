@@ -380,3 +380,20 @@ def test_advanced_player_gets_advanced_situations(app, client, make_profile):
         seen.append(q.template)
         client.post(f"/api/sessions/{sid}/answer", json={"questionId": q.id, "answer": _server_answer(app, sid)})
     assert seen and all(t in advanced for t in seen) and len(set(seen)) == len(seen)
+
+
+def test_advanced_situations_are_also_in_the_bank():
+    """Hors de l'aventure aussi : entraînement à partir de la 5e, thème « Métiers », cahier d'erreurs."""
+    import random
+    from app.pedagogy import bank, spaced
+    from app.pedagogy.questions import pick_question
+    advanced = [s for s in bank.BANK if s.theme == bank.METIERS_THEME]
+    assert len(advanced) == sum(len(m.avances) for m in campaigns.METIERS.values()) == 60
+    assert {"key": "metiers", "label": "Métiers", "icon": "🧑‍🔧", "count": 60} in bank.themes_catalog()
+    rng = random.Random(5)
+    themes = {pick_question("proportion", 7, rng).theme for _ in range(200)}
+    assert bank.METIERS_THEME in themes and None in themes  # situations des métiers et calculs mêlés
+    assert all(pick_question("proportion", 3, rng).theme != bank.METIERS_THEME for _ in range(200))
+    q = pick_question("proportion", 7, rng, theme=bank.METIERS_THEME, mode="bank")
+    again = spaced.twin(q, 1, rng)  # une erreur revient avec d'autres nombres
+    assert again.template == q.template and again.id != q.id
