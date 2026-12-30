@@ -106,7 +106,11 @@ class Question:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Question":
         known = cls.__dataclass_fields__
-        return cls(**{k: v for k, v in data.items() if k in known})
+        fields = {k: v for k, v in data.items() if k in known}
+        # les questions de culture enregistrées avant 2026-12-30 (cahier d'erreurs) gardaient leur source en dernière ligne
+        if fields.get("choices") and fields.get("explanation"):
+            fields["explanation"] = [line for line in fields["explanation"] if not str(line).startswith("Source : ")]
+        return cls(**fields)
 
 
 # --------------------------------------------------------------------------- #

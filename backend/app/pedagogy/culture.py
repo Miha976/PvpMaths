@@ -127,7 +127,7 @@ def to_question(fact: Fact, level: int, rng: random.Random) -> Question:
     choices = [fact.right, *rng.sample(fact.wrong, CHOICES - 1)]
     rng.shuffle(choices)
     return Question(skill=fact.subject, level=level, prompt=fact.prompt, answer=float(choices.index(fact.right)),
-                    explanation=[fact.explanation, f"Source : {SOURCES[fact.source]['titre']}."],
+                    explanation=[fact.explanation],  # la source reste dans les TOML, pour la relecture
                     choices=choices, template=fact.id)
 
 

@@ -26,7 +26,7 @@ def test_every_question_has_one_right_answer(fact):
     assert len(q.choices) == len(set(q.choices)) == culture.CHOICES
     assert q.expected_label() == fact.right
     assert [check_answer(q, i) for i in range(4)].count(True) == 1
-    assert q.explanation[-1].startswith("Source : ")
+    assert not any(line.startswith("Source") for line in q.explanation)  # la source n'est pas montrée au joueur
 
 
 def test_right_answer_is_not_always_in_the_same_place():
@@ -132,3 +132,10 @@ def test_daily_challenge_does_not_ask_again_what_was_just_missed(app, client):
         prompts.append(q["prompt"])
         client.post(f"/api/sessions/{sid}/answer", json={"questionId": q["id"], "answer": "-1"}, headers=auth(p))
     assert len(set(prompts)) == 5 and q["skill"] not in culture.SUBJECTS
+
+
+def test_old_saved_questions_lose_their_source_line():
+    from app.pedagogy.generators import Question
+    q = Question.from_dict({"skill": "histoire", "level": 2, "prompt": "?", "answer": 0, "choices": ["a", "b"],
+                            "explanation": ["Parce que.", "Source : Wikipédia."]})
+    assert q.explanation == ["Parce que."]
