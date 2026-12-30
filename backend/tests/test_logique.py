@@ -15,7 +15,7 @@ def test_riddles_are_consistent_and_varied(level):
         assert q.level == level and q.answer == int(q.answer) and q.answer >= 0
         assert check_answer(q, q.expected_label()) and q.explanation and q.hints
         assert "il ou elle" not in q.prompt
-        prompts.add(q.prompt)
+        prompts.add((q.prompt, str(q.visual)))  # un carré magique a le même énoncé, pas la même grille
     assert len(prompts) >= 40
 
 
