@@ -50,6 +50,13 @@ Au CP, l'entraînement ne pose que des calculs. La banque de situations couvre s
 (`difficulty_levels`, `snap_level`, et `levelOptions` côté interface) ; la culture garde ses 5 niveaux, sous les
 mêmes noms.
 
+**Casse-tête du jour** (« S'entraîner » → 🧩, `pedagogy/grilles.py`, `puzzles.py`, table `daily_puzzles`) : trois grilles
+par jour, les mêmes pour tout le monde (graine = la date) : mini-sudoku 4 × 4 (facile), futoshiki 4 × 4 (moyen), sudoku
+6 × 6 (difficile). Chaque grille est réduite tant qu'elle n'a qu'une solution (solveur qui s'arrête à deux). La solution
+reste sur le serveur : l'appli signale seule les règles enfreintes (doublons, signes) et le serveur dit si la grille
+complète est juste. Pas de chrono imposé : le temps mis et les vérifications ratées sont enregistrés à la première
+réussite, avec une série de jours. La partie en cours est gardée sur l'appareil ; le résultat se partage.
+
 **Remettre dans l'ordre** (`order_question`, premier format interactif) : on touche les éléments dans l'ordre, ils se
 numérotent (`OrderPad`). La réponse envoyée est la suite des positions touchées (« 3142 »), vérifiée par le serveur
 comme une autre ; la correction montre la bonne place de chaque élément. En culture, un bloc porte `ordre = [...]`

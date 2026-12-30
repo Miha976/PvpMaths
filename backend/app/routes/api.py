@@ -10,6 +10,7 @@ from ..pedagogy import campaigns, crew, enigmes, ile_oubliee, shipyard
 from ..pedagogy.bank import themes_catalog
 from ..pedagogy.generators import skills_catalog
 from ..friends import FriendError
+from ..puzzles import PuzzleError
 from ..repositories import AVATARS, PinError, ValidationError, local_day
 from ..sessions import SessionError
 
@@ -157,6 +158,31 @@ def delete_profile(pid: int):
     require_profile(pid)
     _repo().delete_profile(pid)
     return "", 204
+
+
+@api.get("/casse-tetes/jour")
+def puzzles_of_day():
+    """Les trois grilles du jour (les mêmes pour tout le monde). `day` : la date locale de l'appareil."""
+    return jsonify(_repo().puzzles_of_day(None, local_day(request.args.get("day"))))
+
+
+@api.get("/profiles/<int:pid>/casse-tetes/jour")
+def my_puzzles_of_day(pid: int):
+    """Les grilles du jour, avec celles que ce profil a déjà réussies, et sa série."""
+    require_profile(pid)
+    return jsonify(_repo().puzzles_of_day(pid, local_day(request.args.get("day"))))
+
+
+@api.post("/profiles/<int:pid>/casse-tetes/jour")
+def submit_puzzle(pid: int):
+    """{day, kind, grille: « 1234… », secondes, verifications} → {correct, result?, streak?}."""
+    require_profile(pid)
+    d = request.get_json(silent=True) or {}
+    try:
+        return jsonify(_repo().submit_puzzle(pid, local_day(d.get("day")), d.get("kind"), d.get("grille", ""),
+                                             d.get("secondes", 0), d.get("verifications", 0)))
+    except PuzzleError as e:
+        return jsonify(error=str(e)), 400
 
 
 @api.get("/profiles/<int:pid>/defi")
