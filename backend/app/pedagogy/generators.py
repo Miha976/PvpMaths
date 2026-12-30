@@ -62,6 +62,9 @@ class Question:
     answer_label: str | None = None    # réponse écrite autrement qu'en décimal (« 3/4 » sur une droite graduée)
     topic: str | None = None           # sous-thème de la notion (voir topics.py), pour régler un duel
     time_s: int | None = None          # temps pour répondre en partie à plusieurs, s'il est fixé (voir timing.py)
+    # « remettre dans l'ordre » : les éléments, dans l'ordre affiché (mélangé). On répond en les touchant dans le bon
+    # ordre ; la réponse est le nombre formé par leurs positions affichées (1 à 9) : « 3142 » (voir order_question).
+    order: list[str] | None = None
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
 
     def __post_init__(self) -> None:
@@ -75,6 +78,8 @@ class Question:
             self.choices = [elide(c) for c in self.choices]
 
     def expected_label(self) -> str:
+        if self.order:
+            return " → ".join(self.order[int(d) - 1] for d in str(int(self.answer)))
         if self.choices:
             return self.choices[int(self.answer)]
         if self.answer_label:
@@ -99,6 +104,7 @@ class Question:
             "theme": self.theme,
             "schema": public_schema(self.schema),
             "ask": self.ask,
+            "order": self.order,
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -222,7 +228,27 @@ def read_answer(q: Question, raw: Any) -> Reading:
     return Reading(parse_answer(text))
 
 
+def order_question(skill: str, level: int, prompt: str, items: list[str], rng: random.Random,
+                   explanation: list[str], hints: list[str] | None = None) -> Question:
+    """Une question « remettre dans l'ordre » : `items` dans le BON ordre, affichés mélangés (jamais déjà rangés).
+    Réponse : les positions affichées des éléments, dans le bon ordre, écrites comme un nombre (« 3142 »)."""
+    if not 2 <= len(items) <= 9 or len(set(items)) != len(items):
+        raise ValueError("de 2 à 9 éléments, tous différents")
+    shown = items[:]
+    while shown == items:
+        rng.shuffle(shown)
+    answer = int("".join(str(shown.index(item) + 1) for item in items))
+    return Question(skill, level, prompt, answer, explanation, hints or [], order=shown)
+
+
 def check_answer(question: Question, raw: Any) -> bool:
+    if question.order:
+        # « 3142 » (les positions touchées), espaces tolérés ; ou l'ordre écrit en toutes lettres (« a → b → c »)
+        text = str(raw).strip()
+        if text == question.expected_label():
+            return True
+        digits = text.replace(" ", "").replace("\u00a0", "").replace("\u202f", "")
+        return digits.isdigit() and digits == str(int(question.answer))
     if question.choices:
         value = parse_answer(raw)
         return value is not None and value == int(value) and int(value) == int(question.answer)
@@ -1075,6 +1101,10 @@ def _generate(skill: str, level: int, rng: random.Random) -> Question | None:
     if skill not in SKILLS:
         raise ValueError(f"Compétence inconnue : {skill}")
     lv = clamp_level(skill, level)
+    from .ranger import maybe as ranged
+    if (q := ranged(skill, lv, rng)) is not None:  # « remettre dans l'ordre », de temps en temps
+        q.topic = classify(q)
+        return q
     if lv >= FIRST_LEVEL and skill in ADVANCED:
         q = ADVANCED[skill](lv, rng)
     else:

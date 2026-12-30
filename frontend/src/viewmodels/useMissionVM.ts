@@ -125,7 +125,7 @@ export function useMissionVM(etapeKey: string) {
       const sid = sessionRef.current;
       if (!sid || !question || busy.current) return;
       busy.current = true;
-      if (question.choices) setPicked(Number(value));
+      if (question.choices || question.order) setPicked(Number(value));
       try {
         const r = await sessionService.answer(sid, question.id, value, hintsShown);
         setResult(r);
@@ -145,7 +145,7 @@ export function useMissionVM(etapeKey: string) {
     [question, hintsShown, race, info],
   );
 
-  const input = useAnswerInput(submit, phase === 'question' && !question?.choices && question?.visual?.kind !== 'droite', extraKey(question));
+  const input = useAnswerInput(submit, phase === 'question' && !question?.choices && !question?.order && question?.visual?.kind !== 'droite', extraKey(question));
   const correctIndex = result && question?.choices ? question.choices.indexOf(result.expected) : null;
 
   useEffect(() => {

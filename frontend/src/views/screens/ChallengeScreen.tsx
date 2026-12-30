@@ -9,6 +9,7 @@ import { useChallengeVM, type ChallengeVM } from '../../viewmodels/useChallengeV
 import { ROOMY, useMediaQuery, WIDE } from '../../viewmodels/useMediaQuery';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
+import { OrderPad } from '../components/OrderPad';
 import { Correction } from '../components/Correction';
 import { DuelSea } from '../components/DuelSea';
 import { Keypad, extraKey } from '../components/Keypad';
@@ -224,7 +225,7 @@ function roundParts(vm: ChallengeVM, roomy: boolean): [ReactNode, ReactNode] {
         </div>
         {!reveal && <TimeBar remaining={vm.remaining} total={round.durationMs} />}
         <QuestionView question={q} size={reveal ? 'muted' : roomy ? 'normal' : 'compact'} />
-        {!q.choices && <AnswerDisplay value={shown} unit={q.unit} state={state} />}
+        {!q.choices && !q.order && <AnswerDisplay value={shown} unit={q.unit} state={state} />}
         {!reveal && vm.ghostAnswered && (
           <p className="text-center text-sm font-bold text-pen-dark" role="status">{BATEAUX ? '⛵' : '⏱️'} {d.ami.pseudo} avait déjà répondu ici…</p>
         )}
@@ -273,11 +274,16 @@ function roundParts(vm: ChallengeVM, roomy: boolean): [ReactNode, ReactNode] {
           correct={reveal ? q.choices.indexOf(reveal.expected) : null}
         />
       )}
+      {q.order && !vm.canAnswer && (
+        <OrderPad items={q.order} onSubmit={() => undefined} disabled given={vm.given} expected={reveal?.expected ?? null} />
+      )}
     </>
   );
   const deck = vm.canAnswer ? (
     q.choices
       ? <ChoicePad choices={q.choices} onPick={vm.pick} disabled={false} picked={null} correct={null} />
+      : q.order
+      ? <OrderPad items={q.order} onSubmit={(a) => void vm.submit(a)} />
       : <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} compact />
   ) : null;
   return [panel, deck];

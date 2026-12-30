@@ -49,7 +49,10 @@ def _think(q: Question) -> float:
 def estimate(q: Question) -> int:
     """Le temps conseillé pour cette question, en secondes (sans tenir compte d'un temps fixé à la main)."""
     reading = len(q.prompt) / READ_CPS
-    if q.choices:
+    if q.order:  # lire chaque élément, le comparer, le toucher
+        reading += sum(len(c) for c in q.order) / READ_CPS
+        writing = 2.0 * len(q.order)
+    elif q.choices:
         reading += sum(len(c) for c in q.choices) / READ_CPS
         writing = 1.0
     else:

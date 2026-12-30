@@ -4,6 +4,7 @@ import { ROOMY, useMediaQuery, WIDE, WIDE_SHORT } from '../../viewmodels/useMedi
 import { useMissionVM, type MissionVM } from '../../viewmodels/useMissionVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
+import { OrderPad } from '../components/OrderPad';
 import { Correction } from '../components/Correction';
 import { extraKey, Keypad } from '../components/Keypad';
 import { SeaRace } from '../components/SeaRace';
@@ -225,7 +226,7 @@ function crossingParts(vm: MissionVM, roomy: boolean): [ReactNode, ReactNode] {
         <QuestionView question={q} size={answering ? (roomy ? 'normal' : 'compact') : 'muted'} />
         {q.visual?.kind === 'droite' ? (
           <NumberLine key={q.id} visual={q.visual} onSubmit={(v) => void vm.submit(v)} disabled={!answering} answer={r?.value} />
-        ) : !q.choices && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
+        ) : !q.choices && !q.order && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
         {answering && <Hints question={q} shown={vm.hintsShown} />}
         {r && <Correction correct={r.correct} expected={r.expected} unit={r.unit} explanation={r.explanation} diagnostic={r.diagnostic} schema={r.schema} schemaUnit={q.unit} guide={r.guide} />}
       </section>
@@ -233,19 +234,23 @@ function crossingParts(vm: MissionVM, roomy: boolean): [ReactNode, ReactNode] {
       {q.choices && !answering && (
         <ChoicePad choices={q.choices} onPick={vm.pick} disabled picked={vm.picked} correct={vm.correctIndex} />
       )}
+      {q.order && !answering && (
+        <OrderPad items={q.order} onSubmit={() => undefined} disabled given={vm.picked != null ? String(vm.picked) : null} expected={vm.result?.expected ?? null} />
+      )}
     </>
   );
 
   const deck = answering ? (
     <div className="flex flex-col gap-2">
       {q.choices && <ChoicePad choices={q.choices} onPick={vm.pick} disabled={false} picked={vm.picked} correct={vm.correctIndex} />}
-      {!q.choices && q.visual?.kind !== 'droite' && (
+      {q.order && <OrderPad items={q.order} onSubmit={(a) => void vm.submit(a)} />}
+      {!q.choices && !q.order && q.visual?.kind !== 'droite' && (
         <Keypad
           onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} compact
           side={vm.canShowHint && <HintKey question={q} shown={vm.hintsShown} onClick={vm.showHint} />}
         />
       )}
-      {vm.canShowHint && (q.choices || q.visual?.kind === 'droite') && (
+      {vm.canShowHint && (q.choices || q.order || q.visual?.kind === 'droite') && (
         <button type="button" className="btn btn-ghost min-h-0 self-center py-1 text-base text-white" onClick={vm.showHint}>
           <HintLabel question={q} shown={vm.hintsShown} />
         </button>

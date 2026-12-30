@@ -1430,3 +1430,21 @@ question = "Laquelle de ces communes fait partie de la communauté de communes d
 choix = ["Kani-Kéli", "Koungou", "Sada", "Acoua"]
 explication = "La communauté de communes du Sud réunit Bandrélé, Bouéni, Chirongui et Kani-Kéli."
 source = "wiki-communes-en"
+
+# --------------------------------------------------------------------------- remettre dans l'ordre
+
+[[q]]
+id = "ord-surfaces"
+niveau = 2
+question = "Range ces étendues de la plus petite à la plus grande."
+ordre = ["Petite-Terre", "Grande-Terre", "Le lagon", "Le Parc naturel marin"]
+explication = "Petite-Terre : 11 km² ; Grande-Terre : environ 363 km² ; lagon : plus de 1 000 km² ; parc marin : environ 68 000 km²."
+source = ["cnes", "wiki-geo"]
+
+[[q]]
+id = "ord-nature-dates"
+niveau = 3
+question = "Range ces événements de la nature et de l'eau, du plus ancien au plus récent."
+ordre = ["Cyclone Kamisy", "Mise en eau de la retenue de Combani", "Création du Parc naturel marin", "Début des séismes du volcan"]
+explication = "1984 : Kamisy ; 1998 : retenue de Combani ; 2010 : Parc naturel marin ; 2018 : séismes."
+source = ["prefecture-cyclones", "wiki-geo", "ofb", "ipgp"]

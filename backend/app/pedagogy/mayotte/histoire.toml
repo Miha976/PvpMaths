@@ -1559,3 +1559,54 @@ choix = ["L'Union des Comores", "Madagascar", "Le Mozambique", "Maurice"]
 explication = "Les Comores continuent de revendiquer Mayotte, qui a choisi de rester française."
 source = "senat-droit-sol"
 jusqu_au = 2031-12-31
+
+# --------------------------------------------------------------------------- remettre dans l'ordre
+# `ordre` : les éléments dans le BON ordre (l'appli les mélange) ; `source` peut citer une source par élément.
+
+[[q]]
+id = "ord-grandes-dates"
+niveau = 1
+question = "Range ces grandes dates de l'histoire de Mayotte, de la plus ancienne à la plus récente."
+ordre = ["Traité de cession à la France", "Abolition de l'esclavage", "Territoire d'outre-mer", "Département français"]
+explication = "1841 : traité ; 1846 : abolition de l'esclavage ; 1946 : territoire d'outre-mer ; 2011 : département."
+source = ["mjp", "mjp-1846", "larousse"]
+
+[[q]]
+id = "ord-capitales"
+niveau = 2
+question = "Touche ces villes dans l'ordre où elles ont été la capitale de Mayotte."
+ordre = ["Mtsamboro", "Tsingoni", "Dzaoudzi", "Mamoudzou"]
+explication = "Tsingoni vers 1530, Dzaoudzi à la fin du 18e siècle, Mamoudzou en 1977."
+source = "wiki-histoire"
+
+[[q]]
+id = "ord-xixe-siecle"
+niveau = 3
+question = "Range ces événements du 19e siècle du plus ancien au plus récent."
+ordre = ["Traité de cession", "Prise de possession officielle", "Abolition de l'esclavage", "Création de l'hôpital de Dzaoudzi"]
+explication = "1841 : traité ; 1843 : prise de possession ; 1846 : abolition ; 1848 : hôpital de Dzaoudzi."
+source = ["mjp", "gevrey", "mjp-1846", "praticien"]
+
+[[q]]
+id = "ord-comores-xxe"
+niveau = 3
+question = "Range ces étapes de l'histoire des Comores de la plus ancienne à la plus récente."
+ordre = ["Protectorat sur les trois autres îles", "Rattachement à Madagascar", "Territoire d'outre-mer", "Indépendance des Comores"]
+explication = "1886 : protectorat ; 1908 : rattachement à Madagascar ; 1946 : territoire d'outre-mer ; 1975 : indépendance."
+source = ["vie-publique-mayotte", "mjp-1896", "mjp"]
+
+[[q]]
+id = "ord-1974-1977"
+niveau = 3
+question = "Range ces événements des années 1970 du plus ancien au plus récent."
+ordre = ["Consultation sur l'indépendance", "Indépendance des Comores", "Vote pour rester français", "Mamoudzou devient chef-lieu"]
+explication = "22 décembre 1974 ; 6 juillet 1975 ; 8 février 1976 ; 1977."
+source = ["hebdo-retro", "mjp", "iedom-chrono", "wiki-histoire"]
+
+[[q]]
+id = "ord-depuis-2000"
+niveau = 2
+question = "Range ces événements depuis l'an 2000, du plus ancien au plus récent."
+ordre = ["Accord sur l'avenir de Mayotte", "Mayotte devient département", "Début des séismes du volcan", "Loi pour la refondation"]
+explication = "27 janvier 2000 : accord ; 31 mars 2011 : département ; 2018 : séismes ; 2025 : loi pour la refondation."
+source = ["hebdo-retro", "vie-publique-mayotte", "ipgp", "loi-2025"]
