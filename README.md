@@ -52,6 +52,11 @@ meilleur niveau du joueur dans une notion de l'école atteint la classe juste av
 peuvent être négatives : le pavé ajoute alors une touche « ± » (et la touche « - » au clavier). Les pourcentages
 sont dans la proportionnalité (5e et 3e).
 
+**Énigmes et logique** (`pedagogy/logique.py`, dès le CM2) : suites de nombres (écarts constants, multiplications,
+carrés, suites de Fibonacci, écarts qui grandissent), âges, poules et moutons, poignées de main, championnats,
+multiples dans un intervalle, nombres consécutifs, carrés dans une grille, nombre de diviseurs, angle des aiguilles
+d'une horloge, suites définies par une règle. Chaque réponse est calculée, jamais écrite à la main.
+
 ### Notions (programme de l'école)
 
 Calcul mental + / − · Tables de multiplication · × et ÷ par 10, 100, 1000 · Opérations posées
