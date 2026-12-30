@@ -1,7 +1,7 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
-import { DUEL_SKILLS, THEMES, clampLevel, isCulture, levelOptions } from '../../models/catalog';
+import { DUEL_SKILLS, THEMES, clampLevel, isCulture, levelName, levelOptions } from '../../models/catalog';
 import { AVENTURE, BATEAUX, JEU_A_PLUSIEURS, MENUS } from '../../features';
 import type { DuelPlayer, DuelSettings, Metier, ThemeKey } from '../../models/types';
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
@@ -30,10 +30,15 @@ export function DuelScreen() {
   const status = vm.room?.status;
   // en partie, pas de menu : on ne quitte pas un duel d'un toucher par erreur
   useHideTabBar(!!vm.room);
+  // en arrivant dans le salon (après « Créer »), on repart du haut : le code et le QR code d'abord
+  const roomCode = vm.room?.code;
+  useEffect(() => {
+    if (roomCode) window.scrollTo({ top: 0 });
+  }, [roomCode]);
 
   const header = (
     <TopBar
-      title={vm.room ? <>{vm.coop ? 'Équipage' : 'Partie'} <span className="marker tracking-widest">{vm.room.code}</span></> : 'Jouer à plusieurs'}
+      title={vm.room ? (vm.coop ? 'Équipage' : 'Partie') : 'Jouer à plusieurs'}
       back={vm.room ? '/duel' : false}
       onBack={() => void vm.leave()}
       right={
@@ -207,6 +212,9 @@ function CheerBubble({ vm, id }: { vm: DuelVM; id: number }) {
 }
 
 // ------------------------------------------------------------------ entrée
+/** Les menus des réglages, plus serrés que les champs ordinaires : tout tient sans faire défiler. */
+const FIELD = 'field py-2 text-base';
+
 function SettingsForm({ value, onChange, disabled, metiers }: {
   value: DuelSettings;
   onChange: (s: DuelSettings) => void;
@@ -218,10 +226,10 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
   const topics = value.theme || isCulture(value.skill) ? [] : topicsOf(value.skill);
   const levels = topicLevels(topics, value.topic);
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-3">
       {/* l'équipage (un bateau pour tous, face à un poursuivant) n'a de sens qu'avec la course */}
-      {BATEAUX && <div className="flex flex-col gap-1 sm:col-span-2">
-        <span id="mode-title" className="font-bold">On joue…</span>
+      {BATEAUX && <div className="flex flex-col gap-1 col-span-2">
+        <span id="mode-title" className="text-sm font-bold">On joue…</span>
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="mode-title">
           {([
             ['duel', '⚔️ Duel', 'Chacun son bateau'],
@@ -243,25 +251,25 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
         </div>
       </div>}
       {value.mode === 'coop' && (
-        <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="font-bold">Destination</span>
-          <select className="field" disabled={disabled} value={value.island ?? ''} onChange={(e) => set('island', e.target.value || null)}>
+        <label className="flex flex-col gap-1 col-span-2">
+          <span className="text-sm font-bold">Destination</span>
+          <select className={FIELD} disabled={disabled} value={value.island ?? ''} onChange={(e) => set('island', e.target.value || null)}>
             <option value="">Une île au hasard</option>
             {(metiers ?? []).map((m) => <option key={m.key} value={m.key}>{m.icone} {m.ile.nom}</option>)}
           </select>
           <span className="text-sm text-ink-soft">Un des poursuivants de l’île vous prendra en chasse.</span>
         </label>
       )}
-      <label className="flex flex-col gap-1 sm:col-span-2">
-        <span className="font-bold">Notion</span>
-        <select className="field" disabled={disabled} value={value.skill} onChange={(e) => onChange({ ...value, skill: e.target.value as DuelSettings['skill'], topic: null })}>
+      <label className="flex flex-col gap-1 col-span-2">
+        <span className="text-sm font-bold">Notion</span>
+        <select className={FIELD} disabled={disabled} value={value.skill} onChange={(e) => onChange({ ...value, skill: e.target.value as DuelSettings['skill'], topic: null })}>
           {DUEL_SKILLS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
         </select>
       </label>
-      {!isCulture(value.skill) && <label className="flex flex-col gap-1 sm:col-span-2">
-        <span className="font-bold">Thème</span>
+      {!isCulture(value.skill) && <label className="flex flex-col gap-1 col-span-2">
+        <span className="text-sm font-bold">Thème</span>
         <select
-          className="field"
+          className={FIELD}
           disabled={disabled}
           value={value.theme ?? ''}
           onChange={(e) => onChange({ ...value, theme: (e.target.value || null) as ThemeKey | null, topic: null })}
@@ -273,10 +281,10 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
         </select>
         {value.theme && <span className="text-sm text-ink-soft">Uniquement des situations de ce thème, toutes notions confondues.</span>}
       </label>}
-      {topics.length > 0 && <label className="flex flex-col gap-1 sm:col-span-2">
-        <span className="font-bold">Sous-thème</span>
+      {topics.length > 0 && <label className="flex flex-col gap-1 col-span-2">
+        <span className="text-sm font-bold">Sous-thème</span>
         <select
-          className="field"
+          className={FIELD}
           disabled={disabled}
           value={value.topic ?? ''}
           onChange={(e) => {
@@ -289,22 +297,22 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
         </select>
         {levels && levels.length < 5 && <span className="text-sm text-ink-soft">Ce sous-thème n’existe qu’à certaines difficultés.</span>}
       </label>}
-      <label className="flex flex-col gap-1">
-        <span className="font-bold">Difficulté</span>
-        <select className="field" disabled={disabled} value={clampLevel(value.skill, value.level, levels)} onChange={(e) => set('level', Number(e.target.value))}>
+      <label className="col-span-2 flex flex-col gap-1">
+        <span className="text-sm font-bold">Difficulté</span>
+        <select className={FIELD} disabled={disabled} value={clampLevel(value.skill, value.level, levels)} onChange={(e) => set('level', Number(e.target.value))}>
           {levelOptions(value.skill, levels).map(([l, name]) => <option key={l} value={l}>{name}</option>)}
         </select>
       </label>
       <label className="flex flex-col gap-1">
-        <span className="font-bold">Questions</span>
-        <select className="field" disabled={disabled} value={value.rounds} onChange={(e) => set('rounds', Number(e.target.value))}>
+        <span className="text-sm font-bold">Questions</span>
+        <select className={FIELD} disabled={disabled} value={value.rounds} onChange={(e) => set('rounds', Number(e.target.value))}>
           {[5, 10, 15, 20].map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
       </label>
-      <label className="flex flex-col gap-1 sm:col-span-2">
-        <span className="font-bold">Temps par question</span>
-        <select className="field" disabled={disabled} value={value.roundTime} onChange={(e) => set('roundTime', Number(e.target.value))}>
-          {[10, 15, 20, 30, 45, 60].map((n) => <option key={n} value={n}>{n} secondes</option>)}
+      <label className="flex flex-col gap-1">
+        <span className="text-sm font-bold">Temps</span>
+        <select className={FIELD} disabled={disabled} value={value.roundTime} onChange={(e) => set('roundTime', Number(e.target.value))}>
+          {[10, 15, 20, 30, 45, 60].map((n) => <option key={n} value={n}>{n} s</option>)}
         </select>
       </label>
     </div>
@@ -317,9 +325,9 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
   const pick = (s: DuelSettings) => setSettings(s.mode === 'coop' && settings.mode !== 'coop' && !s.island ? { ...s, island: islands.dock } : s);
   // deux onglets : rejoindre (le plus fréquent, et court) d'abord, créer ensuite
   const [tab, setTab] = useState<'join' | 'create'>('join');
-  const tabs: ['join' | 'create', string][] = [['join', 'Rejoindre'], ['create', 'Créer une partie']];
+  const tabs: ['join' | 'create', string][] = [['join', 'Rejoindre'], ['create', 'Créer']];
   return (
-    <div className="mx-auto mt-2 flex w-full max-w-2xl flex-col gap-4">
+    <div className="mx-auto mt-1 flex w-full max-w-2xl flex-col gap-3">
       <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Jouer à plusieurs">
         {tabs.map(([key, label]) => (
           <button
@@ -336,18 +344,15 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
           </button>
         ))}
       </div>
-      {tab === 'create' && <section id="panel-create" role="tabpanel" aria-labelledby="tab-create" className="sheet flex flex-col gap-4 p-5 sm:p-6">
-        <h2 className="text-2xl">Créer une partie</h2>
-        <p className="text-ink-soft">Tu choisis les règles, les autres te rejoignent avec le code.</p>
+      {tab === 'create' && <section id="panel-create" role="tabpanel" aria-labelledby="tab-create" className="sheet flex flex-col gap-3 p-4 sm:p-6">
         <SettingsForm value={settings} onChange={pick} metiers={islands.metiers} />
-        <p className="text-sm text-ink-soft">Astuce : pour les problèmes, prévois 45 secondes ou plus.</p>
+        <p className="text-sm text-ink-soft">Pour les problèmes, prévois 45 s ou plus.</p>
         <button className="btn btn-primary" disabled={!vm.connected} onClick={() => void vm.create(settings)}>
           {settings.mode === 'coop' ? 'Former l’équipage' : 'Créer la partie'}
         </button>
       </section>}
-      {tab === 'join' && <section id="panel-join" role="tabpanel" aria-labelledby="tab-join" className="sheet flex flex-col gap-4 p-5 sm:p-6">
-        <h2 className="text-2xl">Rejoindre une partie</h2>
-        <p className="text-ink-soft">Demande le code à 4 caractères affiché sur l’écran de l’hôte.</p>
+      {tab === 'join' && <section id="panel-join" role="tabpanel" aria-labelledby="tab-join" className="sheet flex flex-col gap-3 p-4 sm:p-6">
+        <p className="text-ink-soft">Le code à 4 caractères est sur l’écran de l’hôte.</p>
         <form
           className="flex flex-col gap-3"
           onSubmit={(e) => {
@@ -356,7 +361,7 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
           }}
         >
           <input
-            className="field text-center font-display text-4xl font-bold uppercase tracking-[0.4em]"
+            className="field py-2 text-center font-display text-3xl font-bold uppercase tracking-[0.4em]"
             value={vm.joinCode}
             onChange={(e) => vm.setJoinCode(e.target.value)}
             placeholder="CODE"
@@ -371,7 +376,7 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
         <ScanToJoin vm={vm} />
         <div className="border-t-2 border-ink/10 pt-3 text-ink-soft">
           <Link to="/ecran" className="btn btn-paper hidden w-full lg:flex">📺 Diffuser sur cet écran</Link>
-          <p className="lg:hidden">📺 Sur la TV ou l’ordinateur ? Ouvre <strong className="break-all text-ink">{window.location.host}/#/ecran</strong> : tout le monde joue avec son téléphone.</p>
+          <p className="text-sm lg:hidden">📺 Sur la TV ou l’ordinateur : ouvre <strong className="break-all text-ink">{window.location.host}/#/ecran</strong>, chacun joue avec son téléphone.</p>
         </div>
       </section>}
     </div>
@@ -480,43 +485,28 @@ function Lobby({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
       </section>
     );
   }
+  const link = online ? shareLink(room.code) : otherUrl ? `${otherUrl.replace(/\/$/, '')}/#/duel/${room.code}` : null;
   return (
-    <div className="mt-2 grid gap-6 lg:grid-cols-2">
-      <section className="sheet flex flex-col items-center gap-3 p-6 text-center">
-        <p className="text-lg">Code de la partie</p>
-        <p className="font-display text-5xl font-extrabold tracking-[0.3em] sm:text-[5.5rem] sm:leading-none">
-          <span className="marker">{room.code}</span>
-        </p>
-        {online ? (
-          <>
-            <QrCode text={shareLink(room.code)} size={200} className="h-44 w-44" label={`QR code pour rejoindre la partie ${room.code}`} />
-            <p className="max-w-[36ch] text-ink-soft">
-              À scanner depuis AnliQuiz : « {JEU_A_PLUSIEURS} », puis « 📷 Scanner le QR code ». Ou envoie le lien à tes
-              {' '}{vm.coop ? 'coéquipiers' : 'adversaires'}, ou donne-leur le code.
-            </p>
-            <ShareButton code={room.code} />
-          </>
-        ) : (
-          <>
-            {otherUrl && <QrCode text={`${otherUrl.replace(/\/$/, '')}/#/duel/${room.code}`} size={200} className="h-44 w-44" label={`QR code pour rejoindre la partie ${room.code}`} />}
-            <p className="max-w-[36ch] text-ink-soft">
-              Sur l’autre appareil, ouvre AnliQuiz{otherUrl ? <> (ou <strong className="text-ink">{otherUrl}</strong> dans un navigateur)</> : null}, choisis
-              {' '}« Duel » puis « Rejoindre ».
-            </p>
-          </>
-        )}
-        <h2 className="mt-4 self-start text-xl">Joueurs ({room.players.length})</h2>
-        <div className="w-full text-left"><PlayerList players={room.players} scores={!vm.coop} vm={vm} /></div>
-        <Cheers vm={vm} />
-      </section>
-      <section className="sheet flex flex-col gap-4 self-start p-5 sm:p-6">
-        <h2 className="text-xl">Règles</h2>
-        <SettingsForm value={room.settings} disabled={!vm.isHost} metiers={metiers} onChange={(s) => void vm.updateSettings(s)} />
+    <div className="mx-auto mt-1 flex w-full max-w-2xl flex-col gap-3">
+      <section className="sheet flex flex-col gap-3 p-4 sm:p-6">
+        {/* le code et le QR code côte à côte : visibles sans faire défiler, même sur un petit téléphone */}
+        <div className="flex items-center gap-4">
+          {link && <QrCode text={link} size={140} className="h-32 w-32 shrink-0 sm:h-40 sm:w-40" label={`QR code pour rejoindre la partie ${room.code}`} />}
+          <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
+            <p className="text-sm text-ink-soft">Code de la partie</p>
+            <p className="whitespace-nowrap font-display text-4xl font-extrabold tracking-[0.15em] sm:text-6xl"><span className="marker">{room.code}</span></p>
+            {online && <ShareButton code={room.code} />}
+          </div>
+        </div>
         <p className="text-sm text-ink-soft">
-          {vm.coop
-            ? 'Tout le monde répond à la même question. Si au moins la moitié de l’équipage trouve, le bateau prend de l’avance ; si personne ne trouve, le poursuivant se rapproche. Et même rattrapés, on arrive toujours à l’île !'
-            : `${BATEAUX ? 'Chaque bonne réponse fait avancer ton bateau d’une bouée : le plus avancé gagne.' : 'Le plus de bonnes réponses gagne.'} À égalité, les points départagent (100 par bonne réponse, plus un bonus si tu réponds vite et +20 pour trois bonnes réponses de suite).`}
+          {online
+            ? <>Les autres scannent depuis AnliQuiz (« {JEU_A_PLUSIEURS} » → « 📷 Scanner »), ou tapent le code.</>
+            : <>Sur l’autre appareil : AnliQuiz{otherUrl ? <> (ou <strong className="text-ink">{otherUrl}</strong>)</> : null}, « {JEU_A_PLUSIEURS} » → « Rejoindre ».</>}
         </p>
+        <h2 className="text-lg">Joueurs ({room.players.length})</h2>
+        <PlayerList players={room.players} scores={false} vm={vm} compact />
+        <Cheers vm={vm} />
+        <RulesPanel vm={vm} metiers={metiers} />
         {vm.isHost ? (
           <button className="btn btn-primary" disabled={room.players.length < 2} onClick={() => void vm.start()}>
             {room.players.length < 2 ? 'En attente d’un autre joueur…' : vm.coop ? 'Larguer les amarres' : 'Lancer la partie'}
@@ -525,6 +515,39 @@ function Lobby({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
           <p className="rounded-xl bg-pen-light px-4 py-3 font-bold text-pen-dark">L’hôte va lancer la partie…</p>
         )}
       </section>
+    </div>
+  );
+}
+
+/** Les règles en une ligne ; l'hôte les déplie pour les changer. */
+function RulesPanel({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
+  const room = vm.room!;
+  const [open, setOpen] = useState(false);
+  const s = room.settings;
+  const skill = DUEL_SKILLS.find((d) => d.key === s.skill)?.label ?? s.skill;
+  const topicsOf = useSkillTopics();
+  const topic = topicsOf(s.skill).find((x) => x.key === s.topic)?.label;
+  const theme = s.theme ? ` · ${THEMES[s.theme].label}` : topic ? ` · ${topic}` : '';
+  const summary = `${skill}${theme} · ${levelName(s.skill, s.level)} · ${s.rounds} questions · ${s.roundTime} s`;
+  const how = vm.coop
+    ? 'Tout le monde répond à la même question. Si au moins la moitié de l’équipage trouve, le bateau prend de l’avance ; si personne ne trouve, le poursuivant se rapproche. Et même rattrapés, on arrive toujours à l’île !'
+    : `${BATEAUX ? 'Chaque bonne réponse fait avancer ton bateau d’une bouée : le plus avancé gagne.' : 'Le plus de bonnes réponses gagne.'} À égalité, les points départagent (100 par bonne réponse, plus un bonus si tu réponds vite et +20 pour trois bonnes réponses de suite).`;
+  return (
+    <div className="rounded-2xl bg-pen-light/60 p-3">
+      <div className="flex items-center gap-2">
+        <p className="min-w-0 flex-1 text-sm"><strong>Règles :</strong> {summary}</p>
+        {vm.isHost && (
+          <button type="button" className="btn btn-paper min-h-0 shrink-0 px-3 py-1 text-sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            {open ? 'Fermer' : 'Modifier'}
+          </button>
+        )}
+      </div>
+      {open && vm.isHost && (
+        <div className="mt-3 flex flex-col gap-3">
+          <SettingsForm value={s} metiers={metiers} onChange={(next) => void vm.updateSettings(next)} />
+          <p className="text-sm text-ink-soft">{how}</p>
+        </div>
+      )}
     </div>
   );
 }
