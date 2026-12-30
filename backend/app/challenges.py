@@ -37,6 +37,11 @@ def now() -> float:
     return time.time()
 
 
+def _limit(settings: dict[str, Any], question: dict[str, Any]) -> float:
+    """Le temps d'une question du défi : le sien (time_s), ou le réglage unique des défis plus anciens."""
+    return float(question.get("time_s") or settings.get("roundTime") or 20)
+
+
 class ChallengeMixin:
     """Mélangé à `Repository`."""
 
@@ -92,7 +97,9 @@ class ChallengeMixin:
         """En train de jouer : une question lui a été envoyée il y a peu, et sa course n'est pas finie."""
         if row[f"{role}_done_at"] or not run["served"]:
             return False
-        limit = float(json.loads(row["settings"])["roundTime"])
+        questions = json.loads(row["questions"])
+        i = min(len(run["answers"]), len(questions) - 1)
+        limit = _limit(json.loads(row["settings"]), questions[i])
         return now() - max(run["served"].values()) < limit + 15
 
     @staticmethod
@@ -200,10 +207,12 @@ class ChallengeMixin:
             raise FriendError("Cette course est terminée.")
         settings = json.loads(row["settings"])
         questions = json.loads(row["questions"])
-        limit = float(settings["roundTime"])
         run = self._run(row, role)
-        self._miss_expired(run, limit)
         i = len(run["answers"])
+        if i < len(questions):
+            limit = _limit(settings, questions[i])
+            self._miss_expired(run, limit)
+            i = len(run["answers"])
         if i >= len(questions):
             self._save_run(cid, role, run)
             return self._finish_run(pid, cid, role) | {"fin": True}
@@ -221,7 +230,6 @@ class ChallengeMixin:
             raise FriendError("Cette course est terminée.")
         settings = json.loads(row["settings"])
         questions = json.loads(row["questions"])
-        limit = float(settings["roundTime"])
         run = self._run(row, role)
         try:
             index = int(index)
@@ -229,6 +237,7 @@ class ChallengeMixin:
             raise FriendError("Question inconnue.")
         if index != len(run["answers"]) or str(index) not in run["served"]:
             raise FriendError("Ce n'est pas la question en cours.")
+        limit = _limit(settings, questions[index])
         q = Question.from_dict(questions[index])
         elapsed = now() - run["served"][str(index)]
         late = elapsed > limit + GRACE_S

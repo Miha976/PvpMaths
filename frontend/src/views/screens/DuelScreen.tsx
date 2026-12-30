@@ -309,18 +309,12 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
           {[5, 10, 15, 20].map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
       </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-bold">Temps</span>
-        <select className={FIELD} disabled={disabled} value={value.roundTime} onChange={(e) => set('roundTime', Number(e.target.value))}>
-          {[10, 15, 20, 30, 45, 60].map((n) => <option key={n} value={n}>{n} s</option>)}
-        </select>
-      </label>
     </div>
   );
 }
 
 function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useIslands> }) {
-  const [settings, setSettings] = useState<DuelSettings>({ skill: 'mayotte', level: 2, rounds: 10, roundTime: 20, theme: null, mode: 'duel', island: null });
+  const [settings, setSettings] = useState<DuelSettings>({ skill: 'mayotte', level: 2, rounds: 10, theme: null, mode: 'duel', island: null });
   // en équipage, on part par défaut vers l'île où mon bateau est amarré
   const pick = (s: DuelSettings) => setSettings(s.mode === 'coop' && settings.mode !== 'coop' && !s.island ? { ...s, island: islands.dock } : s);
   // deux onglets : rejoindre (le plus fréquent, et court) d'abord, créer ensuite
@@ -346,7 +340,7 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
       </div>
       {tab === 'create' && <section id="panel-create" role="tabpanel" aria-labelledby="tab-create" className="sheet flex flex-col gap-3 p-4 sm:p-6">
         <SettingsForm value={settings} onChange={pick} metiers={islands.metiers} />
-        <p className="text-sm text-ink-soft">Pour les problèmes, prévois 45 s ou plus.</p>
+        <p className="text-sm text-ink-soft">Le temps de réponse s’adapte à chaque question : plus long pour un problème que pour une table.</p>
         <button className="btn btn-primary" disabled={!vm.connected} onClick={() => void vm.create(settings)}>
           {settings.mode === 'coop' ? 'Former l’équipage' : 'Créer la partie'}
         </button>
@@ -528,7 +522,7 @@ function RulesPanel({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
   const topicsOf = useSkillTopics();
   const topic = topicsOf(s.skill).find((x) => x.key === s.topic)?.label;
   const theme = s.theme ? ` · ${THEMES[s.theme].label}` : topic ? ` · ${topic}` : '';
-  const summary = `${skill}${theme} · ${levelName(s.skill, s.level)} · ${s.rounds} questions · ${s.roundTime} s`;
+  const summary = `${skill}${theme} · ${levelName(s.skill, s.level)} · ${s.rounds} questions`;
   const how = vm.coop
     ? 'Tout le monde répond à la même question. Si au moins la moitié de l’équipage trouve, le bateau prend de l’avance ; si personne ne trouve, le poursuivant se rapproche. Et même rattrapés, on arrive toujours à l’île !'
     : `${BATEAUX ? 'Chaque bonne réponse fait avancer ton bateau d’une bouée : le plus avancé gagne.' : 'Le plus de bonnes réponses gagne.'} À égalité, les points départagent (100 par bonne réponse, plus un bonus si tu réponds vite et +20 pour trois bonnes réponses de suite).`;

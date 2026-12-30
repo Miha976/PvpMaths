@@ -441,7 +441,8 @@ export interface DuelSettings {
   /** Sous-thème de la notion (null : tous) ; sans effet avec un thème de situations. */
   topic?: string | null;
   rounds: number;
-  roundTime: number;
+  /** Ancien réglage (temps unique par question) : remplacé par le temps de chaque question. */
+  roundTime?: number;
   theme: ThemeKey | null;
   /** `duel` : chacun son bateau ; `coop` : tout l'équipage sur le même bateau, face au poursuivant d'une île. */
   mode: 'duel' | 'coop';

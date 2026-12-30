@@ -61,6 +61,7 @@ class Question:
     ask: str | None = None             # consigne sous l'énoncé (« Quel calcul permet de répondre ? »), voir forms.py
     answer_label: str | None = None    # réponse écrite autrement qu'en décimal (« 3/4 » sur une droite graduée)
     topic: str | None = None           # sous-thème de la notion (voir topics.py), pour régler un duel
+    time_s: int | None = None          # temps pour répondre en partie à plusieurs, s'il est fixé (voir timing.py)
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
 
     def __post_init__(self) -> None:

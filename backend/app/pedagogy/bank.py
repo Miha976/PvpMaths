@@ -309,6 +309,7 @@ class Situation:
     steps: list[str] = field(default_factory=list)
     erreurs: list[dict[str, Any]] = field(default_factory=list)
     schema: bool = True  # false : pas de schéma en barres (s'il serait trompeur)
+    temps: int | None = None  # temps pour répondre à plusieurs, en secondes, si l'estimation ne convient pas
 
     @property
     def uses_decor(self) -> bool:
@@ -405,6 +406,7 @@ def instantiate(sit: Situation, level: int, rng: random.Random, max_tries: int =
             hints=hints, unit=render(sit.unit, env) if sit.unit else None, decimals=sit.decimals,
             choices=choices, theme=sit.theme, template=sit.id, traps=traps, decor=decor.key if decor and sit.uses_decor else None,
             schema=from_formula(sit.answer, sit.calc, env, float(answer), prompt) if sit.schema and sit.answer else None,
+            time_s=sit.temps,
         )
     raise BankError(f"Situation {sit.id} : aucune valeur valide trouvée au niveau {level}")
 
