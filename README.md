@@ -2,7 +2,7 @@
 
 Application de quiz **tout public** : culture générale de Mayotte (géographie, lieux, histoire et histoire
 politique) et maths, en autonomie ou en duel, en famille ou avec n'importe qui grâce à un code de partie.
-La partie maths suit le programme de CM2 ; les questions sur Mayotte vont du niveau facile au niveau expert.
+Les maths vont du CP au niveau expert (10 niveaux, test de placement) ; les questions sur Mayotte ont 3 niveaux.
 
 Deux façons de l'utiliser :
 
@@ -20,7 +20,7 @@ PvpMaths garde le côté ludique du quiz, avec quatre différences :
 | Mécanisme | Ce que ça change pour l'enfant |
 |---|---|
 | **Réponse saisie** sur un grand pavé numérique (virgule comprise ; touche « / » pour une fraction, « h » pour une durée en minutes). Les écritures équivalentes sont acceptées : « 3/4 » pour 0,75, « 1 h 30 » pour 90 min, « 28 kg », « 0,50 € » — sauf si elles recopient l'énoncé (« 3/4 » quand on demande 3/4 en décimal) | Il calcule vraiment, il ne devine pas, et n'est pas puni pour une écriture juste. |
-| **Difficulté adaptative** par notion (5 niveaux) : 4 réussites d'affilée → niveau suivant + une étoile ; 2 erreurs sur 3 → on redescend | Il reste dans la zone où il réussit environ 3 fois sur 4. |
+| **Difficulté adaptative** par notion (10 niveaux, du CP à l'expert) : 4 réussites d'affilée → niveau suivant + une étoile ; 2 erreurs sur 3 → on redescend | Il reste dans la zone où il réussit environ 3 fois sur 4. |
 | **Correction pas à pas** après chaque erreur (retenues colonne par colonne, décomposition, étapes du problème) et **indices progressifs** à la demande | L'erreur devient une leçon, comme quand un parent explique au tableau. |
 | **« On le fait ensemble ? »** : après une erreur sur un problème en plusieurs calculs, on le refait étape par étape (chaque ligne de calcul de la correction devient une petite question, deux essais chacune, sans note) | Il refait lui-même le raisonnement au lieu de seulement lire la correction. |
 | **Schéma en barres** (méthode de Singapour) : le dernier coup de pouce, puis complet dans la correction. Il est déduit de la formule de la réponse (parties d'un tout, groupes égaux, fraction d'une quantité) | Voir le problème aide à choisir l'opération. |
@@ -244,7 +244,8 @@ Chaque étape est une **course en mer vers l'île du métier**, calculée par le
 
 **Ajouter un métier ne demande aucun code** : un fichier `backend/app/pedagogy/metiers/<metier>.toml` décrit les missions,
 les étapes, le poursuivant, les questions de relance et les situations elles-mêmes (même format que la banque).
-Ces situations ne sortent pas dans le mode « vraie vie », car leurs énoncés supposent le contexte de la mission.
+Ces situations ne sortent pas dans le mode « vraie vie », car leurs énoncés supposent le contexte de la mission
+(sauf les situations avancées, qui se comprennent seules : voir plus haut).
 
 API : `GET /api/metiers`, `GET /api/profiles/<id>/metiers` (avec étoiles et déblocages), puis
 `POST /api/sessions` avec `{"mode": "mission", "etape": "developpeur/appli-ecole/demande-client"}`.
@@ -333,7 +334,11 @@ pvpmaths/
 │   │   ├── repositories.py      profils, progression, erreurs, historique, badges
 │   │   ├── sessions.py          sessions solo (entraînement, chrono, révision)
 │   │   ├── pedagogy/
-│   │   │   ├── generators.py    calculs « nus » : 7 notions × 5 niveaux, indices et corrections
+│   │   │   ├── generators.py    calculs « nus » de l'école (CP à 6e), échelle des niveaux, catalogue des notions
+│   │   │   ├── advanced.py      niveaux 5e à expert des notions de l'école
+│   │   │   ├── college.py       relatifs, calcul littéral, puissances, équations
+│   │   │   ├── logique.py       énigmes et logique ; sciences.py : phénomènes physiques
+│   │   │   ├── placement.py     test de placement
 │   │   │   ├── bank.py          moteur de la banque de situations (TOML, calcul exact)
 │   │   │   ├── situations/      154 situations de la vie courante, 12 thèmes
 │   │   │   ├── modeles/         45 modèles racontés avec le décor des îles
@@ -559,7 +564,8 @@ de production, puis construit l'APK.
 
 Les tests backend couvrent :
 
-- la cohérence de chaque générateur (7 notions × 5 niveaux × 500 tirages) ;
+- la cohérence de chaque générateur, à chaque niveau de chaque notion (CP à expert) ;
+- le test de placement (un joueur simulé de chaque niveau est placé à un niveau près) ;
 - les règles adaptatives ;
 - le cycle complet des sessions solo ;
 - un duel complet à deux joueurs via Socket.IO : création, droits de l'hôte, double réponse refusée, classement,
