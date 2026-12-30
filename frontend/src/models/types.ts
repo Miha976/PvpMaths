@@ -876,3 +876,26 @@ export interface ChallengeAnswer {
   classement?: ChallengeRank[] | null;
   statut?: ChallengeSummary['statut'];
 }
+
+/** Une grille du casse-tête du jour (sans la solution). */
+export interface DailyPuzzle {
+  kind: 'sudoku4' | 'futoshiki4' | 'sudoku6';
+  label: string;
+  difficulty: string;
+  size: number;
+  /** Bloc de sudoku (lignes, colonnes) ; null pour un futoshiki. */
+  box: [number, number] | null;
+  rules: string;
+  /** 0 = case à remplir. */
+  givens: number[][];
+  /** Futoshiki : [a, b] veut dire « case a < case b » (deux cases voisines). */
+  less: [[number, number], [number, number]][];
+  /** Déjà réussie aujourd'hui : temps (s) et vérifications ratées. */
+  done: { seconds: number; checks: number } | null;
+}
+
+export interface PuzzleDay {
+  day: string;
+  puzzles: DailyPuzzle[];
+  streak: number;
+}

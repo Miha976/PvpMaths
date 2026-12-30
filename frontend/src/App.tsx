@@ -14,6 +14,7 @@ import { ParentScreen } from './views/screens/ParentScreen';
 import { SettingsScreen } from './views/screens/SettingsScreen';
 import { JoinScreen } from './views/screens/JoinScreen';
 import { TrainingScreen } from './views/screens/TrainingScreen';
+import { PuzzleScreen } from './views/screens/PuzzleScreen';
 import { MeScreen } from './views/screens/MeScreen';
 import { VoiceScreen } from './views/screens/VoiceScreen';
 import { ChallengeNewScreen, ChallengeScreen } from './views/screens/ChallengeScreen';
@@ -96,6 +97,7 @@ function Router() {
             {BATEAUX && <Route path="/chantier" element={<ShipyardScreen />} />}
             {AVENTURE && <Route path="/equipage" element={<CrewScreen />} />}
             <Route path="/entrainement" element={<TrainingScreen />} />
+            <Route path="/casse-tete" element={<PuzzleScreen />} />
             <Route path="/duel/:code?" element={<DuelScreen />} />
             <Route path="/moi" element={<MeScreen />} />
             {MENUS.progression && <Route path="/progress" element={<ProgressScreen />} />}
