@@ -10,6 +10,8 @@ import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
 import { Keypad, extraKey } from '../components/Keypad';
 import { topicLevels, useSkillTopics } from '../../viewmodels/useSkillTopics';
+import { QrCode } from '../components/QrCode';
+import { QrScanner, duelCodeFrom } from '../components/QrScanner';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TimeBar } from '../components/TimeBar';
@@ -348,6 +350,7 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
             Rejoindre
           </button>
         </form>
+        <ScanToJoin vm={vm} />
         <div className="border-t-2 border-ink/10 pt-3 text-ink-soft">
           <Link to="/ecran" className="btn btn-paper hidden w-full lg:flex">📺 Diffuser sur cet écran</Link>
           <p className="lg:hidden">📺 Sur la TV ou l’ordinateur ? Ouvre <strong className="break-all text-ink">{window.location.host}/#/ecran</strong> : tout le monde joue avec son téléphone.</p>
@@ -384,6 +387,34 @@ function PlayerList({ players, showAnswered = false, compact = false, scores = t
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Rejoindre en scannant le QR code de l'hôte, sans quitter l'appli (et donc sans perdre son profil). */
+function ScanToJoin({ vm }: { vm: DuelVM }) {
+  const [open, setOpen] = useState(false);
+  const [bad, setBad] = useState(false);
+  if (!open) {
+    return (
+      <button type="button" className="btn btn-paper" disabled={!vm.connected} onClick={() => { setBad(false); setOpen(true); }}>
+        📷 Scanner le QR code
+      </button>
+    );
+  }
+  return (
+    <>
+      <QrScanner
+        onClose={() => setOpen(false)}
+        onResult={(text) => {
+          const code = duelCodeFrom(text);
+          setOpen(false);
+          if (!code) return setBad(true);
+          vm.setJoinCode(code);
+          void vm.join(code);
+        }}
+      />
+      {bad && <p className="font-bold text-redpen" role="alert">Ce QR code n’est pas celui d’une partie AnliQuiz.</p>}
+    </>
   );
 }
 
@@ -440,16 +471,21 @@ function Lobby({ vm, metiers }: { vm: DuelVM; metiers: Metier[] | null }) {
         </p>
         {online ? (
           <>
+            <QrCode text={shareLink(room.code)} size={200} className="h-44 w-44" label={`QR code pour rejoindre la partie ${room.code}`} />
             <p className="max-w-[36ch] text-ink-soft">
-              Envoie le lien à tes {vm.coop ? 'coéquipiers' : 'adversaires'}, ou donne-leur le code : dans AnliQuiz, « {JEU_A_PLUSIEURS} » puis « Rejoindre ».
+              À scanner depuis AnliQuiz : « {JEU_A_PLUSIEURS} », puis « 📷 Scanner le QR code ». Ou envoie le lien à tes
+              {' '}{vm.coop ? 'coéquipiers' : 'adversaires'}, ou donne-leur le code.
             </p>
             <ShareButton code={room.code} />
           </>
         ) : (
-          <p className="max-w-[36ch] text-ink-soft">
-            Sur l’autre appareil, ouvre AnliQuiz{otherUrl ? <> (ou <strong className="text-ink">{otherUrl}</strong> dans un navigateur)</> : null}, choisis
-            {' '}« Duel » puis « Rejoindre ».
-          </p>
+          <>
+            {otherUrl && <QrCode text={`${otherUrl.replace(/\/$/, '')}/#/duel/${room.code}`} size={200} className="h-44 w-44" label={`QR code pour rejoindre la partie ${room.code}`} />}
+            <p className="max-w-[36ch] text-ink-soft">
+              Sur l’autre appareil, ouvre AnliQuiz{otherUrl ? <> (ou <strong className="text-ink">{otherUrl}</strong> dans un navigateur)</> : null}, choisis
+              {' '}« Duel » puis « Rejoindre ».
+            </p>
+          </>
         )}
         <h2 className="mt-4 self-start text-xl">Joueurs ({room.players.length})</h2>
         <div className="w-full text-left"><PlayerList players={room.players} scores={!vm.coop} vm={vm} /></div>

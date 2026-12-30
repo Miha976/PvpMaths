@@ -56,6 +56,9 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
+        // un lien de l'appli (une invitation à un duel) s'ouvre dans l'appli installée quand le système le permet
+        handle_links: 'preferred',
+        launch_handler: { client_mode: ['navigate-existing', 'auto'] },
         orientation: 'any',
         background_color: '#E9F7F6',
         theme_color: '#12A3A8',

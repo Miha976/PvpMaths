@@ -151,7 +151,8 @@ export function useDuelVM(initialCode = '') {
     joinCode, setJoinCode: (v: string) => setJoinCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4)),
     roundRemaining, countdownRemaining, input, canAnswer, answer,
     create: (settings: Partial<DuelSettings>) => run((s) => s.create(profileId!, profileToken, settings)),
-    join: () => run((s) => s.join(joinCode, profileId!, profileToken)),
+    /** Rejoindre avec le code saisi, ou celui lu dans un QR code. */
+    join: (code?: string) => run((s) => s.join(code ?? joinCode, profileId!, profileToken)),
     leave: async () => {
       roomCode.current = null;
       await run((s) => s.leave());

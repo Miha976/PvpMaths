@@ -40,6 +40,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- caméra : scanner le QR code d'une partie depuis l'appli -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <!-- découverte automatique du serveur : réception des annonces UDP broadcast -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
