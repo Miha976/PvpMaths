@@ -1,4 +1,4 @@
-"""Les questions de culture générale sur Mayotte : géographie, lieux, histoire (fichiers `mayotte/*.toml`).
+"""Les questions de culture générale sur Mayotte : géographie, lieux, histoire, sciences et découvertes (`mayotte/*.toml`).
 
 À la différence des maths, rien n'est calculé : chaque question a une source, et le stock est fini. Le tirage
 épuise donc toutes les questions d'une matière avant d'en reposer une, et un fait périmé (`jusqu_au`) n'est plus posé.
@@ -36,6 +36,7 @@ SUBJECTS: dict[str, Subject] = {s.key: s for s in (
     Subject("geographie", "Géographie", "🏝️"),
     Subject("lieux", "Lieux", "📍"),
     Subject("histoire", "Histoire", "📜"),
+    Subject("decouvertes", "Sciences et découvertes", "🌋"),
 )}
 
 
