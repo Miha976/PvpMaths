@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { MAYOTTE, MAYOTTE_LABEL, REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS } from '../../models/catalog';
+import { MAYOTTE, MAYOTTE_LABEL, REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS, levelName } from '../../models/catalog';
 import { AVENTURE, BATEAUX } from '../../features';
 import type { PracticeMode, ReviewInfo, SessionSummary, SkillKey } from '../../models/types';
 import { WeekStrip } from '../components/DailyCard';
@@ -279,7 +279,7 @@ function PlacementSummary({ grade, correct, answered }: { grade: string; correct
 
 function Summary({ vm }: { vm: PracticeVM }) {
   const s = vm.summary ?? { ...vm.stats, mode: vm.mode, newRecord: false };
-  if (s.placement) return <PlacementSummary grade={s.placement.grade} correct={s.correct} answered={s.answered} />;
+  if (s.placement) return <PlacementSummary grade={levelName('addition', s.placement.level).toLowerCase()} correct={s.correct} answered={s.answered} />;
   if (s.epave) return <WreckSummary raised={s.epave.raised} gold={s.epave.gold} xp={s.xp} review={s.epave.review ?? null} />;
   if (s.carnet) return <LogbookSummary carnet={s.carnet} correct={s.correct} answered={s.answered} xp={s.xp} />;
   const ratio = s.answered ? s.correct / s.answered : 0;

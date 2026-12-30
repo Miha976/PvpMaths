@@ -44,7 +44,17 @@ mental sur de grands nombres et des décimaux, les produits de tête, les puissa
 les opérations posées avec décimaux, les fractions (somme, produit, quotient), les pourcentages, la vitesse moyenne,
 les intérêts, les conversions d'aires, de volumes et de vitesses, les échelles et la proportionnalité inverse.
 Au CP, l'entraînement ne pose que des calculs. La banque de situations couvre surtout le CE1 à la 6e ; à partir de la 5e, elle a les situations avancées des métiers et celles du thème « Histoire et sciences », mêlées aux calculs quand la notion en a.
-Les duels et défis de maths se règlent sur cette échelle ; la culture garde ses 5 niveaux.
+**À l'écran, on ne parle pas de classes mais de difficulté** : « Très facile », « Facile », « Moyen », « Difficile »,
+« Très dur », rapportés à l'étendue de chaque notion (les sciences vont de la 6e à l'expert : « très facile » y est la
+6e). Les réglages d'un duel, d'un défi ou d'une partie sur grand écran proposent un niveau par cran
+(`difficulty_levels`, `snap_level`, et `levelOptions` côté interface) ; la culture garde ses 5 niveaux, sous les
+mêmes noms.
+
+**Sous-thèmes** (`pedagogy/topics.py`) : dans ces mêmes réglages, une notion peut se restreindre à un sous-thème,
+par exemple Sciences → Électricité, Opérations posées → Division posée, Logique → Suites de nombres. Chaque calcul
+reçoit son sous-thème à la génération (`Question.topic`, déduit de l'énoncé, ou donné par le générateur pour les
+sciences et la logique). Un sous-thème n'existe pas à toutes les difficultés : `topic_levels` le mesure une fois,
+`GET /api/skills` le donne à l'interface, et seuls ces crans sont proposés.
 
 **Test de placement** (`pedagogy/placement.py`, mode de session `placement`) : 8 questions de calcul mental,
 problèmes, dizaines et puissances de 10, tables. On part du CM1 ; une bonne réponse fait monter, une erreur
@@ -66,9 +76,9 @@ d'une horloge, suites définies par une règle. Chaque réponse est calculée, j
 
 **Sciences** (`pedagogy/sciences.py`, dès la 6e) : une formule par question, avec des valeurs réalistes.
 6e : distance d'un orage (son à 340 m/s), distance = vitesse × durée. 5e : masse volumique, énergie électrique en kWh.
-4e : poids (g = 10 N/kg), loi d'Ohm, puissance P = U × I. 3e : énergie cinétique, énergie de position, distance de
-freinage proportionnelle au carré de la vitesse. Expert : pression, chute libre (g = 9,8), longueur d'onde,
-rendement, coût d'un chauffage.
+4e : poids (g = 10 N/kg), loi d'Ohm, puissance P = U × I. 3e : énergie cinétique, distance de freinage proportionnelle
+au carré de la vitesse. Expert : pression, chute libre (g = 9,8), énergie de position, longueur d'onde, rendement,
+coût d'un chauffage.
 
 ### Notions (programme de l'école)
 
@@ -317,7 +327,7 @@ Le bouton retour d'une page ouverte depuis plusieurs onglets (chantier, équipag
 - **Cahier d'erreurs** : révision des questions ratées.
 - **Maths de la vraie vie** : 10 situations de la vie courante, de thèmes variés. Ce mode est masqué pour l'instant
   (`SHOW_REAL_LIFE` dans `TrainingScreen.tsx`), mais il existe toujours, ainsi que les duels à thème.
-- **Duel** (de 2 à 6 joueurs, par code de partie) : l'hôte choisit la notion ou un thème, la difficulté,
+- **Duel** (de 2 à 6 joueurs, par code de partie) : l'hôte choisit la notion (et éventuellement un sous-thème) ou un thème, la difficulté,
   le nombre de questions et le temps de réponse. Tout le monde reçoit la même question en même temps. Chaque bonne réponse fait avancer
   son bateau d'une bouée : le plus avancé gagne la régate. À égalité, les points départagent (100 par bonne réponse,
   plus un bonus de vitesse et un bonus de série). Revanche en un clic.

@@ -9,6 +9,7 @@ import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
 import { Keypad, extraKey } from '../components/Keypad';
+import { topicLevels, useSkillTopics } from '../../viewmodels/useSkillTopics';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TimeBar } from '../components/TimeBar';
@@ -211,6 +212,9 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
   metiers: Metier[] | null;
 }) {
   const set = <K extends keyof DuelSettings>(k: K, v: DuelSettings[K]) => onChange({ ...value, [k]: v });
+  const topicsOf = useSkillTopics();
+  const topics = value.theme || isCulture(value.skill) ? [] : topicsOf(value.skill);
+  const levels = topicLevels(topics, value.topic);
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {/* l'équipage (un bateau pour tous, face à un poursuivant) n'a de sens qu'avec la course */}
@@ -248,7 +252,7 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
       )}
       <label className="flex flex-col gap-1 sm:col-span-2">
         <span className="font-bold">Notion</span>
-        <select className="field" disabled={disabled} value={value.skill} onChange={(e) => set('skill', e.target.value as DuelSettings['skill'])}>
+        <select className="field" disabled={disabled} value={value.skill} onChange={(e) => onChange({ ...value, skill: e.target.value as DuelSettings['skill'], topic: null })}>
           {DUEL_SKILLS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
         </select>
       </label>
@@ -258,7 +262,7 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
           className="field"
           disabled={disabled}
           value={value.theme ?? ''}
-          onChange={(e) => set('theme', (e.target.value || null) as ThemeKey | null)}
+          onChange={(e) => onChange({ ...value, theme: (e.target.value || null) as ThemeKey | null, topic: null })}
         >
           <option value="">Tous les thèmes</option>
           {(Object.keys(THEMES) as ThemeKey[]).filter((k) => AVENTURE || k !== 'iles').map((k) => (
@@ -267,10 +271,26 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
         </select>
         {value.theme && <span className="text-sm text-ink-soft">Uniquement des situations de ce thème, toutes notions confondues.</span>}
       </label>}
+      {topics.length > 0 && <label className="flex flex-col gap-1 sm:col-span-2">
+        <span className="font-bold">Sous-thème</span>
+        <select
+          className="field"
+          disabled={disabled}
+          value={value.topic ?? ''}
+          onChange={(e) => {
+            const topic = e.target.value || null;
+            onChange({ ...value, topic, level: clampLevel(value.skill, value.level, topicLevels(topics, topic)) });
+          }}
+        >
+          <option value="">Tous les sous-thèmes</option>
+          {topics.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+        </select>
+        {levels && levels.length < 5 && <span className="text-sm text-ink-soft">Ce sous-thème n’existe qu’à certaines difficultés.</span>}
+      </label>}
       <label className="flex flex-col gap-1">
         <span className="font-bold">Difficulté</span>
-        <select className="field" disabled={disabled} value={clampLevel(value.skill, value.level)} onChange={(e) => set('level', Number(e.target.value))}>
-          {levelOptions(value.skill).map(([l, name]) => <option key={l} value={l}>{name}</option>)}
+        <select className="field" disabled={disabled} value={clampLevel(value.skill, value.level, levels)} onChange={(e) => set('level', Number(e.target.value))}>
+          {levelOptions(value.skill, levels).map(([l, name]) => <option key={l} value={l}>{name}</option>)}
         </select>
       </label>
       <label className="flex flex-col gap-1">

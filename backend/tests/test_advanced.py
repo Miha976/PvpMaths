@@ -45,3 +45,14 @@ def test_duel_difficulty_follows_the_skill():
     assert sanitize_settings({"skill": "mental", "level": 0})["level"] == 0
     assert sanitize_settings({"skill": "geographie", "level": 9})["level"] == 5
     assert sanitize_settings({"skill": "mayotte", "level": 0})["level"] == 1
+
+
+def test_duel_levels_snap_to_difficulty_steps():
+    from app.pedagogy.generators import difficulty_levels
+    assert difficulty_levels(0, 9) == [0, 2, 5, 7, 9]
+    assert difficulty_levels(1, 9) == [1, 3, 5, 7, 9]
+    assert difficulty_levels(5, 9) == [5, 6, 7, 8, 9]
+    assert difficulty_levels(7, 9) == [7, 8, 9]
+    assert sanitize_settings({"skill": "fractions", "level": 4})["level"] == 3
+    assert sanitize_settings({"skill": "sciences", "level": 2})["level"] == 5
+    assert sanitize_settings({"skill": "equations", "level": 0})["level"] == 7

@@ -60,6 +60,7 @@ class Question:
     schema: dict[str, Any] | None = None
     ask: str | None = None             # consigne sous l'énoncé (« Quel calcul permet de répondre ? »), voir forms.py
     answer_label: str | None = None    # réponse écrite autrement qu'en décimal (« 3/4 » sur une droite graduée)
+    topic: str | None = None           # sous-thème de la notion (voir topics.py), pour régler un duel
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
 
     def __post_init__(self) -> None:
@@ -1000,6 +1001,38 @@ def skills_at(level: int) -> list[str]:
     return [k for k, s in SKILLS.items() if s.min_level <= level <= s.max_level]
 
 
+def difficulty_levels(lo: int, hi: int) -> list[int]:
+    """Les niveaux proposés dans les réglages d'une partie : un par cran de difficulté, de « très facile » à « très dur »
+    (tous les niveaux si la notion en a moins de 5). Même règle que `levelOptions` côté interface."""
+    if hi - lo + 1 >= 5:
+        return [lo + int(c * (hi - lo) / 4 + 0.5) for c in range(5)]
+    return list(range(lo, hi + 1))
+
+
+def difficulty_of(lo: int, hi: int, level: int) -> int:
+    """Le cran de difficulté (0 « très facile » à 4 « très dur ») d'un niveau, rapporté à l'étendue de la notion."""
+    return 2 if hi == lo else int((max(lo, min(hi, level)) - lo) * 4 / (hi - lo) + 0.5)
+
+
+def setting_levels(lo: int, hi: int, levels: tuple[int, ...] | list[int] | None = None) -> list[int]:
+    """Les niveaux proposés dans les réglages ; pour un sous-thème, ceux où il existe, un seul par cran."""
+    if not levels:
+        return difficulty_levels(lo, hi)
+    out: list[int] = []
+    seen: set[int] = set()
+    for lv in levels:
+        c = difficulty_of(lo, hi, lv)
+        if c not in seen:
+            seen.add(c)
+            out.append(lv)
+    return out
+
+
+def snap_level(lo: int, hi: int, level: int, levels: tuple[int, ...] | list[int] | None = None) -> int:
+    """Le niveau proposé le plus proche (le plus bas en cas d'égalité)."""
+    return min(setting_levels(lo, hi, levels), key=lambda lv: (abs(lv - level), lv))
+
+
 def clamp_level(skill: str, level: int) -> int:
     lo, hi = level_bounds(skill)
     return max(lo, min(hi, int(level)))
@@ -1015,27 +1048,46 @@ def can_generate(skill: str, level: int) -> bool:
     return s.generator is not None or (lv >= FIRST_LEVEL and skill in ADVANCED)
 
 
-def generate_classic(skill: str, level: int, rng: random.Random | None = None) -> Question | None:
-    """Calcul « nu » (sans mise en situation), ou None si la notion n'existe que dans la banque à ce niveau."""
+def generate_classic(skill: str, level: int, rng: random.Random | None = None, topic: str | None = None) -> Question | None:
+    """Calcul « nu » (sans mise en situation), ou None si la notion n'existe que dans la banque à ce niveau.
+    Avec `topic`, un calcul de ce sous-thème, au niveau le plus proche où il existe (voir topics.py)."""
+    from . import topics
+    if topic is not None and topics.is_topic(skill, topic):
+        levels = topics.topic_levels(skill).get(topic)
+        if levels:
+            lv = min(levels, key=lambda x: (abs(x - level), x))
+            rng = rng or random.Random()
+            for _ in range(400):
+                q = _generate(skill, lv, rng)
+                if q is not None and q.topic == topic:
+                    return q
+    return _generate(skill, level, rng or random.Random())
+
+
+def _generate(skill: str, level: int, rng: random.Random) -> Question | None:
     from .advanced import ADVANCED, FIRST_LEVEL
+    from .topics import classify
     if skill not in SKILLS:
         raise ValueError(f"Compétence inconnue : {skill}")
-    lv, rng = clamp_level(skill, level), rng or random.Random()
+    lv = clamp_level(skill, level)
     if lv >= FIRST_LEVEL and skill in ADVANCED:
-        return ADVANCED[skill](lv, rng)
-    gen = SKILLS[skill].generator
-    if gen is None:
-        return None
-    q = CP_GENERATORS[skill](rng) if lv == 0 and skill in CP_GENERATORS else gen(lv, rng)
+        q = ADVANCED[skill](lv, rng)
+    else:
+        gen = SKILLS[skill].generator
+        if gen is None:
+            return None
+        q = CP_GENERATORS[skill](rng) if lv == 0 and skill in CP_GENERATORS else gen(lv, rng)
     if q.skill == "problemes" and not q.choices and q.schema is None:
         from .schema import from_prompt
         q.schema = from_prompt(q.prompt, float(q.answer))
+    q.topic = classify(q)
     return q
 
 
 def skills_catalog() -> list[dict[str, Any]]:
+    from .topics import topics_catalog
     return [
         {"key": s.key, "label": s.label, "description": s.description, "icon": s.icon, "mental": s.mental,
-         "minLevel": s.min_level, "maxLevel": s.max_level}
+         "minLevel": s.min_level, "maxLevel": s.max_level, "topics": topics_catalog(s.key)}
         for s in SKILLS.values()
     ]

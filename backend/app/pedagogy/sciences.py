@@ -167,10 +167,19 @@ BY_LEVEL: dict[int, list[Callable[[int, random.Random], Question]]] = {
     5: [orage, trajet],
     6: [masse_volumique, energie_electrique, orage],
     7: [poids, ohm, puissance_electrique],
-    8: [cinetique, position, freinage],
-    9: [pression, chute, onde, rendement, cout_electricite],
+    8: [cinetique, freinage],
+    9: [pression, chute, position, onde, rendement, cout_electricite],
 }
 
 
+TOPIC = {orage: "son", onde: "son", trajet: "mouvement", freinage: "mouvement", chute: "mouvement",
+         masse_volumique: "matiere", poids: "matiere", pression: "matiere",
+         energie_electrique: "electricite", ohm: "electricite", puissance_electrique: "electricite",
+         cout_electricite: "electricite", cinetique: "energie", position: "energie", rendement: "energie"}
+
+
 def sciences(level: int, rng: random.Random) -> Question:
-    return rng.choice(BY_LEVEL[max(5, min(9, level))])(level, rng)
+    gen = rng.choice(BY_LEVEL[max(5, min(9, level))])
+    q = gen(level, rng)
+    q.topic = TOPIC[gen]
+    return q

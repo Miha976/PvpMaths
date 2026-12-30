@@ -60,36 +60,75 @@ export const DUEL_SKILLS: { key: DuelSkill; label: string }[] = [
   ...(Object.keys(SKILL_LABELS) as SkillKey[]).filter((k) => !isCulture(k)).map((key) => ({ key, label: SKILL_LABELS[key].label })),
 ];
 
-export const LEVEL_NAMES = ['', 'Échauffement', 'Facile', 'Moyen', 'Costaud', 'Champion'];
+/** Les 5 crans de difficulté affichés partout, pour les maths comme pour la culture. */
+export const DIFFICULTY_NAMES = ['Très facile', 'Facile', 'Moyen', 'Difficile', 'Très dur'];
 
-/** Échelle des maths, du CP à l'adulte (niveaux 0 à 9, comme `GRADES` côté serveur). */
-export const GRADE_NAMES = ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e', 'Expert'];
-export const GRADE_COUNT = GRADE_NAMES.length;
+/**
+ * Étendue des niveaux de chaque notion (comme `Skill.min_level` / `max_level` côté serveur).
+ * En interne, les maths gardent 10 niveaux (0 à 9) et la culture 5 (1 à 5) ; on n'affiche que la difficulté.
+ */
+const BOUNDS: Record<string, [number, number]> = {
+  posees: [1, 9], decimaux: [1, 9], fractions: [1, 9], mesures: [1, 9], proportion: [1, 9],
+  relatifs: [6, 9], litteral: [6, 9], puissances: [7, 9], equations: [7, 9], logique: [4, 9], sciences: [5, 9],
+};
 
-/** Nom du niveau d'une notion : la classe pour les maths, les 5 paliers pour la culture. */
-export function levelName(skill: string, level: number): string {
-  return isCulture(skill) ? LEVEL_NAMES[level] ?? '' : GRADE_NAMES[level] ?? '';
+export function levelBounds(skill: string): [number, number] {
+  return isCulture(skill) ? [1, 5] : BOUNDS[skill] ?? [0, 9];
 }
 
-/** Niveaux proposés pour un duel ou un défi : les 5 paliers de la culture, ou les classes du CP à l'expert. */
-export function levelOptions(skill: string): [number, string][] {
-  return isCulture(skill)
-    ? [1, 2, 3, 4, 5].map((l) => [l, `${l} – ${LEVEL_NAMES[l]}`])
-    : GRADE_NAMES.map((g, l) => [l, g]);
+const round = (x: number) => Math.floor(x + 0.5);
+
+/** Cran de difficulté (0 à 4) d'un niveau, rapporté à l'étendue de la notion. */
+export function difficultyOf(skill: string, level: number): number {
+  const [lo, hi] = levelBounds(skill);
+  if (hi === lo) return 2;
+  return round(((Math.max(lo, Math.min(hi, level)) - lo) * 4) / (hi - lo));
+}
+
+/** Nom affiché du niveau d'une notion : sa difficulté, de « Très facile » à « Très dur ». */
+export function levelName(skill: string, level: number): string {
+  return DIFFICULTY_NAMES[difficultyOf(skill, level)];
+}
+
+/**
+ * Niveaux proposés pour un duel ou un défi : un par cran de difficulté (moins si la notion a peu de niveaux).
+ * Avec un sous-thème (`topicLevels`), seulement les niveaux où il existe, un par cran. Même règle que
+ * `setting_levels` côté serveur.
+ */
+export function levelOptions(skill: string, topicLevels?: number[] | null): [number, string][] {
+  const [lo, hi] = levelBounds(skill);
+  let levels: number[];
+  if (topicLevels?.length) {
+    const seen = new Set<number>();
+    levels = topicLevels.filter((l) => {
+      const c = difficultyOf(skill, l);
+      if (seen.has(c)) return false;
+      seen.add(c);
+      return true;
+    });
+  } else {
+    levels = hi - lo + 1 >= 5
+      ? [0, 1, 2, 3, 4].map((c) => lo + round((c * (hi - lo)) / 4))
+      : Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  }
+  return levels.map((l) => [l, levelName(skill, l)]);
 }
 
 /** Étoiles possibles : une par niveau maîtrisé (5 pour la culture, du CE1 à l'expert pour les maths). */
 export function starsMax(skill: string): number {
-  return isCulture(skill) ? 5 : GRADE_COUNT - 1;
+  return isCulture(skill) ? 5 : 9;
 }
 
-export function clampLevel(skill: string, level: number): number {
-  return isCulture(skill) ? Math.max(1, Math.min(5, level)) : Math.max(0, Math.min(GRADE_COUNT - 1, level));
+/** Le niveau proposé le plus proche (même règle que `snap_level` côté serveur). */
+export function clampLevel(skill: string, level: number, topicLevels?: number[] | null): number {
+  const options = levelOptions(skill, topicLevels).map(([l]) => l);
+  return options.reduce((best, l) => (Math.abs(l - level) < Math.abs(best - level) ? l : best), options[0]);
 }
 
-/** Part de l'échelle déjà parcourue, de 0 à 1 (barre de progression). */
+/** Part de l'échelle de la notion déjà parcourue, de 0 à 1 (barre de progression). */
 export function levelRatio(skill: string, level: number): number {
-  return isCulture(skill) ? level / 5 : (level + 1) / GRADE_COUNT;
+  const [lo, hi] = levelBounds(skill);
+  return (Math.max(lo, Math.min(hi, level)) - lo + 1) / (hi - lo + 1);
 }
 
 /** Format "humain" à la française pour la saisie : 1250.5 → "1 250,5" */

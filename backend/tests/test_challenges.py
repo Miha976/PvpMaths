@@ -134,13 +134,13 @@ def test_only_friends_and_limits(app, client, make_profile, clock):
 
 def test_tie_and_rematch_settings(app, client, make_profile, clock):
     a, b = _friends(client, make_profile)
-    cid = client.post(f"/api/profiles/{a['id']}/defis", json={"ami": b["id"], "reglages": {"skill": "fractions", "level": 4, "rounds": 5, "roundTime": 30}}, headers=auth(a)).json["id"]
+    cid = client.post(f"/api/profiles/{a['id']}/defis", json={"ami": b["id"], "reglages": {"skill": "fractions", "level": 5, "rounds": 5, "roundTime": 30}}, headers=auth(a)).json["id"]
     answers = _answers(app, cid)
     _play(client, a, cid, [(True, 5)] * 5, clock, answers)
     end = _play(client, b, cid, [(True, 5)] * 5, clock, answers)
     assert not any(r["winner"] for r in end["classement"])
     d = client.get(f"/api/profiles/{b['id']}/defis/{cid}", headers=auth(b)).json
-    assert d["egalite"] and d["reglages"]["skill"] == "fractions" and d["reglages"]["level"] == 4 and d["reglages"]["mode"] == "duel"
+    assert d["egalite"] and d["reglages"]["skill"] == "fractions" and d["reglages"]["level"] == 5 and d["reglages"]["mode"] == "duel"
 
 
 def test_playing_at_the_same_time(app, client, make_profile, clock):
