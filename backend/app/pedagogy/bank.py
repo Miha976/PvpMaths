@@ -71,6 +71,7 @@ THEMES: dict[str, tuple[str, str]] = {
     "loisirs": ("Musique, cinéma et lecture", "🎬"),
     "corps": ("Corps et santé", "🫀"),
     "planete": ("Écologie", "🌍"),
+    "histoire_sciences": ("Histoire et sciences", "🧭"),
     "iles": ("Les îles de l'archipel", "🏝️"),
     "metiers": ("Métiers", "🧑‍🔧"),
 }
