@@ -57,6 +57,12 @@ carrés, suites de Fibonacci, écarts qui grandissent), âges, poules et moutons
 multiples dans un intervalle, nombres consécutifs, carrés dans une grille, nombre de diviseurs, angle des aiguilles
 d'une horloge, suites définies par une règle. Chaque réponse est calculée, jamais écrite à la main.
 
+**Sciences** (`pedagogy/sciences.py`, dès la 6e) : une formule par question, avec des valeurs réalistes.
+6e : distance d'un orage (son à 340 m/s), distance = vitesse × durée. 5e : masse volumique, énergie électrique en kWh.
+4e : poids (g = 10 N/kg), loi d'Ohm, puissance P = U × I. 3e : énergie cinétique, énergie de position, distance de
+freinage proportionnelle au carré de la vitesse. Expert : pression, chute libre (g = 9,8), longueur d'onde,
+rendement, coût d'un chauffage.
+
 ### Notions (programme de l'école)
 
 Calcul mental + / − · Tables de multiplication · × et ÷ par 10, 100, 1000 · Opérations posées

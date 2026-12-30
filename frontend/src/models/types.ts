@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 export type SkillKey =
   | 'addition' | 'tables' | 'mult10' | 'posees' | 'decimaux' | 'fractions' | 'problemes' | 'mesures' | 'proportion'
-  | 'relatifs' | 'litteral' | 'puissances' | 'equations' | 'logique'
+  | 'relatifs' | 'litteral' | 'puissances' | 'equations' | 'logique' | 'sciences'
   | CultureKey;
 
 /** Les matières de culture générale sur Mayotte. */

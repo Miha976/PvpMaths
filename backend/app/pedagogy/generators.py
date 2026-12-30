@@ -943,6 +943,11 @@ def _college(key: str) -> Callable[[int, random.Random], Question]:
     return gen
 
 
+def _sciences(level: int, rng: random.Random) -> Question:
+    from .sciences import sciences
+    return sciences(level, rng)
+
+
 def _logique(level: int, rng: random.Random) -> Question:
     from .logique import logique
     return logique(level, rng)
@@ -966,6 +971,7 @@ SKILLS: dict[str, Skill] = {
         Skill("puissances", "Puissances", "Carrés, cubes et règles de calcul", "⚡", _college("puissances"), False, min_level=7),
         Skill("equations", "Équations", "Trouver l'inconnue x", "🔍", _college("equations"), False, min_level=7),
         Skill("logique", "Énigmes et logique", "Suites, raisonnement et dénombrement", "🧠", _logique, False, min_level=4),
+        Skill("sciences", "Sciences", "Vitesse, son, énergie, électricité, pression", "🔬", _sciences, False, min_level=5),
     ]
 }
 

@@ -16,6 +16,7 @@ export const SKILL_LABELS: Record<SkillKey, { label: string; icon: string }> = {
   puissances: { label: 'Puissances', icon: '⚡' },
   equations: { label: 'Équations', icon: '🔍' },
   logique: { label: 'Énigmes et logique', icon: '🧠' },
+  sciences: { label: 'Sciences', icon: '🔬' },
   geographie: { label: 'Géographie', icon: '🏝️' },
   lieux: { label: 'Lieux', icon: '📍' },
   histoire: { label: 'Histoire', icon: '📜' },
