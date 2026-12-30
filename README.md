@@ -82,9 +82,15 @@ pourcentages simples).
 ### Des maths de la vraie vie : la banque de situations
 
 Changer les nombres ne suffit pas à varier : au bout de deux parties, on reconnaît la question.
-La banque `backend/app/pedagogy/situations/*.toml` contient **154 situations** de la vie courante,
-réparties en 12 thèmes : cuisine, courses et argent, sport, voyages, animaux et nature, espace, jeux et écrans,
-maison et jardin, heures et histoire, musique et cinéma, corps et santé, écologie.
+La banque `backend/app/pedagogy/situations/*.toml` contient **194 situations** de la vie courante,
+réparties en 13 thèmes : cuisine, courses et argent, sport, voyages, animaux et nature, espace, jeux et écrans,
+maison et jardin, heures et histoire, musique et cinéma, corps et santé, écologie, histoire et sciences.
+
+**Histoire et sciences** (`histoire_sciences.toml`, 40 situations, du CM1 à l'expert) : refaire les calculs des grandes
+découvertes (le tour de la Terre d'Ératosthène, la chute des corps de Galilée, la couronne et le levier d'Archimède, la
+vitesse de la lumière de Rømer, le baromètre de Pascal, al-Khwârizmî, Fibonacci, Gauss, le carbone 14) et ceux de
+l'histoire de Mayotte : le boutre et la mousson, le sonar et les séismes de 2018, l'île qui s'enfonce, le corail de
+Darwin, l'ylang-ylang, les usines sucrières à vapeur, le chikungunya, l'eau et l'électricité.
 
 - **Plusieurs formes de questions** : saisie d'un nombre, comparaison d'offres (« quel lot est le plus
   avantageux ? »), estimation (« environ combien ? »), vrai/faux (« A-t-il raison ? »), lecture d'heure, problème
@@ -340,7 +346,7 @@ pvpmaths/
 │   │   │   ├── logique.py       énigmes et logique ; sciences.py : phénomènes physiques
 │   │   │   ├── placement.py     test de placement
 │   │   │   ├── bank.py          moteur de la banque de situations (TOML, calcul exact)
-│   │   │   ├── situations/      154 situations de la vie courante, 12 thèmes
+│   │   │   ├── situations/      194 situations de la vie courante, 13 thèmes
 │   │   │   ├── modeles/         45 modèles racontés avec le décor des îles
 │   │   │   ├── questions.py     choix de la question suivante, sans répétition
 │   │   │   ├── campaigns.py     missions métiers (metiers/*.toml), déblocage des étapes

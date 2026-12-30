@@ -1,0 +1,515 @@
+# Histoire et sciences : refaire les calculs des grandes découvertes, et ceux de l'histoire de Mayotte
+# (volcan, lagon, ylang-ylang, usines sucrières, eau, électricité). Du CM1 au niveau expert.
+# Les faits sur Mayotte cités dans les énoncés sont sourcés dans mayotte/decouvertes.toml ; les autres nombres
+# sont des données de problème (« si… »), pas des affirmations.
+theme = "histoire_sciences"
+
+# =========================================================================== les grandes expériences
+
+[[q]]
+id = "hs-eratosthene-fraction"
+skill = "proportion"
+levels = [5, 6, 7]
+vars = { d = "780..820 step 5" }
+calc = { c = "d * 50" }
+text = "Vers 240 avant J.-C., Ératosthène trouve que la distance entre Syène et Alexandrie, environ {d} km, vaut 1/50 du tour de la Terre. Quel tour de la Terre trouve-t-il, en km ?"
+answer = "c"
+unit = "km"
+hints = ["Si {d} km font 1/50 du tour, le tour entier fait 50 fois plus."]
+steps = ["Tour de la Terre = {d} × 50 = {c} km.", "La vraie valeur est d'environ 40 000 km : Ératosthène était très proche !"]
+erreurs = [{ valeur = "d / 50", texte = "Tu as divisé par 50. Mais {d} km n'est qu'un petit morceau du tour : le tour entier est 50 fois plus grand." }]
+
+[[q]]
+id = "hs-eratosthene-angle"
+skill = "proportion"
+levels = [7, 8, 9]
+pick = [{ a = 7.2, n = 50 }, { a = 9, n = 40 }, { a = 4.5, n = 80 }, { a = 3.6, n = 100 }]
+vars = { k = "-20..20 step 5" }
+calc = { d = "40000 / n + k", c = "(40000 / n + k) * n" }
+text = "Comme Ératosthène : deux villes sur le même méridien sont à {d} km l'une de l'autre. À midi, les rayons du Soleil y font un angle de {a}°. Quel tour de la Terre en déduis-tu, en km ?"
+answer = "c"
+unit = "km"
+hints = ["{a}°, c'est quelle fraction de 360° ?", "360 ÷ {a} = {n}."]
+steps = ["{a}° = 1/{n} de 360°.", "Le tour de la Terre vaut donc {n} × {d} = {c} km."]
+
+[[q]]
+id = "hs-galilee-chute"
+skill = "sciences"
+levels = [6, 7, 8]
+vars = { t = "2..6" }
+calc = { d = "5 * t * t", t2 = "t * t" }
+text = "Galilée a montré que, sans l'air, tous les objets tombent de la même façon. La distance de chute vaut environ 5 × t × t mètres (t en secondes). Quelle distance parcourt une pierre en {t} s ?"
+answer = "d"
+unit = "m"
+hints = ["Calcule d'abord {t} × {t}."]
+steps = ["{t} × {t} = {t2}.", "5 × {t2} = {d} m."]
+erreurs = [{ valeur = "5 * t", texte = "Tu as calculé 5 × {t}. La formule multiplie deux fois par le temps : 5 × {t} × {t}." }]
+
+[[q]]
+id = "hs-archimede-couronne"
+skill = "sciences"
+levels = [6, 7, 8]
+pick = [{ r = 19.3, verdict = "C'est la masse volumique de l'or : la couronne est en or pur." }, { r = 15.5, verdict = "C'est moins que l'or (19,3) : de l'argent a été mélangé à l'or." }, { r = 12.4, verdict = "C'est bien moins que l'or (19,3) : la couronne contient beaucoup d'argent." }]
+vars = { v = "20..60 step 10" }
+calc = { m = "r * v" }
+text = "On raconte qu'Archimède a plongé la couronne du roi dans l'eau. La couronne pèse {m} g et fait monter l'eau de {v} cm³. Quelle est sa masse volumique, en g/cm³ ?"
+answer = "r"
+unit = "g/cm³"
+decimals = 1
+hints = ["Masse volumique = masse ÷ volume.", "Le volume de la couronne est celui de l'eau qu'elle déplace."]
+steps = ["{m} ÷ {v} = {r} g/cm³.", "{verdict}"]
+
+[[q]]
+id = "hs-archimede-levier"
+skill = "proportion"
+levels = [6, 7]
+vars = { m = "60..300 step 20", d1 = [1, 2, 3], d2 = [4, 5, 6, 8, 10] }
+calc = { f = "m * d1 / d2", md = "m * d1" }
+when = "m * d1 % d2 == 0"
+text = "« Donnez-moi un point d'appui et je soulèverai le monde », aurait dit Archimède. Un rocher de {m} kg est à {d1} m du point d'appui d'un levier ; tu appuies à {d2} m. Quelle masse faut-il pour l'équilibrer ?"
+answer = "f"
+unit = "kg"
+hints = ["À l'équilibre, masse × distance est le même des deux côtés."]
+steps = ["Côté rocher : {m} × {d1} = {md}.", "De ton côté : ? × {d2} = {md}, donc ? = {md} ÷ {d2} = {f} kg."]
+
+[[q]]
+id = "hs-vitesse-son-canon"
+skill = "sciences"
+levels = [5, 6, 7]
+vars = { v = [330, 340, 350], t = "2..9" }
+calc = { d = "v * t" }
+text = "Au 17e siècle, des savants mesurent la vitesse du son avec un canon : on voit la flamme, puis on entend le coup {t} s plus tard, à {d} m de là. Quelle vitesse du son trouvent-ils, en m/s ?"
+answer = "v"
+unit = "m/s"
+hints = ["La lumière arrive presque tout de suite ; le son met {t} s pour faire {d} m.", "Vitesse = distance ÷ durée."]
+steps = ["{d} ÷ {t} = {v} m/s."]
+
+[[q]]
+id = "hs-romer-lumiere"
+skill = "mesures"
+levels = [6, 7, 8]
+vars = { m = [16, 20, 25] }
+calc = { s = "m * 60", v = "300000000 / (m * 60)" }
+text = "En 1676, Ole Rømer comprend que la lumière n'arrive pas instantanément. Si elle traverse 300 millions de km en {m} minutes, quelle est sa vitesse, en km par seconde ?"
+answer = "v"
+unit = "km/s"
+hints = ["Convertis d'abord {m} minutes en secondes.", "Vitesse = distance ÷ durée."]
+steps = ["{m} min = {m} × 60 = {s} s.", "300 000 000 ÷ {s} = {v} km/s.", "Aujourd'hui, on sait qu'elle va à environ 300 000 km/s."]
+
+[[q]]
+id = "hs-pascal-barometre"
+skill = "proportion"
+levels = [5, 6]
+vars = { h = "110..990 step 110" }
+calc = { mm = "h / 11" }
+text = "En 1648, Pascal fait vérifier au puy de Dôme que l'air pèse moins en altitude : le mercure du baromètre baisse. Près du sol, il baisse d'environ 1 mm tous les 11 m. De combien baisse-t-il après {h} m de montée ?"
+answer = "mm"
+unit = "mm"
+hints = ["Combien de fois 11 m dans {h} m ?"]
+steps = ["{h} ÷ 11 = {mm}.", "Le mercure baisse d'environ {mm} mm."]
+
+[[q]]
+id = "hs-celsius-fahrenheit"
+skill = "mesures"
+levels = [6, 7, 8]
+vars = { c = "5..40 step 5" }
+calc = { f = "c * 18 / 10 + 32", ecart = "c * 18 / 10" }
+text = "En 1742, Anders Celsius propose son échelle de température. Un vieux thermomètre anglais indique {f} °F. Combien cela fait-il en °C, si °C = (°F − 32) ÷ 1,8 ?"
+answer = "c"
+unit = "°C"
+hints = ["Commence par retirer 32.", "Puis divise par 1,8."]
+steps = ["{f} − 32 = {ecart}.", "{ecart} ÷ 1,8 = {c} °C."]
+erreurs = [{ valeur = "(f - 32) * 18 / 10", texte = "Tu as multiplié par 1,8 : pour revenir aux °C, il faut diviser par 1,8." }]
+
+[[q]]
+id = "hs-triangle-egyptien"
+skill = "mesures"
+levels = [7, 8, 9]
+pick = [{ a = 3, b = 4, c = 5 }, { a = 6, b = 8, c = 10 }, { a = 5, b = 12, c = 13 }, { a = 9, b = 12, c = 15 }, { a = 8, b = 15, c = 17 }]
+calc = { a2 = "a * a", b2 = "b * b", c2 = "c * c" }
+vars = { lieu = ["un temple", "une pyramide", "un champ"] }
+text = "Pour tracer un angle droit dans {lieu}, on tend une corde en triangle. Les deux côtés de l'angle droit mesurent {a} m et {b} m. Combien doit mesurer le troisième côté ?"
+answer = "c"
+unit = "m"
+hints = ["Théorème de Pythagore : le carré du grand côté est la somme des carrés des deux autres."]
+steps = ["{a} × {a} + {b} × {b} = {a2} + {b2} = {c2}.", "Le nombre dont le carré vaut {c2} est {c} : le côté mesure {c} m."]
+
+[[q]]
+id = "hs-thales-pyramide"
+skill = "proportion"
+levels = [5, 6, 7]
+vars = { b = [1, 2], o = [2, 3, 4], p = "120..300 step 6" }
+calc = { h = "p * b / o" }
+when = "p * b % o == 0"
+text = "On raconte que Thalès a mesuré une pyramide grâce aux ombres. Au même moment, un bâton de {b} m fait une ombre de {o} m, et la pyramide une ombre de {p} m (depuis son centre). Quelle est sa hauteur ?"
+answer = "h"
+unit = "m"
+hints = ["La hauteur et l'ombre sont proportionnelles : ombre ÷ hauteur est le même pour le bâton et la pyramide."]
+steps = ["Pour le bâton : {b} m de haut pour {o} m d'ombre.", "Pour la pyramide : {p} × {b} ÷ {o} = {h} m."]
+
+[[q]]
+id = "hs-al-khwarizmi"
+skill = "equations"
+levels = [7, 8]
+vars = { a = "2..9", x = "3..25", b = "4..40" }
+calc = { c = "a * x + b", ab = "a * x" }
+text = "Au 9e siècle, al-Khwârizmî, dont le nom a donné le mot « algorithme », résout ce genre de problème : un nombre multiplié par {a}, plus {b}, donne {c}. Quel est ce nombre ?"
+answer = "x"
+hints = ["Écris l'équation : {a} × x + {b} = {c}.", "Retire {b} des deux côtés, puis divise par {a}."]
+steps = ["{a} × x + {b} = {c}.", "{a} × x = {c} − {b} = {ab}.", "x = {ab} ÷ {a} = {x}."]
+
+[[q]]
+id = "hs-fibonacci-lapins"
+skill = "logique"
+levels = [5, 6]
+pick = [{ n = 7, f = 13, f1 = 8, f2 = 5 }, { n = 8, f = 21, f1 = 13, f2 = 8 }, { n = 9, f = 34, f1 = 21, f2 = 13 }, { n = 10, f = 55, f1 = 34, f2 = 21 }, { n = 11, f = 89, f1 = 55, f2 = 34 }, { n = 12, f = 144, f1 = 89, f2 = 55 }]
+text = "En 1202, Fibonacci pose le problème des lapins : chaque mois, le nombre de couples est la somme des deux mois précédents (1, 1, 2, 3, 5, 8…). Combien y a-t-il de couples le {n}e mois ?"
+answer = "f"
+unit = "couples"
+hints = ["Continue la suite : chaque nombre est la somme des deux précédents."]
+steps = ["La suite : 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144…", "Le {n}e mois : {f2} + {f1} = {f} couples."]
+
+[[q]]
+id = "hs-gauss-somme"
+skill = "logique"
+levels = [6, 7, 8]
+vars = { n = [20, 30, 40, 50, 60, 80, 100, 200] }
+calc = { s = "n * (n + 1) / 2", paires = "n / 2", p = "n + 1" }
+text = "On raconte que le jeune Gauss, à l'école, additionna de tête tous les nombres de 1 à 100. À ton tour : combien font 1 + 2 + 3 + … + {n} ?"
+answer = "s"
+hints = ["Associe le premier et le dernier : 1 + {n}, puis 2 + … Que vaut chaque paire ?"]
+steps = ["Chaque paire (1 + {n}, 2 + …) vaut {p}.", "Il y a {paires} paires : {paires} × {p} = {s}."]
+
+[[q]]
+id = "hs-archimede-pi"
+skill = "mesures"
+levels = [5, 6]
+vars = { d = "10..60 step 5", objet = ["un tambour", "une roue de char", "un bouclier"] }
+calc = { p = "d * 314 / 100" }
+text = "Archimède a montré que le tour d'un cercle vaut un peu plus de 3 fois son diamètre ; on prend souvent π ≈ 3,14. Quel est le tour d'{objet} de {d} cm de diamètre ?"
+answer = "p"
+unit = "cm"
+decimals = 1
+hints = ["Périmètre = π × diamètre."]
+steps = ["{d} × 3,14 = {p} cm."]
+
+[[q]]
+id = "hs-carbone-14"
+skill = "fractions"
+levels = [6, 7, 8]
+pick = [{ f = 2, k = 1, txt = "une fois" }, { f = 4, k = 2, txt = "deux fois" }, { f = 8, k = 3, txt = "trois fois" }, { f = 16, k = 4, txt = "quatre fois" }]
+vars = { objet = ["un os", "un morceau de charbon de bois", "une graine brûlée"] }
+calc = { age = "5730 * k" }
+text = "Pour dater les fouilles, les archéologues mesurent le carbone 14, qui diminue de moitié tous les 5 730 ans environ. Dans {objet}, il n'en reste que 1/{f}. Quel est son âge ?"
+answer = "age"
+unit = "ans"
+hints = ["Combien de fois faut-il diviser par 2 pour obtenir 1/{f} ?"]
+steps = ["1/{f} : la quantité a été divisée par 2 {txt}.", "{k} × 5 730 = {age} ans."]
+
+# =========================================================================== la mer, le volcan et le lagon
+
+[[q]]
+id = "hs-boutre-mousson"
+skill = "tables"
+levels = [3, 4]
+vars = { v = [6, 7, 8, 9], h = [6, 7, 8, 9, 12] }
+calc = { d = "v * h" }
+text = "Autrefois, les boutres traversaient le canal du Mozambique poussés par la mousson. Un boutre avance à {v} km par heure. Combien de km parcourt-il en {h} heures ?"
+answer = "d"
+unit = "km"
+hints = ["Chaque heure, il fait {v} km."]
+steps = ["{h} × {v} = {d} km."]
+
+[[q]]
+id = "hs-boutre-jours"
+skill = "proportion"
+levels = [5, 6]
+vars = { v = [8, 10, 12], j = "2..6" }
+calc = { d = "v * 24 * j", parjour = "v * 24" }
+text = "Un boutre poussé par la mousson avance jour et nuit à {v} km/h. Combien de jours lui faut-il pour parcourir {d} km ?"
+answer = "j"
+unit = "jours"
+hints = ["Combien de km fait-il en un jour de 24 heures ?"]
+steps = ["En un jour : {v} × 24 = {parjour} km.", "{d} ÷ {parjour} = {j} jours."]
+
+[[q]]
+id = "hs-noeuds-marins"
+skill = "decimaux"
+levels = [6, 7]
+vars = { n = "4..9", bateau = ["Un boutre", "Le Marion Dufresne", "Une goélette"] }
+calc = { v = "n * 1852 / 1000" }
+text = "Les marins mesurent la vitesse en nœuds : 1 nœud = 1,852 km/h. {bateau} file à {n} nœuds. Quelle est sa vitesse en km/h ?"
+answer = "v"
+unit = "km/h"
+decimals = 3
+hints = ["Multiplie {n} par 1,852."]
+steps = ["{n} × 1,852 = {v} km/h."]
+
+[[q]]
+id = "hs-sonar-profondeur"
+skill = "sciences"
+levels = [6, 7, 8]
+vars = { t = [2, 3, 4, 4.4, 4.6] }
+calc = { aller = "1500 * t", p = "1500 * t / 2" }
+text = "Pour dessiner la carte du fond marin, le sonar d'un navire envoie un son qui va jusqu'au fond et revient. Le son va à 1 500 m/s dans l'eau. L'écho revient après {t} s. Quelle est la profondeur ?"
+answer = "p"
+unit = "m"
+hints = ["Le son fait l'aller ET le retour pendant ces {t} s."]
+steps = ["Distance aller-retour : 1 500 × {t} = {aller} m.", "Profondeur : {aller} ÷ 2 = {p} m."]
+erreurs = [{ valeur = "1500 * t", texte = "C'est la distance aller-retour du son : la profondeur n'en est que la moitié." }]
+
+[[q]]
+id = "hs-son-dans-eau"
+skill = "sciences"
+levels = [5, 6, 7]
+vars = { t = [2, 4, 6, 8, 10, 12] }
+calc = { m = "1500 * t", km = "1500 * t / 1000" }
+text = "Le son va environ 1 500 m par seconde dans l'eau. Un sismomètre posé au fond de la mer entend le bruit d'une coulée de lave {t} s après qu'il s'est produit. À combien de km est la coulée ?"
+answer = "km"
+unit = "km"
+hints = ["Distance = vitesse × durée, puis convertis en km."]
+steps = ["1 500 × {t} = {m} m.", "{m} m = {km} km."]
+
+[[q]]
+id = "hs-ondes-p-s"
+skill = "sciences"
+levels = [8, 9]
+vars = { dt = [5, 6, 8, 10, 12, 15] }
+calc = { d = "6 * dt" }
+text = "Lors d'un séisme, les ondes P vont à environ 6 km/s, les ondes S à environ 3 km/s. Une station de Mayotte reçoit les ondes S {dt} s après les ondes P. À quelle distance est le séisme ?"
+answer = "d"
+unit = "km"
+hints = ["Pour 1 km, les ondes S mettent 1/3 s et les ondes P 1/6 s : quel retard par km ?"]
+steps = ["Retard par km : 1/3 − 1/6 = 1/6 s.", "Distance : {dt} ÷ 1/6 = 6 × {dt} = {d} km."]
+
+[[q]]
+id = "hs-magnitude"
+skill = "puissances"
+levels = [7, 8, 9]
+pick = [{ a = 5.8, b = 4.8, r = 10, n = 1, fois = "une fois" }, { a = 5.8, b = 3.8, r = 100, n = 2, fois = "deux fois" }, { a = 5.8, b = 2.8, r = 1000, n = 3, fois = "trois fois" }, { a = 4.5, b = 2.5, r = 100, n = 2, fois = "deux fois" }, { a = 3.9, b = 2.9, r = 10, n = 1, fois = "une fois" }]
+vars = { lieu = ["à Mamoudzou", "en Petite-Terre", "à Sada"] }
+text = "Quand la magnitude d'un séisme augmente de 1, l'amplitude des ondes est multipliée par 10. Combien de fois l'amplitude d'un séisme de magnitude {a} est-elle plus grande que pour {b}, mesurée {lieu} ?"
+answer = "r"
+unit = "fois"
+hints = ["Quelle est la différence de magnitude ?", "Multiplie par 10 autant de fois."]
+steps = ["{a} − {b} = {n} : on multiplie par 10 {fois}.", "L'amplitude est {r} fois plus grande."]
+
+[[q]]
+id = "hs-onde-tour-monde"
+skill = "proportion"
+levels = [6, 7]
+vars = { d = [3500, 7000, 10500, 14000, 21000, 28000] }
+calc = { t = "d / 14000", min = "d * 60 / 14000" }
+text = "Le 11 novembre 2018, une onde partie du large de Mayotte a fait le tour du monde à environ 14 000 km/h. Combien de minutes a-t-elle mis pour atteindre une station à {d} km ?"
+answer = "min"
+unit = "min"
+hints = ["En une heure (60 min), elle fait 14 000 km.", "Quelle fraction de 14 000 km représente {d} km ?"]
+steps = ["{d} ÷ 14 000 = {t} (en heures).", "{t} × 60 = {min} min."]
+
+[[q]]
+id = "hs-volcan-piscines"
+skill = "mult10"
+levels = [6, 7, 8]
+vars = { v = [1, 2, 3, 5] }
+calc = { m3 = "v * 1000000000", p = "v * 400000" }
+text = "Le volcan Fani Maoré a émis plus de 5 km³ de lave. 1 km³ = 1 milliard de m³, et une piscine olympique contient 2 500 m³. Combien de piscines rempliraient {v} km³ de lave ?"
+answer = "p"
+unit = "piscines"
+hints = ["Convertis en m³, puis divise par 2 500."]
+steps = ["{v} km³ = {m3} m³.", "{m3} ÷ 2 500 = {p} piscines."]
+
+[[q]]
+id = "hs-gps-enfoncement"
+skill = "mesures"
+levels = [4, 5]
+vars = { mm = [5, 8, 10, 12, 15], n = [4, 6, 10, 12] }
+calc = { tot = "mm * n", cm = "mm * n / 10" }
+text = "Pendant la crise de 2018, le sol de Mayotte s'est enfoncé. Si une station GPS descend de {mm} mm par mois, de combien de centimètres descend-elle en {n} mois ?"
+answer = "cm"
+unit = "cm"
+decimals = 1
+hints = ["Calcule le total en mm, puis convertis : 10 mm = 1 cm."]
+steps = ["{mm} × {n} = {tot} mm.", "{tot} mm = {cm} cm."]
+
+[[q]]
+id = "hs-ile-qui-s-enfonce"
+skill = "mult10"
+levels = [6, 7, 8]
+vars = { mm = [0.1, 0.2, 0.5], n = [2, 3, 5] }
+calc = { m = "mm * n * 1000", ans = "n * 1000000", totmm = "mm * n * 1000000" }
+text = "Comme toutes les îles volcaniques, Mayotte s'enfonce très lentement. Si une île s'enfonce de {mm} mm par an, de combien de mètres s'enfonce-t-elle en {n} millions d'années ?"
+answer = "m"
+unit = "m"
+hints = ["Calcule d'abord en mm, puis 1 m = 1 000 mm."]
+steps = ["{n} millions d'années = {ans} ans.", "{mm} × {ans} = {totmm} mm, soit {m} m."]
+
+[[q]]
+id = "hs-corail-croissance"
+skill = "mult10"
+levels = [5, 6]
+vars = { mm = [2, 4, 5, 8, 10], n = [100, 1000, 10000] }
+calc = { tot = "mm * n", m = "mm * n / 1000" }
+when = "mm * n >= 1000"
+text = "Darwin avait compris que le corail pousse vers la surface pendant que l'île s'enfonce. Si un récif grandit de {mm} mm par an, de combien de mètres grandit-il en {n} ans ?"
+answer = "m"
+unit = "m"
+decimals = 1
+hints = ["Calcule en mm, puis 1 000 mm = 1 m."]
+steps = ["{mm} × {n} = {tot} mm.", "{tot} mm = {m} m."]
+
+[[q]]
+id = "hs-dziani-sel"
+skill = "decimaux"
+levels = [5, 6]
+vars = { l = [2, 3, 4, 6, 10] }
+calc = { g = "525 * l / 10" }
+text = "L'eau de mer contient environ 35 g de sel par litre, et le lac Dziani peut être 1,5 fois plus salé. 35 × 1,5 = 52,5 g par litre. Combien de grammes de sel dans {l} L d'eau du Dziani ?"
+answer = "g"
+unit = "g"
+decimals = 1
+hints = ["Multiplie 52,5 par {l}."]
+steps = ["52,5 × {l} = {g} g."]
+
+[[q]]
+id = "hs-baleine-voyage"
+skill = "proportion"
+levels = [6, 7]
+vars = { v = [4, 5, 6], j = "35..55 step 5" }
+calc = { d = "24 * v * j", parjour = "24 * v" }
+when = "4000 <= 24 * v * j <= 7000"
+text = "Une baleine à bosse remonte de l'Antarctique jusqu'au lagon de Mayotte. Si elle parcourt {d} km à {v} km/h en moyenne, sans s'arrêter, combien de jours dure son voyage ?"
+answer = "j"
+unit = "jours"
+hints = ["Combien de km fait-elle en un jour de 24 h ?"]
+steps = ["En un jour : 24 × {v} = {parjour} km.", "{d} ÷ {parjour} = {j} jours."]
+
+# =========================================================================== ylang-ylang, sucre et vapeur
+
+[[q]]
+id = "hs-ylang-essence"
+skill = "proportion"
+levels = [4, 5]
+vars = { f = "100..900 step 50" }
+calc = { e = "f / 50" }
+text = "Il faut environ 100 kg de fleurs d'ylang-ylang pour obtenir 2 kg d'essence dans l'alambic. Combien de kg d'essence obtient-on avec {f} kg de fleurs ?"
+answer = "e"
+unit = "kg"
+decimals = 1
+hints = ["100 kg de fleurs donnent 2 kg : combien de kg de fleurs pour 1 kg d'essence ?"]
+steps = ["1 kg d'essence demande 50 kg de fleurs.", "{f} ÷ 50 = {e} kg d'essence."]
+erreurs = [{ valeur = "f * 2", texte = "Tu as multiplié par 2 : mais 2 kg, c'est pour 100 kg de fleurs, pas pour 1 kg." }]
+
+[[q]]
+id = "hs-ylang-cueillette"
+skill = "problemes"
+levels = [5, 6]
+vars = { c = [20, 25, 40, 50], e = "2..8" }
+calc = { fl = "50 * e", mat = "50 * e / c" }
+when = "50 * e % c == 0"
+text = "Pour 1 kg d'essence d'ylang-ylang, il faut 50 kg de fleurs. Une cueilleuse ramasse {c} kg de fleurs par matinée. Combien de matinées faut-il pour distiller {e} kg d'essence ?"
+answer = "mat"
+unit = "matinées"
+hints = ["Calcule d'abord la masse de fleurs nécessaire."]
+steps = ["Fleurs : 50 × {e} = {fl} kg.", "{fl} ÷ {c} = {mat} matinées."]
+
+[[q]]
+id = "hs-chaudiere-bois"
+skill = "posees"
+levels = [3, 4]
+vars = { b = "120..480 step 15", h = [8, 10, 12] }
+calc = { t = "b * h" }
+text = "Au 19e siècle, la chaudière d'une usine sucrière de Mayotte brûle {b} kg de bois par heure pour faire de la vapeur. Combien de kg de bois brûle-t-elle en {h} heures ?"
+answer = "t"
+unit = "kg"
+hints = ["Pose la multiplication {b} × {h}."]
+steps = ["{b} × {h} = {t} kg de bois."]
+
+[[q]]
+id = "hs-sucre-pourcentage"
+skill = "proportion"
+levels = [6, 7]
+vars = { p = [6, 8, 10, 12], t = [2, 5, 10, 20] }
+calc = { kg = "10 * p * t", tkg = "1000 * t" }
+text = "Dans une usine sucrière, on broie la canne pour en tirer du sucre. Si la canne donne {p} % de sa masse en sucre, combien de kg de sucre obtient-on avec {t} tonnes de canne ?"
+answer = "kg"
+unit = "kg"
+hints = ["{t} t = {tkg} kg.", "{p} %, c'est {p} pour 100."]
+steps = ["{t} t = {tkg} kg.", "{tkg} × {p} ÷ 100 = {kg} kg de sucre."]
+
+[[q]]
+id = "hs-cheminee-ombre"
+skill = "proportion"
+levels = [5, 6]
+vars = { o = [0.5, 1.5, 2, 2.5, 3] }
+calc = { om = "18 * o" }
+text = "À Hajangoua, une cheminée de l'ancienne usine sucrière mesure 18 m. Au moment où un bâton de 1 m fait une ombre de {o} m, quelle est la longueur de l'ombre de la cheminée ?"
+answer = "om"
+unit = "m"
+decimals = 1
+hints = ["La cheminée est 18 fois plus haute que le bâton : son ombre aussi est 18 fois plus longue."]
+steps = ["18 × {o} = {om} m."]
+
+# =========================================================================== santé, eau et électricité
+
+[[q]]
+id = "hs-chikungunya-village"
+skill = "proportion"
+levels = [6, 7]
+vars = { n = "400..3000 step 100" }
+calc = { c = "n * 37 / 100" }
+text = "Lors de l'épidémie de chikungunya de 2005-2006, environ 37 % des habitants de Mayotte ont été infectés. Dans un village de {n} habitants, combien de personnes cela représente-t-il ?"
+answer = "c"
+unit = "personnes"
+hints = ["37 %, c'est 37 pour 100 : combien de centaines dans {n} ?"]
+steps = ["{n} × 37 ÷ 100 = {c} personnes."]
+
+[[q]]
+id = "hs-dessalement"
+skill = "proportion"
+levels = [5, 6, 7]
+vars = { q = [2000, 3000, 4000, 4700], l = [50, 100, 125, 200] }
+calc = { litres = "q * 1000", h = "q * 1000 / l" }
+when = "q * 1000 % l == 0"
+text = "Si l'usine de dessalement de Petite-Terre produit {q} m³ d'eau potable par jour (1 m³ = 1 000 L) et que chaque habitant utilise {l} L par jour, combien d'habitants peut-elle alimenter ?"
+answer = "h"
+unit = "habitants"
+hints = ["Convertis d'abord en litres."]
+steps = ["{q} m³ = {litres} L.", "{litres} ÷ {l} = {h} habitants."]
+
+[[q]]
+id = "hs-pluie-toit"
+skill = "mesures"
+levels = [4, 5]
+vars = { mm = [10, 15, 20, 25, 40], s = [12, 20, 25, 30, 40] }
+calc = { l = "mm * s" }
+text = "Pendant le kashkazi, il tombe {mm} mm de pluie sur un toit de {s} m². Une pluie de 1 mm donne 1 L d'eau par m². Combien de litres peut-on récupérer ?"
+answer = "l"
+unit = "L"
+hints = ["Chaque m² reçoit {mm} L."]
+steps = ["{mm} × {s} = {l} L."]
+
+[[q]]
+id = "hs-electricite-solaire"
+skill = "proportion"
+levels = [6, 7]
+vars = { e = "1000..9000 step 1000" }
+calc = { s = "e * 53 / 1000" }
+text = "En 2021, 5,3 % de l'électricité de Mayotte venait des panneaux solaires. Sur {e} MWh produits, combien de MWh venaient du soleil ?"
+answer = "s"
+unit = "MWh"
+decimals = 1
+hints = ["5,3 % = 5,3 pour 100.", "Calcule {e} × 5,3 ÷ 100."]
+steps = ["{e} × 5,3 ÷ 100 = {s} MWh."]
+
+[[q]]
+id = "hs-panneaux-kwh"
+skill = "sciences"
+levels = [6, 7]
+vars = { w = [250, 300, 400, 500], h = [4, 5], n = [6, 8, 10, 12] }
+calc = { wh = "w * h * n", kwh = "w * h * n / 1000" }
+text = "Sous le soleil de Mayotte, un panneau solaire de {w} W fonctionne l'équivalent de {h} h à pleine puissance par jour. Combien de kWh produisent {n} panneaux en une journée ?"
+answer = "kwh"
+unit = "kWh"
+decimals = 1
+hints = ["Énergie (Wh) = puissance (W) × durée (h).", "1 kWh = 1 000 Wh."]
+steps = ["{w} × {h} × {n} = {wh} Wh.", "{wh} Wh = {kwh} kWh."]

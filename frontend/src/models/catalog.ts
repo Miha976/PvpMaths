@@ -45,6 +45,7 @@ export const THEMES: Record<ThemeKey, { label: string; icon: string }> = {
   loisirs: { label: 'Musique, cinéma et lecture', icon: '🎬' },
   corps: { label: 'Corps et santé', icon: '🫀' },
   planete: { label: 'Écologie', icon: '🌍' },
+  histoire_sciences: { label: 'Histoire et sciences', icon: '🧭' },
   iles: { label: "Les îles de l'archipel", icon: '🏝️' },
   metiers: { label: 'Métiers (5e à expert)', icon: '🧑‍🔧' },
 };
