@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AVENTURE } from '../../features';
 import { ProfileCode } from '../components/ProfileCode';
-import { LEVEL_NAMES, SKILL_LABELS } from '../../models/catalog';
+import { SKILL_LABELS, levelName, levelRatio } from '../../models/catalog';
 import { useProgressVM } from '../../viewmodels/useProgressVM';
 import { Screen } from '../components/Screen';
 import { Stars } from '../components/Stars';
@@ -51,10 +51,10 @@ export function ProgressScreen() {
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="h-3 flex-1 overflow-hidden rounded-full bg-pen-light">
-                    <span className="block h-full bg-pen" style={{ width: `${(s.level / 5) * 100}%` }} />
+                    <span className="block h-full bg-pen" style={{ width: `${levelRatio(s.key, s.level) * 100}%` }} />
                   </div>
                   <span className="w-44 text-right text-sm text-ink-soft">
-                    {LEVEL_NAMES[s.level]}{s.accuracy !== null ? `, ${s.accuracy} %` : ''}
+                    {levelName(s.key, s.level)}{s.accuracy !== null ? `, ${s.accuracy} %` : ''}
                   </span>
                 </div>
               </li>

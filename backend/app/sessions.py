@@ -16,7 +16,7 @@ from .pedagogy import bank, campaigns
 from .pedagogy.adaptive import apply_answer, xp_for
 from .pedagogy.diagnosis import diagnose
 from .pedagogy import culture
-from .pedagogy.generators import MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer, read_answer
+from .pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer, clamp_level, read_answer
 from .pedagogy.forms import vary
 from .pedagogy.guide import guide_steps
 from .pedagogy.questions import REAL_LIFE, instantiate_near, pick_question
@@ -235,12 +235,13 @@ class SessionService:
             fresh = [q for q in mission.relance if q not in s.relance_used]
             sit = metier.situations[self.rng.choice(fresh)] if fresh and self.rng.random() < 0.5 else None
             if sit is None:
-                rough = self.repo.get_skill_state(s.profile_id, self.rng.choice(list(SKILLS))).level
-                sit = self._modele(s, None, max(MIN_LEVEL, rough - 1))
+                rough_skill = self.rng.choice(list(SKILLS))
+                rough = self.repo.get_skill_state(s.profile_id, rough_skill).level
+                sit = self._modele(s, None, clamp_level(rough_skill, rough - 1))
             if sit is None:
                 sit = metier.situations[self.rng.choice(fresh or mission.relance)]
             s.relance_used.add(sit.id)
-            level = max(MIN_LEVEL, self.repo.get_skill_state(s.profile_id, sit.skill).level - 1)
+            level = clamp_level(sit.skill, self.repo.get_skill_state(s.profile_id, sit.skill).level - 1)
         elif s.race.position < s.race.length:
             sit = metier.situations[etape.questions[s.race.position]]
             level = self.repo.get_skill_state(s.profile_id, sit.skill).level
@@ -379,7 +380,7 @@ class SessionService:
         if s.mode in ("training", "mission", "daily", "carnet"):
             # en mission aussi, chaque réponse fait progresser la notion et alimente le cahier d'erreurs
             state = self.repo.get_skill_state(s.profile_id, q.skill)
-            t = apply_answer(state, correct)
+            t = apply_answer(state, correct, q.skill)
             self.repo.save_skill_state(s.profile_id, q.skill, state)
             result.update(leveledUp=t.leveled_up, leveledDown=t.leveled_down, starGained=t.star_gained,
                           level=state.level, mastered=state.mastered)

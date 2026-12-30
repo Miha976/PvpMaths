@@ -2,8 +2,9 @@ import random
 
 import pytest
 
-from app.pedagogy.adaptive import SkillState, apply_answer, player_level
-from app.pedagogy.generators import SKILLS, check_answer, fmt, generate_classic, parse_answer
+from app.pedagogy.adaptive import LEVEL_UP_STREAK, SkillState, apply_answer, player_level
+from app.pedagogy.generators import (GRADES, MAX_LEVEL, MIN_LEVEL, SKILLS, check_answer, fmt, generate_classic,
+                                     level_bounds, parse_answer)
 
 
 @pytest.mark.parametrize("skill", [k for k, s in SKILLS.items() if s.generator])
@@ -48,15 +49,28 @@ def test_level_down_after_two_errors_in_three():
     assert t.leveled_down and st.level == 2
 
 
-def test_level_never_below_one_or_above_five():
-    st = SkillState(level=1)
-    for _ in range(5):
-        apply_answer(st, False)
-    assert st.level == 1
-    st = SkillState(level=5, mastered=4)
-    for _ in range(8):
-        apply_answer(st, True)
-    assert st.level == 5 and st.mastered == 5
+def test_level_stays_within_the_skill_bounds():
+    """Chaque notion reste dans ses niveaux ; la culture garde ses 5 niveaux."""
+    for skill in ("addition", "geographie"):
+        lo, hi = level_bounds(skill)
+        st = SkillState(level=lo)
+        for _ in range(5):
+            apply_answer(st, False, skill)
+        assert st.level == lo
+        st = SkillState(level=hi, mastered=hi - 1)
+        for _ in range(LEVEL_UP_STREAK):
+            apply_answer(st, True, skill)
+        assert st.level == hi and st.mastered == hi
+    assert level_bounds("geographie") == (1, 5)
+
+
+def test_grade_scale_goes_from_cp_to_expert():
+    assert GRADES[MIN_LEVEL] == "CP" and GRADES[MAX_LEVEL] == "Expert" and len(GRADES) == 10
+    for key, skill in SKILLS.items():
+        assert MIN_LEVEL <= skill.min_level <= skill.max_level <= MAX_LEVEL, key
+        if skill.generator:
+            q = generate_classic(key, MAX_LEVEL + 3)
+            assert q is not None and q.level == skill.max_level, key
 
 
 def test_player_level_curve():

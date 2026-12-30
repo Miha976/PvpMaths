@@ -53,6 +53,20 @@ export const DUEL_SKILLS: { key: DuelSkill; label: string }[] = [
 
 export const LEVEL_NAMES = ['', 'Échauffement', 'Facile', 'Moyen', 'Costaud', 'Champion'];
 
+/** Échelle des maths, du CP à l'adulte (niveaux 0 à 9, comme `GRADES` côté serveur). */
+export const GRADE_NAMES = ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e', 'Expert'];
+export const GRADE_COUNT = GRADE_NAMES.length;
+
+/** Nom du niveau d'une notion : la classe pour les maths, les 5 paliers pour la culture. */
+export function levelName(skill: string, level: number): string {
+  return isCulture(skill) ? LEVEL_NAMES[level] ?? '' : GRADE_NAMES[level] ?? '';
+}
+
+/** Part de l'échelle déjà parcourue, de 0 à 1 (barre de progression). */
+export function levelRatio(skill: string, level: number): number {
+  return isCulture(skill) ? level / 5 : (level + 1) / GRADE_COUNT;
+}
+
 /** Format "humain" à la française pour la saisie : 1250.5 → "1 250,5" */
 export function formatInput(raw: string): string {
   if (raw.includes('/')) return raw.replace('/', ' / ').trim();

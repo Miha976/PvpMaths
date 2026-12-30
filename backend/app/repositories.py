@@ -21,7 +21,7 @@ from .pedagogy.campaigns import METIERS
 from .pedagogy.parcours import Parcours, new_order
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy import culture
-from .pedagogy.generators import SKILLS, Question
+from .pedagogy.generators import SKILLS, Question, level_bounds
 
 PSEUDO_RE = re.compile(r"^[\w\-\. ]{2,20}$", re.UNICODE)
 AVATARS = ["🦊", "🐼", "🐯", "🐸", "🐙", "🦁", "🐢", "🦄", "🐬", "🦉", "🐝", "🚀"]
@@ -244,7 +244,7 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
     def get_skill_state(self, pid: int, skill: str) -> SkillState:
         row = self.db.one("SELECT * FROM skill_progress WHERE profile_id = ? AND skill = ?", (pid, skill))
         if not row:
-            return SkillState()
+            return SkillState(level=max(1, level_bounds(skill)[0]))
         return SkillState(row["level"], row["streak"], row["recent"], row["answered"], row["correct"], row["mastered"])
 
     def save_skill_state(self, pid: int, skill: str, st: SkillState) -> None:

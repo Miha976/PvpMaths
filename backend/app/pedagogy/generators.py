@@ -21,7 +21,10 @@ from fractions import Fraction
 from math import gcd
 from typing import Any, Callable
 
-MIN_LEVEL, MAX_LEVEL = 1, 5
+# Échelle des maths, du CP à l'adulte. Chaque notion n'ouvre qu'une partie de l'échelle (Skill.min_level, max_level) :
+# les niveaux 1 à 5 sont ceux d'avant (du CE1 au début du collège), 0 et 6 à 9 s'ouvrent notion par notion.
+MIN_LEVEL, MAX_LEVEL = 0, 9
+GRADES = ["CP", "CE1", "CE2", "CM1", "CM2", "6e", "5e", "4e", "3e", "Expert"]
 
 
 # --------------------------------------------------------------------------- #
@@ -808,6 +811,8 @@ class Skill:
     icon: str
     generator: Callable[[int, random.Random], Question] | None  # None : uniquement la banque de situations
     mental: bool  # utilisable en défi chrono / duel rapide
+    min_level: int = 1  # niveaux de l'échelle GRADES que la notion sait poser
+    max_level: int = 5
 
 
 SKILLS: dict[str, Skill] = {
@@ -827,6 +832,19 @@ SKILLS: dict[str, Skill] = {
 
 MENTAL_SKILLS = [k for k, s in SKILLS.items() if s.mental]
 
+CULTURE_BOUNDS = (1, 5)  # les matières de culture gardent leurs 5 niveaux
+
+
+def level_bounds(skill: str) -> tuple[int, int]:
+    """Niveaux possibles pour une notion de maths, ou pour une matière de culture."""
+    s = SKILLS.get(skill)
+    return (s.min_level, s.max_level) if s else CULTURE_BOUNDS
+
+
+def clamp_level(skill: str, level: int) -> int:
+    lo, hi = level_bounds(skill)
+    return max(lo, min(hi, int(level)))
+
 
 def generate_classic(skill: str, level: int, rng: random.Random | None = None) -> Question | None:
     """Calcul « nu » (sans mise en situation), ou None si la notion n'existe que dans la banque."""
@@ -835,7 +853,7 @@ def generate_classic(skill: str, level: int, rng: random.Random | None = None) -
     gen = SKILLS[skill].generator
     if gen is None:
         return None
-    q = gen(max(MIN_LEVEL, min(MAX_LEVEL, int(level))), rng or random.Random())
+    q = gen(clamp_level(skill, level), rng or random.Random())
     if q.skill == "problemes" and not q.choices and q.schema is None:
         from .schema import from_prompt
         q.schema = from_prompt(q.prompt, float(q.answer))
@@ -844,6 +862,7 @@ def generate_classic(skill: str, level: int, rng: random.Random | None = None) -
 
 def skills_catalog() -> list[dict[str, Any]]:
     return [
-        {"key": s.key, "label": s.label, "description": s.description, "icon": s.icon, "mental": s.mental}
+        {"key": s.key, "label": s.label, "description": s.description, "icon": s.icon, "mental": s.mental,
+         "minLevel": s.min_level, "maxLevel": s.max_level}
         for s in SKILLS.values()
     ]

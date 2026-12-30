@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { MENUS } from '../../features';
-import { LEVEL_NAMES, MAYOTTE_LABEL } from '../../models/catalog';
+import { MAYOTTE_LABEL, levelName } from '../../models/catalog';
 import { useApp } from '../../viewmodels/AppViewModel';
 import type { SkillProgress } from '../../models/types';
 import { ModeCard } from '../components/ModeCard';
@@ -37,7 +37,7 @@ export function TrainingScreen() {
             <span className="text-3xl" aria-hidden>{s.icon}</span>
             <span className="font-bold leading-tight">{s.label}</span>
             <span className="text-xs text-ink-soft">
-              {LEVEL_NAMES[s.level]}
+              {levelName(s.key, s.level)}
               {s.accuracy !== null ? ` · ${s.accuracy} %` : ''}
             </span>
             <span className="mt-auto pt-1"><Stars count={s.mastered} size="text-xs" /></span>

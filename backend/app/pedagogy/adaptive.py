@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .generators import MAX_LEVEL, MIN_LEVEL
+from .generators import MAX_LEVEL, MIN_LEVEL, level_bounds
 
 LEVEL_UP_STREAK = 4
 WINDOW = 3
@@ -36,7 +36,9 @@ class Transition:
     star_gained: bool = False
 
 
-def apply_answer(state: SkillState, correct: bool) -> Transition:
+def apply_answer(state: SkillState, correct: bool, skill: str | None = None) -> Transition:
+    """Met à jour le niveau d'une notion, sans sortir des niveaux qu'elle sait poser."""
+    lo, hi = level_bounds(skill) if skill else (MIN_LEVEL, MAX_LEVEL)
     t = Transition()
     state.answered += 1
     state.recent = (state.recent + ("1" if correct else "0"))[-10:]
@@ -48,14 +50,14 @@ def apply_answer(state: SkillState, correct: bool) -> Transition:
             if state.level > state.mastered:
                 state.mastered = state.level
                 t.star_gained = True
-            if state.level < MAX_LEVEL:
+            if state.level < hi:
                 state.level += 1
                 t.leveled_up = True
             state.streak = 0
             state.recent = ""
     else:
         state.streak = 0
-        if state.recent[-WINDOW:].count("0") >= ERRORS_TO_LEVEL_DOWN and state.level > MIN_LEVEL:
+        if state.recent[-WINDOW:].count("0") >= ERRORS_TO_LEVEL_DOWN and state.level > lo:
             state.level -= 1
             state.recent = ""
             t.leveled_down = True
