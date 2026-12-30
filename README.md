@@ -462,6 +462,10 @@ En ligne, n'importe qui peut jouer, donc pas de code famille. Les profils sont p
   du bateau dans l'archipel.
 - Pour jouer avec quelqu'un, l'hôte partage le **code de partie** ou le lien `…/#/duel/CODE`. On rejoint une partie
   uniquement tant qu'elle est au salon.
+- Le salon affiche aussi un **QR code** de ce lien. Il se scanne **depuis l'appli** (« Rejoindre » → « 📷 Scanner le QR
+  code », `QrScanner` : `BarcodeDetector` ou jsQR) : l'appareil photo du téléphone ouvrirait le lien dans le navigateur,
+  où le profil de l'appli installée n'existe pas (toujours sur iPhone, souvent sur Android). Le manifeste demande quand
+  même d'ouvrir les liens dans l'appli quand le système le permet (`handle_links`, `launch_handler`).
 
 À la maison (`PVPMATHS_PUBLIC=0`, le défaut sans `DATABASE_URL`), le comportement reste celui de la v1 :
 liste des profils partagée sur le réseau de confiance, pseudos uniques. Les bases SQLite de la v1 sont migrées
