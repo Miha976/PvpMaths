@@ -19,6 +19,8 @@ export function Guided({ steps, onDone }: { steps: GuideStep[]; onDone: () => vo
   const current = calcs[done.length]; // indice (dans steps) de l'étape en cours, undefined à la fin
   const finished = current === undefined;
   const shownUpTo = finished ? steps.length : current + 1;
+  // une aide, pas une note : la touche « ± » apparaît dès qu'une étape a un résultat négatif
+  const negative = steps.some((s) => (s.answer ?? 0) < 0);
 
   const state = useRef({ value, missed, current });
   state.current = { value, missed, current };
@@ -29,7 +31,9 @@ export function Guided({ steps, onDone }: { steps: GuideStep[]; onDone: () => vo
     setValue((v) => {
       if (key === 'back') return v.slice(0, -1);
       if (key === ',') return v.includes(',') ? v : (v || '0') + ',';
+      if (key === '±') return v.startsWith('-') ? v.slice(1) : '-' + v;
       if (key === '/' || key === 'h' || v.length >= 9) return v;
+      if (v === '-0') return '-' + key;
       return v === '0' ? key : v + key;
     });
   };
@@ -57,6 +61,7 @@ export function Guided({ steps, onDone }: { steps: GuideStep[]; onDone: () => vo
       let key: Key | null = null;
       if (/^[0-9]$/.test(e.key)) key = e.key as Key;
       else if (e.key === ',' || e.key === '.') key = ',';
+      else if (e.key === '-' && negative) key = '±';
       else if (e.key === 'Backspace') key = 'back';
       else if (e.key === 'Enter') key = 'enter';
       if (!key) return;
@@ -102,7 +107,7 @@ export function Guided({ steps, onDone }: { steps: GuideStep[]; onDone: () => vo
           <p className="text-sm font-bold text-ink-soft" role="status">
             {missed ? 'Pas tout à fait : essaie encore une fois.' : `Étape ${done.length + 1} sur ${calcs.length} : calcule le « ? ».`}
           </p>
-          <Keypad onKey={press} allowComma submitLabel="Vérifier" />
+          <Keypad onKey={press} allowComma extra={negative ? '±' : null} submitLabel="Vérifier" />
         </>
       )}
     </div>

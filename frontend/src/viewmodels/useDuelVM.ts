@@ -4,6 +4,7 @@ import { DuelSocket } from '../services/duelSocket';
 import { profileService } from '../services/profileService';
 import { useApp } from './AppViewModel';
 import { useAnswerInput } from './useAnswerInput';
+import { extraKey } from '../views/components/Keypad';
 import { useCountdown } from './useCountdown';
 
 /**
@@ -118,7 +119,7 @@ export function useDuelVM(initialCode = '') {
   );
 
   const canAnswer = room?.status === 'question' && myAnswer === null && !reveal;
-  const input = useAnswerInput(answer, canAnswer && !round?.question.choices);
+  const input = useAnswerInput(answer, canAnswer && !round?.question.choices, extraKey(round?.question ?? null));
 
   useEffect(() => {
     input.clear();
