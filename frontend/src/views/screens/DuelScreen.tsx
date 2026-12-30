@@ -315,9 +315,28 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
   const [settings, setSettings] = useState<DuelSettings>({ skill: 'mayotte', level: 2, rounds: 10, roundTime: 20, theme: null, mode: 'duel', island: null });
   // en équipage, on part par défaut vers l'île où mon bateau est amarré
   const pick = (s: DuelSettings) => setSettings(s.mode === 'coop' && settings.mode !== 'coop' && !s.island ? { ...s, island: islands.dock } : s);
+  // deux onglets : rejoindre (le plus fréquent, et court) d'abord, créer ensuite
+  const [tab, setTab] = useState<'join' | 'create'>('join');
+  const tabs: ['join' | 'create', string][] = [['join', 'Rejoindre'], ['create', 'Créer une partie']];
   return (
-    <div className="mt-2 grid gap-6 lg:grid-cols-2">
-      <section className="sheet flex flex-col gap-4 p-5 sm:p-6">
+    <div className="mx-auto mt-2 flex w-full max-w-2xl flex-col gap-4">
+      <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Jouer à plusieurs">
+        {tabs.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`tab-${key}`}
+            aria-selected={tab === key}
+            aria-controls={`panel-${key}`}
+            className={`btn min-w-0 px-2 ${tab === key ? 'btn-primary' : 'btn-paper'}`}
+            onClick={() => setTab(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'create' && <section id="panel-create" role="tabpanel" aria-labelledby="tab-create" className="sheet flex flex-col gap-4 p-5 sm:p-6">
         <h2 className="text-2xl">Créer une partie</h2>
         <p className="text-ink-soft">Tu choisis les règles, les autres te rejoignent avec le code.</p>
         <SettingsForm value={settings} onChange={pick} metiers={islands.metiers} />
@@ -325,9 +344,8 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
         <button className="btn btn-primary" disabled={!vm.connected} onClick={() => void vm.create(settings)}>
           {settings.mode === 'coop' ? 'Former l’équipage' : 'Créer la partie'}
         </button>
-      </section>
-      {/* sur téléphone, rejoindre (le plus fréquent, et court) passe avant le long formulaire de création */}
-      <section className="sheet order-first flex flex-col gap-4 self-start p-5 sm:p-6 lg:order-none">
+      </section>}
+      {tab === 'join' && <section id="panel-join" role="tabpanel" aria-labelledby="tab-join" className="sheet flex flex-col gap-4 p-5 sm:p-6">
         <h2 className="text-2xl">Rejoindre une partie</h2>
         <p className="text-ink-soft">Demande le code à 4 caractères affiché sur l’écran de l’hôte.</p>
         <form
@@ -355,7 +373,7 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
           <Link to="/ecran" className="btn btn-paper hidden w-full lg:flex">📺 Diffuser sur cet écran</Link>
           <p className="lg:hidden">📺 Sur la TV ou l’ordinateur ? Ouvre <strong className="break-all text-ink">{window.location.host}/#/ecran</strong> : tout le monde joue avec son téléphone.</p>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }
