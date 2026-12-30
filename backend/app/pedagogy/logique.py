@@ -172,5 +172,8 @@ def logique(level: int, rng: random.Random) -> Question:
     if level <= 5 or rng.random() < 0.3:
         q = _sequence(min(level, 6), rng)  # au-delà de la 5e : les suites les plus riches, au niveau demandé
         q.level = level
+        q.topic = "suites"
         return q
-    return _riddle(level, rng)
+    q = _riddle(level, rng)
+    q.topic = "enigmes"
+    return q

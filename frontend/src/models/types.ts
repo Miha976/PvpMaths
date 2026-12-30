@@ -420,9 +420,26 @@ export interface ServerInfo {
 // ------------------------------------------------------------------- duel
 export type DuelSkill = SkillKey | 'mental' | 'all' | 'vraie-vie' | 'mayotte';
 
+/** Un sous-thème d'une notion (« Électricité » en sciences) et les niveaux où il existe. */
+export interface SkillTopic {
+  key: string;
+  label: string;
+  levels: number[];
+}
+
+export interface SkillInfo {
+  key: SkillKey;
+  label: string;
+  minLevel: number;
+  maxLevel: number;
+  topics: SkillTopic[];
+}
+
 export interface DuelSettings {
   skill: DuelSkill;
   level: number;
+  /** Sous-thème de la notion (null : tous) ; sans effet avec un thème de situations. */
+  topic?: string | null;
   rounds: number;
   roundTime: number;
   theme: ThemeKey | null;

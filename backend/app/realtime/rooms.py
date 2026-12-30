@@ -23,7 +23,11 @@ from collections import deque
 from ..pedagogy.bank import THEMES
 from ..pedagogy.campaigns import METIERS
 from ..pedagogy import culture
-from ..pedagogy.generators import MAX_LEVEL, MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer, skills_at
+from ..pedagogy.generators import (
+    MAX_LEVEL, MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer, generate_classic, level_bounds, skills_at,
+    snap_level,
+)
+from ..pedagogy import topics
 from ..pedagogy.questions import REAL_LIFE, pick_question
 
 MAX_PLAYERS = 6
@@ -34,7 +38,7 @@ TIME_CHOICES = (10, 15, 20, 30, 45, 60)
 BASE_POINTS = 100
 SPEED_BONUS = 100
 
-DEFAULT_SETTINGS = {"skill": "mental", "level": 2, "rounds": 10, "roundTime": 20, "theme": None,
+DEFAULT_SETTINGS = {"skill": "mental", "level": 2, "topic": None, "rounds": 10, "roundTime": 20, "theme": None,
                     "mode": "duel", "island": None}
 MODES = ("duel", "coop")
 CREW_MAX_GAP = 3
@@ -255,6 +259,8 @@ def round_question(settings: dict[str, Any], rng: random.Random, recent: deque) 
         q = pick_question(rng.choice(skills_at(level) or list(SKILLS)), level, rng, recent)
     elif skill == REAL_LIFE:
         q = pick_question(REAL_LIFE, level, rng, recent, mode="bank")
+    elif topics.is_topic(skill, settings.get("topic")):  # un sous-thème : des calculs de ce sous-thème seulement
+        q = generate_classic(skill, level, rng, settings["topic"])
     else:
         q = pick_question(skill, level, rng, recent)
     if q.template:
@@ -279,9 +285,17 @@ def sanitize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = 
         level = int(raw.get("level", s["level"]))
     except (TypeError, ValueError):
         level = s["level"]
-    # la culture a 5 niveaux ; les maths vont du CP (0) à l'expert (9)
-    lo, hi = (1, 5) if culture.is_culture(s["skill"]) else (MIN_LEVEL, MAX_LEVEL)
-    s["level"] = max(lo, min(hi, level))
+    # la culture a 5 niveaux, les maths 10 (CP à expert) ; on ne propose qu'un niveau par cran de difficulté
+    topic = raw.get("topic", s.get("topic"))
+    s["topic"] = topic if topics.is_topic(s["skill"], topic) and not s.get("theme") else None
+    if culture.is_culture(s["skill"]):
+        lo, hi = 1, 5
+    elif s["skill"] in SKILLS:
+        lo, hi = level_bounds(s["skill"])
+    else:
+        lo, hi = MIN_LEVEL, MAX_LEVEL
+    levels = topics.topic_levels(s["skill"]).get(s["topic"]) if s["topic"] else None
+    s["level"] = snap_level(lo, hi, level, levels)
     if raw.get("rounds") in ROUND_CHOICES:
         s["rounds"] = raw["rounds"]
     if raw.get("roundTime") in TIME_CHOICES:

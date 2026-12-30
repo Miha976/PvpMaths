@@ -12,6 +12,7 @@ import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
 import { DuelSea } from '../components/DuelSea';
 import { Keypad, extraKey } from '../components/Keypad';
+import { topicLevels, useSkillTopics } from '../../viewmodels/useSkillTopics';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { SeaLayout } from '../components/SeaLayout';
@@ -31,10 +32,13 @@ export function ChallengeNewScreen() {
   const { fid = '' } = useParams<{ fid: string }>();
   const { profileId } = useApp();
   const navigate = useNavigate();
-  const [s, setS] = useState({ skill: 'mayotte' as DuelSettings['skill'], level: 2, rounds: 10, roundTime: 20 });
+  const [s, setS] = useState({ skill: 'mayotte' as DuelSettings['skill'], level: 2, topic: null as string | null, rounds: 10, roundTime: 20 });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => setS({ ...s, [k]: v });
+  const topicsOf = useSkillTopics();
+  const topics = topicsOf(s.skill);
+  const levels = topicLevels(topics, s.topic);
 
   const launch = async () => {
     if (profileId === null || busy) return;
@@ -65,15 +69,29 @@ export function ChallengeNewScreen() {
         </p>
         <label className="flex flex-col gap-1">
           <span className="font-bold">Notion</span>
-          <select className="field" value={s.skill} onChange={(e) => set('skill', e.target.value as DuelSettings['skill'])}>
+          <select className="field" value={s.skill} onChange={(e) => setS({ ...s, skill: e.target.value as DuelSettings['skill'], topic: null })}>
             {DUEL_SKILLS.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
           </select>
         </label>
+        {topics.length > 0 && <label className="flex flex-col gap-1">
+          <span className="font-bold">Sous-thème</span>
+          <select
+            className="field"
+            value={s.topic ?? ''}
+            onChange={(e) => {
+              const topic = e.target.value || null;
+              setS({ ...s, topic, level: clampLevel(s.skill, s.level, topicLevels(topics, topic)) });
+            }}
+          >
+            <option value="">Tous les sous-thèmes</option>
+            {topics.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+          </select>
+        </label>}
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1">
             <span className="font-bold">Difficulté</span>
-            <select className="field" value={clampLevel(s.skill, s.level)} onChange={(e) => set('level', Number(e.target.value))}>
-              {levelOptions(s.skill).map(([l, name]) => <option key={l} value={l}>{name}</option>)}
+            <select className="field" value={clampLevel(s.skill, s.level, levels)} onChange={(e) => set('level', Number(e.target.value))}>
+              {levelOptions(s.skill, levels).map(([l, name]) => <option key={l} value={l}>{name}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1">
