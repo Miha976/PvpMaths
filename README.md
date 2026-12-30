@@ -50,6 +50,12 @@ Au CP, l'entraînement ne pose que des calculs. La banque de situations couvre s
 (`difficulty_levels`, `snap_level`, et `levelOptions` côté interface) ; la culture garde ses 5 niveaux, sous les
 mêmes noms.
 
+**Casse-têtes** (`pedagogy/casse_tetes.py`, notion Logique, du CM2 à l'expert) : carrés magiques (3 × 3, puis 4 × 4
+avec plusieurs cases vides), pyramides d'additions (on cherche le sommet, puis une brique du bas : il faut
+redescendre), balances de fruits (petits systèmes d'égalités). Chacun est construit depuis sa solution et vérifié :
+la case demandée se déduit de ce qui est montré, sans deviner. La grille part dans `Question.visual` (`grille`,
+`pyramide`), sans les cases cachées. Ce sont des sous-thèmes de Logique, réglables dans les duels.
+
 **Sous-thèmes** (`pedagogy/topics.py`) : dans ces mêmes réglages, une notion peut se restreindre à un sous-thème,
 par exemple Sciences → Électricité, Opérations posées → Division posée, Logique → Suites de nombres. Chaque calcul
 reçoit son sous-thème à la génération (`Question.topic`, déduit de l'énoncé, ou donné par le générateur pour les

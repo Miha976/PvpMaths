@@ -169,7 +169,11 @@ def _riddle(level: int, rng: random.Random) -> Question:
 
 
 def logique(level: int, rng: random.Random) -> Question:
-    if level <= 5 or rng.random() < 0.3:
+    from .casse_tetes import casse_tete
+    roll = rng.random()
+    if roll < (0.5 if level <= 5 else 0.35):  # carrés magiques, pyramides, balances (casse_tetes.py)
+        return casse_tete(level, rng)
+    if level <= 5 or roll < 0.6:
         q = _sequence(min(level, 6), rng)  # au-delà de la 5e : les suites les plus riches, au niveau demandé
         q.level = level
         q.topic = "suites"

@@ -118,6 +118,9 @@ export type Visual =
   | { kind: 'posed'; op: string; operands: number[] }
   | { kind: 'division'; dividend: number; divisor: number }
   | { kind: 'fraction'; num: number; den: number }
+  /** Casse-têtes : carré magique et pyramide d'additions. null = case cachée ; `ask` = la case demandée (« ? »). */
+  | { kind: 'grille'; cells: (number | null)[][]; ask: [number, number] }
+  | { kind: 'pyramide'; rows: (number | null)[][]; ask: [number, number] }
   /** Droite graduée : on y place le nombre demandé (la réponse est la graduation choisie). */
   | { kind: 'droite'; min: number; max: number; step: number; labels: number[]; fractions: boolean };
 

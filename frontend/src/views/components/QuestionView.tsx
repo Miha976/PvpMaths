@@ -2,6 +2,8 @@ import { THEMES } from '../../models/catalog';
 import type { Question, Visual } from '../../models/types';
 import { ReadAloud } from './ReadAloud';
 
+const formatNumber = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+
 function digitsOf(n: number): string[] {
   return n.toLocaleString('fr-FR', { useGrouping: false, maximumFractionDigits: 3 }).split('');
 }
@@ -47,7 +49,39 @@ function DivisionLayout({ dividend, divisor }: { dividend: number; divisor: numb
   );
 }
 
+/** Une case de casse-tête : le nombre, « ? » pour la case demandée, vide pour une case cachée. */
+function PuzzleCell({ value, asked }: { value: number | null; asked: boolean }) {
+  return (
+    <span className={`flex h-11 min-w-11 items-center justify-center rounded-lg border-[3px] px-1 font-display text-xl font-extrabold tabular-nums sm:h-12 sm:min-w-12 ${asked ? 'border-pen bg-marker-soft text-pen-dark' : value === null ? 'border-dashed border-ink-faint bg-white' : 'border-ink bg-white text-ink'}`}>
+      {asked ? '?' : value === null ? '' : formatNumber(value)}
+    </span>
+  );
+}
+
+function PuzzleGrid({ cells, ask }: { cells: (number | null)[][]; ask: [number, number] }) {
+  const label = cells.map((row) => row.map((v) => (v === null ? 'vide' : formatNumber(v))).join(', ')).join(' ; ');
+  return (
+    <div className="inline-grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, auto))` }} role="img" aria-label={`Carré : ${label}. La case ? est ligne ${ask[0] + 1}, colonne ${ask[1] + 1}.`}>
+      {cells.flatMap((row, r) => row.map((v, c) => <PuzzleCell key={`${r}-${c}`} value={v} asked={r === ask[0] && c === ask[1]} />))}
+    </div>
+  );
+}
+
+function PuzzlePyramid({ rows, ask }: { rows: (number | null)[][]; ask: [number, number] }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5" role="img" aria-label="Pyramide d'additions">
+      {rows.map((row, r) => (
+        <div key={r} className="flex gap-1.5">
+          {row.map((v, c) => <PuzzleCell key={c} value={v} asked={r === ask[0] && c === ask[1]} />)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function VisualView({ visual }: { visual: Exclude<Visual, { kind: 'droite' }> }) {
+  if (visual.kind === 'grille') return <PuzzleGrid cells={visual.cells} ask={visual.ask} />;
+  if (visual.kind === 'pyramide') return <PuzzlePyramid rows={visual.rows} ask={visual.ask} />;
   if (visual.kind === 'posed') return <PosedOperation op={visual.op} operands={visual.operands} />;
   if (visual.kind === 'division') return <DivisionLayout dividend={visual.dividend} divisor={visual.divisor} />;
   return (

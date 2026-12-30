@@ -33,7 +33,8 @@ TOPICS: dict[str, list[tuple[str, str]]] = {
     "litteral": [("valeur", "Calculer une expression"), ("developper", "Réduire et développer"),
                  ("factoriser", "Factoriser et identités")],
     "puissances": [("calcul", "Calculer une puissance"), ("regles", "Règles de calcul")],
-    "logique": [("suites", "Suites de nombres"), ("enigmes", "Énigmes")],
+    "logique": [("suites", "Suites de nombres"), ("enigmes", "Énigmes"), ("carres", "Carrés magiques"),
+                ("pyramides", "Pyramides d'additions"), ("balances", "Balances de fruits")],
     "sciences": [("son", "Son, lumière et ondes"), ("mouvement", "Vitesse et mouvement"),
                  ("matiere", "Masse, poids et pression"), ("electricite", "Électricité"), ("energie", "Énergie")],
 }
