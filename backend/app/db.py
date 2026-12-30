@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     parent_locked TEXT,
     parent_reset  TEXT,
     island_order  TEXT,
+    placed_at     TEXT,
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -189,6 +190,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     parent_locked TEXT,
     parent_reset  TEXT,
     island_order  TEXT,
+    placed_at     TEXT,
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS skill_progress (
@@ -329,6 +331,7 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_fails INTEGER NOT NULL DEFA
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_locked TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS parent_reset TEXT;
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS island_order TEXT;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS placed_at TEXT;
 ALTER TABLE enigma_progress ADD COLUMN IF NOT EXISTS rang INTEGER;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_x INTEGER;
 ALTER TABLE mistakes ADD COLUMN IF NOT EXISTS wreck_y INTEGER;
@@ -417,7 +420,8 @@ class SQLiteDatabase(Database):
         if cols and "owned" not in cols:
             conn.execute("ALTER TABLE profiles ADD COLUMN owned TEXT NOT NULL DEFAULT ''")
         for col, kind in (("parent_pin", "TEXT"), ("parent_fails", "INTEGER NOT NULL DEFAULT 0"),
-                          ("parent_locked", "TEXT"), ("parent_reset", "TEXT"), ("island_order", "TEXT")):
+                          ("parent_locked", "TEXT"), ("parent_reset", "TEXT"), ("island_order", "TEXT"),
+                          ("placed_at", "TEXT")):
             if cols and col not in cols:
                 conn.execute(f"ALTER TABLE profiles ADD COLUMN {col} {kind}")
         mistakes = {r[1] for r in conn.execute("PRAGMA table_info(mistakes)")}

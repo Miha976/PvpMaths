@@ -21,7 +21,7 @@ from .pedagogy.campaigns import METIERS
 from .pedagogy.parcours import Parcours, new_order
 from .pedagogy.adaptive import SkillState, player_level
 from .pedagogy import culture
-from .pedagogy.generators import SKILLS, Question, level_bounds, open_skills
+from .pedagogy.generators import SKILLS, Question, clamp_level, level_bounds, open_skills
 
 PSEUDO_RE = re.compile(r"^[\w\-\. ]{2,20}$", re.UNICODE)
 AVATARS = ["🦊", "🐼", "🐯", "🐸", "🐙", "🦁", "🐢", "🦄", "🐬", "🦉", "🐝", "🚀"]
@@ -142,6 +142,7 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
             profile.pop(secret, None)
         profile.pop("recent_templates", None)
         profile.pop("island_order", None)
+        profile["placed"] = bool(profile.pop("placed_at", None))  # test de placement fait
         boat = self.get_boat(pid)
         profile["boat"], profile["owned"], profile["boat_paint"] = boat["look"], boat["owned"], boat["paint"]
         # l'équipage à bord (du premier recruté au dernier : l'ordre des îles)
@@ -250,6 +251,18 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
         if not row:
             return SkillState(level=max(1, level_bounds(skill)[0]))
         return SkillState(row["level"], row["streak"], row["recent"], row["answered"], row["correct"], row["mastered"])
+
+    def apply_placement(self, pid: int, level: int) -> None:
+        """Test de placement : chaque notion de maths qui sait poser ce niveau y démarre (la progression gardée :
+        réponses, étoiles). Les notions dont le niveau minimal est plus haut restent comme elles sont."""
+        for key in SKILLS:
+            lo, _hi = level_bounds(key)
+            if level < lo:
+                continue
+            st = self.get_skill_state(pid, key)
+            st.level, st.streak, st.recent = clamp_level(key, level), 0, ""
+            self.save_skill_state(pid, key, st)
+        self.db.execute("UPDATE profiles SET placed_at = ? WHERE id = ?", (now_iso(), pid))
 
     def save_skill_state(self, pid: int, skill: str, st: SkillState) -> None:
         self.db.execute(

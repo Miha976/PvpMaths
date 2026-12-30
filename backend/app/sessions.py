@@ -13,7 +13,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .pedagogy import bank, campaigns
+from .pedagogy import placement
 from .pedagogy.adaptive import apply_answer, xp_for
+from .pedagogy.placement import Placement
 from .pedagogy.diagnosis import diagnose
 from .pedagogy import culture
 from .pedagogy.generators import (MENTAL_SKILLS, SCHOOL_SKILLS, SKILLS, Question, check_answer, clamp_level, open_skills,
@@ -32,7 +34,7 @@ from .repositories import Repository, local_day
 TRAINING_LENGTH = 10
 CHRONO_DURATION_MS = 60_000
 SESSION_TTL_S = 2 * 3600
-MODES = ("training", "chrono", "review", "mission", "daily", "epave", "carnet")
+MODES = ("training", "chrono", "review", "mission", "daily", "epave", "carnet", "placement")
 # défi du jour : 5 questions variées, une fois par jour
 DAILY_LENGTH = 5
 DAILY_PLAN = ("mayotte", "mental", "mayotte", "fragile", "erreur")
@@ -87,6 +89,8 @@ class Session:
     logbook_km: int = 0
     logbook_paid: bool = False
     gold: int = 0
+    # test de placement : le niveau visé et les réponses
+    placement: Placement | None = None
 
 
 class SessionService:
@@ -158,6 +162,8 @@ class SessionService:
             book = logbook(a, b, self.rng, level)
             if book is None:
                 raise SessionError("Pas de carnet de bord pour ce trajet.", 404)
+        elif mode == "placement":
+            skill = "placement"
         elif mode == "daily":
             skill = "daily"
             day = local_day(day)
@@ -169,6 +175,8 @@ class SessionService:
             raise SessionError("Rien à revoir pour l'instant, bravo ! Les erreurs déjà revues reviendront au bon moment.", 409)
 
         s = Session(uuid.uuid4().hex, profile_id, mode, skill, day=day if mode == "daily" else None)
+        if mode == "placement":
+            s.placement = Placement()
         if mode in ("training", "daily", "epave", "review"):
             s.decors = self._found_islands(profile_id)
         if mode == "daily":
@@ -193,7 +201,7 @@ class SessionService:
             self._sessions[s.id] = s
         return {
             "sessionId": s.id, "mode": mode, "skill": skill,
-            "total": TRAINING_LENGTH if mode == "training" else DAILY_LENGTH if mode == "daily" else 1 if mode == "epave"
+            "total": TRAINING_LENGTH if mode == "training" else placement.LENGTH if mode == "placement" else DAILY_LENGTH if mode == "daily" else 1 if mode == "epave"
             else len(s.logbook) if mode == "carnet" else (s.race.length if s.race else None),
             "durationMs": CHRONO_DURATION_MS if mode == "chrono" else None,
             **info,
@@ -324,6 +332,11 @@ class SessionService:
             s.question = vary(s.question, self.rng)
             if s.question.template:
                 self.repo.remember_template(s.profile_id, s.question.template)
+        elif s.mode == "placement":
+            assert s.placement is not None
+            if s.placement.done:
+                return {"done": True, "summary": self.finish(sid)}
+            s.question = pick_question(s.placement.skill(), s.placement.level, self.rng, mode="classic")
         elif s.mode == "epave":
             if s.answered >= 1:
                 return {"done": True, "summary": self.finish(sid)}
@@ -426,6 +439,8 @@ class SessionService:
             value=float(q.answer) if q.visual and q.visual.get("kind") == "droite" else None,
             xpGained=gained, elapsedMs=elapsed_ms, remainingMs=self._remaining_ms(s), stats=self._stats(s),
         )
+        if s.placement:
+            s.placement.answer(correct)  # le test cherche le niveau : pas de cahier d'erreurs ni de progression
         if s.race:
             s.race.answer(correct)  # la course ne dépend que de la justesse, jamais du temps
             result.update(relance=s.is_relance, race=s.race.public())
@@ -446,6 +461,9 @@ class SessionService:
         s.summary = {**self._stats(s), "mode": s.mode, "newRecord": new_record}
         if s.mode == "carnet":
             s.summary["carnet"] = {"km": s.logbook_km, "gold": s.gold, "paid": s.logbook_paid}
+        if s.placement and s.placement.done:
+            self.repo.apply_placement(s.profile_id, s.placement.result())
+            s.summary["placement"] = s.placement.summary()
         if s.mode == "epave":
             s.summary["epave"] = {"raised": s.wreck_raised, "gold": WRECK_GOLD if s.wreck_raised else 0, "review": s.review}
         if s.mode == "daily" and s.day and s.answered >= DAILY_LENGTH and self.repo.save_daily(s.profile_id, s.day, s.correct, s.answered):

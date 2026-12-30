@@ -46,6 +46,13 @@ les intérêts, les conversions d'aires, de volumes et de vitesses, les échelle
 Au CP, l'entraînement ne pose que des calculs. La banque de situations couvre le CE1 à la 6e ; à partir de la 5e, elle n'a que les situations avancées des métiers, mêlées aux calculs quand la notion en a.
 Les duels et défis de maths se règlent sur cette échelle ; la culture garde ses 5 niveaux.
 
+**Test de placement** (`pedagogy/placement.py`, mode de session `placement`) : 8 questions de calcul mental,
+problèmes, dizaines et puissances de 10, tables. On part du CM1 ; une bonne réponse fait monter, une erreur
+descendre, de 3 niveaux puis 2 puis 1. Le niveau trouvé (le plus haut réussi, un cran plus bas si une erreur est
+venue en dessous) devient le niveau de chaque notion qui sait le poser ; les réponses et les étoiles sont gardées.
+Pas d'indice, pas de cahier d'erreurs. L'accueil le propose tant qu'il n'est pas fait (`placed`), et *Moi* permet de
+le refaire.
+
 **Notions du collège** (`pedagogy/college.py`) : nombres relatifs et calcul littéral (dès la 5e), puissances et
 équations (dès la 4e), jusqu'au niveau expert. Elles n'apparaissent qu'à l'approche de leur niveau : quand le
 meilleur niveau du joueur dans une notion de l'école atteint la classe juste avant (`open_skills`). Leurs réponses

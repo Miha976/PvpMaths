@@ -37,6 +37,11 @@ export function HomeScreen() {
         <ProfileHeader profile={profile} />
       </div>
       <div className="lagon-feuille">
+        {profile.placed === false && (
+          <div className="mb-5">
+            <ModeCard to="/practice/placement" icon="🧭" title="Trouver mon niveau en maths" text="8 questions, du CP à l’expert : les maths démarrent à ton niveau." tone="bg-marker" />
+          </div>
+        )}
         <div className="grid gap-5 lg:grid-cols-2 lg:items-center lg:gap-8">
           <DailyCard />
           <div className="grid grid-cols-2 gap-3">

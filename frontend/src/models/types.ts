@@ -85,6 +85,8 @@ export interface BoatState {
 }
 
 export interface Profile extends ProfileSummary {
+  /** Le test de placement a été fait (absent sur un serveur pas encore à jour). */
+  placed?: boolean;
   /** Pièces d'or (épaves, défi du jour, étoiles) : elles achètent les décorations du bateau. */
   gold: number;
   boat: BoatLook;
@@ -158,7 +160,7 @@ export interface Question {
   ask?: string | null;
 }
 
-export type PracticeMode = 'training' | 'chrono' | 'review' | 'daily' | 'epave' | 'carnet';
+export type PracticeMode = 'training' | 'chrono' | 'review' | 'daily' | 'epave' | 'carnet' | 'placement';
 
 /** Défi du jour : fait aujourd'hui ?, série en cours, meilleure série, et les 7 derniers jours (le dernier = aujourd'hui). */
 export interface DailyStatus {
@@ -237,6 +239,8 @@ export interface SessionSummary extends SessionStats {
   epave?: { raised: boolean; gold: number; review?: ReviewInfo | null };
   /** Carnet de bord : la distance réelle de la traversée et l'or gagné (`paid` : encore récompensé aujourd'hui). */
   carnet?: { km: number; gold: number; paid: boolean };
+  /** Test de placement : le niveau de départ trouvé (0 = CP … 9 = Expert). */
+  placement?: { level: number; grade: string };
   // mode mission
   etape?: string;
   arrived?: boolean;

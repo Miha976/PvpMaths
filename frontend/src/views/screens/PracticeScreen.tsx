@@ -29,6 +29,7 @@ const TITLES: Record<PracticeMode, string> = {
   daily: 'Défi du jour',
   epave: 'Une épave',
   carnet: 'Carnet de bord',
+  placement: 'Test de niveau',
 };
 
 export function PracticeScreen() {
@@ -49,7 +50,7 @@ export function PracticeScreen() {
     <>
       <TopBar
         title={skillLabel ?? TITLES[vm.mode]}
-        back={vm.mode === 'carnet' ? `/monde?ile=${skill?.split(':')[1] ?? ''}` : vm.mode === 'epave' ? '/monde' : vm.mode === 'daily' ? '/' : '/entrainement'}
+        back={vm.mode === 'carnet' ? `/monde?ile=${skill?.split(':')[1] ?? ''}` : vm.mode === 'epave' ? '/monde' : vm.mode === 'daily' || vm.mode === 'placement' ? '/' : '/entrainement'}
         fromHistory={vm.mode !== 'carnet' && vm.mode !== 'epave'}
         onBack={() => void vm.quit()}
         right={<ProgressInfo vm={vm} />}
@@ -258,8 +259,27 @@ function WreckSummary({ raised, gold, xp, review }: { raised: boolean; gold: num
   );
 }
 
+/** Fin du test de placement : le niveau de départ trouvé. */
+function PlacementSummary({ grade, correct, answered }: { grade: string; correct: number; answered: number }) {
+  return (
+    <section className="sheet pop-in mx-auto flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
+      <span className="text-6xl" aria-hidden>🧭</span>
+      <h2 className="text-3xl">Ton niveau de départ : {grade}</h2>
+      <p className="text-lg">
+        {correct} bonnes réponses sur {answered}. Chaque notion de maths commence à ce niveau, puis s’ajuste toute seule
+        selon tes réponses. Tu peux refaire le test quand tu veux, depuis « Moi ».
+      </p>
+      <div className="flex w-full flex-col gap-3">
+        <Link to="/practice/training/auto" className="btn btn-primary flex-1">Commencer les maths du jour</Link>
+        <Link to="/" className="btn btn-paper flex-1">Accueil</Link>
+      </div>
+    </section>
+  );
+}
+
 function Summary({ vm }: { vm: PracticeVM }) {
   const s = vm.summary ?? { ...vm.stats, mode: vm.mode, newRecord: false };
+  if (s.placement) return <PlacementSummary grade={s.placement.grade} correct={s.correct} answered={s.answered} />;
   if (s.epave) return <WreckSummary raised={s.epave.raised} gold={s.epave.gold} xp={s.xp} review={s.epave.review ?? null} />;
   if (s.carnet) return <LogbookSummary carnet={s.carnet} correct={s.correct} answered={s.answered} xp={s.xp} />;
   const ratio = s.answered ? s.correct / s.answered : 0;
