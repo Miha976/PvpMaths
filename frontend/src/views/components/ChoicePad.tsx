@@ -10,6 +10,12 @@ interface Props {
   correct?: number | null;
 }
 
+/** Taille du texte selon la plus longue réponse : les réponses longues passent à la ligne, en plus petit. */
+function textSize(choices: string[]): string {
+  const longest = Math.max(...choices.map((c) => c.length));
+  return longest > 48 ? 'text-base' : longest > 28 ? 'text-lg' : 'text-xl';
+}
+
 /** Réponses à choix : grands boutons, touches 1, 2, 3… au clavier. */
 export function ChoicePad({ choices, onPick, disabled, picked = null, correct = null }: Props) {
   useEffect(() => {
@@ -26,6 +32,7 @@ export function ChoicePad({ choices, onPick, disabled, picked = null, correct = 
     return () => window.removeEventListener('keydown', onKey);
   }, [choices.length, disabled, onPick]);
 
+  const size = textSize(choices);
   return (
     <div className="flex flex-col gap-3" role="group" aria-label="Choisis ta réponse">
       {choices.map((label, i) => {
@@ -45,12 +52,12 @@ export function ChoicePad({ choices, onPick, disabled, picked = null, correct = 
             disabled={disabled}
             onClick={() => onPick(i)}
             aria-pressed={picked === i}
-            className={`key h-auto min-h-[3.6rem] justify-start gap-3 px-4 py-3 text-left font-display text-xl leading-tight disabled:opacity-100 ${state}`}
+            className={`key key-choice justify-start gap-3 px-4 py-3 text-left font-display ${size} leading-tight disabled:opacity-100 ${state}`}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-base" aria-hidden>
               {i + 1}
             </span>
-            <span>{label}</span>
+            <span className="min-w-0 break-words">{label}</span>
             {isCorrect && <span className="ml-auto" aria-label="bonne réponse">✓</span>}
           </button>
         );

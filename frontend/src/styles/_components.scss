@@ -71,6 +71,12 @@
     &.key-enter { @apply rounded-full bg-corail text-white; }
     &.key-extra { @apply bg-marker-soft; }
   }
+  // une réponse à choix grandit avec son texte, même là où les touches du pavé ont une hauteur fixe (le pont, la colonne)
+  // (!important : les hauteurs fixes du pont viennent de règles plus précises, et parfois hors de cette couche)
+  .key.key-choice {
+    height: auto !important;
+    min-height: 3.2rem;
+  }
 
   // ------------------------------------------------------------ opération posée
   .posed {
