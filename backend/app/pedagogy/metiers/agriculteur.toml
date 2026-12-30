@@ -532,3 +532,55 @@ objets = [
   { nom = "œuf", noms = "œufs", boite = "boîte", boites = "boîtes", boite_f = true, par = [6, 10, 12], prix = "1..1", masse = "50..70 step 10" },
   { nom = "pot de confiture", noms = "pots de confiture", boite = "carton", boites = "cartons", par = "6..12", prix = "3..6", masse = "300..400 step 50" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "agri-av-rendement"
+skill = "proportion"
+levels = [6, 7]
+vars = { ha = "3..12", r = [65, 70, 75, 80, 85, 90], p = [18, 20, 22, 25] }
+calc = { t = "ha * r / 10", gain = "ha * r / 10 * p", x1 = "t*10", x2 = "gain*10" }
+text = "Ton champ de blé fait {ha} ha. Il rend {r} quintaux par hectare, et le blé se vend {p} € le quintal. Combien rapporte la récolte ?"
+answer = "ha * r * p"
+unit = "€"
+hints = ["Calcule d'abord le nombre de quintaux récoltés.", "Puis multiplie par le prix d'un quintal."]
+steps = ["Récolte : {ha} × {r} = {x1} quintaux.", "Recette : {x1} × {p} = {x2} €."]
+[[q]]
+id = "agri-av-engrais"
+skill = "proportion"
+levels = [7, 8]
+vars = { n = [15, 20, 25, 30], sac = [25, 40, 50], besoin = "40..120 step 10", ha = "2..9" }
+calc = { azote = "besoin * ha", kg = "besoin * ha * 100 / n", sacs = "plafond(besoin * ha * 100 / n / sac)" }
+text = "Un engrais contient {n} % d'azote. Ta culture a besoin de {besoin} kg d'azote par hectare, sur {ha} ha. Combien de sacs de {sac} kg d'engrais faut-il acheter ?"
+answer = "sacs"
+unit = "sacs"
+hints = ["Combien de kilos d'azote en tout ?", "{n} kg d'azote pour 100 kg d'engrais."]
+steps = ["Azote : {besoin} × {ha} = {azote} kg.", "Engrais : {azote} × 100 ÷ {n} = {kg} kg.", "Sacs : {kg} ÷ {sac}, arrondi au-dessus : {sacs} sacs."]
+[[q]]
+id = "agri-av-irrigation"
+skill = "mesures"
+levels = [7, 8, 9]
+vars = { l = "40..120 step 10", w = "20..60 step 5", mm = [5, 8, 10, 12, 15, 20] }
+calc = { m3 = "l * w * mm / 1000", x1 = "l*w", x2 = "l*w*mm" }
+text = "Pour arroser une parcelle de {l} m sur {w} m, il faut l'équivalent d'une pluie de {mm} mm. Combien de mètres cubes d'eau faut-il ?"
+answer = "m3"
+unit = "m³"
+decimals = 1
+hints = ["1 mm de pluie sur 1 m², c'est 1 litre.", "1 m³ = 1 000 L."]
+steps = ["Aire : {l} × {w} = {x1} m².", "Eau : {x1} × {mm} = {x2} L = {m3} m³."]
+[[q]]
+id = "agri-av-rotation"
+skill = "equations"
+levels = [8, 9]
+vars = { x = "4..20", k = [2, 3], extra = "2..10" }
+calc = { total = "x + k * x + extra", x1 = "k+1", x2 = "total - extra" }
+text = "Tu partages {total} ha : du maïs, {k} fois plus de blé que de maïs, et {extra} ha de prairie. Combien d'hectares de maïs ?"
+answer = "x"
+unit = "ha"
+hints = ["Appelle x la surface de maïs.", "x + {k}x + {extra} = {total}"]
+steps = ["x + {k}x + {extra} = {total}, donc {x1}x = {x2}.", "x = {x2} ÷ {x1} = {x} ha."]

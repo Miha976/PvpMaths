@@ -532,3 +532,56 @@ objets = [
   { nom = "bouteille d'eau", noms = "bouteilles d'eau", f = true, boite = "pack", boites = "packs", par = [6, 8, 12], prix = "1..2", masse = "500..1500 step 500" },
   { nom = "colis", noms = "colis", boite = "wagon", boites = "wagons", par = "20..60 step 5", prix = "5..15", masse = "1000..5000 step 500" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "train-av-moyenne"
+skill = "mesures"
+levels = [7, 8]
+vars = { d1 = [60, 80, 90, 120], v1 = [60, 80, 120], d2 = [60, 90, 120, 150], v2 = [90, 100, 150] }
+calc = { t = "d1 / v1 + d2 / v2", v = "(d1 + d2) / (d1 / v1 + d2 / v2)", x1 = "d1+d2" }
+when = "v == plancher(v)"
+text = "Le train roule {d1} km à {v1} km/h, puis {d2} km à {v2} km/h. Quelle est sa vitesse moyenne sur tout le trajet ?"
+answer = "v"
+unit = "km/h"
+hints = ["La vitesse moyenne n'est pas la moyenne des deux vitesses.", "Calcule la durée totale."]
+steps = ["Durées : {d1} ÷ {v1} et {d2} ÷ {v2}, soit {t} h en tout.", "Vitesse moyenne : {x1} ÷ {t} = {v} km/h."]
+[[q]]
+id = "train-av-freinage"
+skill = "mesures"
+levels = [8, 9]
+vars = { v = [72, 90, 108, 144, 180] }
+calc = { ms = "v / 36 * 10" }
+text = "Le train roule à {v} km/h. Combien de mètres parcourt-il en une seconde ?"
+answer = "ms"
+unit = "m"
+hints = ["Divise par 3,6 pour passer en m/s."]
+steps = ["{v} ÷ 3,6 = {ms} m/s.", "En 1 seconde : {ms} m."]
+[[q]]
+id = "train-av-croisement"
+skill = "equations"
+levels = [8, 9]
+vars = { v1 = [80, 90, 100, 120], v2 = [60, 70, 80, 90], t = [1, 2, 3] }
+calc = { d = "(v1 + v2) * t", x1 = "v1+v2" }
+text = "Deux trains partent en même temps de deux gares distantes de {d} km et roulent l'un vers l'autre, à {v1} et {v2} km/h. Au bout de combien d'heures se croisent-ils ?"
+answer = "t"
+unit = "h"
+hints = ["Ensemble, ils rapprochent de {v1} + {v2} km chaque heure."]
+steps = ["Ils se rapprochent de {x1} km par heure.", "{d} ÷ {x1} = {t} h."]
+[[q]]
+id = "train-av-remplissage"
+skill = "proportion"
+levels = [6, 7]
+vars = { places = [320, 400, 480, 520, 600], pct = [45, 60, 75, 85, 90] }
+calc = { n = "places * pct / 100" }
+when = "n == plancher(n)"
+text = "Ton train a {places} places. Il est rempli à {pct} %. Combien de voyageurs transportes-tu ?"
+answer = "n"
+unit = "voyageurs"
+hints = ["Calcule {pct} % de {places}."]
+steps = ["{pct} % de {places} = {places} × {pct} ÷ 100 = {n}."]

@@ -222,6 +222,19 @@ class SessionService:
                 and any(abs(lv - level) <= 1 for lv in m.levels)]
         return self.rng.choice(pool) if pool else None
 
+    def _advanced(self, s: Session, metier: campaigns.Metier, sit: bank.Situation, level: int) -> bank.Situation:
+        """Au-delà de la 6e, une question de l'étape trop facile est remplacée par une situation avancée du métier,
+        de la même notion si possible, pas encore vue dans cette course."""
+        if level < campaigns.ADVANCED_LEVEL or max(sit.levels) >= campaigns.ADVANCED_LEVEL:
+            return sit
+        pool = [a for a in metier.avances if a.id not in s.relance_used]
+        same = [a for a in pool if a.skill == sit.skill]
+        if not (same or pool):
+            return sit
+        chosen = self.rng.choice(same or pool)
+        s.relance_used.add(chosen.id)
+        return chosen
+
     def _mission_question(self, s: Session) -> Question | None:
         """Question principale suivante de l'étape, ou question de relance (un niveau plus facile).
 
@@ -242,10 +255,12 @@ class SessionService:
                 sit = metier.situations[self.rng.choice(fresh or mission.relance)]
             s.relance_used.add(sit.id)
             level = clamp_level(sit.skill, self.repo.get_skill_state(s.profile_id, sit.skill).level - 1)
+            sit = self._advanced(s, metier, sit, level)
         elif s.race.position < s.race.length:
             sit = metier.situations[etape.questions[s.race.position]]
             level = self.repo.get_skill_state(s.profile_id, sit.skill).level
-            if s.replay and self.rng.random() < 0.5:
+            sit = self._advanced(s, metier, sit, level)
+            if s.replay and max(sit.levels) < campaigns.ADVANCED_LEVEL and self.rng.random() < 0.5:
                 other = self._modele(s, sit.skill, level)
                 if other is not None:
                     sit = other

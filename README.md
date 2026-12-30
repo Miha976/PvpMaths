@@ -204,6 +204,13 @@ Chaque étape commence par un texte de contexte, puis enchaîne des questions li
 | 🩺 Vétérinaire | Soigner les animaux du refuge · Soigner les animaux de la ferme | la nuit · la rivière en crue | forêt (soir), ferme (orage) | doses, masses, horaires, dates, décimaux |
 
 Chaque mission compte 3 étapes de 5 questions, plus 3 ou 4 questions de relance, soit 544 situations en tout.
+
+**Niveaux avancés.** Chaque métier a aussi 4 situations de la 5e à l'expert (60 en tout), à la fin de son fichier
+TOML : rendement et engrais pour l'agriculteur·rice, Pythagore et pente d'une rampe pour l'architecte, vitesse de la
+lumière pour l'astronome, hydratation de la pâte pour le boulanger·ère, vitesse moyenne et croisement de trains,
+seuil de rentabilité, nœuds marins, débit d'une lance, perfusion du vétérinaire… Quand le joueur a dépassé la 6e dans
+la notion d'une question de l'étape, elle est remplacée par une de ces situations (`Metier.avances`,
+`sessions._advanced`), de la même notion si possible et jamais deux fois dans la même course.
 Les missions d'un métier se débloquent l'une après l'autre.
 
 **Paysage et ambiance.** Chaque mission garde un `decor` (lac, usine, ville, chantier, ferme, forêt, port, montagne,

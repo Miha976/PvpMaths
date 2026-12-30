@@ -62,6 +62,9 @@ if TYPE_CHECKING:
     from .parcours import Parcours
 
 
+ADVANCED_LEVEL = 6  # la 5e
+
+
 @dataclass
 class Ile:
     nom: str
@@ -107,6 +110,12 @@ class Metier:
     ile: Ile
     missions: list[Mission]
     situations: dict[str, Situation] = field(default_factory=dict)
+
+    @property
+    def avances(self) -> list[Situation]:
+        """Situations des niveaux avancés (5e et au-delà) : elles remplacent celles de l'étape pour un joueur
+        qui a dépassé la 6e dans la notion de la question."""
+        return [s for s in self.situations.values() if min(s.levels) >= ADVANCED_LEVEL]
 
     def etapes(self) -> list[tuple[Mission, Etape]]:
         return [(m, e) for m in self.missions for e in m.etapes]

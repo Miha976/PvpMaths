@@ -527,3 +527,57 @@ objets = [
   { nom = "bar", noms = "bars", boite = "caisse", boites = "caisses", boite_f = true, par = "6..12", prix = "8..20", masse = "800..2000 step 100" },
   { nom = "bouée", noms = "bouées", f = true, boite = "filet", boites = "filets", par = "4..10", prix = "6..15", masse = "500..1500 step 100" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "pech-av-quota"
+skill = "proportion"
+levels = [6, 7]
+vars = { quota = [800, 1200, 1500, 2000], pct = [35, 40, 60, 75] }
+calc = { reste = "quota * (100 - pct) / 100", x1 = "100-pct" }
+text = "Ton quota de pêche est de {quota} kg pour le mois. Tu en as déjà pêché {pct} %. Combien de kilos peux-tu encore pêcher ?"
+answer = "reste"
+unit = "kg"
+hints = ["Il te reste {x1} %."]
+steps = ["{x1} % de {quota} = {reste} kg."]
+[[q]]
+id = "pech-av-noeuds"
+skill = "mesures"
+levels = [7, 8]
+vars = { nd = [6, 8, 10, 12, 15, 20], h = [2, 3, 4] }
+calc = { km = "nd * h * 1852 / 1000", x1 = "nd*h", x2 = "nd*h*1852" }
+text = "Le bateau file à {nd} nœuds (1 nœud = 1 mille marin par heure, et 1 mille = 1 852 m). Quelle distance en km parcourt-il en {h} heures ?"
+answer = "km"
+unit = "km"
+decimals = 3
+hints = ["Distance en milles, puis en mètres."]
+steps = ["{nd} × {h} = {x1} milles.", "{x1} × 1 852 m = {x2} m = {km} km."]
+[[q]]
+id = "pech-av-maree"
+skill = "fractions"
+levels = [6, 7, 8]
+vars = { marnage = [3, 4.8, 6, 7.2] }
+calc = { h3 = "marnage * 6 / 12" }
+text = "La règle des douzièmes : la mer monte de 1/12, 2/12, 3/12, 3/12, 2/12 puis 1/12 du marnage, heure après heure. Le marnage est de {marnage} m. De combien la mer est-elle montée au bout de 3 heures ?"
+answer = "h3"
+unit = "m"
+decimals = 1
+hints = ["1/12 + 2/12 + 3/12 = ?"]
+steps = ["1/12 + 2/12 + 3/12 = 6/12 = 1/2.", "La moitié de {marnage} m : {h3} m."]
+[[q]]
+id = "pech-av-prix-moyen"
+skill = "logique"
+levels = [8, 9]
+vars = { a = [20, 30, 40], pa = [8, 10, 12], b = [10, 20, 30], pb = [14, 16, 18, 20] }
+calc = { m = "(a * pa + b * pb) / (a + b)", x1 = "a*pa + b*pb", x2 = "a*pa+b*pb", x3 = "a+b" }
+when = "m == plancher(m)"
+text = "Tu vends {a} kg de poisson à {pa} € le kilo et {b} kg à {pb} € le kilo. Quel est le prix moyen du kilo vendu ?"
+answer = "m"
+unit = "€"
+hints = ["Recette totale ÷ masse totale."]
+steps = ["Recette : {a} × {pa} + {b} × {pb} = {x1} €.", "Prix moyen : {x2} ÷ {x3} = {m} €."]

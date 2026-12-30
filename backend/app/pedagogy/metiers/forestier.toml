@@ -532,3 +532,57 @@ objets = [
   { nom = "nichoir", noms = "nichoirs", boite = "caisse", boites = "caisses", boite_f = true, par = "4..10", prix = "8..20", masse = "500..1500 step 100" },
   { nom = "piège photo", noms = "pièges photo", boite = "sac", boites = "sacs", par = "3..6", prix = "50..120 step 10", masse = "300..600 step 50" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "fore-av-volume-arbre"
+skill = "mesures"
+levels = [7, 8]
+vars = { c = [1, 1.2, 1.5, 2], h = [10, 12, 15, 20] }
+calc = { v = "c * c * h / 4 / 314 * 100", x1 = "c*c*h", x2 = "arrondi(c*c*h*100/1256, 2)" }
+text = "Pour estimer le bois d'un tronc, on utilise une formule simple : (tour du tronc)² × hauteur ÷ 12,56. Le tour mesure {c} m et la hauteur {h} m. Combien de m³ de bois ? (arrondi au centième)"
+answer = "arrondi(c * c * h * 100 / 1256, 2)"
+unit = "m³"
+decimals = 2
+hints = ["Calcule {c}² × {h}, puis divise par 12,56."]
+steps = ["{c}² × {h} = {x1}.", "{x1} ÷ 12,56 ≈ {x2} m³."]
+[[q]]
+id = "fore-av-reboisement"
+skill = "proportion"
+levels = [6, 7]
+vars = { ha = "2..12", dens = [400, 600, 1100, 1600] }
+calc = { n = "ha * dens" }
+text = "On replante {ha} ha de forêt, à raison de {dens} arbres par hectare. Combien de plants faut-il ?"
+answer = "n"
+unit = "plants"
+hints = ["{dens} arbres pour chaque hectare."]
+steps = ["{ha} × {dens} = {n} plants."]
+[[q]]
+id = "fore-av-population"
+skill = "proportion"
+levels = [8, 9]
+vars = { n = [200, 400, 500, 800], pct = [10, 20, 25] }
+calc = { r = "n * (100 - pct) * (100 - pct) / 10000", x1 = "1-pct/100", x2 = "n*(100-pct)/100" }
+text = "Une population de {n} cerfs diminue de {pct} % chaque année. Combien en restera-t-il dans 2 ans ?"
+answer = "r"
+unit = "cerfs"
+hints = ["−{pct} %, c'est × {x1}, deux fois."]
+steps = ["Après 1 an : {n} × {x1} = {x2}.", "Après 2 ans : × {x1} = {r}."]
+[[q]]
+id = "fore-av-pente-sentier"
+skill = "proportion"
+levels = [7, 8]
+vars = { d = [500, 800, 1000, 1200, 1500], denivele = [40, 60, 80, 90, 120] }
+calc = { p = "denivele * 100 / d" }
+when = "p == plancher(p * 10) / 10"
+text = "Un sentier monte de {denivele} m sur {d} m de distance horizontale. Quelle est sa pente en pourcentage ?"
+answer = "p"
+unit = "%"
+decimals = 1
+hints = ["Pente = dénivelé ÷ distance × 100."]
+steps = ["{denivele} ÷ {d} × 100 = {p} %."]

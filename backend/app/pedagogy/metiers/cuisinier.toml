@@ -527,3 +527,57 @@ objets = [
   { nom = "bol de soupe", noms = "bols de soupe", boite = "plateau", boites = "plateaux", par = "4..10", prix = "3..6", masse = "300..400 step 50" },
   { nom = "crêpe", noms = "crêpes", f = true, boite = "pile", boites = "piles", boite_f = true, par = "8..20", prix = "1..3", masse = "40..60 step 10" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "cuis-av-cout-portion"
+skill = "proportion"
+levels = [6, 7]
+vars = { kg = [2, 3, 4, 5], prix = [12, 15, 18, 24], g = [150, 200, 250] }
+calc = { portions = "kg * 1000 / g", cout = "prix / (1000 / g)", x1 = "1000/g" }
+when = "portions == plancher(portions)"
+text = "Le poisson coûte {prix} € le kilo. Une portion fait {g} g. Combien coûte le poisson d'une portion ?"
+answer = "cout"
+unit = "€"
+decimals = 2
+hints = ["Combien de portions dans 1 kg ?"]
+steps = ["1 kg = 1 000 g, soit {x1} portions.", "{prix} ÷ {x1} = {cout:2} €."]
+[[q]]
+id = "cuis-av-perte"
+skill = "proportion"
+levels = [7, 8]
+vars = { net = [600, 800, 900, 1200, 1500], perte = [20, 25, 40] }
+calc = { brut = "net * 100 / (100 - perte)", x1 = "100-perte" }
+when = "brut == plancher(brut)"
+text = "En épluchant les légumes, tu perds {perte} % de leur poids. Il te faut {net} g de légumes épluchés. Combien de grammes faut-il acheter ?"
+answer = "brut"
+unit = "g"
+hints = ["Ce qui reste, c'est {x1} % de ce que tu achètes."]
+steps = ["{x1} % des légumes achetés font {net} g.", "{net} × 100 ÷ {x1} = {brut} g."]
+[[q]]
+id = "cuis-av-cuisson"
+skill = "proportion"
+levels = [6, 7]
+vars = { base = [20, 25, 30], kg = [1.5, 2, 2.5, 3, 4] }
+calc = { t = "base * kg" }
+text = "Un rôti cuit {base} min par kilo. Il pèse {kg} kg. Combien de temps de cuisson ?"
+answer = "t"
+unit = "min"
+hints = ["{base} min pour 1 kg."]
+steps = ["{kg} × {base} = {t} min, soit {t:d}."]
+[[q]]
+id = "cuis-av-menu"
+skill = "equations"
+levels = [8, 9]
+vars = { x = [8, 9, 10, 11, 12, 14, 15], d = [3, 4, 5, 6], n = "20..50" }
+calc = { total = "n * x + n * d", x1 = "x + x + d", x2 = "2*x+d", x3 = "2*x" }
+text = "Pour {n} invités, le plat et le dessert coûtent {total} € en tout. Le dessert coûte {d} € de moins que le plat. Combien coûte le dessert ?"
+answer = "x"
+unit = "€"
+hints = ["Appelle x le prix du dessert : le plat coûte x + {d}."]
+steps = ["Par invité : {total} ÷ {n} = {x1} €.", "x + (x + {d}) = {x2}, donc 2x = {x3} et x = {x} €."]

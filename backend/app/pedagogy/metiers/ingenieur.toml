@@ -558,3 +558,57 @@ objets = [
   { nom = "sachet de pralines", noms = "sachets de pralines", boite = "bac", boites = "bacs", par = "15..30", prix = "4..8", masse = "150..250 step 50" },
   { nom = "lapin en chocolat", noms = "lapins en chocolat", boite = "carton", boites = "cartons", par = "6..16", prix = "5..12", masse = "100..300 step 50" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "ing-av-rendement"
+skill = "proportion"
+levels = [6, 7]
+vars = { prod = [480, 600, 720, 900], rebut = [2, 4, 5, 10] }
+calc = { bons = "prod * (100 - rebut) / 100", x1 = "100-rebut" }
+when = "bons == plancher(bons)"
+text = "La machine fabrique {prod} pièces par heure, dont {rebut} % sont défectueuses. Combien de bonnes pièces par heure ?"
+answer = "bons"
+unit = "pièces"
+hints = ["Les bonnes pièces, c'est {x1} %."]
+steps = ["{x1} % de {prod} = {bons} pièces."]
+[[q]]
+id = "ing-av-seuil"
+skill = "equations"
+levels = [8, 9]
+vars = { fixe = [1200, 1500, 2000, 2400, 3000], marge = [3, 4, 5, 6, 8] }
+calc = { n = "fixe / marge" }
+when = "n == plancher(n)"
+text = "Ton atelier a {fixe} € de frais fixes par mois. Chaque objet vendu rapporte {marge} € de marge. Combien d'objets faut-il vendre pour ne pas perdre d'argent ?"
+answer = "n"
+unit = "objets"
+hints = ["{marge}x = {fixe}"]
+steps = ["{marge}x = {fixe}, donc x = {fixe} ÷ {marge} = {n} objets."]
+[[q]]
+id = "ing-av-cadence"
+skill = "mesures"
+levels = [7, 8]
+vars = { s = [12, 15, 20, 24, 30, 45], h = [7, 8] }
+calc = { n = "h * 3600 / s", x1 = "h*3600" }
+text = "Une pièce sort de la chaîne toutes les {s} secondes. Combien en sort-il en {h} heures ?"
+answer = "n"
+unit = "pièces"
+hints = ["Convertis {h} h en secondes."]
+steps = ["{h} h = {x1} s.", "{x1} ÷ {s} = {n} pièces."]
+[[q]]
+id = "ing-av-tolerance"
+skill = "decimaux"
+levels = [6, 7, 8]
+vars = { cote = [12.5, 20, 25.4, 40], tol = [0.02, 0.05, 0.1] }
+calc = { maxi = "cote + tol" }
+text = "Une pièce doit mesurer {cote} mm, à ± {tol} mm près. Quelle est la plus grande longueur acceptée ?"
+answer = "maxi"
+unit = "mm"
+decimals = 2
+hints = ["Ajoute la tolérance à la cote."]
+steps = ["{cote} + {tol} = {maxi} mm."]

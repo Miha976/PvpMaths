@@ -533,3 +533,55 @@ objets = [
   { nom = "médaille", noms = "médailles", f = true, boite = "coffret", boites = "coffrets", par = "10..30", prix = "3..8", masse = "50..150 step 10" },
   { nom = "plot", noms = "plots", boite = "sac", boites = "sacs", par = "10..30", prix = "1..3", masse = "100..200 step 50" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "entr-av-vma"
+skill = "proportion"
+levels = [6, 7]
+vars = { vma = [12, 14, 15, 16, 18, 20], pct = [70, 75, 80, 90] }
+calc = { v = "vma * pct / 100" }
+text = "Une athlète a une VMA de {vma} km/h. Aujourd'hui, elle court à {pct} % de sa VMA. À quelle vitesse court-elle ?"
+answer = "v"
+unit = "km/h"
+decimals = 1
+hints = ["Calcule {pct} % de {vma}."]
+steps = ["{vma} × {pct} ÷ 100 = {v} km/h."]
+[[q]]
+id = "entr-av-allure"
+skill = "mesures"
+levels = [7, 8]
+vars = { km = [5, 10, 21, 42], allure = [4, 5, 6] }
+calc = { t = "km * allure" }
+text = "Un coureur tient une allure de {allure} min par kilomètre. Combien de minutes met-il pour {km} km ?"
+answer = "t"
+unit = "min"
+hints = ["{allure} min pour chaque kilomètre."]
+steps = ["{km} × {allure} = {t} min, soit {t:d}."]
+[[q]]
+id = "entr-av-frequence"
+skill = "equations"
+levels = [8, 9]
+vars = { age = "16..60" }
+calc = { fc = "220 - age" }
+text = "On estime la fréquence cardiaque maximale par la formule 220 − âge. Un sportif a une fréquence maximale de {fc} battements par minute. Quel âge a-t-il ?"
+answer = "age"
+unit = "ans"
+hints = ["220 − x = {fc}"]
+steps = ["220 − x = {fc}, donc x = 220 − {fc} = {age} ans."]
+[[q]]
+id = "entr-av-moyenne"
+skill = "logique"
+levels = [7, 8, 9]
+vars = { m = [12, 13, 14, 15], n = [3, 4, 5], cible = [14, 15, 16] }
+calc = { besoin = "cible * (n + 1) - m * n", x1 = "n+1", x2 = "m*n", x3 = "cible*(n+1)" }
+when = "besoin <= 20 and besoin > m"
+text = "Après {n} épreuves, une gymnaste a {m} de moyenne (sur 20). Quelle note lui faut-il à la prochaine pour avoir {cible} de moyenne ?"
+answer = "besoin"
+hints = ["Total voulu : {cible} × {x1}."]
+steps = ["Total actuel : {m} × {n} = {x2}.", "Total voulu : {cible} × {x1} = {x3}.", "Note nécessaire : {x3} − {x2} = {besoin}."]

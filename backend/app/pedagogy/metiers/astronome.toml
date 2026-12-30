@@ -531,3 +531,58 @@ objets = [
   { nom = "badge de visite", noms = "badges de visite", boite = "boîte", boites = "boîtes", boite_f = true, par = "20..50", prix = "1..3", masse = "10..20 step 5" },
   { nom = "couverture", noms = "couvertures", f = true, boite = "pile", boites = "piles", boite_f = true, par = "5..12", prix = "8..20", masse = "800..1500 step 100" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "astro-av-annee-lumiere"
+skill = "puissances"
+levels = [7, 8, 9]
+vars = { n = "2..9" }
+calc = { km = "n * 95 / 10" }
+text = "Une année-lumière vaut environ 9,5 × 10¹² km. Une étoile est à {n} années-lumière. À combien de km est-elle ? Écris le résultat sous la forme ? × 10¹² : quel est le nombre ?"
+answer = "km"
+decimals = 1
+hints = ["Multiplie {n} par 9,5 ; la puissance de 10 ne change pas."]
+steps = ["{n} × 9,5 × 10¹² = {km} × 10¹² km."]
+[[q]]
+id = "astro-av-lumiere-soleil"
+skill = "mesures"
+levels = [7, 8]
+pick = [{ astre = "le Soleil", d = 150000000 }, { astre = "Mars (au plus près)", d = 54000000 }, { astre = "Vénus (au plus près)", d = 42000000 }, { astre = "Jupiter (au plus près)", d = 591000000 }]
+calc = { s = "d / 300000", m = "d / 300000 / 60" }
+text = "La lumière parcourt environ 300 000 km par seconde. {astre} est à {d} km de la Terre. Combien de secondes met sa lumière pour nous parvenir ?"
+answer = "s"
+unit = "s"
+decimals = 1
+hints = ["Temps = distance ÷ vitesse."]
+steps = ["{d} ÷ 300 000 = {s} s."]
+[[q]]
+id = "astro-av-poids"
+skill = "proportion"
+levels = [6, 7]
+pick = [{ astre = "la Lune", g = 0.17 }, { astre = "Mars", g = 0.38 }, { astre = "Jupiter", g = 2.5 }]
+vars = { m = "20..90 step 5" }
+calc = { p = "m * g" }
+text = "Sur {astre}, la pesanteur vaut {g} fois celle de la Terre. Un astronaute qui « pèse » {m} kg sur Terre, combien affichera une balance sur {astre} ?"
+answer = "p"
+unit = "kg"
+decimals = 2
+hints = ["Multiplie par {g}."]
+steps = ["{m} × {g} = {p} kg."]
+[[q]]
+id = "astro-av-orbite"
+skill = "logique"
+levels = [8, 9]
+vars = { a = [2, 3, 4, 6], b = [3, 4, 5, 8, 10] }
+calc = { t = "a * b / pgcd(a, b)" }
+when = "a != b"
+text = "Une lune fait le tour de sa planète en {a} jours, une autre en {b} jours. Elles sont alignées aujourd'hui. Dans combien de jours le seront-elles de nouveau pour la première fois ?"
+answer = "t"
+unit = "jours"
+hints = ["Cherche le plus petit multiple commun de {a} et {b}."]
+steps = ["Multiples de {a} et de {b} : le premier en commun est {t}.", "Dans {t} jours."]

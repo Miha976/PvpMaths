@@ -560,3 +560,53 @@ objets = [
   { nom = "badge", noms = "badges", boite = "sachet", boites = "sachets", par = "20..50", prix = "1..3", masse = "10..20 step 5" },
   { nom = "souris", noms = "souris", f = true, boite = "carton", boites = "cartons", par = "8..20", prix = "8..20", masse = "80..120 step 10" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "dev-av-octets"
+skill = "puissances"
+levels = [7, 8]
+pick = [{ n = 3, combis = 8 }, { n = 4, combis = 16 }, { n = 5, combis = 32 }, { n = 6, combis = 64 }, { n = 7, combis = 128 }, { n = 8, combis = 256 }, { n = 10, combis = 1024 }]
+text = "Un réglage de ton appli tient sur {n} bits (chaque bit vaut 0 ou 1). Combien de valeurs différentes peut-il prendre ?"
+answer = "combis"
+unit = "valeurs"
+hints = ["Chaque bit double le nombre de possibilités."]
+steps = ["Chaque bit double le nombre de possibilités : 2 multiplié {n} fois par lui-même.", "2 puissance {n} = {combis}."]
+[[q]]
+id = "dev-av-telechargement"
+skill = "mesures"
+levels = [7, 8, 9]
+vars = { mo = [120, 240, 360, 480, 600, 900], debit = [8, 16, 20, 40, 80] }
+calc = { s = "mo * 8 / debit", x1 = "mo*8" }
+when = "s == plancher(s)"
+text = "Ton jeu pèse {mo} Mo. La connexion fait {debit} Mbit/s (1 octet = 8 bits). Combien de secondes pour le télécharger ?"
+answer = "s"
+unit = "s"
+hints = ["Convertis les mégaoctets en mégabits."]
+steps = ["{mo} Mo = {x1} Mbit.", "{x1} ÷ {debit} = {s} s."]
+[[q]]
+id = "dev-av-croissance"
+skill = "proportion"
+levels = [8, 9]
+vars = { u = [1000, 2000, 5000], pct = [10, 20, 50] }
+calc = { r = "u * (100 + pct) * (100 + pct) / 10000", x1 = "1+pct/100", x2 = "u*(100+pct)/100" }
+text = "Ton appli a {u} utilisateurs. Leur nombre augmente de {pct} % chaque mois. Combien en aura-t-elle dans 2 mois ?"
+answer = "r"
+unit = "utilisateurs"
+hints = ["+{pct} %, c'est × {x1}, et ce deux fois."]
+steps = ["Au bout d'un mois : {u} × {x1} = {x2}.", "Au bout de deux mois : × {x1} = {r}."]
+[[q]]
+id = "dev-av-boucle"
+skill = "logique"
+levels = [6, 7, 8]
+vars = { a = "2..9", n = "3..12" }
+calc = { s = "a * n * (n + 1) / 2", x1 = "n+1", x2 = "n*(n+1)/2" }
+text = "Ta boucle répète {n} fois : au tour 1 elle ajoute {a}, au tour 2 elle ajoute {a} × 2, au tour 3 {a} × 3… Combien vaut le total à la fin ?"
+answer = "s"
+hints = ["1 + 2 + … + {n} = {n} × {x1} ÷ 2."]
+steps = ["1 + 2 + … + {n} = {x2}.", "Total : {a} × {x2} = {s}."]

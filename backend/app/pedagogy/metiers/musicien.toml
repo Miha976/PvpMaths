@@ -526,3 +526,58 @@ objets = [
   { nom = "baguette de batterie", noms = "baguettes de batterie", f = true, boite = "étui", boites = "étuis", par = [4, 6, 8, 10], prix = "3..8", masse = "40..60 step 10" },
   { nom = "billet de concert", noms = "billets de concert", boite = "carnet", boites = "carnets", par = "10..25", prix = "6..15", masse = "5..10 step 5" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "musi-av-tempo"
+skill = "mesures"
+levels = [6, 7]
+vars = { bpm = [60, 80, 90, 100, 120], mes = [16, 24, 32, 48, 64], temps = [3, 4] }
+calc = { s = "mes * temps * 60 / bpm", x1 = "mes*temps" }
+when = "s == plancher(s)"
+text = "Ton morceau a {mes} mesures à {temps} temps, au tempo de {bpm} temps par minute. Combien de secondes dure-t-il ?"
+answer = "s"
+unit = "s"
+hints = ["Compte le nombre total de temps."]
+steps = ["{mes} × {temps} = {x1} temps.", "{x1} ÷ {bpm} × 60 = {s} s."]
+[[q]]
+id = "musi-av-frequence"
+skill = "puissances"
+levels = [7, 8, 9]
+pick = [{ n = 2, k = 4 }, { n = 3, k = 8 }, { n = 4, k = 16 }]
+calc = { f = "440 * k" }
+text = "Le la de référence vibre à 440 Hz. Monter d'une octave double la fréquence. Quelle est la fréquence du la, {n} octaves plus haut ?"
+answer = "f"
+unit = "Hz"
+hints = ["Multiplie 440 par 2, {n} fois."]
+steps = ["440 × 2 puissance {n} = 440 × {k} = {f} Hz."]
+
+[[q]]
+id = "musi-av-droits"
+skill = "proportion"
+levels = [7, 8]
+vars = { ecoutes = [10000, 50000, 100000, 250000], prix = [0.003, 0.004], part = [25, 50] }
+calc = { g = "ecoutes * prix * part / 100", x1 = "ecoutes*prix" }
+text = "Une plateforme paie {prix:3} € par écoute, et tu touches {part} % de cette somme. Combien gagnes-tu pour {ecoutes} écoutes ?"
+answer = "g"
+unit = "€"
+decimals = 2
+hints = ["Montant total, puis ta part."]
+steps = ["Total : {ecoutes} × {prix} = {x1} €.", "Ta part : {part} % = {g:2} €."]
+[[q]]
+id = "musi-av-polyrythme"
+skill = "logique"
+levels = [8, 9]
+vars = { a = [2, 3, 4], b = [3, 5, 6] }
+calc = { t = "a * b / pgcd(a, b)" }
+when = "a != b and pgcd(a, b) < min(a, b)"
+text = "Le batteur frappe la grosse caisse tous les {a} temps, la cymbale tous les {b} temps. Ils frappent ensemble au temps 0. Au bout de combien de temps frappent-ils ensemble de nouveau ?"
+answer = "t"
+unit = "temps"
+hints = ["Cherche le plus petit multiple commun."]
+steps = ["Le plus petit multiple commun de {a} et {b} est {t}."]

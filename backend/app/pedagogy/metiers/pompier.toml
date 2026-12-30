@@ -526,3 +526,56 @@ objets = [
   { nom = "extincteur", noms = "extincteurs", boite = "chariot", boites = "chariots", par = "3..8", prix = "30..80", masse = "4000..9000 step 1000" },
   { nom = "bouteille d'eau", noms = "bouteilles d'eau", f = true, boite = "pack", boites = "packs", par = [6, 8, 12], prix = "1..2", masse = "500..1500 step 500" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "pomp-av-debit"
+skill = "mesures"
+levels = [7, 8]
+vars = { lmin = [500, 1000, 1500, 2000], m3 = [6, 9, 12, 15, 30] }
+calc = { t = "m3 * 1000 / lmin", x1 = "m3*1000" }
+when = "t == plancher(t)"
+text = "La lance débite {lmin} L par minute. La citerne contient {m3} m³ d'eau. Combien de minutes peut-on arroser ?"
+answer = "t"
+unit = "min"
+hints = ["1 m³ = 1 000 L."]
+steps = ["{m3} m³ = {x1} L.", "{x1} ÷ {lmin} = {t} min."]
+[[q]]
+id = "pomp-av-propagation"
+skill = "proportion"
+levels = [8, 9]
+vars = { s = [2, 3, 5], k = [2, 3] }
+calc = { r = "s * k * k * k", x1 = "k*k*k" }
+text = "Un feu couvre {s} ha. Sans intervention, sa surface est multipliée par {k} chaque heure. Quelle surface couvrirait-il dans 3 heures ?"
+answer = "r"
+unit = "ha"
+hints = ["× {k}, trois fois de suite."]
+steps = ["{s} × {k} × {k} × {k} = {s} × {x1} = {r} ha."]
+[[q]]
+id = "pomp-av-echelle"
+skill = "puissances"
+levels = [7, 8, 9]
+pick = [{ h = 24, d = 7, l = 25 }, { h = 12, d = 5, l = 13 }, { h = 15, d = 8, l = 17 }, { h = 20, d = 15, l = 25 }, { h = 21, d = 20, l = 29 }]
+calc = { x1 = "h*h", x2 = "d*d", x3 = "l*l" }
+text = "Le camion est à {d} m du mur. L'échelle doit atteindre une fenêtre à {h} m de haut. Quelle longueur d'échelle faut-il ?"
+answer = "l"
+unit = "m"
+hints = ["Le mur, le sol et l'échelle forment un triangle rectangle.", "{h}² + {d}² = ?²"]
+steps = ["{h}² + {d}² = {x1} + {x2} = {x3}.", "{x3} = {l}² : il faut {l} m."]
+[[q]]
+id = "pomp-av-temps"
+skill = "mesures"
+levels = [6, 7]
+vars = { km = [6, 9, 12, 15], v = [60, 72, 90] }
+calc = { t = "km * 60 / v" }
+when = "t == plancher(t)"
+text = "La caserne est à {km} km de l'incendie. Le camion roule en moyenne à {v} km/h. En combien de minutes arrive-t-il ?"
+answer = "t"
+unit = "min"
+hints = ["Temps = distance ÷ vitesse, puis en minutes."]
+steps = ["{km} ÷ {v} h × 60 = {t} min."]

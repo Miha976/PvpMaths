@@ -561,3 +561,59 @@ objets = [
   { nom = "flacon de vitamines", noms = "flacons de vitamines", boite = "boîte", boites = "boîtes", boite_f = true, par = "6..12", prix = "5..12", masse = "50..150 step 10" },
   { nom = "jouet", noms = "jouets", boite = "panier", boites = "paniers", par = "8..20", prix = "2..8", masse = "50..200 step 50" },
 ]
+
+
+# =========================================================================== #
+# Niveaux avancés (5e à expert) : quand le joueur a dépassé la 6e dans la notion d'une question de l'étape,
+# elle est remplacée par l'une de ces situations (voir Metier.avances et sessions._advanced).
+# =========================================================================== #
+
+[[q]]
+id = "vet-av-dilution"
+skill = "proportion"
+levels = [7, 8]
+vars = { c = [10, 20, 25, 50], dose = [50, 100, 150, 200, 250] }
+calc = { ml = "dose / c" }
+when = "ml == plancher(ml * 10) / 10"
+text = "Un médicament est dosé à {c} mg par mL. Il faut injecter {dose} mg. Quel volume prépares-tu ?"
+answer = "ml"
+unit = "mL"
+decimals = 1
+hints = ["{c} mg dans chaque mL."]
+steps = ["{dose} ÷ {c} = {ml} mL."]
+[[q]]
+id = "vet-av-perfusion"
+skill = "mesures"
+levels = [8, 9]
+vars = { ml = [240, 480, 600, 960, 1200], h = [2, 4, 5, 8] }
+calc = { debit = "ml / (h * 60)", x1 = "h*60" }
+when = "debit * 10 == plancher(debit * 10)"
+text = "Une perfusion de {ml} mL doit passer en {h} heures. Quel débit en mL par minute faut-il régler ?"
+answer = "debit"
+unit = "mL/min"
+decimals = 1
+hints = ["Convertis la durée en minutes."]
+steps = ["{h} h = {x1} min.", "{ml} ÷ {x1} = {debit} mL/min."]
+[[q]]
+id = "vet-av-ration"
+skill = "proportion"
+levels = [6, 7]
+vars = { kg = [4, 6, 8, 12, 20, 30], g = [15, 20, 25] }
+calc = { jour = "kg * g", semaine = "kg * g * 7" }
+text = "Un chien de {kg} kg doit manger {g} g de croquettes par kilo et par jour. Combien de grammes pour une semaine ?"
+answer = "semaine"
+unit = "g"
+hints = ["Ration d'un jour, puis × 7."]
+steps = ["Par jour : {kg} × {g} = {jour} g.", "Par semaine : {jour} × 7 = {semaine} g."]
+[[q]]
+id = "vet-av-poids-ideal"
+skill = "proportion"
+levels = [8, 9]
+vars = { ideal = [4, 5, 6, 8, 10, 20, 25], pct = [10, 20, 25, 30] }
+calc = { reel = "ideal * (100 + pct) / 100", x1 = "100+pct" }
+when = "reel == plancher(reel * 10) / 10"
+text = "Un animal pèse {reel} kg, soit {pct} % de plus que son poids idéal. Quel est son poids idéal ?"
+answer = "ideal"
+unit = "kg"
+hints = ["Son poids, c'est {x1} % du poids idéal."]
+steps = ["{x1} % du poids idéal = {reel} kg.", "{reel} × 100 ÷ {x1} = {ideal} kg."]

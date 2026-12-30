@@ -28,7 +28,9 @@ def test_every_metier_is_complete():
                 assert etape.contexte.strip()
         # chaque situation du fichier sert quelque part
         used = {q for m in metier.missions for q in m.relance + [x for e in m.etapes for x in e.questions]}
-        assert used == set(metier.situations), set(metier.situations) - used
+        advanced = {s.id for s in metier.avances}  # elles remplacent des questions de l'étape au-delà de la 6e
+        assert len(advanced) >= 4 and not used & advanced
+        assert used | advanced == set(metier.situations), set(metier.situations) - used - advanced
 
 
 MINI = """
@@ -358,3 +360,23 @@ def test_order_is_drawn_once_and_kept(app, client, make_profile):
     again = [m["key"] for m in client.get(url, headers=h).json]
     assert again == ORDER
     assert "island_order" not in client.get(f"/api/profiles/{p['id']}", headers=h).json
+
+
+def test_advanced_player_gets_advanced_situations(app, client, make_profile):
+    """Au-delà de la 6e dans une notion, les questions de l'étape laissent la place aux situations avancées du métier."""
+    from app.pedagogy.adaptive import SkillState
+    from app.pedagogy.generators import SKILLS
+    p = make_profile(order=ORDER, pseudo="Lina")
+    repo = app.extensions["pvpmaths"]["sessions"].repo
+    for key in SKILLS:
+        repo.save_skill_state(p["id"], key, SkillState(level=8))
+    s = _start(client, p, ETAPES[0])
+    sid = s.json["sessionId"]
+    advanced = {a.id for a in campaigns.METIERS[DEV].avances}
+    seen = []
+    for _ in range(3):
+        client.post(f"/api/sessions/{sid}/next")
+        q = app.extensions["pvpmaths"]["sessions"]._sessions[sid].question
+        seen.append(q.template)
+        client.post(f"/api/sessions/{sid}/answer", json={"questionId": q.id, "answer": _server_answer(app, sid)})
+    assert seen and all(t in advanced for t in seen) and len(set(seen)) == len(seen)
