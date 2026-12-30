@@ -50,6 +50,13 @@ Au CP, l'entraînement ne pose que des calculs. La banque de situations couvre s
 (`difficulty_levels`, `snap_level`, et `levelOptions` côté interface) ; la culture garde ses 5 niveaux, sous les
 mêmes noms.
 
+**Remettre dans l'ordre** (`order_question`, premier format interactif) : on touche les éléments dans l'ordre, ils se
+numérotent (`OrderPad`). La réponse envoyée est la suite des positions touchées (« 3142 »), vérifiée par le serveur
+comme une autre ; la correction montre la bonne place de chaque élément. En culture, un bloc porte `ordre = [...]`
+(dans le bon ordre) au lieu de `choix`, avec une source par élément si besoin : 12 questions (frises, étendues,
+étapes de l'ylang ou du sucre). En maths, `ranger.py` fait ranger des décimaux (du CE2), des fractions et des relatifs
+(de la 5e), une fois sur sept environ, sous-thème « Comparer et ranger ».
+
 **Casse-têtes** (`pedagogy/casse_tetes.py`, notion Logique, du CM2 à l'expert) : carrés magiques (3 × 3, puis 4 × 4
 avec plusieurs cases vides), pyramides d'additions (on cherche le sommet, puis une brique du bas : il faut
 redescendre), balances de fruits (petits systèmes d'égalités). Chacun est construit depuis sa solution et vérifié :

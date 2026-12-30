@@ -119,7 +119,7 @@ export function useDuelVM(initialCode = '') {
   );
 
   const canAnswer = room?.status === 'question' && myAnswer === null && !reveal;
-  const input = useAnswerInput(answer, canAnswer && !round?.question.choices, extraKey(round?.question ?? null));
+  const input = useAnswerInput(answer, canAnswer && !round?.question.choices && !round?.question.order, extraKey(round?.question ?? null));
 
   useEffect(() => {
     input.clear();

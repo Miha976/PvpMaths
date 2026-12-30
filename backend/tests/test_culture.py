@@ -17,12 +17,15 @@ def test_bank_is_large_and_sourced():
     assert len(culture.FACTS) >= 200
     for subject in culture.SUBJECTS:
         assert sum(f.subject == subject for f in culture.FACTS) >= 45
-    assert {f.source for f in culture.FACTS} == set(culture.SOURCES)
+    assert {s for f in culture.FACTS for s in f.sources} == set(culture.SOURCES)
 
 
 @pytest.mark.parametrize("fact", culture.FACTS, ids=lambda f: f.id)
 def test_every_question_has_one_right_answer(fact):
     q = culture.to_question(fact, 2, random.Random(1))
+    if fact.order:  # « remettre dans l'ordre » : voir test_ordre.py
+        assert q.expected_label() == " → ".join(fact.order)
+        return
     assert len(q.choices) == len(set(q.choices)) == culture.CHOICES
     assert q.expected_label() == fact.right
     assert [check_answer(q, i) for i in range(4)].count(True) == 1

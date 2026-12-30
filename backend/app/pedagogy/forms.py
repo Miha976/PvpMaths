@@ -360,7 +360,7 @@ CP_FORMS = [which_operation, true_or_false]
 
 def vary(q: Question, rng: random.Random, share: float = SHARE) -> Question:
     """La question telle quelle, ou (une fois sur trois) sous une autre forme quand c'est possible."""
-    if rng.random() >= share:
+    if rng.random() >= share or q.order:  # un « remettre dans l'ordre » garde sa forme
         return q
     if q.skill == "decimaux" and not q.choices and not q.theme and q.level <= 5:
         return number_line_decimal(q.level, rng)

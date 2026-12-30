@@ -15,7 +15,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from .generators import Question
+from .generators import Question, order_question
 
 DIRECTORY = Path(__file__).parent / "mayotte"
 MIXED = "mayotte"          # pseudo-matière : toutes les matières mélangées
@@ -53,9 +53,15 @@ class Fact:
     right: str
     wrong: tuple[str, ...]
     explanation: str
-    source: str
+    source: str | tuple[str, ...]
     until: date | None = None
+    order: tuple[str, ...] | None = None  # `ordre` dans le TOML : une question « remettre dans l'ordre » (right/wrong = ses éléments)
     time_s: int | None = None  # `temps` dans le TOML : temps pour répondre à plusieurs, si l'estimation ne convient pas
+
+    @property
+    def sources(self) -> tuple[str, ...]:
+        """Une question « remettre dans l'ordre » peut citer une source par élément."""
+        return (self.source,) if isinstance(self.source, str) else tuple(self.source)
 
     def active(self, today: date) -> bool:
         return self.until is None or today <= self.until
@@ -85,13 +91,17 @@ def load(directory: Path = DIRECTORY) -> list[Fact]:
         data = tomllib.loads((directory / f"{subject}.toml").read_text(encoding="utf-8"))
         for raw in data.get("q", []):
             where = f"{subject}.toml, {raw.get('id', '?')}"
-            unknown = set(raw) - {"id", "niveau", "question", "choix", "explication", "source", "jusqu_au", "temps"}
-            missing = {"id", "niveau", "question", "choix", "explication", "source"} - set(raw)
+            unknown = set(raw) - {"id", "niveau", "question", "choix", "ordre", "explication", "source", "jusqu_au", "temps"}
+            missing = {"id", "niveau", "question", "explication", "source"} - set(raw)
+            if ("choix" in raw) == ("ordre" in raw):
+                missing.add("choix ou ordre (un seul des deux)")
             if unknown or missing:
                 raise CultureError(f"{where} : champs inconnus {sorted(unknown)}, manquants {sorted(missing)}")
-            facts.append(Fact(PREFIX + raw["id"], subject, raw["niveau"], raw["question"], raw["choix"][0],
-                              tuple(raw["choix"][1:]), raw["explication"], raw["source"], raw.get("jusqu_au"),
-                              raw.get("temps")))
+            items = raw.get("choix") or raw["ordre"]
+            source = raw["source"] if isinstance(raw["source"], str) else tuple(raw["source"])
+            facts.append(Fact(PREFIX + raw["id"], subject, raw["niveau"], raw["question"], items[0],
+                              tuple(items[1:]), raw["explication"], source, raw.get("jusqu_au"),
+                              tuple(raw["ordre"]) if "ordre" in raw else None, raw.get("temps")))
         if "villages" in data:
             facts += _villages(data["villages"])
     ids: set[str] = set()
@@ -101,7 +111,8 @@ def load(directory: Path = DIRECTORY) -> list[Fact]:
         problem = (
             "identifiant en double" if f.id in ids else
             "question en double" if f.prompt in prompts else
-            f"source inconnue {f.source}" if f.source not in sources else
+            f"source inconnue {f.source}" if any(s not in sources for s in f.sources) else
+            "un ordre se range avec 4 à 6 éléments" if f.order and not 4 <= len(f.order) <= 6 else
             "niveau attendu : 1, 2 ou 3" if f.level not in LEVELS else
             "deux choix identiques" if len(set(choices)) != len(choices) else
             f"il faut au moins {CHOICES} choix" if len(choices) < CHOICES else
@@ -126,6 +137,10 @@ def is_culture(skill: str | None) -> bool:
 
 
 def to_question(fact: Fact, level: int, rng: random.Random) -> Question:
+    if fact.order:
+        q = order_question(fact.subject, level, fact.prompt, list(fact.order), rng, [fact.explanation])
+        q.template, q.time_s = fact.id, fact.time_s
+        return q
     choices = [fact.right, *rng.sample(fact.wrong, CHOICES - 1)]
     rng.shuffle(choices)
     return Question(skill=fact.subject, level=level, prompt=fact.prompt, answer=float(choices.index(fact.right)),

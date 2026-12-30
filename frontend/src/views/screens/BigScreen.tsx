@@ -173,6 +173,18 @@ function Question({ vm }: { vm: ScreenVM }) {
             ))}
           </ol>
         )}
+        {q.order && (
+          <>
+            <ul className="flex flex-wrap justify-center gap-4">
+              {q.order.map((c, i) => (
+                <li key={i} className="max-w-full rounded-xl border-2 border-dashed border-ink/30 bg-white px-4 py-2 font-display text-xl font-bold">
+                  <span className="break-words">{c}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-lg text-ink-soft">Range-les dans l’ordre sur ton téléphone.</p>
+          </>
+        )}
       </section>
       <ul className="flex flex-wrap justify-center gap-2" aria-label="Qui a répondu">
         {players.map((p) => (

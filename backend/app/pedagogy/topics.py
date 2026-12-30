@@ -25,11 +25,11 @@ TOPICS: dict[str, list[tuple[str, str]]] = {
                ("division", "Division posée")],
     "decimaux": [("calcul", "Calculer"), ("comparer", "Comparer et arrondir")],
     "fractions": [("quantite", "Fraction d'une quantité"), ("decimal", "Écritures d'une fraction"),
-                  ("calcul", "Calculer avec des fractions")],
+                  ("calcul", "Calculer avec des fractions"), ("ranger", "Comparer et ranger")],
     "problemes": [("quantites", "Ajouts, retraits et partages"), ("argent", "Argent"),
                   ("temps", "Durées, distances et vitesses"), ("nombre", "Nombre mystère")],
     "relatifs": [("somme", "Additions et soustractions"), ("produit", "Multiplications et divisions"),
-                 ("priorites", "Calculs avec priorités")],
+                 ("priorites", "Calculs avec priorités"), ("ranger", "Comparer et ranger")],
     "litteral": [("valeur", "Calculer une expression"), ("developper", "Réduire et développer"),
                  ("factoriser", "Factoriser et identités")],
     "puissances": [("calcul", "Calculer une puissance"), ("regles", "Règles de calcul")],
@@ -48,6 +48,8 @@ def classify(q: Question) -> str | None:
         return q.topic
     p, unit = q.prompt, q.unit
     s = q.skill
+    if q.order:  # « range… » : comparer et ranger
+        return "comparer" if s == "decimaux" else "ranger"
     if s == "addition":
         if "ajouter" in p:
             return "complement"

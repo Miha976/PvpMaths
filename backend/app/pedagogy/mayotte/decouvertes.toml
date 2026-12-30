@@ -504,3 +504,37 @@ question = "Pourquoi la découverte du cœlacanthe vivant a-t-elle passionné le
 choix = ["On ne le connaissait que par des fossiles", "C'est le plus gros poisson du monde", "Il sait voler", "Il vit dans les arbres"]
 explication = "Son étude devait éclairer une grande étape de l'histoire des vertébrés : leur sortie de l'eau."
 source = "coelacanthe-universalis"
+
+# --------------------------------------------------------------------------- remettre dans l'ordre
+
+[[q]]
+id = "dec-ord-decouvertes"
+niveau = 3
+question = "Range ces découvertes scientifiques de la plus ancienne à la plus récente."
+ordre = ["Théorie de Darwin sur les récifs", "Cœlacanthe pêché aux Comores", "Blanchissement massif des coraux", "Découverte du volcan Fani Maoré"]
+explication = "1842 : Darwin ; 1952 : cœlacanthe à Anjouan ; 1998 : blanchissement ; 2019 : volcan Fani Maoré."
+source = ["darwin-wiki", "coelacanthe-universalis", "liste-rouge-coraux", "insu-2019"]
+
+[[q]]
+id = "dec-ord-enquete-volcan"
+niveau = 2
+question = "Range ces étapes de l'enquête sur le volcan de la plus ancienne à la plus récente."
+ordre = ["Premiers séismes", "Les GPS voient l'île glisser", "Le signal du 11 novembre", "Découverte du volcan"]
+explication = "Mai 2018 : séismes ; juin 2018 : glissement vu par les GPS ; 11 novembre 2018 : signal ; mai 2019 : découverte."
+source = ["tlse3", "natgeo-2018", "insu-2019"]
+
+[[q]]
+id = "dec-ord-ylang"
+niveau = 1
+question = "Range ces étapes pour obtenir l'essence d'ylang-ylang, de la première à la dernière."
+ordre = ["Cueillir les fleurs", "Les mettre dans l'alambic", "Chauffer avec de l'eau", "Recueillir l'essence"]
+explication = "Les fleurs cueillies sont chauffées avec de l'eau dans l'alambic ; la vapeur emporte l'essence, qu'on recueille."
+source = "ylang-france"
+
+[[q]]
+id = "dec-ord-sucre"
+niveau = 2
+question = "Range ces étapes de la fabrication du sucre, de la première à la dernière."
+ordre = ["Couper la canne", "L'écraser au moulin", "Cuire le jus", "Obtenir le sucre"]
+explication = "La canne coupée est écrasée par les cylindres du moulin ; son jus est cuit jusqu'à donner le sucre."
+source = "pop-soulou"

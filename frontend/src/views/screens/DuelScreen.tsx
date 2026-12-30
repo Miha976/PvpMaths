@@ -7,6 +7,7 @@ import type { DuelPlayer, DuelSettings, Metier, ThemeKey } from '../../models/ty
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
+import { OrderPad } from '../components/OrderPad';
 import { Correction } from '../components/Correction';
 import { Keypad, extraKey } from '../components/Keypad';
 import { topicLevels, useSkillTopics } from '../../viewmodels/useSkillTopics';
@@ -576,7 +577,7 @@ function roundParts(vm: DuelVM, roomy: boolean): [ReactNode, ReactNode] {
         </div>
         {!reveal && <TimeBar remaining={vm.roundRemaining} total={round.durationMs} />}
         <QuestionView question={round.question} size={reveal ? 'muted' : roomy ? 'normal' : 'compact'} />
-        {!round.question.choices && <AnswerDisplay value={shownValue} unit={round.question.unit} state={state} />}
+        {!round.question.choices && !round.question.order && <AnswerDisplay value={shownValue} unit={round.question.unit} state={state} />}
         {!reveal && vm.myAnswer !== null && (
           <p className="text-center font-bold text-pen-dark">Réponse envoyée, on attend les autres…</p>
         )}
@@ -606,6 +607,9 @@ function roundParts(vm: DuelVM, roomy: boolean): [ReactNode, ReactNode] {
           correct={reveal ? round.question.choices.indexOf(reveal.expected) : null}
         />
       )}
+      {round.question.order && !vm.canAnswer && (
+        <OrderPad items={round.question.order} onSubmit={() => undefined} disabled given={vm.myAnswer} expected={reveal?.expected ?? null} />
+      )}
       <div className="page-card p-3">
         <h2 className="sr-only">{vm.coop ? 'L’équipage' : 'Scores'}</h2>
         {vm.onScreen
@@ -618,6 +622,8 @@ function roundParts(vm: DuelVM, roomy: boolean): [ReactNode, ReactNode] {
   const deck = vm.canAnswer ? (
     round.question.choices ? (
       <ChoicePad choices={round.question.choices} onPick={(i) => void vm.answer(String(i))} disabled={false} picked={null} correct={null} />
+    ) : round.question.order ? (
+      <OrderPad items={round.question.order} onSubmit={(a) => void vm.answer(a)} />
     ) : (
       <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} extra={extraKey(round.question)} compact />
     )

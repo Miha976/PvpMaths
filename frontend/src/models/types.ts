@@ -155,6 +155,8 @@ export interface Question {
   decimals: number;
   /** Question à choix : on répond par l'indice du choix. */
   choices: string[] | null;
+  /** « Remettre dans l'ordre » : les éléments, dans l'ordre affiché ; on répond par leurs positions (« 3142 »). */
+  order?: string[] | null;
   /** Thème de la situation de la vie courante (null pour un calcul « nu »). */
   theme: ThemeKey | null;
   /** L'île dont le décor raconte la question (modèles des îles). */
