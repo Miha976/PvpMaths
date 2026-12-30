@@ -445,7 +445,9 @@ def test_parent_pin_tries_lock_and_forgotten_code(app, client, make_profile):
     repo = app.extensions["pvpmaths"]["repo"]
     assert client.get(f"{base}/parents", headers=auth(p)).json == {"hasPin": False, "resetAt": None}
     client.post(f"{base}/parents/code", json={"pin": "1357"}, headers=auth(p))
-    assert "1357" not in str(repo.db.one("SELECT parent_pin FROM profiles WHERE id = ?", (p["id"],)))  # jamais en clair
+    stored = repo.db.one("SELECT parent_pin FROM profiles WHERE id = ?", (p["id"],))["parent_pin"]
+    # jamais en clair (on ne cherche pas « 1357 » dans l'empreinte : un hexadécimal peut le contenir par hasard)
+    assert stored and stored != "1357" and len(stored) >= 32
     assert "parent_pin" not in client.get(base, headers=auth(p)).json
     # changer le code sans l'ancien : refusé (et ça compte comme un essai raté)
     assert client.post(f"{base}/parents/code", json={"pin": "0000"}, headers=auth(p)).status_code == 403
