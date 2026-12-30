@@ -5,6 +5,7 @@ import type { Challenge, ChallengeAnswer, ChallengeQuestion } from '../models/ty
 import { profileService } from '../services/profileService';
 import { useApp } from './AppViewModel';
 import { useAnswerInput } from './useAnswerInput';
+import { extraKey } from '../views/components/Keypad';
 import { useCountdown } from './useCountdown';
 
 const COUNTDOWN_MS = 3000;
@@ -108,7 +109,7 @@ export function useChallengeVM(cid: number) {
   }, [phase, endAt, remaining, sending, submit]);
 
   const canAnswer = phase === 'question' && !sending && given === null;
-  const input = useAnswerInput((v) => void submit(v), canAnswer && !round?.question.choices);
+  const input = useAnswerInput((v) => void submit(v), canAnswer && !round?.question.choices, extraKey(round?.question ?? null));
 
   // le bateau de l'ami : ses bonnes réponses avant ma question en cours, plus celle-ci s'il y avait déjà
   // répondu à ce moment-là. S'il est derrière moi, ce sont simplement toutes ses réponses jusqu'ici.

@@ -8,7 +8,7 @@ import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
-import { Keypad } from '../components/Keypad';
+import { Keypad, extraKey } from '../components/Keypad';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TimeBar } from '../components/TimeBar';
@@ -528,7 +528,7 @@ function roundParts(vm: DuelVM, roomy: boolean): [ReactNode, ReactNode] {
     round.question.choices ? (
       <ChoicePad choices={round.question.choices} onPick={(i) => void vm.answer(String(i))} disabled={false} picked={null} correct={null} />
     ) : (
-      <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} compact />
+      <Keypad onKey={vm.input.press} allowComma={round.question.decimals > 0} extra={extraKey(round.question)} compact />
     )
   ) : null;
   return [panel, deck];

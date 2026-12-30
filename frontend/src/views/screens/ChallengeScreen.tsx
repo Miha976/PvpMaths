@@ -11,7 +11,7 @@ import { AnswerDisplay } from '../components/AnswerDisplay';
 import { ChoicePad } from '../components/ChoicePad';
 import { Correction } from '../components/Correction';
 import { DuelSea } from '../components/DuelSea';
-import { Keypad } from '../components/Keypad';
+import { Keypad, extraKey } from '../components/Keypad';
 import { QuestionView } from '../components/QuestionView';
 import { ErrorNote, Screen } from '../components/Screen';
 import { SeaLayout } from '../components/SeaLayout';
@@ -266,7 +266,7 @@ function roundParts(vm: ChallengeVM, roomy: boolean): [ReactNode, ReactNode] {
   const deck = vm.canAnswer ? (
     q.choices
       ? <ChoicePad choices={q.choices} onPick={vm.pick} disabled={false} picked={null} correct={null} />
-      : <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} compact />
+      : <Keypad onKey={vm.input.press} allowComma={q.decimals > 0} extra={extraKey(q)} compact />
   ) : null;
   return [panel, deck];
 }
