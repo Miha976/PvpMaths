@@ -35,7 +35,18 @@ PvpMaths garde le côté ludique du quiz, avec quatre différences :
 | **Espace parents** (depuis « Ma progression ») : la semaine en un coup d'œil (jours joués, temps de jeu, questions, réussite comparée à la semaine d'avant), les notions classées solides / en progrès / fragiles d'après les 14 derniers jours, les erreurs fréquentes du mois avec des exemples, et des conseils pour la semaine. Imprimable. Fermé par un code parent à 4 chiffres (chiffré sur le serveur, 5 essais puis 5 minutes d'attente) ; « code oublié » ne l'efface qu'au bout de 24 h, et la demande est annulée si quelqu'un utilise le code entre-temps | Les parents voient où aider, sans fouiller dans les statistiques. |
 | **Cahier d'erreurs** : chaque question ratée (entraînement, chrono ou duel) est reposée plus tard jusqu'à être réussie | Les points faibles reviennent jusqu'à être acquis. |
 
-### Notions (programme de CM2)
+### Niveaux de maths : du CP à l'expert
+
+Chaque notion avance sur une échelle de 10 niveaux : CP (0), CE1 à CM2 (1 à 4), 6e (5), 5e, 4e, 3e (6 à 8) et
+Expert (9). Le CP existe pour le calcul mental, les doubles et moitiés, les dizaines et unités et les petits
+problèmes ; les autres notions commencent au CE1. Les niveaux 6 à 9 (`pedagogy/advanced.py`) ajoutent le calcul
+mental sur de grands nombres et des décimaux, les produits de tête, les puissances de 10 et l'écriture scientifique,
+les opérations posées avec décimaux, les fractions (somme, produit, quotient), les pourcentages, la vitesse moyenne,
+les intérêts, les conversions d'aires, de volumes et de vitesses, les échelles et la proportionnalité inverse.
+Au CP et à partir de la 5e, l'entraînement ne pose que des calculs : la banque de situations couvre le CE1 à la 6e.
+Les duels et défis de maths se règlent sur cette échelle ; la culture garde ses 5 niveaux.
+
+### Notions (programme de l'école)
 
 Calcul mental + / − · Tables de multiplication · × et ÷ par 10, 100, 1000 · Opérations posées
 (addition, soustraction par compensation, multiplication à 1 et 2 chiffres, division euclidienne) ·

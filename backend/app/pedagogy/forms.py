@@ -362,9 +362,9 @@ def vary(q: Question, rng: random.Random, share: float = SHARE) -> Question:
     """La question telle quelle, ou (une fois sur trois) sous une autre forme quand c'est possible."""
     if rng.random() >= share:
         return q
-    if q.skill == "decimaux" and not q.choices and not q.theme:
+    if q.skill == "decimaux" and not q.choices and not q.theme and q.level <= 5:
         return number_line_decimal(q.level, rng)
-    if q.skill == "fractions" and not q.choices and not q.theme:
+    if q.skill == "fractions" and not q.choices and not q.theme and q.level <= 5:
         return number_line_fraction(q.level, rng)
     if q.choices or q.visual or q.ask:
         return q

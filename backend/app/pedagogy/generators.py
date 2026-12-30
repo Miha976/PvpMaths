@@ -933,7 +933,7 @@ class Skill:
     generator: Callable[[int, random.Random], Question] | None  # None : uniquement la banque de situations
     mental: bool  # utilisable en défi chrono / duel rapide
     min_level: int = 1  # niveaux de l'échelle GRADES que la notion sait poser
-    max_level: int = 5
+    max_level: int = 9
 
 
 SKILLS: dict[str, Skill] = {
@@ -967,14 +967,27 @@ def clamp_level(skill: str, level: int) -> int:
     return max(lo, min(hi, int(level)))
 
 
+def can_generate(skill: str, level: int) -> bool:
+    """Un calcul « nu » existe-t-il pour cette notion à ce niveau ? (sinon : la banque de situations)"""
+    from .advanced import ADVANCED, FIRST_LEVEL
+    s = SKILLS.get(skill)
+    if s is None:
+        return False
+    lv = clamp_level(skill, level)
+    return s.generator is not None or (lv >= FIRST_LEVEL and skill in ADVANCED)
+
+
 def generate_classic(skill: str, level: int, rng: random.Random | None = None) -> Question | None:
-    """Calcul « nu » (sans mise en situation), ou None si la notion n'existe que dans la banque."""
+    """Calcul « nu » (sans mise en situation), ou None si la notion n'existe que dans la banque à ce niveau."""
+    from .advanced import ADVANCED, FIRST_LEVEL
     if skill not in SKILLS:
         raise ValueError(f"Compétence inconnue : {skill}")
+    lv, rng = clamp_level(skill, level), rng or random.Random()
+    if lv >= FIRST_LEVEL and skill in ADVANCED:
+        return ADVANCED[skill](lv, rng)
     gen = SKILLS[skill].generator
     if gen is None:
         return None
-    lv, rng = clamp_level(skill, level), rng or random.Random()
     q = CP_GENERATORS[skill](rng) if lv == 0 and skill in CP_GENERATORS else gen(lv, rng)
     if q.skill == "problemes" and not q.choices and q.schema is None:
         from .schema import from_prompt

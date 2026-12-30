@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { DUEL_SKILLS, LEVEL_NAMES } from '../../models/catalog';
+import { DUEL_SKILLS, clampLevel, levelName, levelOptions } from '../../models/catalog';
 import { BATEAUX, MENUS } from '../../features';
 import type { Challenge, DuelSettings } from '../../models/types';
 import { profileService } from '../../services/profileService';
@@ -22,7 +22,7 @@ import { TopBar } from '../components/TopBar';
 /** « Tables de multiplication · Facile · 10 questions » */
 export function challengeLabel(s: DuelSettings): string {
   const skill = DUEL_SKILLS.find((d) => d.key === s.skill)?.label ?? s.skill;
-  return `${skill} · ${LEVEL_NAMES[s.level]} · ${s.rounds} questions`;
+  return `${skill} · ${levelName(s.skill, s.level)} · ${s.rounds} questions`;
 }
 
 // ---------------------------------------------------------------- lancer
@@ -72,8 +72,8 @@ export function ChallengeNewScreen() {
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1">
             <span className="font-bold">Difficulté</span>
-            <select className="field" value={s.level} onChange={(e) => set('level', Number(e.target.value))}>
-              {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>{l} – {LEVEL_NAMES[l]}</option>)}
+            <select className="field" value={clampLevel(s.skill, s.level)} onChange={(e) => set('level', Number(e.target.value))}>
+              {levelOptions(s.skill).map(([l, name]) => <option key={l} value={l}>{name}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1">

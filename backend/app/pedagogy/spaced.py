@@ -11,7 +11,7 @@ import random
 from datetime import datetime, timedelta
 
 from . import bank, culture
-from .generators import SKILLS, Question, generate_classic
+from .generators import SKILLS, Question, can_generate, generate_classic
 
 REVIEW_DAYS = (1, 4)                 # délai après la 1re, puis la 2e bonne réponse
 MASTERED_AT = len(REVIEW_DAYS) + 1   # bonnes réponses espacées pour maîtriser une erreur
@@ -39,7 +39,7 @@ def twin(q: Question, box: int, rng: random.Random) -> Question:
     if sit is not None:
         from .questions import instantiate_near
         return instantiate_near(sit, q.level, rng, decor=q.decor)
-    if q.template is None and q.skill in SKILLS and SKILLS[q.skill].generator is not None:
+    if q.template is None and q.skill in SKILLS and can_generate(q.skill, q.level):
         other = generate_classic(q.skill, q.level, rng)
         if other is not None:
             return other

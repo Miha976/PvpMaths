@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
-import { DUEL_SKILLS, LEVEL_NAMES, THEMES, isCulture } from '../../models/catalog';
+import { DUEL_SKILLS, THEMES, clampLevel, isCulture, levelOptions } from '../../models/catalog';
 import { AVENTURE, BATEAUX, JEU_A_PLUSIEURS, MENUS } from '../../features';
 import type { DuelPlayer, DuelSettings, Metier, ThemeKey } from '../../models/types';
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
@@ -269,8 +269,8 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
       </label>}
       <label className="flex flex-col gap-1">
         <span className="font-bold">Difficulté</span>
-        <select className="field" disabled={disabled} value={value.level} onChange={(e) => set('level', Number(e.target.value))}>
-          {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>{l} – {LEVEL_NAMES[l]}</option>)}
+        <select className="field" disabled={disabled} value={clampLevel(value.skill, value.level)} onChange={(e) => set('level', Number(e.target.value))}>
+          {levelOptions(value.skill).map(([l, name]) => <option key={l} value={l}>{name}</option>)}
         </select>
       </label>
       <label className="flex flex-col gap-1">

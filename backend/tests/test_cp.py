@@ -29,7 +29,7 @@ def test_cp_questions_are_small_and_consistent(skill):
 
 def test_only_four_skills_open_the_cp():
     assert {k for k, s in SKILLS.items() if s.min_level == 0} == set(CP_GENERATORS)
-    assert level_bounds("addition") == (0, 5) and level_bounds("fractions") == (1, 5)
+    assert level_bounds("addition") == (0, 9) and level_bounds("fractions") == (1, 9)
 
 
 def test_cp_forms_only_use_plus_and_minus():

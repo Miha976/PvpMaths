@@ -62,6 +62,22 @@ export function levelName(skill: string, level: number): string {
   return isCulture(skill) ? LEVEL_NAMES[level] ?? '' : GRADE_NAMES[level] ?? '';
 }
 
+/** Niveaux proposés pour un duel ou un défi : les 5 paliers de la culture, ou les classes du CP à l'expert. */
+export function levelOptions(skill: string): [number, string][] {
+  return isCulture(skill)
+    ? [1, 2, 3, 4, 5].map((l) => [l, `${l} – ${LEVEL_NAMES[l]}`])
+    : GRADE_NAMES.map((g, l) => [l, g]);
+}
+
+/** Étoiles possibles : une par niveau maîtrisé (5 pour la culture, du CE1 à l'expert pour les maths). */
+export function starsMax(skill: string): number {
+  return isCulture(skill) ? 5 : GRADE_COUNT - 1;
+}
+
+export function clampLevel(skill: string, level: number): number {
+  return isCulture(skill) ? Math.max(1, Math.min(5, level)) : Math.max(0, Math.min(GRADE_COUNT - 1, level));
+}
+
 /** Part de l'échelle déjà parcourue, de 0 à 1 (barre de progression). */
 export function levelRatio(skill: string, level: number): number {
   return isCulture(skill) ? level / 5 : (level + 1) / GRADE_COUNT;

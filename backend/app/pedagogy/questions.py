@@ -5,7 +5,7 @@ import random
 from collections.abc import Iterable
 
 from . import bank
-from .generators import SKILLS, Question, generate_classic
+from .generators import SKILLS, Question, can_generate, generate_classic
 
 ILES_WEIGHT = 3       # les modèles des îles sortent comme 3 thèmes : chacun se raconte sur 15 îles
 SITUATION_SHARE = 0.6  # part des situations quand une notion a aussi des calculs « nus »
@@ -65,10 +65,10 @@ def pick_question(skill: str, level: int, rng: random.Random, recent: Iterable[s
     recent = set(recent_list)
     last_theme = _THEME_OF.get(recent_list[-1]) if recent_list else None
     skill_filter = None if skill == REAL_LIFE else skill
-    has_classic = skill_filter is not None and SKILLS[skill_filter].generator is not None
+    has_classic = skill_filter is not None and can_generate(skill_filter, level)
 
-    # au CP, la banque n'a pas encore de situations : seulement des calculs et petits problèmes du niveau
-    if (mode == "classic" or (mode == "mix" and level <= 0 and not theme)) and has_classic:
+    # au CP et au-delà du CM2, la banque n'a pas de situations du niveau : seulement des calculs
+    if (mode == "classic" or (mode == "mix" and (level <= 0 or level >= 6) and not theme)) and has_classic:
         q = generate_classic(skill_filter, level, rng)
         assert q is not None
         return q

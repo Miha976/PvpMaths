@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DUEL_SKILLS, LEVEL_NAMES, THEMES, isCulture } from '../../models/catalog';
+import { DUEL_SKILLS, THEMES, clampLevel, isCulture, levelOptions } from '../../models/catalog';
 import { JEU_A_PLUSIEURS } from '../../features';
 import type { DuelPlayer, DuelSettings, RankingEntry, ThemeKey } from '../../models/types';
 import { sfx } from '../../services/sfx';
@@ -105,7 +105,7 @@ function Rules({ settings, onChange }: { settings: DuelSettings; onChange: (s: P
     <div className="grid grid-cols-[1.7fr_1.4fr_1.3fr_1fr_1fr] gap-2">
       <Pick label="Notion" value={settings.skill} options={DUEL_SKILLS.map((s) => [s.key, s.label])} onPick={(v) => onChange({ skill: v as DuelSettings['skill'] })} />
       <Pick label="Thème" value={isCulture(settings.skill) ? '' : settings.theme ?? ''} options={isCulture(settings.skill) ? [['', 'Mayotte']] : [['', 'Tous'], ...themes.map((k): [string, string] => [k, THEMES[k].label])]} onPick={(v) => onChange({ theme: (v || null) as ThemeKey | null })} />
-      <Pick label="Difficulté" value={settings.level} options={[1, 2, 3, 4, 5].map((l) => [l, LEVEL_NAMES[l]])} onPick={(v) => onChange({ level: Number(v) })} />
+      <Pick label="Difficulté" value={clampLevel(settings.skill, settings.level)} options={levelOptions(settings.skill)} onPick={(v) => onChange({ level: Number(v) })} />
       <Pick label="Questions" value={settings.rounds} options={[5, 10, 15, 20].map((r) => [r, String(r)])} onPick={(v) => onChange({ rounds: Number(v) })} />
       <Pick label="Temps" value={settings.roundTime} options={[10, 15, 20, 30, 45, 60].map((t) => [t, `${t} s`])} onPick={(v) => onChange({ roundTime: Number(v) })} />
     </div>

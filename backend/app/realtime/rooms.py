@@ -23,7 +23,7 @@ from collections import deque
 from ..pedagogy.bank import THEMES
 from ..pedagogy.campaigns import METIERS
 from ..pedagogy import culture
-from ..pedagogy.generators import MENTAL_SKILLS, SKILLS, Question, check_answer
+from ..pedagogy.generators import MAX_LEVEL, MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer
 from ..pedagogy.questions import REAL_LIFE, pick_question
 
 MAX_PLAYERS = 6
@@ -276,9 +276,12 @@ def sanitize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = 
     if "theme" in raw:
         s["theme"] = raw["theme"] if raw["theme"] in THEMES else None
     try:
-        s["level"] = max(1, min(5, int(raw.get("level", s["level"]))))
+        level = int(raw.get("level", s["level"]))
     except (TypeError, ValueError):
-        pass
+        level = s["level"]
+    # la culture a 5 niveaux ; les maths vont du CP (0) à l'expert (9)
+    lo, hi = (1, 5) if culture.is_culture(s["skill"]) else (MIN_LEVEL, MAX_LEVEL)
+    s["level"] = max(lo, min(hi, level))
     if raw.get("rounds") in ROUND_CHOICES:
         s["rounds"] = raw["rounds"]
     if raw.get("roundTime") in TIME_CHOICES:

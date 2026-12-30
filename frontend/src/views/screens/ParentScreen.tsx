@@ -4,6 +4,7 @@ import { useParentVM } from '../../viewmodels/useParentVM';
 
 type ParentVM = ReturnType<typeof useParentVM>;
 import { ErrorNote, Screen } from '../components/Screen';
+import { starsMax } from '../../models/catalog';
 import { Stars } from '../components/Stars';
 import { TopBar } from '../components/TopBar';
 
@@ -73,7 +74,7 @@ export function ParentScreen() {
                               </span>
                             )}
                           </span>
-                          <span className="shrink-0"><Stars count={s.mastered} size="text-xs" /></span>
+                          <span className="shrink-0"><Stars count={s.mastered} max={starsMax(s.key)} size="text-xs" /></span>
                         </li>
                       ))}
                     </ul>

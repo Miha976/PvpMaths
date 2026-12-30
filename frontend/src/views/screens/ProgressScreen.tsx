@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AVENTURE } from '../../features';
 import { ProfileCode } from '../components/ProfileCode';
-import { SKILL_LABELS, levelName, levelRatio } from '../../models/catalog';
+import { SKILL_LABELS, levelName, levelRatio, starsMax } from '../../models/catalog';
 import { useProgressVM } from '../../viewmodels/useProgressVM';
 import { Screen } from '../components/Screen';
 import { Stars } from '../components/Stars';
@@ -47,7 +47,7 @@ export function ProgressScreen() {
                 <div className="flex items-center gap-2">
                   <span aria-hidden>{s.icon}</span>
                   <span className="flex-1 font-bold">{s.label}</span>
-                  <Stars count={s.mastered} size="text-sm" />
+                  <Stars count={s.mastered} max={starsMax(s.key)} size="text-sm" />
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="h-3 flex-1 overflow-hidden rounded-full bg-pen-light">
