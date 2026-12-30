@@ -55,6 +55,7 @@ class Fact:
     explanation: str
     source: str
     until: date | None = None
+    time_s: int | None = None  # `temps` dans le TOML : temps pour répondre à plusieurs, si l'estimation ne convient pas
 
     def active(self, today: date) -> bool:
         return self.until is None or today <= self.until
@@ -84,12 +85,13 @@ def load(directory: Path = DIRECTORY) -> list[Fact]:
         data = tomllib.loads((directory / f"{subject}.toml").read_text(encoding="utf-8"))
         for raw in data.get("q", []):
             where = f"{subject}.toml, {raw.get('id', '?')}"
-            unknown = set(raw) - {"id", "niveau", "question", "choix", "explication", "source", "jusqu_au"}
+            unknown = set(raw) - {"id", "niveau", "question", "choix", "explication", "source", "jusqu_au", "temps"}
             missing = {"id", "niveau", "question", "choix", "explication", "source"} - set(raw)
             if unknown or missing:
                 raise CultureError(f"{where} : champs inconnus {sorted(unknown)}, manquants {sorted(missing)}")
             facts.append(Fact(PREFIX + raw["id"], subject, raw["niveau"], raw["question"], raw["choix"][0],
-                              tuple(raw["choix"][1:]), raw["explication"], raw["source"], raw.get("jusqu_au")))
+                              tuple(raw["choix"][1:]), raw["explication"], raw["source"], raw.get("jusqu_au"),
+                              raw.get("temps")))
         if "villages" in data:
             facts += _villages(data["villages"])
     ids: set[str] = set()
@@ -128,7 +130,7 @@ def to_question(fact: Fact, level: int, rng: random.Random) -> Question:
     rng.shuffle(choices)
     return Question(skill=fact.subject, level=level, prompt=fact.prompt, answer=float(choices.index(fact.right)),
                     explanation=[fact.explanation],  # la source reste dans les TOML, pour la relecture
-                    choices=choices, template=fact.id)
+                    choices=choices, template=fact.id, time_s=fact.time_s)
 
 
 def pick(skill: str, rng: random.Random, recent: Iterable[str] = (), level_of: Callable[[str], int] = lambda _s: 2,

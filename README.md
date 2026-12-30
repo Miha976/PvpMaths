@@ -328,7 +328,11 @@ Le bouton retour d'une page ouverte depuis plusieurs onglets (chantier, équipag
 - **Maths de la vraie vie** : 10 situations de la vie courante, de thèmes variés. Ce mode est masqué pour l'instant
   (`SHOW_REAL_LIFE` dans `TrainingScreen.tsx`), mais il existe toujours, ainsi que les duels à thème.
 - **Duel** (de 2 à 6 joueurs, par code de partie) : l'hôte choisit la notion (et éventuellement un sous-thème) ou un thème, la difficulté,
-  le nombre de questions et le temps de réponse. Tout le monde reçoit la même question en même temps. Chaque bonne réponse fait avancer
+  et le nombre de questions. Tout le monde reçoit la même question en même temps, avec **un temps propre à chaque
+  question** (`pedagogy/timing.py`) : lecture de l'énoncé et des réponses proposées, réflexion selon la notion et la
+  difficulté, écriture de la réponse, arrondi aux 5 s, de 10 à 90 s. Une question peut fixer le sien (`temps = 45` dans
+  un TOML, `Question.time_s` pour un générateur, par exemple les futurs casse-têtes interactifs). Le temps est enregistré
+  avec chaque question des défis entre amis (les anciens défis gardent leur réglage). Chaque bonne réponse fait avancer
   son bateau d'une bouée : le plus avancé gagne la régate. À égalité, les points départagent (100 par bonne réponse,
   plus un bonus de vitesse et un bonus de série). Revanche en un clic.
 - **Équipage** (coopération, de 2 à 6 joueurs, même salle et même code que le duel) : tout le monde est sur

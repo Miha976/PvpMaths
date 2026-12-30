@@ -32,7 +32,7 @@ export function ChallengeNewScreen() {
   const { fid = '' } = useParams<{ fid: string }>();
   const { profileId } = useApp();
   const navigate = useNavigate();
-  const [s, setS] = useState({ skill: 'mayotte' as DuelSettings['skill'], level: 2, topic: null as string | null, rounds: 10, roundTime: 20 });
+  const [s, setS] = useState({ skill: 'mayotte' as DuelSettings['skill'], level: 2, topic: null as string | null, rounds: 10 });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => setS({ ...s, [k]: v });
@@ -101,12 +101,6 @@ export function ChallengeNewScreen() {
             </select>
           </label>
         </div>
-        <label className="flex flex-col gap-1">
-          <span className="font-bold">Temps par question</span>
-          <select className="field" value={s.roundTime} onChange={(e) => set('roundTime', Number(e.target.value))}>
-            {[10, 15, 20, 30, 45, 60].map((n) => <option key={n} value={n}>{n} secondes</option>)}
-          </select>
-        </label>
         {error && <p className="font-bold text-redpen" role="alert">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={busy}>⚔️ C’est parti !</button>
       </form>
@@ -163,7 +157,7 @@ function Intro({ vm }: { vm: ChallengeVM }) {
   return (
     <section className="sheet pop-in flex flex-col gap-3 p-5">
       <h2 className="text-2xl">{d.role === 'from' ? `Ta course contre ${d.ami.pseudo}` : `${d.ami.pseudo} te défie !`}</h2>
-      <p className="font-bold">{challengeLabel(d.reglages)} · {d.reglages.roundTime} s par question</p>
+      <p className="font-bold">{challengeLabel(d.reglages)} · temps adapté à chaque question</p>
       <p>{introText(d)}</p>
       <p className="text-sm text-ink-soft">{BATEAUX && 'Une bonne réponse, une bouée. '}Le plus de bonnes réponses gagne ; à égalité, la rapidité départage.</p>
       <button type="button" className="btn btn-primary" onClick={vm.start} autoFocus>
@@ -299,8 +293,8 @@ function Result({ vm }: { vm: ChallengeVM }) {
   const rematch = async () => {
     if (profileId === null) return;
     try {
-      const { skill, level, rounds, roundTime, theme } = d.reglages;
-      const c = await profileService.createChallenge(profileId, d.ami.id, { skill, level, rounds, roundTime, theme });
+      const { skill, level, rounds, theme, topic } = d.reglages;
+      const c = await profileService.createChallenge(profileId, d.ami.id, { skill, level, rounds, theme, topic });
       navigate(`/defi/${c.id}`);
     } catch (e) {
       setError((e as Error).message);

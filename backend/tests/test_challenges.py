@@ -96,25 +96,26 @@ def test_the_server_keeps_time(app, client, make_profile, clock):
     answers = _answers(app, cid)
     url = f"/api/profiles/{a['id']}/defis/{cid}"
     q = client.post(f"{url}/question", headers=auth(a)).json
-    assert q["remainingMs"] == 10_000
+    limit = q["durationMs"]  # chaque question a son temps (timing.py)
+    assert q["remainingMs"] == limit >= 10_000
     # recharger ne relance pas le chrono
     clock.t += 4
-    assert client.post(f"{url}/question", headers=auth(a)).json["remainingMs"] == 6000
+    assert client.post(f"{url}/question", headers=auth(a)).json["remainingMs"] == limit - 4000
     # trop tard : la bonne réponse ne compte pas
-    clock.t += 8
+    clock.t += limit / 1000
     r = client.post(f"{url}/reponse", json={"index": 0, "reponse": answers[0]}, headers=auth(a)).json
     assert r["late"] and not r["correct"]
     # une question abandonnée (pas de réponse, temps écoulé) compte comme ratée, et on passe à la suivante
     client.post(f"{url}/question", headers=auth(a))
-    clock.t += 30
+    clock.t += 120
     q = client.post(f"{url}/question", headers=auth(a)).json
     assert q["index"] == 2
     # pas de retour en arrière
     assert client.post(f"{url}/reponse", json={"index": 1, "reponse": answers[1]}, headers=auth(a)).status_code == 400
     # rapide et juste : plus de points que lent et juste
     r_fast = client.post(f"{url}/reponse", json={"index": 2, "reponse": answers[2]}, headers=auth(a)).json
-    client.post(f"{url}/question", headers=auth(a))
-    clock.t += 9
+    slow = client.post(f"{url}/question", headers=auth(a)).json
+    clock.t += slow["durationMs"] / 1000 * 0.9
     r_slow = client.post(f"{url}/reponse", json={"index": 3, "reponse": answers[3]}, headers=auth(a)).json
     assert r_fast["gained"] > r_slow["gained"] > 0
 

@@ -28,17 +28,18 @@ from ..pedagogy.generators import (
     snap_level,
 )
 from ..pedagogy import topics
+from ..pedagogy.timing import time_for
 from ..pedagogy.questions import REAL_LIFE, pick_question
 
 MAX_PLAYERS = 6
 MAX_PLAYERS_SCREEN = 12  # partie diffusée sur grand écran
 SCREEN_HOST = 0  # « profil » de l'hôte quand c'est un grand écran (aucun joueur n'a cet identifiant)
 ROUND_CHOICES = (5, 10, 15, 20)
-TIME_CHOICES = (10, 15, 20, 30, 45, 60)
+DEFAULT_TIME_S = 20  # parties créées avant le temps par question (défis en cours) ; sinon voir timing.py
 BASE_POINTS = 100
 SPEED_BONUS = 100
 
-DEFAULT_SETTINGS = {"skill": "mental", "level": 2, "topic": None, "rounds": 10, "roundTime": 20, "theme": None,
+DEFAULT_SETTINGS = {"skill": "mental", "level": 2, "topic": None, "rounds": 10, "theme": None,
                     "mode": "duel", "island": None}
 MODES = ("duel", "coop")
 CREW_MAX_GAP = 3
@@ -136,7 +137,9 @@ class Room:
         return [p for p in self.players.values() if p.connected]
 
     def round_duration_ms(self) -> int:
-        return int(self.settings["roundTime"]) * 1000
+        """Le temps de la question en cours (fixé par round_question) ; 20 s sans question."""
+        q = self.question
+        return int(q.time_s if q and q.time_s else DEFAULT_TIME_S) * 1000
 
     def remaining_ms(self) -> int:
         """Temps restant pour répondre (pour un appareil qui revient en pleine question)."""
@@ -265,6 +268,7 @@ def round_question(settings: dict[str, Any], rng: random.Random, recent: deque) 
         q = pick_question(skill, level, rng, recent)
     if q.template:
         recent.append(q.template)
+    q.time_s = time_for(q)  # chaque question a son temps, selon sa longueur et sa difficulté (timing.py)
     return q
 
 
@@ -298,8 +302,6 @@ def sanitize_settings(raw: dict[str, Any] | None, base: dict[str, Any] | None = 
     s["level"] = snap_level(lo, hi, level, levels)
     if raw.get("rounds") in ROUND_CHOICES:
         s["rounds"] = raw["rounds"]
-    if raw.get("roundTime") in TIME_CHOICES:
-        s["roundTime"] = raw["roundTime"]
     if raw.get("mode") in MODES:
         s["mode"] = raw["mode"]
     if "island" in raw:

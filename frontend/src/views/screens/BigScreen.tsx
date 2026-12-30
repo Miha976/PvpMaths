@@ -114,7 +114,7 @@ function Rules({ settings, onChange }: { settings: DuelSettings; onChange: (s: P
     } else onChange({ theme: (v || null) as ThemeKey | null, topic: null });
   };
   return (
-    <div className="grid grid-cols-[1.7fr_1.4fr_1.3fr_1fr_1fr] gap-2">
+    <div className="grid grid-cols-[1.7fr_1.4fr_1.3fr_1fr] gap-2">
       <Pick label="Notion" value={settings.skill} options={DUEL_SKILLS.map((s) => [s.key, s.label])} onPick={(v) => onChange({ skill: v as DuelSettings['skill'], topic: null })} />
       <Pick
         label="Thème"
@@ -128,7 +128,6 @@ function Rules({ settings, onChange }: { settings: DuelSettings; onChange: (s: P
       />
       <Pick label="Difficulté" value={clampLevel(settings.skill, settings.level, levels)} options={levelOptions(settings.skill, levels)} onPick={(v) => onChange({ level: Number(v) })} />
       <Pick label="Questions" value={settings.rounds} options={[5, 10, 15, 20].map((r) => [r, String(r)])} onPick={(v) => onChange({ rounds: Number(v) })} />
-      <Pick label="Temps" value={settings.roundTime} options={[10, 15, 20, 30, 45, 60].map((t) => [t, `${t} s`])} onPick={(v) => onChange({ roundTime: Number(v) })} />
     </div>
   );
 }
