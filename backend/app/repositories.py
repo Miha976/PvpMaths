@@ -578,7 +578,7 @@ class Repository(FriendsMixin, ChallengeMixin, ExpeditionMixin):
             if key not in opened and not st.answered:
                 continue
             r = recent.get(key, {"n": 0, "ok": 0})
-            status = report.skill_status(st.level, st.answered, st.correct, r["n"], r["ok"] or 0)
+            status = report.skill_status(st.level, st.answered, st.correct, r["n"], r["ok"] or 0, max(1, sk.min_level))
             skills.append({"key": key, "label": sk.label, "icon": sk.icon, "level": st.level, "mastered": st.mastered,
                            "answered": st.answered, "accuracy": round(100 * st.correct / st.answered) if st.answered else None,
                            "recent_answered": r["n"],

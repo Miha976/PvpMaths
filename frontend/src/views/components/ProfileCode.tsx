@@ -31,7 +31,7 @@ export function ProfileCode() {
       <h2 className="mb-2 text-xl">Jouer sur un autre appareil</h2>
       <p className="mb-3 text-ink-soft">
         Scanne ce QR code avec l’autre appareil, ou recopie le code : tu retrouveras ton profil{BATEAUX ? ', tes étoiles et ton bateau' : ' et tes étoiles'}.
-        Garde-le secret : ne le montre qu’à tes parents.
+        Garde-le secret : il suffit pour ouvrir ton profil sur un autre appareil.
       </p>
       {shown ? (
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">

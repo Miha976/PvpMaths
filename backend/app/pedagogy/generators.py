@@ -957,8 +957,8 @@ SKILLS: dict[str, Skill] = {
     s.key: s
     for s in [
         Skill("addition", "Calcul mental + / −", "Additions et soustractions de tête", "➕", gen_addition, True, min_level=0),
-        Skill("tables", "Tables de multiplication", "Connaître ses tables par cœur", "✖️", gen_tables, True, min_level=0),
-        Skill("mult10", "× et ÷ par 10, 100, 1000", "Décaler les chiffres", "🔟", gen_mult10, True, min_level=0),
+        Skill("tables", "Tables et produits", "Doubles, tables, produits de tête", "✖️", gen_tables, True, min_level=0),
+        Skill("mult10", "Numération et puissances de 10", "Dizaines, × et ÷ par 10, 100…, écriture scientifique", "🔟", gen_mult10, True, min_level=0),
         Skill("posees", "Opérations posées", "Addition, soustraction, multiplication, division", "📝", gen_posees, False),
         Skill("decimaux", "Nombres décimaux", "Calculer, comparer et arrondir", "🔢", gen_decimaux, False),
         Skill("fractions", "Fractions", "Fractions d'une quantité, écritures décimales", "🍕", gen_fractions, False),

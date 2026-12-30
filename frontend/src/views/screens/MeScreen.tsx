@@ -62,7 +62,7 @@ export function MeScreen() {
 
       {AVENTURE && <div className="mt-4"><ExpeditionInvites /></div>}
       <TileList title="À moi" tiles={mine} />
-      {grownUps.length > 0 && <TileList title="Pour les grands" tiles={grownUps} />}
+      {grownUps.length > 0 && <TileList title="Suivi et réglages" tiles={grownUps} />}
       {!MENUS.progression && <div className="mt-6"><ProfileCode /></div>}
       <InstallCard />
     </Screen>
@@ -71,14 +71,14 @@ export function MeScreen() {
 
 /** « 2 demandes à accepter », « 3 amis », ou comment commencer. */
 function friendsText(f: FriendsState | null, c: ChallengeList | null): string {
-  if (!f) return 'Ajoute tes copains avec leur code d’ami';
+  if (!f) return 'Ajoute tes amis avec leur code d’ami';
   const live = c && [...c.a_relever, ...c.a_terminer, ...c.en_attente].find((d) => d.enDirect);
   if (live) return `🟢 ${live.ami.pseudo} joue un défi avec toi en ce moment !`;
   if (c?.a_relever.length) return `⚔️ ${c.a_relever.length === 1 ? 'Un défi' : `${c.a_relever.length} défis`} à relever !`;
   if (c?.resultats.some((r) => r.nouveau)) return '🆕 Le résultat d’un défi est arrivé !';
   if (f.recues.length) return `📬 ${f.recues.length === 1 ? 'Une demande' : `${f.recues.length} demandes`} à accepter !`;
   if (f.amis.length) return `${f.amis.length} ami${f.amis.length > 1 ? 's' : ''} : ${f.amis.slice(0, 5).map((a) => a.avatar).join(' ')}`;
-  return 'Ajoute tes copains avec leur code d’ami';
+  return 'Ajoute tes amis avec leur code d’ami';
 }
 
 function TileList({ title, tiles }: { title: string; tiles: Tile[] }) {

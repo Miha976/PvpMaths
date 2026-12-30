@@ -42,3 +42,10 @@ def test_placement_session_sets_the_levels(app, client, make_profile):
     levels = {s["key"]: s["level"] for s in prof["skills"]}
     assert levels["addition"] == 9 and levels["equations"] == 9 and levels["sciences"] == 9
     assert prof["open_mistakes"] == 0
+
+
+def test_solid_depends_on_the_first_level_of_the_skill():
+    from app.pedagogy.report import skill_status
+    assert skill_status(4, 10, 5, 0, 0) == "solide"                  # école : solide au CM2
+    assert skill_status(6, 10, 5, 0, 0, first_level=6) != "solide"   # collège : une 5e ne suffit pas
+    assert skill_status(9, 10, 5, 0, 0, first_level=6) == "solide"

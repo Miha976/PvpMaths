@@ -19,13 +19,16 @@ STATUS_LABELS = {
 }
 
 
-def skill_status(level: int, answered: int, correct: int, recent_n: int, recent_ok: int) -> str:
-    """Solide, en progrès ou fragile : d'abord d'après les 14 derniers jours, sinon d'après tout l'historique."""
+def skill_status(level: int, answered: int, correct: int, recent_n: int, recent_ok: int, first_level: int = 1) -> str:
+    """Solide, en progrès ou fragile : d'abord d'après les 14 derniers jours, sinon d'après tout l'historique.
+
+    `first_level` : le premier niveau de la notion (hors CP). « Solide » à 3 niveaux au-dessus : le CM2 pour les
+    notions de l'école, la 3e pour celles qui commencent en 5e."""
     if answered == 0 and recent_n == 0:
         return "pas_vu"
     n, ok = (recent_n, recent_ok) if recent_n >= 5 else (answered, correct)
     rate = ok / n if n else 0
-    if level >= 4 or (n >= 8 and rate >= 0.85):
+    if level >= first_level + 3 or (n >= 8 and rate >= 0.85):
         return "solide"
     if n >= 5 and rate < 0.6:
         return "fragile"

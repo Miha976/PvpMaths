@@ -72,7 +72,7 @@ rendement, coût d'un chauffage.
 
 ### Notions (programme de l'école)
 
-Calcul mental + / − · Tables de multiplication · × et ÷ par 10, 100, 1000 · Opérations posées
+Calcul mental + / − · Tables et produits · Numération et puissances de 10 · Opérations posées
 (addition, soustraction par compensation, multiplication à 1 et 2 chiffres, division euclidienne) ·
 Nombres décimaux (calcul, comparaison, arrondi) · Fractions (d'une quantité, écriture décimale) ·
 Résolution de problèmes (1 et 2 étapes, monnaie, durées, division avec reste) ·

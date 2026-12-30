@@ -496,7 +496,7 @@ function roundParts(vm: DuelVM, roomy: boolean): [ReactNode, ReactNode] {
             unit={reveal.unit}
             explanation={reveal.explanation}
             title={vm.coop
-              ? (mine?.correct ? 'Juste ! Un coup de rame pour l’équipage' : mine?.answer ? 'Raté, les copains sont là !' : 'Pas de réponse à temps')
+              ? (mine?.correct ? 'Juste ! Un coup de rame pour l’équipage' : mine?.answer ? 'Raté, l’équipage est là !' : 'Pas de réponse à temps')
               : (mine?.correct ? `Juste ! +${mine.gained} points` : mine?.answer ? 'Raté !' : 'Pas de réponse à temps')}
           />
         )}

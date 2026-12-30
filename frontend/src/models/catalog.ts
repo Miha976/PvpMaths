@@ -3,8 +3,8 @@ import type { CultureKey, DuelSkill, SkillKey, ThemeKey } from './types';
 /** Copie locale du catalogue, pour afficher l'interface même avant la réponse du serveur. */
 export const SKILL_LABELS: Record<SkillKey, { label: string; icon: string }> = {
   addition: { label: 'Calcul mental + / −', icon: '➕' },
-  tables: { label: 'Tables de multiplication', icon: '✖️' },
-  mult10: { label: '× et ÷ par 10, 100, 1000', icon: '🔟' },
+  tables: { label: 'Tables et produits', icon: '✖️' },
+  mult10: { label: 'Numération et puissances de 10', icon: '🔟' },
   posees: { label: 'Opérations posées', icon: '📝' },
   decimaux: { label: 'Nombres décimaux', icon: '🔢' },
   fractions: { label: 'Fractions', icon: '🍕' },
