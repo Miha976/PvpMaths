@@ -7,7 +7,7 @@ export type SkillKey =
   | CultureKey;
 
 /** Les matières de culture générale sur Mayotte. */
-export type CultureKey = 'geographie' | 'lieux' | 'histoire';
+export type CultureKey = 'geographie' | 'lieux' | 'histoire' | 'decouvertes';
 
 export type ThemeKey =
   | 'cuisine' | 'courses' | 'sport' | 'voyage' | 'nature' | 'espace' | 'jeux' | 'maison' | 'temps' | 'loisirs' | 'corps' | 'planete' | 'iles' | 'metiers';
@@ -108,7 +108,7 @@ export interface Profile extends ProfileSummary {
   total_answered: number;
   total_correct: number;
   skills: SkillProgress[];
-  /** Géographie, lieux et histoire de Mayotte (absent si le serveur n’est pas encore à jour). */
+  /** Géographie, lieux, histoire, sciences et découvertes de Mayotte (absent si le serveur n’est pas encore à jour). */
   mayotte?: SkillProgress[];
   badges: Badge[];
   history: { day: string; answered: number; correct: number }[];

@@ -435,3 +435,136 @@ verifie = 2026-12-30
 titre = "ANIL, loi de programmation pour la refondation de Mayotte"
 url = "https://www.anil.org/aj-loi-refondation-mayotte/"
 verifie = 2026-12-30
+# Sciences et découvertes (vérifiées le 2026-12-30)
+[insu-2019]
+titre = "CNRS-INSU, 1er bulletin sur l'activité sismo-volcanique à Mayotte (2019)"
+url = "https://www.insu.cnrs.fr/sites/institut_insu/files/news/2019-09/190823_1er_bulletin_info_sismo_volcanique_mayotte.pdf"
+verifie = 2026-12-30
+[uparis-volcan]
+titre = "Université Paris Cité, naissance du volcan sous-marin de Mayotte (2021)"
+url = "https://u-paris.fr/naissance-du-volcan-sous-marin-de-mayotte-la-plus-grande-eruption-sous-marine-jamais-documentee/"
+verifie = 2026-12-30
+[tlse3]
+titre = "Université Toulouse III, la sismicité éclaire la formation du volcan de Mayotte"
+url = "https://www.univ-tlse3.fr/la-recherche/volcan-au-large-de-mayotte-la-sismicite-eclaire-les-etapes-de-sa-formation"
+verifie = 2026-12-30
+[ipgp-mayobs]
+titre = "IPGP, la campagne MAYOBS (2019)"
+url = "https://www.ipgp.fr/en/news-and-agenda/news/mayobs-sea-campaign-following-the-seismo-volcanic-crisis-in-mayotte"
+verifie = 2026-12-30
+[revosima-2026]
+titre = "REVOSIMA, bulletin de l'activité sismo-volcanique (juillet 2026)"
+url = "https://www.ipgp.fr/volcanoweb/mayotte/Bulletins-Communiques/Bulletins/2026/Revosima_bull_20260706.pdf"
+verifie = 2026-12-30
+[natgeo-2018]
+titre = "National Geographic, les ondes étranges du 11 novembre 2018"
+url = "https://www.nationalgeographic.com/science/article/strange-earthquake-waves-rippled-around-world-earth-geology"
+verifie = 2026-12-30
+[dziani-cr]
+titre = "Comptes Rendus Géoscience, géochimie du lac Dziani Dzaha (2020)"
+url = "https://comptes-rendus.academie-sciences.fr/geoscience/articles/10.5802/crgeos.43/"
+verifie = 2026-12-30
+[dziani-plos]
+titre = "PLoS ONE, microbes et cyanobactéries du lac Dziani Dzaha (2017)"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5207672"
+verifie = 2026-12-30
+[anr-dziani]
+titre = "ANR, projet Dziani : les océans primitifs étudiés dans un lac actuel"
+url = "https://anr.fr/Projet-ANR-13-BS06-0001"
+verifie = 2026-12-30
+[anr-subsilake]
+titre = "ANR, projet SUBSILAKE : la crise volcanique et le lac Dziani"
+url = "https://anr.fr/Projet-ANR-21-CE02-0027"
+verifie = 2026-12-30
+[kwezi-blanchissement]
+titre = "Parc naturel marin de Mayotte, alerte au blanchissement des coraux (2016)"
+url = "https://www.linfokwezi.fr/wp-content/uploads/2016/03/Blanchissement-des-coraux.pdf"
+verifie = 2026-12-30
+[reporterre-coraux]
+titre = "Reporterre, coraux menacés : entretien avec Aline Tribollet"
+url = "https://reporterre.net/Coraux-menaces-pourquoi-la-technologie-n-est-pas-la-solution"
+verifie = 2026-12-30
+[liste-rouge-coraux]
+titre = "UICN, liste rouge des coraux de La Réunion, Mayotte et des îles Éparses"
+url = "https://www.reunion.developpement-durable.gouv.fr/IMG/pdf/liste-rouge-coraux-ocean-indien.pdf"
+verifie = 2026-12-30
+[chido-coraux]
+titre = "AFP (blue News), près de la moitié des coraux du lagon détruits par Chido"
+url = "https://www.bluewin.ch/fr/infos/sciences-technique/pr-s-de-la-moiti-des-coraux-du-lagon-de-mayotte-d-truits-2846063.html"
+verifie = 2026-12-30
+[darwin-wiki]
+titre = "Wikipédia (anglais), The Structure and Distribution of Coral Reefs (Darwin, 1842)"
+url = "https://en.wikipedia.org/wiki/The_Structure_and_Distribution_of_Coral_Reefs"
+verifie = 2026-12-30
+[baleines-arrivee]
+titre = "Mayotte Hebdo, les baleines débarquent"
+url = "https://www.mayottehebdo.com/?p=3979"
+verifie = 2026-12-30
+[baleines-rentree]
+titre = "Mayotte Hebdo, la rentrée des baleines"
+url = "https://www.mayottehebdo.com/actualite/dossier/la-rentree-des-baleines"
+verifie = 2026-12-30
+[baleines-outremers]
+titre = "Outremers 360, les baleines à bosse sont arrivées à Mayotte"
+url = "https://outremers360.com/bassin-indien-appli/mayotte-les-baleines-a-bosse-sont-arrivees-le-parc-naturel-marin-et-lofb-emettent-des-recommandations-pour-les-observer"
+verifie = 2026-12-30
+[baleines-regles]
+titre = "Mayotte Hebdo, saison des baleines : les règles d'approche"
+url = "https://www.mayottehebdo.com/?p=51946"
+verifie = 2026-12-30
+[ylang-france]
+titre = "France.fr, 5 minutes pour tout savoir sur l'ylang-ylang de Mayotte"
+url = "https://www.france.fr/fr/article/5-minutes-pour-tout-savoir-sur-l%27ylang-ylang-de-mayotte/"
+verifie = 2026-12-30
+[ylang-daaf]
+titre = "DAAF Mayotte, état des lieux de la filière ylang (2017)"
+url = "https://daaf.mayotte.agriculture.gouv.fr/IMG/pdf/Mars_-Etat_des_lieux_Ylang_74_cle8b51bf.pdf"
+verifie = 2026-12-30
+[ylang-2009]
+titre = "Mayotte Hebdo, production d'ylang-ylang (2009)"
+url = "https://mayottehebdo.com/actualite/en_bref/17-04-2009-economie-production-d-ylang-ylang"
+verifie = 2026-12-30
+[ylang-hick]
+titre = "Université de Liège, le terroir mahorais et l'huile d'ylang-ylang (A. Hick)"
+url = "https://orbi.uliege.be/bitstream/2268/107350/1/TFE_derni%c3%a8re%20version.pdf"
+verifie = 2026-12-30
+[inrap-coconi]
+titre = "Inrap, fouille de l'usine sucrière de Coconi (2014)"
+url = "https://www.inrap.fr/sites/inrap.fr/files/atoms/files/communique-de-presse-fouille-inrap-a-mayotte-23-juin-2014.pdf"
+verifie = 2026-12-30
+[pop-soulou]
+titre = "Base Mérimée, ancienne sucrerie de Soulou"
+url = "https://www.pop.culture.gouv.fr/notice/merimee/PA97600003"
+verifie = 2026-12-30
+[chik-spf]
+titre = "Santé publique France, le chikungunya à Mayotte, étude de 2019"
+url = "https://www.santepubliquefrance.fr/une-seropositivite-anti-igg-chikungunya-durable-dans-la-population-de-mayotte-ne-suffira-pas-a"
+verifie = 2026-12-30
+[chik-gites]
+titre = "Santé publique France, article du mois sur le chikungunya à Mayotte (2023)"
+url = "https://www.santepubliquefrance.fr/revues/articles-du-mois/2023/une-seropositivite-anti-igg-chikungunya-durable-dans-la-population-de-mayotte-ne-suffira-pas-a-prevenir-de-futures-epidemies-une-etude-de-seropre"
+verifie = 2026-12-30
+[cholera-2024]
+titre = "EM Consulte, l'épidémie de choléra à Mayotte en 2024"
+url = "https://www.em-consulte.com/article/1720207/alerteM"
+verifie = 2026-12-30
+[cre-edm]
+titre = "CRE, délibération sur la rémunération d'Électricité de Mayotte (2021)"
+url = "https://www.cre.fr/content/download/25227/file/210429_2021-123_Fixation_rem_EDM.pdf"
+verifie = 2026-12-30
+[iedom-2021]
+titre = "IEDOM, rapport annuel Mayotte 2021 : la production d'électricité"
+url = "https://www.iedom.fr/IMG/rapport_annuel_iedom_mayotte_2021/index-103.html"
+verifie = 2026-12-30
+[ars-eau-2021]
+titre = "ARS Mayotte, qualité des eaux d'alimentation, bilan 2021"
+url = "https://www.mayotte.ars.sante.fr/system/files/2022-09/Bilan_Qualit%C3%A9%20EDCH_ARS_Ann%C3%A9e%202021_vf.pdf"
+verifie = 2026-12-30
+[an-eau-2023]
+titre = "Assemblée nationale, question sur la crise de l'eau à Mayotte (2023)"
+url = "https://www2.assemblee-nationale.fr/questions/detail/16/qe/6983/(vue)/pdf"
+verifie = 2026-12-30
+[coelacanthe-universalis]
+titre = "Encyclopædia Universalis, les cœlacanthes"
+url = "https://www.universalis.fr/encyclopedie/coelacanthes/"
+verifie = 2026-12-30

@@ -20,10 +20,11 @@ export const SKILL_LABELS: Record<SkillKey, { label: string; icon: string }> = {
   geographie: { label: 'Géographie', icon: '🏝️' },
   lieux: { label: 'Lieux', icon: '📍' },
   histoire: { label: 'Histoire', icon: '📜' },
+  decouvertes: { label: 'Sciences et découvertes', icon: '🌋' },
 };
 
 /** Culture générale sur Mayotte. « mayotte » mélange les trois matières. */
-export const CULTURE: CultureKey[] = ['geographie', 'lieux', 'histoire'];
+export const CULTURE: CultureKey[] = ['geographie', 'lieux', 'histoire', 'decouvertes'];
 export const MAYOTTE = 'mayotte';
 export const MAYOTTE_LABEL = 'Découvrir Mayotte';
 export const isCulture = (skill: string): boolean => skill === MAYOTTE || (CULTURE as string[]).includes(skill);

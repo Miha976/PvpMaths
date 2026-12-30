@@ -1,7 +1,7 @@
 # AnliQuiz (anciennement PvpMaths)
 
 Application de quiz **tout public** : culture générale de Mayotte (géographie, lieux, histoire et histoire
-politique) et maths, en autonomie ou en duel, en famille ou avec n'importe qui grâce à un code de partie.
+politique, sciences et découvertes) et maths, en autonomie ou en duel, en famille ou avec n'importe qui grâce à un code de partie.
 Les maths vont du CP au niveau expert (10 niveaux, test de placement) ; les questions sur Mayotte ont 3 niveaux.
 
 Deux façons de l'utiliser :
@@ -117,13 +117,17 @@ plus de 600 histoires différentes, à des nombres toujours nouveaux.
 
 ### Culture générale : Mayotte
 
-Les questions de géographie, de lieux et d'histoire sont dans `backend/app/pedagogy/mayotte/*.toml` : énoncé, choix (la
+Les questions de géographie, de lieux, d'histoire et de sciences sont dans `backend/app/pedagogy/mayotte/*.toml` : énoncé, choix (la
 première réponse est la bonne), explication et **source obligatoire**, à prendre dans `sources.toml`. Un fait qui peut
 changer reçoit une date `jusqu_au` : passé ce jour, la question n'est plus posée. Pour contrôler la banque et voir les
 questions à mettre à jour : `python questions_mayotte.py`, depuis `backend/`.
 
-La banque compte environ 455 questions : 178 de géographie, 84 sur les lieux (dont les questions village → commune
-générées automatiquement) et 193 d'histoire, dont 100 d'histoire politique (de 1841 à la loi de 2025). Chaque question
+La banque compte environ 515 questions : 178 de géographie, 84 sur les lieux (dont les questions village → commune
+générées automatiquement), 193 d'histoire, dont 100 d'histoire politique (de 1841 à la loi de 2025), et 60 de
+« Sciences et découvertes » (`decouvertes.toml`), là où l'histoire de l'île croise les sciences : l'enquête sur le
+volcan Fani Maoré, le lac Dziani et la Terre primitive, le corail et la théorie de Darwin, les baleines du lagon,
+la distillation de l'ylang-ylang, les usines sucrières à vapeur, le chikungunya et le choléra, l'électricité et
+l'eau potable, le cœlacanthe des Comores. Elles ne reprennent pas les faits déjà posés en géographie. Chaque question
 a un niveau de 1 (facile) à 3 (difficile). Les nouvelles questions passent par une branche à relire avant d'aller sur
 `main` : au moins deux personnes vérifient les faits et les sources.
 

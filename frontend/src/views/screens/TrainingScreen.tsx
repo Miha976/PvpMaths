@@ -54,7 +54,7 @@ export function TrainingScreen() {
         <section aria-labelledby="mayotte-title" className="mt-4">
           <h2 id="mayotte-title" className="mb-3 text-xl">{MAYOTTE_LABEL}</h2>
           <div className="mb-3">
-            <ModeCard to="/practice/training/mayotte" icon="🎲" title="Tout mélanger" text="10 questions sur la géographie, les lieux et l’histoire." tone="bg-corail text-white" />
+            <ModeCard to="/practice/training/mayotte" icon="🎲" title="Tout mélanger" text="10 questions sur la géographie, les lieux, l’histoire et les sciences." tone="bg-corail text-white" />
           </div>
           {tiles(profile.mayotte)}
         </section>

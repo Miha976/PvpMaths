@@ -1,0 +1,506 @@
+# Sciences et découvertes : quand l'histoire de Mayotte croise les sciences. Une question = un bloc [[q]].
+#   id : ne change jamais (il sert à retrouver les questions déjà vues et les erreurs à revoir)
+#   niveau : 1 facile, 2 moyen, 3 difficile
+#   choix : la PREMIÈRE réponse est la bonne ; l'ordre est mélangé à l'affichage
+#   source : une clé de sources.toml (obligatoire)
+#   jusqu_au : facultatif, pour un fait qui peut changer. Passé ce jour, la question n'est plus posée.
+# Les faits déjà posés en géographie (hauteur du volcan, magnitude des séismes, lagon, mangrove…) ne sont pas repris.
+
+# --------------------------------------------------------------------------- le volcan : une enquête scientifique
+
+[[q]]
+id = "dec-navire-decouverte-volcan"
+niveau = 1
+question = "Quel navire scientifique a découvert le volcan Fani Maoré en mai 2019 ?"
+choix = ["Le Marion Dufresne", "Le Titanic", "La Calypso", "Le Belem"]
+explication = "La campagne MAYOBS 1 s'est déroulée à son bord du 2 au 18 mai 2019, à l'est de Mayotte."
+source = "insu-2019"
+
+[[q]]
+id = "dec-nom-campagnes-mayobs"
+niveau = 2
+question = "Comment s'appellent les campagnes en mer lancées pour étudier le volcan de Mayotte ?"
+choix = ["MAYOBS", "LAGONEX", "VOLCANOR", "MAORÉ 2000"]
+explication = "MAYOBS 1, 2, 3, 4 en 2019, puis des dizaines d'autres : on y retourne régulièrement pour suivre le volcan."
+source = "insu-2019"
+
+[[q]]
+id = "dec-reseau-surveillance-revosima"
+niveau = 2
+question = "Quel réseau surveille depuis 2019 les séismes et le volcan de Mayotte ?"
+choix = ["Le REVOSIMA", "Le SISMOR", "Le VOLCALAG", "Le RESAMAY"]
+explication = "Le Réseau de surveillance volcanologique et sismologique de Mayotte est géré par l'IPGP avec le BRGM."
+source = "insu-2019"
+
+[[q]]
+id = "dec-sismometres-fond-mer"
+niveau = 3
+question = "Quels instruments, posés au fond de la mer, ont aidé à localiser les séismes avant la découverte du volcan ?"
+choix = ["Des sismomètres de fond de mer", "Des thermomètres de plage", "Des baromètres", "Des girouettes"]
+explication = "Six sismomètres de fond de mer (OBS) ont été déposés au large, puis relevés par la campagne MAYOBS 1."
+source = "ipgp-mayobs"
+
+[[q]]
+id = "dec-plus-grande-eruption"
+niveau = 1
+question = "Qu'a de remarquable l'éruption qui a fait naître le volcan Fani Maoré ?"
+choix = ["La plus grande éruption sous-marine jamais étudiée", "La plus petite éruption connue", "Une éruption de glace", "Une éruption sans lave"]
+explication = "C'est la plus grande éruption sous-marine jamais documentée, d'après une étude publiée en 2021."
+source = "uparis-volcan"
+
+[[q]]
+id = "dec-volume-lave-volcan"
+niveau = 3
+question = "Quel volume de lave l'éruption du volcan Fani Maoré a-t-elle environ émis ?"
+choix = ["Plus de 5 km³", "Environ 5 m³", "Environ 5 litres", "Environ 5 000 km³"]
+explication = "Plus de 5 kilomètres cubes de lave : de quoi remplir des millions de piscines olympiques."
+source = "uparis-volcan"
+
+[[q]]
+id = "dec-mesurer-taille-volcan"
+niveau = 2
+question = "Comment a-t-on mesuré la taille du nouveau volcan, au fond de la mer ?"
+choix = ["En comparant des cartes du fond marin d'avant et d'après", "En plongeant avec un mètre ruban", "En le regardant depuis la plage", "Avec un thermomètre"]
+explication = "Les scientifiques ont comparé une carte du fond marin faite en 2014 avec celle de la campagne MAYOBS 1."
+source = "uparis-volcan"
+
+[[q]]
+id = "dec-profondeur-magma"
+niveau = 3
+question = "D'environ quelle profondeur le magma est-il monté, d'après les séismes de mai et juin 2018 ?"
+choix = ["Environ 30 km", "Environ 30 m", "Environ 3 000 km", "Environ 3 cm"]
+explication = "Les séismes sont montés rapidement vers la surface : le magma est remonté d'environ 30 km jusqu'au fond de la mer."
+source = "tlse3"
+
+[[q]]
+id = "dec-stations-gps"
+niveau = 2
+question = "Avec quels appareils a-t-on vu Mayotte glisser vers l'est et s'enfoncer, à partir de 2018 ?"
+choix = ["Des stations GPS", "Des boussoles", "Des sabliers", "Des jumelles"]
+explication = "Dès juin 2018, les stations GPS de l'île ont enregistré un glissement vers l'est et un enfoncement."
+source = "tlse3"
+
+[[q]]
+id = "dec-deplacement-est"
+niveau = 2
+question = "De combien Mayotte a-t-elle glissé vers l'est entre juillet 2018 et fin 2020 ?"
+choix = ["De 21 à 25 cm", "De 21 à 25 km", "De 2 à 3 mm", "De 2 à 3 m"]
+explication = "Les stations GPS de Mayotte se sont déplacées d'environ 21 à 25 cm vers l'est, vers le volcan."
+source = "revosima-2026"
+
+[[q]]
+id = "dec-signal-11-novembre"
+niveau = 2
+question = "Le 11 novembre 2018, que s'est-il passé de très étrange au large de Mayotte ?"
+choix = ["Des ondes ont fait le tour de la Terre sans être ressenties", "Une aurore boréale est apparue", "La mer a gelé", "Une météorite est tombée"]
+explication = "Des ondes sismiques sont parties de Mayotte et ont été enregistrées jusqu'au Chili et à Hawaï."
+source = "natgeo-2018"
+
+[[q]]
+id = "dec-signal-regulier"
+niveau = 3
+question = "L'onde du 11 novembre 2018 se répétait avec une régularité rare. Toutes les combien de secondes ?"
+choix = ["Environ 17 secondes", "Environ 17 minutes", "Environ 17 heures", "Environ 1 dixième de seconde"]
+explication = "Un signal presque pur, qui revenait toutes les 17 secondes et a résonné plus de 20 minutes."
+source = "natgeo-2018"
+
+[[q]]
+id = "dec-signal-repere-par"
+niveau = 2
+question = "Qui a remarqué le premier l'étrange signal sismique du 11 novembre 2018 ?"
+choix = ["Un passionné de séismes, qui l'a signalé sur Internet", "Un pêcheur de Mtsamboro", "Un astronaute", "Un élève de Pamandzi"]
+explication = "Il l'a vu sur les sismogrammes publics et l'a partagé sur Twitter : des chercheurs du monde entier ont suivi."
+source = "natgeo-2018"
+
+[[q]]
+id = "dec-ride-volcanique"
+niveau = 3
+question = "Par où le magma est-il monté jusqu'au fond de la mer, à l'est de Mayotte ?"
+choix = ["Le long d'une ride volcanique d'environ 50 km", "Par le lac Dziani", "Par le mont Choungui", "Par la passe en S"]
+explication = "Le magma est passé d'un réservoir profond à un autre, puis il est monté le long de la ride volcanique."
+source = "uparis-volcan"
+
+# --------------------------------------------------------------------------- le lac Dziani : un laboratoire naturel
+
+[[q]]
+id = "dec-dziani-age-cratere"
+niveau = 2
+question = "Il y a combien de temps l'explosion qui a creusé le cratère du lac Dziani a-t-elle eu lieu ?"
+choix = ["Entre 4 000 et 7 000 ans", "Entre 4 et 7 ans", "Environ 4 millions d'années", "Environ 70 ans"]
+explication = "Le Dziani est un maar : un cratère creusé par une explosion de magma au contact de l'eau, il y a 4 000 à 7 000 ans."
+source = "dziani-cr"
+
+[[q]]
+id = "dec-dziani-sale"
+niveau = 2
+question = "Comment est l'eau du lac Dziani, comparée à l'eau de mer ?"
+choix = ["Plus salée", "Douce", "Exactement pareille", "Sans aucun sel"]
+explication = "Elle peut être une fois et demie plus salée que l'eau de mer, dont elle vient au départ."
+source = "dziani-plos"
+
+[[q]]
+id = "dec-dziani-vert"
+niveau = 1
+question = "Pourquoi l'eau du lac Dziani est-elle verte ?"
+choix = ["À cause de minuscules êtres vivants, les cyanobactéries", "À cause du reflet des arbres", "À cause de la peinture", "À cause du soufre du volcan"]
+explication = "Le lac est rempli de cyanobactéries : des microbes qui font de la photosynthèse, comme les plantes."
+source = "dziani-plos"
+
+[[q]]
+id = "dec-dziani-terre-primitive"
+niveau = 2
+question = "Pourquoi des scientifiques étudient-ils de près le lac Dziani ?"
+choix = ["Il ressemble aux océans de la Terre primitive", "Il contient de l'or", "Les dinosaures y buvaient", "C'est le lac le plus profond du monde"]
+explication = "Par plusieurs côtés, il ressemble aux océans du Précambrien, il y a plus de 540 millions d'années."
+source = "anr-dziani"
+
+[[q]]
+id = "dec-dziani-methane"
+niveau = 3
+question = "Quel gaz le lac Dziani rejette-t-il en grande quantité vers l'air ?"
+choix = ["Le méthane", "L'hélium", "Le chlore", "L'oxygène pur"]
+explication = "Des microbes du fond du lac fabriquent du méthane, qui s'échappe ensuite vers l'atmosphère."
+source = "anr-subsilake"
+
+[[q]]
+id = "dec-dziani-eau-de-mer"
+niveau = 3
+question = "Quelle menace la crise volcanique fait-elle peser sur le lac Dziani ?"
+choix = ["L'arrivée d'eau de mer, car l'île s'enfonce", "Une coulée de lave", "La neige", "La disparition du soleil"]
+explication = "Petite-Terre s'enfonce depuis 2018 : l'eau de mer pourrait entrer dans le lac et bouleverser ses microbes."
+source = "anr-subsilake"
+
+[[q]]
+id = "dec-dziani-stromatolithes"
+niveau = 3
+question = "Quelles constructions très anciennes, bâties par des microbes, trouve-t-on aussi au lac Dziani ?"
+choix = ["Des stromatolithes", "Des pyramides", "Des menhirs", "Des stalactites"]
+explication = "Les stromatolithes sont des roches construites couche après couche par des microbes, comme au Précambrien."
+source = "dziani-cr"
+
+# --------------------------------------------------------------------------- le corail et la théorie de Darwin
+
+[[q]]
+id = "dec-corail-algues"
+niveau = 2
+question = "Avec quels êtres vivants les coraux vivent-ils en association ?"
+choix = ["Des algues microscopiques", "Des requins", "Des oiseaux", "Des champignons géants"]
+explication = "Le corail est un animal qui héberge des algues microscopiques : elles le nourrissent et lui donnent sa couleur."
+source = "kwezi-blanchissement"
+
+[[q]]
+id = "dec-blanchissement-cause"
+niveau = 1
+question = "Qu'est-ce qui provoque surtout le blanchissement des coraux ?"
+choix = ["Une eau de mer trop chaude", "Le froid", "Le bruit des bateaux", "La pleine lune"]
+explication = "Quand la mer reste trop chaude, les coraux subissent un stress thermique et blanchissent."
+source = "reporterre-coraux"
+
+[[q]]
+id = "dec-blanchissement-pourquoi-blanc"
+niveau = 2
+question = "Pourquoi un corail devient-il blanc quand il blanchit ?"
+choix = ["Il perd les algues qui lui donnent sa couleur", "Les poissons le grattent", "Il gèle", "Il se couvre de sel"]
+explication = "Stressé par la chaleur, il se sépare de ses algues : on voit alors son squelette blanc. S'il reste sans elles, il meurt."
+source = "reporterre-coraux"
+
+[[q]]
+id = "dec-blanchissement-1998"
+niveau = 2
+question = "Quelle année a connu un blanchissement qui a tué beaucoup de coraux autour de Mayotte et dans la région ?"
+choix = ["1998", "1898", "1958", "2022"]
+explication = "En 1998, le blanchissement a entraîné une mortalité massive sur la plupart des récifs de la région."
+source = "liste-rouge-coraux"
+
+[[q]]
+id = "dec-surface-recifs"
+niveau = 3
+question = "Quelle surface couvrent environ les récifs coralliens de Mayotte ?"
+choix = ["342 km²", "34 m²", "3 420 km²", "3,4 km²"]
+explication = "Récifs frangeants, barrière et récifs internes couvrent environ 342 km², bien plus qu'à La Réunion."
+source = "liste-rouge-coraux"
+
+[[q]]
+id = "dec-chido-coraux"
+niveau = 2
+question = "En moyenne, quelle part des coraux de Mayotte le cyclone Chido a-t-il tués en 2024 ?"
+choix = ["Près de la moitié", "Aucun", "Tous", "Un sur mille"]
+explication = "Une étude estime la mortalité moyenne à 45 %, sur des récifs déjà affaiblis par un blanchissement."
+source = "chido-coraux"
+
+[[q]]
+id = "dec-acidification"
+niveau = 3
+question = "Pourquoi une mer plus acide gêne-t-elle les coraux ?"
+choix = ["Ils ont plus de mal à construire leur squelette", "Elle les rend fluorescents", "Elle les fait grandir trop vite", "Elle les rend sucrés"]
+explication = "L'eau plus acide contient moins d'aragonite, le minéral dont les coraux ont besoin pour leur squelette."
+source = "kwezi-blanchissement"
+
+[[q]]
+id = "dec-darwin-theorie-recifs"
+niveau = 2
+question = "Quel savant a expliqué en 1842 qu'un récif barrière se forme autour d'une île qui s'enfonce ?"
+choix = ["Charles Darwin", "Isaac Newton", "Louis Pasteur", "Albert Einstein"]
+explication = "C'était le premier livre scientifique de Darwin, bien avant sa théorie de l'évolution."
+source = "darwin-wiki"
+
+[[q]]
+id = "dec-darwin-atoll"
+niveau = 2
+question = "D'après Darwin, que devient une île entourée d'une barrière de corail quand elle disparaît sous la mer ?"
+choix = ["Un atoll", "Un volcan", "Une presqu'île", "Un désert"]
+explication = "L'île s'enfonce, le corail continue de pousser vers la surface : il reste un anneau de corail autour d'un lagon."
+source = "darwin-wiki"
+
+[[q]]
+id = "dec-darwin-beagle"
+niveau = 3
+question = "Sur quel navire Darwin a-t-il fait le voyage qui l'a mené à sa théorie des récifs ?"
+choix = ["Le Beagle", "Le Marion Dufresne", "Le Nautilus", "La Boudeuse"]
+explication = "Il a fait le tour du monde sur le Beagle de 1831 à 1836, et a étudié l'atoll des îles Cocos dans l'océan Indien."
+source = "darwin-wiki"
+
+[[q]]
+id = "dec-mayotte-exemple-darwin"
+niveau = 2
+question = "Pourquoi Mayotte illustre-t-elle bien la théorie de Darwin sur les récifs ?"
+choix = ["L'île s'enfonce et son corail pousse vers le haut", "L'île monte et le corail disparaît", "Son lagon a été creusé par l'homme", "Son corail vient de Madagascar"]
+explication = "Comme toutes les îles volcaniques entourées de corail, Mayotte s'enfonce lentement dans l'océan."
+source = "ird"
+
+# --------------------------------------------------------------------------- les baleines du lagon
+
+[[q]]
+id = "dec-baleines-origine"
+niveau = 1
+question = "D'où viennent les baleines à bosse qui arrivent à Mayotte pendant l'hiver austral ?"
+choix = ["Des eaux froides de l'Antarctique", "Du lac Dziani", "De la mer Méditerranée", "Du pôle Nord"]
+explication = "Elles passent l'été austral à se nourrir de krill près de l'Antarctique, puis remontent vers les eaux chaudes."
+source = "baleines-arrivee"
+
+[[q]]
+id = "dec-baleines-ne-mangent-pas"
+niveau = 2
+question = "Que ne font presque pas les baleines à bosse pendant leur séjour à Mayotte ?"
+choix = ["Manger", "Nager", "Respirer", "Dormir"]
+explication = "Les eaux chaudes ont peu de plancton : elles vivent sur leurs réserves de graisse, ce qui les rend fragiles."
+source = "baleines-rentree"
+
+[[q]]
+id = "dec-baleines-meres"
+niveau = 3
+question = "Quelle part des groupes de baleines vus à Mayotte sont des mères avec leur baleineau ?"
+choix = ["Environ 60 %", "Environ 6 %", "Aucun", "Tous"]
+explication = "Le lagon est une nurserie : environ 60 % des groupes rencontrés sont des mères et leurs petits."
+source = "baleines-outremers"
+
+[[q]]
+id = "dec-baleines-distance"
+niveau = 1
+question = "À quelle distance minimale doit-on rester d'une baleine, à Mayotte ?"
+choix = ["100 mètres", "1 mètre", "10 kilomètres", "5 mètres"]
+explication = "Il est interdit d'approcher un mammifère marin à moins de 100 m, et de l'aborder par l'avant ou l'arrière."
+source = "baleines-regles"
+
+[[q]]
+id = "dec-baleines-lagon"
+niveau = 2
+question = "Pourquoi les baleines à bosse peuvent-elles entrer dans le lagon de Mayotte ?"
+choix = ["Il est assez grand et profond", "Il est d'eau douce", "Il est chauffé par le volcan", "Il n'a pas de barrière de corail"]
+explication = "Il n'y a presque qu'à Mayotte qu'un lagon est assez grand et profond pour accueillir des baleines."
+source = "baleines-rentree"
+
+# --------------------------------------------------------------------------- l'ylang-ylang : une chimie des parfums
+
+[[q]]
+id = "dec-ylang-origine"
+niveau = 2
+question = "De quelle région du monde l'ylang-ylang est-il originaire ?"
+choix = ["L'Asie du Sud-Est", "L'Amérique du Sud", "L'Europe du Nord", "L'Australie"]
+explication = "Venu des forêts humides d'Asie du Sud-Est, il a été introduit dans l'océan Indien par les Français à la fin du 18e siècle."
+source = "ylang-france"
+
+[[q]]
+id = "dec-ylang-rendement"
+niveau = 2
+question = "Combien de kilos d'essence d'ylang-ylang obtient-on environ avec 100 kg de fleurs ?"
+choix = ["Environ 2 kg", "Environ 20 kg", "Environ 50 kg", "Environ 100 kg"]
+explication = "Il faut 100 kg de fleurs pour 2 kg d'essence : c'est ce qui rend l'huile si précieuse."
+source = "ylang-france"
+
+[[q]]
+id = "dec-ylang-distillation"
+niveau = 1
+question = "Comment extrait-on le parfum des fleurs d'ylang-ylang ?"
+choix = ["Par distillation dans un alambic", "En les écrasant au marteau", "En les séchant au soleil", "En les congelant"]
+explication = "Les fleurs sont chauffées avec de l'eau dans un alambic, souvent au feu de bois : la vapeur emporte l'essence."
+source = "ylang-france"
+
+[[q]]
+id = "dec-ylang-surface-1950"
+niveau = 3
+question = "Quelle surface d'ylang-ylang Mayotte comptait-elle des années 1950 aux années 1980 ?"
+choix = ["Plus de 1 000 hectares", "Environ 10 hectares", "Environ 1 hectare", "Plus de 100 000 hectares"]
+explication = "Cultivé depuis le début des années 1900, l'ylang a longtemps été l'une des grandes cultures de l'île."
+source = "ylang-daaf"
+
+[[q]]
+id = "dec-ylang-manille"
+niveau = 3
+question = "Où la distillation des fleurs d'ylang-ylang a-t-elle commencé, vers 1860 ?"
+choix = ["À Manille, aux Philippines", "À Mamoudzou", "À Paris", "À Zanzibar"]
+explication = "Elle a été lancée à Manille vers 1860, avant de gagner les îles de l'océan Indien."
+source = "ylang-2009"
+
+[[q]]
+id = "dec-ylang-alambic-galva"
+niveau = 3
+question = "En quel métal est fait l'alambic le plus utilisé pour l'ylang-ylang à Mayotte ?"
+choix = ["En fer galvanisé", "En or", "En argent", "En verre"]
+explication = "Les distillateurs mahorais ont adapté leur méthode à l'alambic en galva ; l'inox pourrait améliorer la qualité."
+source = "ylang-hick"
+
+# --------------------------------------------------------------------------- les usines sucrières : l'âge de la vapeur
+
+[[q]]
+id = "dec-sucre-machine-vapeur"
+niveau = 1
+question = "Quelle machine faisait tourner les usines sucrières de Mayotte au 19e siècle ?"
+choix = ["La machine à vapeur", "Le moteur électrique", "L'éolienne", "Le panneau solaire"]
+explication = "Les 17 usines sucrières de l'île témoignent de l'époque industrielle de la vapeur."
+source = "inrap-coconi"
+
+[[q]]
+id = "dec-sucre-chaudiere"
+niveau = 2
+question = "À quoi servait la chaudière d'une usine sucrière ?"
+choix = ["À produire la vapeur qui faisait tourner les machines", "À cuire le pain des ouvriers", "À refroidir le sucre", "À éclairer la nuit"]
+explication = "Le feu chauffait l'eau de la chaudière ; la vapeur faisait tourner le moteur, qui entraînait le moulin à canne."
+source = "pop-soulou"
+
+[[q]]
+id = "dec-sucre-moulin"
+niveau = 2
+question = "Dans une usine sucrière, à quoi servait le moulin à canne ?"
+choix = ["À écraser la canne pour en extraire le jus", "À moudre le maïs", "À pomper l'eau de mer", "À scier le bois"]
+explication = "Les cylindres du moulin écrasaient la canne ; son jus était ensuite cuit pour donner le sucre."
+source = "pop-soulou"
+
+[[q]]
+id = "dec-sucre-cheminee"
+niveau = 2
+question = "Pourquoi les usines sucrières avaient-elles de hautes cheminées ?"
+choix = ["Pour évacuer les fumées du feu des chaudières", "Pour servir de phare", "Pour stocker le sucre", "Pour sonner l'heure"]
+explication = "À Hajangoua, il reste trois cheminées, dont une haute de 18 m."
+source = "hajangoua"
+
+[[q]]
+id = "dec-coconi-fouille"
+niveau = 3
+question = "Où a eu lieu en 2014 la première fouille d'archéologie préventive de Mayotte ?"
+choix = ["À l'ancienne usine sucrière de Coconi", "À la mosquée de Tsingoni", "Sur l'îlot Mbouzi", "Au bord du lac Dziani"]
+explication = "Les archéologues de l'Inrap y ont dégagé l'usine pour retrouver toute la chaîne de fabrication du sucre."
+source = "inrap-coconi"
+
+# --------------------------------------------------------------------------- santé : microbes et moustiques
+
+[[q]]
+id = "dec-chikungunya-moustique"
+niveau = 1
+question = "Quel animal a transmis le chikungunya aux habitants de Mayotte en 2005 et 2006 ?"
+choix = ["Le moustique tigre", "Le chien", "La roussette", "Le maki"]
+explication = "Le virus passe d'une personne à l'autre par la piqûre du moustique tigre, Aedes albopictus."
+source = "chik-spf"
+
+[[q]]
+id = "dec-chikungunya-part"
+niveau = 3
+question = "Quelle part des habitants de Mayotte a été infectée par le chikungunya lors de l'épidémie de 2005-2006 ?"
+choix = ["Plus d'un tiers", "Un sur cent", "Tous", "Aucun"]
+explication = "Environ 37 % des habitants ont été infectés : l'un des plus grands événements sanitaires de l'île."
+source = "chik-spf"
+
+[[q]]
+id = "dec-moustique-gites"
+niveau = 2
+question = "Pour lutter contre le moustique tigre, que faut-il supprimer autour des maisons ?"
+choix = ["L'eau qui stagne dans les coupelles et les déchets", "Les fleurs", "Les oiseaux", "Les arbres fruitiers"]
+explication = "Ses larves grandissent dans la moindre eau stagnante : coupelles, pneus, déchets qui recueillent la pluie."
+source = "chik-gites"
+
+[[q]]
+id = "dec-cholera-microbe"
+niveau = 2
+question = "Quel microbe provoque le choléra, apparu à Mayotte en 2024 ?"
+choix = ["Une bactérie, le vibrion cholérique", "Un champignon", "Un virus du rhume", "Un ver"]
+explication = "Chaque cas suspect était testé pour isoler le vibrion cholérique : 214 cas ont été confirmés en 2024."
+source = "cholera-2024"
+
+[[q]]
+id = "dec-cholera-eau"
+niveau = 1
+question = "Qu'est-ce qui a surtout favorisé le choléra à Mayotte en 2024 ?"
+choix = ["Le manque d'eau potable et d'assainissement", "Le froid", "Le bruit", "La lumière des écrans"]
+explication = "Les foyers sont apparus dans des quartiers très peuplés, avec un accès difficile à l'eau potable."
+source = "cholera-2024"
+
+# --------------------------------------------------------------------------- énergie et eau potable
+
+[[q]]
+id = "dec-electricite-gazole"
+niveau = 1
+question = "Avec quoi produit-on la plus grande partie de l'électricité de Mayotte ?"
+choix = ["Des moteurs qui brûlent du gazole", "Des éoliennes", "Un barrage", "Une centrale nucléaire"]
+explication = "Les deux centrales d'EDM fonctionnent au gazole ; leur passage aux biocarburants est prévu."
+source = "cre-edm"
+jusqu_au = 2028-12-31
+
+[[q]]
+id = "dec-electricite-centrales"
+niveau = 2
+question = "Où se trouvent les deux centrales électriques de Mayotte ?"
+choix = ["À Longoni et aux Badamiers", "À Mamoudzou et à Sada", "Sur l'îlot Mbouzi et à Bouéni", "Au Bénara et au Choungui"]
+explication = "Longoni est en Grande-Terre (la plus puissante), les Badamiers en Petite-Terre."
+source = "cre-edm"
+
+[[q]]
+id = "dec-electricite-solaire-2021"
+niveau = 2
+question = "Quelle part de l'électricité de Mayotte venait des panneaux solaires en 2021 ?"
+choix = ["Environ 5 %", "Environ 50 %", "Environ 95 %", "Rien du tout"]
+explication = "5,3 % en 2021 : apparu en 2008, le solaire peine à dépasser 5 % de la production."
+source = "iedom-2021"
+
+[[q]]
+id = "dec-osmose-inverse"
+niveau = 2
+question = "Quelle technique l'usine de Petite-Terre utilise-t-elle pour rendre l'eau de mer potable ?"
+choix = ["L'osmose inverse", "La congélation", "L'évaporation au soleil", "L'ajout de sucre"]
+explication = "L'eau de mer est poussée à travers des membranes très fines qui retiennent le sel."
+source = "ars-eau-2021"
+
+[[q]]
+id = "dec-eau-pluie"
+niveau = 2
+question = "D'où vient l'essentiel de l'eau potable de Mayotte ?"
+choix = ["De la pluie, recueillie par les rivières et les retenues", "De la mer", "De la neige", "D'icebergs"]
+explication = "La ressource en eau dépend à 95 % de la pluie : une saison des pluies trop sèche provoque des pénuries."
+source = "an-eau-2023"
+
+# --------------------------------------------------------------------------- dans l'archipel : le cœlacanthe
+
+[[q]]
+id = "dec-coelacanthe-1952"
+niveau = 2
+question = "Dans quel archipel a-t-on pêché en 1952 le deuxième cœlacanthe connu, ce « fossile vivant » ?"
+choix = ["L'archipel des Comores", "Les îles Canaries", "Les Antilles", "Les îles Kerguelen"]
+explication = "Après un premier poisson en Afrique du Sud en 1938, le deuxième a été pêché à Anjouan, en 1952."
+source = "coelacanthe-universalis"
+
+[[q]]
+id = "dec-coelacanthe-interet"
+niveau = 3
+question = "Pourquoi la découverte du cœlacanthe vivant a-t-elle passionné les scientifiques ?"
+choix = ["On ne le connaissait que par des fossiles", "C'est le plus gros poisson du monde", "Il sait voler", "Il vit dans les arbres"]
+explication = "Son étude devait éclairer une grande étape de l'histoire des vertébrés : leur sortie de l'eau."
+source = "coelacanthe-universalis"
