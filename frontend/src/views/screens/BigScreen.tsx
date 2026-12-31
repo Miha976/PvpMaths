@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DUEL_SKILLS, THEMES, clampLevel, isCulture, levelOptions } from '../../models/catalog';
+import { DUEL_SKILLS, THEMES, clampLevel, isCulture, levelOptions, SKILL_FIELD } from '../../models/catalog';
 import { topicLevels, useSkillTopics } from '../../viewmodels/useSkillTopics';
 import { JEU_A_PLUSIEURS } from '../../features';
 import type { DuelPlayer, DuelSettings, RankingEntry, ThemeKey } from '../../models/types';
@@ -115,7 +115,7 @@ function Rules({ settings, onChange }: { settings: DuelSettings; onChange: (s: P
   };
   return (
     <div className="grid grid-cols-[1.7fr_1.4fr_1.3fr_1fr] gap-2">
-      <Pick label="Notion" value={settings.skill} options={DUEL_SKILLS.map((s) => [s.key, s.label])} onPick={(v) => onChange({ skill: v as DuelSettings['skill'], topic: null })} />
+      <Pick label={SKILL_FIELD} value={settings.skill} options={DUEL_SKILLS.map((s) => [s.key, s.label])} onPick={(v) => onChange({ skill: v as DuelSettings['skill'], topic: null })} />
       <Pick
         label="Thème"
         value={isCulture(settings.skill) ? '' : themeValue}

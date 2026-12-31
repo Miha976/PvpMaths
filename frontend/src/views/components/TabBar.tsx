@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { AVENTURE, BATEAUX, JEU_A_PLUSIEURS, MENUS } from '../../features';
+import { AVENTURE, BATEAUX, JEU_A_PLUSIEURS, MENUS, MATHS } from '../../features';
 import { useApp } from '../../viewmodels/AppViewModel';
 
 interface Tab {
@@ -15,7 +15,9 @@ interface Tab {
 const TABS: Tab[] = [
   { to: '/', icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', label: 'Accueil', under: [] },
   ...(AVENTURE ? [{ to: '/monde', icon: 'M3 19q4.5-3 9 0t9 0M5 15q5-2 7-10 2 8 7 10', label: 'Aventure', under: ['/monde', '/metiers', '/chantier', '/equipage'] }] : []),
-  { to: '/entrainement', icon: 'M6 5v14M18 5v14M3 8v8M21 8v8M6 12h12', label: 'S’entraîner', under: ['/entrainement'] },
+  MATHS
+    ? { to: '/entrainement', icon: 'M6 5v14M18 5v14M3 8v8M21 8v8M6 12h12', label: 'S’entraîner', under: ['/entrainement'] }
+    : { to: '/themes', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', label: 'Thèmes', under: ['/themes'] },
   { to: '/duel', icon: 'M8.5 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20q.5-6 6.5-6t6.5 6M16 4.500a3.200 3.200 0 010 6.200M18 14.500q3.500 1 4 5.500', label: JEU_A_PLUSIEURS, under: ['/duel'] },
   { to: '/moi', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21q1-7 8-7t8 7', label: 'Moi', under: ['/moi', '/progress', '/parents', '/settings', '/voix', ...(BATEAUX && !AVENTURE ? ['/chantier'] : [])] },
 ];

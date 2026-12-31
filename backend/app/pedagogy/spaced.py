@@ -38,7 +38,9 @@ def twin(q: Question, box: int, rng: random.Random) -> Question:
     sit = _SITUATIONS.get(q.template or "")
     if sit is not None:
         from .questions import instantiate_near
-        return instantiate_near(sit, q.level, rng, decor=q.decor)
+        other = instantiate_near(sit, q.level, rng, decor=q.decor)
+        other.skill = q.skill  # un calcul sur Mayotte reste dans « Sciences et découvertes »
+        return other
     if q.template is None and q.skill in SKILLS and can_generate(q.skill, q.level):
         other = generate_classic(q.skill, q.level, rng)
         if other is not None:

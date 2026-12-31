@@ -33,5 +33,15 @@ export const MENUS = {
  */
 export const PEDAGOGIE: boolean = false;
 
+/**
+ * Les maths (calcul, logique, sciences, défi chrono, « Maths du jour ») : AnliQuiz est pour l'instant un quiz sur
+ * Mayotte. Seuls restent les calculs sur Mayotte, mêlés au thème « Sciences et découvertes ». Le serveur suit
+ * `PVPMATHS_MATHS` (voir `backend/app/features.py`) pour le défi du jour et les réglages par défaut.
+ */
+export const MATHS: boolean = false;
+
+/** Le casse-tête du jour (mini-sudoku, futoshiki, sudoku 6 × 6), masqué en attendant des casse-têtes liés à Mayotte. */
+export const CASSE_TETES: boolean = false;
+
 /** Le nom du jeu à plusieurs (anciennement « Duel »), dans le menu et les consignes. */
 export const JEU_A_PLUSIEURS = 'À plusieurs';

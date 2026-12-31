@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../viewmodels/AppViewModel';
-import { DUEL_SKILLS, THEMES, clampLevel, isCulture, levelName, levelOptions } from '../../models/catalog';
-import { AVENTURE, BATEAUX, JEU_A_PLUSIEURS, MENUS } from '../../features';
+import { DUEL_SKILLS, THEMES, clampLevel, isCulture, levelName, levelOptions, SKILL_FIELD } from '../../models/catalog';
+import { AVENTURE, BATEAUX, JEU_A_PLUSIEURS, MENUS, MATHS } from '../../features';
 import type { DuelPlayer, DuelSettings, Metier, ThemeKey } from '../../models/types';
 import { useDuelVM, type DuelVM } from '../../viewmodels/useDuelVM';
 import { AnswerDisplay } from '../components/AnswerDisplay';
@@ -262,7 +262,7 @@ function SettingsForm({ value, onChange, disabled, metiers }: {
         </label>
       )}
       <label className="flex flex-col gap-1 col-span-2">
-        <span className="text-sm font-bold">Notion</span>
+        <span className="text-sm font-bold">{SKILL_FIELD}</span>
         <select className={FIELD} disabled={disabled} value={value.skill} onChange={(e) => onChange({ ...value, skill: e.target.value as DuelSettings['skill'], topic: null })}>
           {DUEL_SKILLS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
         </select>
@@ -341,7 +341,7 @@ function Entrance({ vm, islands }: { vm: DuelVM; islands: ReturnType<typeof useI
       </div>
       {tab === 'create' && <section id="panel-create" role="tabpanel" aria-labelledby="tab-create" className="sheet flex flex-col gap-3 p-4 sm:p-6">
         <SettingsForm value={settings} onChange={pick} metiers={islands.metiers} />
-        <p className="text-sm text-ink-soft">Le temps de réponse s’adapte à chaque question : plus long pour un problème que pour une table.</p>
+        <p className="text-sm text-ink-soft">Le temps de réponse s’adapte à chaque question : {MATHS ? 'plus long pour un problème que pour une table' : 'plus long pour un calcul ou une date à classer que pour un QCM'}.</p>
         <button className="btn btn-primary" disabled={!vm.connected} onClick={() => void vm.create(settings)}>
           {settings.mode === 'coop' ? 'Former l’équipage' : 'Créer la partie'}
         </button>

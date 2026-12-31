@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AVENTURE, BATEAUX } from '../../features';
+import { AVENTURE, BATEAUX, MATHS } from '../../features';
 import type { PlayerStats } from '../../models/types';
 import { lastPlayed, useFriendVM } from '../../viewmodels/useFriendsVM';
 import { BoatPreview } from '../components/BoatPreview';
 import { ErrorNote, Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
 
-interface Row { aventure?: boolean; icon: string; label: string; value: (p: PlayerStats) => number; show?: (p: PlayerStats) => string }
+interface Row { aventure?: boolean; maths?: boolean; icon: string; label: string; value: (p: PlayerStats) => number; show?: (p: PlayerStats) => string }
 
 // ce qu'on compare : que des choses qui montent quand on joue
 const ROWS: Row[] = [
@@ -19,7 +19,7 @@ const ROWS: Row[] = [
   { icon: '🎓', label: 'Étoiles des notions', value: (p) => p.notions },
   { icon: '🍾', label: 'Série du défi du jour', value: (p) => p.defi.serie, show: (p) => `${p.defi.serie} j` },
   { icon: '⚔️', label: 'Parties gagnées', value: (p) => p.duels.gagnes },
-  { icon: '⚡', label: 'Record du défi chrono', value: (p) => p.chrono },
+  { maths: true, icon: '⚡', label: 'Record du défi chrono', value: (p) => p.chrono },
   { icon: '🏅', label: 'Badges', value: (p) => p.badges.length },
 ];
 
@@ -63,7 +63,7 @@ export function FriendScreen() {
                 </tr>
               </thead>
               <tbody>
-                {ROWS.filter((r) => AVENTURE || !r.aventure).map((r) => {
+                {ROWS.filter((r) => (AVENTURE || !r.aventure) && (MATHS || !r.maths)).map((r) => {
                   const a = r.value(ami);
                   const m = r.value(moi);
                   const cell = (p: PlayerStats, ahead: boolean) => (

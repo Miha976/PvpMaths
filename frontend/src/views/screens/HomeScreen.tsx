@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AVENTURE, BATEAUX, MENUS, PEDAGOGIE } from '../../features';
+import { AVENTURE, BATEAUX, MENUS, PEDAGOGIE, MATHS } from '../../features';
 import type { Profile } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { DailyCard } from '../components/DailyCard';
@@ -46,8 +46,8 @@ export function HomeScreen() {
           <DailyCard />
           <div className="grid grid-cols-2 gap-3">
             {profile.mayotte && <Link to="/practice/training/mayotte" className="carte-lagon carte-mayotte col-span-2"><Paysage /><span>{MAYOTTE_LABEL}</span></Link>}
-            <Link to="/practice/training/auto" className="carte-lagon bg-[#BDEBEA]">Maths du jour<IllustrationEntrainement /></Link>
-            <Link to="/duel" className="carte-lagon bg-marker">Jouer à plusieurs<IllustrationPlusieurs /></Link>
+            {MATHS && <Link to="/practice/training/auto" className="carte-lagon bg-[#BDEBEA]">Maths du jour<IllustrationEntrainement /></Link>}
+            <Link to="/duel" className={`carte-lagon bg-marker ${MATHS ? '' : 'col-span-2'}`}>Jouer à plusieurs<IllustrationPlusieurs /></Link>
           </div>
         </div>
         {(AVENTURE || (MENUS.erreurs && profile.open_mistakes > 0)) && (

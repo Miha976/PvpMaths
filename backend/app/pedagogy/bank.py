@@ -310,6 +310,7 @@ class Situation:
     erreurs: list[dict[str, Any]] = field(default_factory=list)
     schema: bool = True  # false : pas de schéma en barres (s'il serait trompeur)
     temps: int | None = None  # temps pour répondre à plusieurs, en secondes, si l'estimation ne convient pas
+    mayotte: bool = False  # un calcul sur Mayotte : il sort aussi dans le thème « Sciences et découvertes »
 
     @property
     def uses_decor(self) -> bool:

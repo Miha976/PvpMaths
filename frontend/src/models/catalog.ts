@@ -1,3 +1,4 @@
+import { MATHS } from '../features';
 import type { CultureKey, DuelSkill, SkillKey, ThemeKey } from './types';
 
 /** Copie locale du catalogue, pour afficher l'interface même avant la réponse du serveur. */
@@ -51,7 +52,13 @@ export const THEMES: Record<ThemeKey, { label: string; icon: string }> = {
   metiers: { label: 'Métiers (5e à expert)', icon: '🧑‍🔧' },
 };
 
-export const DUEL_SKILLS: { key: DuelSkill; label: string }[] = [
+/** Sans les maths, on choisit directement un thème de Mayotte ; avec, une notion (Mayotte ou maths). */
+export const SKILL_FIELD = MATHS ? 'Notion' : 'Thème';
+
+export const DUEL_SKILLS: { key: DuelSkill; label: string }[] = !MATHS ? [
+  { key: 'mayotte', label: 'Tout mélanger' },
+  ...CULTURE.map((key) => ({ key, label: SKILL_LABELS[key].label })),
+] : [
   { key: 'mayotte', label: 'Mayotte : tout mélanger' },
   ...CULTURE.map((key) => ({ key, label: `Mayotte : ${SKILL_LABELS[key].label.toLowerCase()}` })),
   { key: 'mental', label: 'Maths : calcul mental' },

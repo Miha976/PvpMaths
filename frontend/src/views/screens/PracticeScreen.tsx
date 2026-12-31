@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MAYOTTE, MAYOTTE_LABEL, REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS, levelName } from '../../models/catalog';
-import { AVENTURE, BATEAUX, PEDAGOGIE } from '../../features';
+import { AVENTURE, BATEAUX, MATHS, PEDAGOGIE } from '../../features';
 import type { PracticeMode, ReviewInfo, SessionSummary, SkillKey } from '../../models/types';
 import { WeekStrip } from '../components/DailyCard';
 import { sfx } from '../../services/sfx';
@@ -51,7 +51,7 @@ export function PracticeScreen() {
     <>
       <TopBar
         title={skillLabel ?? TITLES[vm.mode]}
-        back={vm.mode === 'carnet' ? `/monde?ile=${skill?.split(':')[1] ?? ''}` : vm.mode === 'epave' ? '/monde' : vm.mode === 'daily' || vm.mode === 'placement' ? '/' : '/entrainement'}
+        back={vm.mode === 'carnet' ? `/monde?ile=${skill?.split(':')[1] ?? ''}` : vm.mode === 'epave' ? '/monde' : vm.mode === 'daily' || vm.mode === 'placement' ? '/' : MATHS ? '/entrainement' : '/themes'}
         fromHistory={vm.mode !== 'carnet' && vm.mode !== 'epave'}
         onBack={() => void vm.quit()}
         right={<ProgressInfo vm={vm} />}
