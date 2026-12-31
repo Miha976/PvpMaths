@@ -878,7 +878,8 @@ export interface ChallengeAnswer {
 }
 
 /** Une grille du casse-tête du jour (sans la solution). */
-export interface DailyPuzzle {
+export interface GridPuzzle {
+  type: 'grille';
   kind: 'sudoku4' | 'futoshiki4' | 'sudoku6';
   label: string;
   difficulty: string;
@@ -893,6 +894,23 @@ export interface DailyPuzzle {
   /** Déjà réussie aujourd'hui : temps (s) et vérifications ratées. */
   done: { seconds: number; checks: number } | null;
 }
+
+/** Le village mystère : qui vit où, qui fait quoi, d'après des indices. */
+export interface VillagePuzzle {
+  type: 'village';
+  kind: 'village3' | 'village4' | 'village4f';
+  label: string;
+  difficulty: string;
+  rules: string;
+  people: string[];
+  /** La première catégorie : les villages. */
+  categories: { label: string; items: string[] }[];
+  villages: { name: string; commune: string }[];
+  clues: string[];
+  done: { seconds: number; checks: number } | null;
+}
+
+export type DailyPuzzle = GridPuzzle | VillagePuzzle;
 
 export interface PuzzleDay {
   day: string;

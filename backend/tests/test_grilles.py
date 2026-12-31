@@ -25,11 +25,12 @@ def test_same_grid_for_everyone_and_no_solution_leak():
     assert grilles.of_the_day("2027-03-02", "sudoku6").givens != a.givens
 
 
-def test_submit_and_streak(client, make_profile):
+def test_submit_and_streak(client, make_profile, monkeypatch):
+    monkeypatch.setattr("app.features.MATHS", True)  # les grilles ne sont proposées qu'avec les maths
     p = make_profile("Léa")
     url = f"/api/profiles/{p['id']}/casse-tetes/jour"
     data = client.get(url + "?day=" + _today(), headers=auth(p)).json
-    assert [x["kind"] for x in data["puzzles"]] == list(grilles.KINDS) and data["streak"] == 0
+    assert [x["kind"] for x in data["puzzles"]][-3:] == list(grilles.KINDS) and data["streak"] == 0
     day = data["day"]
     sol = "".join(str(v) for row in grilles.of_the_day(day, "sudoku4").solution for v in row)
     wrong = sol[::-1] if sol[::-1] != sol else sol[1:] + sol[0]
@@ -40,7 +41,7 @@ def test_submit_and_streak(client, make_profile):
     r = client.post(url, json={"day": day, "kind": "sudoku4", "grille": sol, "secondes": 20}, headers=auth(p)).json
     assert r["result"]["seconds"] == 95
     data = client.get(url + "?day=" + day, headers=auth(p)).json
-    assert data["puzzles"][0]["done"] == {"seconds": 95, "checks": 1}
+    assert data["puzzles"][3]["done"] == {"seconds": 95, "checks": 1}
     assert client.post(url, json={"day": day, "kind": "inconnu", "grille": sol}, headers=auth(p)).status_code == 400
     # sans le jeton du profil : refusé
     assert client.post(url, json={"day": day, "kind": "sudoku4", "grille": sol}).status_code in (403, 200)

@@ -40,8 +40,11 @@ export const PEDAGOGIE: boolean = false;
  */
 export const MATHS: boolean = false;
 
-/** Le casse-tête du jour (mini-sudoku, futoshiki, sudoku 6 × 6), masqué en attendant des casse-têtes liés à Mayotte. */
-export const CASSE_TETES: boolean = false;
+/**
+ * Le casse-tête du jour. Sur Mayotte : le village mystère (trois énigmes de déduction). Les grilles (mini-sudoku,
+ * futoshiki, sudoku 6 × 6) ne sont proposées par le serveur qu'avec les maths.
+ */
+export const CASSE_TETES: boolean = true;
 
 /** Le nom du jeu à plusieurs (anciennement « Duel »), dans le menu et les consignes. */
 export const JEU_A_PLUSIEURS = 'À plusieurs';
