@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AVENTURE, BATEAUX, MENUS } from '../../features';
+import { AVENTURE, BATEAUX, MENUS, PEDAGOGIE } from '../../features';
 import type { Profile } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
 import { DailyCard } from '../components/DailyCard';
@@ -37,7 +37,7 @@ export function HomeScreen() {
         <ProfileHeader profile={profile} />
       </div>
       <div className="lagon-feuille">
-        {profile.placed === false && (
+        {PEDAGOGIE && profile.placed === false && (
           <div className="mb-5">
             <ModeCard to="/practice/placement" icon="🧭" title="Trouver mon niveau en maths" text="8 questions, du très facile au très dur : les maths démarrent à ton niveau." tone="bg-marker" />
           </div>
