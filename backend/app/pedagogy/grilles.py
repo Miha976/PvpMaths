@@ -47,7 +47,7 @@ class Puzzle:
 
     def public(self) -> dict:
         k = self.kind
-        return {"kind": k.key, "label": k.label, "difficulty": k.difficulty, "size": k.size,
+        return {"type": "grille", "kind": k.key, "label": k.label, "difficulty": k.difficulty, "size": k.size,
                 "box": list(k.box) if k.box else None, "rules": k.rules, "givens": self.givens,
                 "less": [[list(a), list(b)] for a, b in self.less]}
 

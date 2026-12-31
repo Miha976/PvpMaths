@@ -1,3 +1,4 @@
+import { CASSE_TETES } from '../../features';
 import { CULTURE, SKILL_LABELS } from '../../models/catalog';
 import type { CultureKey } from '../../models/types';
 import { useApp } from '../../viewmodels/AppViewModel';
@@ -36,6 +37,14 @@ export function ThemesScreen() {
           />
         ))}
       </div>
+      {CASSE_TETES && (
+        <>
+          <h2 className="mt-6 text-xl">Casse-tête du jour</h2>
+          <div className="mt-2">
+            <ModeCard to="/casse-tete" icon="🏘️" title="Le village mystère" text="Qui vit où, qui fait quoi ? Trois énigmes par jour, sans chrono." tone="bg-paper" />
+          </div>
+        </>
+      )}
     </Screen>
   );
 }

@@ -23,7 +23,8 @@ pour l'instant **un quiz sur Mayotte** :
   « Sciences et découvertes » ;
 - le défi du jour pose 4 questions sur Mayotte et une erreur à revoir sur Mayotte ;
 - les parties à plusieurs et les défis entre amis se règlent sur un thème de Mayotte ;
-- le casse-tête du jour est masqué en attendant des casse-têtes liés à Mayotte.
+- le casse-tête du jour devient **le village mystère** : trois énigmes de déduction par jour sur les villages de
+  Mayotte (les grilles de chiffres ne reviennent qu'avec les maths).
 
 ## La promesse
 
@@ -37,7 +38,7 @@ lancer à plusieurs ?** Si ce n'est pas le cas, elle attend.
 
 - **À plusieurs** : parties par code de partie ou QR code, partie sur grand écran (`/#/ecran`), défis entre amis en
   même temps ou chacun à son heure.
-- **Rendez-vous quotidien** : le défi du jour et sa série.
+- **Rendez-vous quotidiens** : le défi du jour et sa série, le village mystère (casse-tête du jour).
 - **Thèmes** : géographie, lieux, histoire, sciences et découvertes (avec les calculs sur Mayotte), avec 5 crans de
   difficulté en partie à plusieurs.
 - **Profil et social** : XP, badges, amis.
@@ -60,7 +61,7 @@ fonction en place.
 | `AVENTURE` | Carte de l'archipel, îles, missions métiers, équipage, bouteilles et journal d'Odile, Île Oubliée |
 | `BATEAUX` | Course en mer derrière les questions, régate en duel, mode coopératif « Équipage », chantier naval et pièces d'or |
 | `MATHS` | « Maths du jour », défi chrono, notions de maths dans les parties à plusieurs et les défis, maths du défi du jour (serveur : `PVPMATHS_MATHS=1` pour les remettre, voir `backend/app/features.py`) |
-| `CASSE_TETES` | Le casse-tête du jour (mini-sudoku, futoshiki, sudoku 6 × 6) |
+| `CASSE_TETES` | Le casse-tête du jour (activé : le village mystère ; les grilles de chiffres seulement avec les maths) |
 | `PEDAGOGIE` | Test de placement, indices, correction pas à pas, schéma en barres, « On le fait ensemble ? », diagnostic de l'erreur, messages de niveau par notion |
 | `MENUS.progression`, `MENUS.parents`, `MENUS.erreurs` | Progression par notion, espace parents, cahier d'erreurs |
 | `SHOW_REAL_LIFE` (`TrainingScreen.tsx`) | Mode « Maths de la vraie vie » |
@@ -74,7 +75,8 @@ Quatre onglets : **Accueil**, **Thèmes**, **À plusieurs**, **Moi**.
 
 ## Pistes compatibles avec cette direction
 
-- des casse-têtes liés à Mayotte, pour remplacer le casse-tête du jour (prochaine branche) ;
+- d'autres casse-têtes liés à Mayotte : le mot caché en shimaoré et kibushi (listes de mots fournies et relues), la carte
+  en morceaux, la traversée du lagon ;
 Inspirées de ce qui fait marcher Kahoot :
 - mise en scène des parties : musique de compte à rebours, classement entre les questions (« à X points de… »),
   podium final ;

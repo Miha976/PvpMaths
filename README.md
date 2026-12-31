@@ -55,6 +55,15 @@ Au CP, l'entraînement ne pose que des calculs. La banque de situations couvre s
 (`difficulty_levels`, `snap_level`, et `levelOptions` côté interface) ; la culture garde ses 5 niveaux, sous les
 mêmes noms.
 
+**Le village mystère** (`pedagogy/village.py`, onglet Thèmes → 🏘️) : le casse-tête du jour sur Mayotte, trois
+énigmes de déduction par jour (facile : 3 amis, village et activité ; moyen : 4 amis ; difficile : 4 amis et un
+fruit préféré). Qui vit où, qui fait quoi ? Les villages et leur commune viennent de `lieux.toml` (GeoNames) : un
+indice peut dire « Faïza vit dans la commune d'Ouangani », et l'écran rappelle la commune de chaque village. Le
+générateur écrit tous les indices vrais, en ajoute jusqu'à une seule solution (le solveur essaie toutes les
+répartitions), puis retire les inutiles ; au niveau difficile, pas d'indice direct « X vit à Y » sauf s'il le faut.
+On barre les indices utilisés, on choisit pour chacun ; deux fois le même choix s'affiche en rouge. Les grilles
+ci-dessous ne sont proposées qu'avec les maths (`features.MATHS`).
+
 **Casse-tête du jour** (« S'entraîner » → 🧩, `pedagogy/grilles.py`, `puzzles.py`, table `daily_puzzles`) : trois grilles
 par jour, les mêmes pour tout le monde (graine = la date) : mini-sudoku 4 × 4 (facile), futoshiki 4 × 4 (moyen), sudoku
 6 × 6 (difficile). Chaque grille est réduite tant qu'elle n'a qu'une solution (solveur qui s'arrête à deux). La solution

@@ -1,42 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../../viewmodels/AppViewModel';
-import type { DailyPuzzle, PuzzleDay } from '../../models/types';
+import type { DailyPuzzle, GridPuzzle, PuzzleDay } from '../../models/types';
 import { puzzleService } from '../../services/puzzleService';
+import { duration, usePuzzleRun, type PuzzleResult } from '../../viewmodels/usePuzzleRun';
+import { MATHS } from '../../features';
+import { PuzzleHeader, PuzzleSolved } from '../components/PuzzleParts';
 import { Screen } from '../components/Screen';
 import { TopBar } from '../components/TopBar';
-
-/** « 2 min 05 s » */
-function duration(s: number): string {
-  const m = Math.floor(s / 60);
-  return m ? `${m} min ${String(s % 60).padStart(2, '0')} s` : `${s} s`;
-}
-
-function dayLabel(day: string): string {
-  const [y, m, d] = day.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-}
-
-// la partie en cours est gardée sur l'appareil (on peut fermer l'appli et revenir) ; le stockage peut manquer
-const saveKey = (day: string, kind: string) => `anliquiz.grille.${day}.${kind}`;
-function loadSaved(day: string, kind: string): { grid: number[][]; elapsed: number; checks: number } | null {
-  try {
-    const raw = localStorage.getItem(saveKey(day, kind));
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-function save(day: string, kind: string, value: { grid: number[][]; elapsed: number; checks: number } | null) {
-  try {
-    if (value) localStorage.setItem(saveKey(day, kind), JSON.stringify(value));
-    else localStorage.removeItem(saveKey(day, kind));
-  } catch {
-    /* pas de stockage : tant pis, la partie ne sera pas reprise */
-  }
-}
+import { VillagePlay } from './VillagePlay';
 
 /** Les cases qui enfreignent une règle visible (doublon, signe) : l'appli le voit sans connaître la solution. */
-function conflicts(p: DailyPuzzle, g: number[][]): Set<string> {
+function conflicts(p: GridPuzzle, g: number[][]): Set<string> {
   const bad = new Set<string>();
   const n = p.size;
   const groups: [number, number][][] = [];
@@ -74,7 +48,7 @@ function conflicts(p: DailyPuzzle, g: number[][]): Set<string> {
 }
 
 function Board({ puzzle, grid, selected, onSelect, bad }: {
-  puzzle: DailyPuzzle; grid: number[][]; selected: [number, number] | null;
+  puzzle: GridPuzzle; grid: number[][]; selected: [number, number] | null;
   onSelect: (cell: [number, number]) => void; bad: Set<string>;
 }) {
   const n = puzzle.size;
@@ -127,57 +101,31 @@ function Board({ puzzle, grid, selected, onSelect, bad }: {
   return <div className="inline-grid" style={{ gridTemplateColumns: Array.from({ length: 2 * n - 1 }, (_, i) => (i % 2 ? 'auto' : 'auto')).join(' ') }}>{items}</div>;
 }
 
-function Play({ day, puzzle, streak, onBack, onSolved }: {
-  day: string; puzzle: DailyPuzzle; streak: number; onBack: () => void;
-  onSolved: (result: { seconds: number; checks: number }, streak: number) => void;
+function GridPlay({ day, puzzle, onBack, onSolved }: {
+  day: string; puzzle: GridPuzzle; onBack: () => void;
+  onSolved: (result: PuzzleResult, streak: number | undefined) => void;
 }) {
-  const { profileId } = useApp();
-  const saved = useMemo(() => loadSaved(day, puzzle.kind), [day, puzzle.kind]);
-  const [grid, setGrid] = useState<number[][]>(() => saved?.grid ?? puzzle.givens.map((row) => [...row]));
+  const run = usePuzzleRun<number[][]>({
+    day, kind: puzzle.kind, label: puzzle.label, done: puzzle.done, onSolved,
+    initial: () => puzzle.givens.map((row) => [...row]),
+  });
+  const { state: grid, setState: setGrid, result, message } = run;
   const [selected, setSelected] = useState<[number, number] | null>(null);
-  const [checks, setChecks] = useState(saved?.checks ?? 0);
-  const [message, setMessage] = useState<string | null>(null);
-  const [result, setResult] = useState(puzzle.done);
-  const [elapsed, setElapsed] = useState(saved?.elapsed ?? 0);
-  const startedAt = useRef(Date.now() - (saved?.elapsed ?? 0) * 1000);
   const n = puzzle.size;
   const bad = conflicts(puzzle, grid);
   const full = grid.every((row) => row.every((v) => v > 0));
-
-  useEffect(() => {
-    if (result) return;
-    const t = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAt.current) / 1000)), 1000);
-    return () => window.clearInterval(t);
-  }, [result]);
-  useEffect(() => {
-    if (!result) save(day, puzzle.kind, { grid, elapsed, checks });
-  }, [day, puzzle.kind, grid, elapsed, checks, result]);
 
   const put = useCallback((v: number) => {
     if (!selected || result) return;
     const [r, c] = selected;
     if (puzzle.givens[r][c]) return;
-    setMessage(null);
     setGrid((g) => g.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)));
-  }, [selected, result, puzzle.givens]);
+  }, [selected, result, puzzle.givens, setGrid]);
 
   const check = async () => {
-    if (!full || profileId === null) return;
-    const answer = grid.map((row) => row.join('')).join('');
-    const seconds = Math.max(1, Math.floor((Date.now() - startedAt.current) / 1000));
-    try {
-      const r = await puzzleService.submit(profileId, day, puzzle.kind, answer, seconds, checks);
-      if (r.correct && r.result) {
-        setResult(r.result);
-        save(day, puzzle.kind, null);
-        onSolved(r.result, r.streak ?? streak);
-      } else {
-        setChecks((x) => x + 1);
-        setMessage(bad.size ? 'Il y a des cases en rouge : une règle n’est pas respectée.' : 'Pas encore : au moins une case est fausse. Cherche bien !');
-      }
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Impossible de vérifier pour l’instant.');
-    }
+    if (!full) return;
+    await run.submit(grid.map((row) => row.join('')).join(''),
+      bad.size ? 'Il y a des cases en rouge : une règle n’est pas respectée.' : 'Pas encore : au moins une case est fausse. Cherche bien !');
   };
 
   useEffect(() => {
@@ -196,33 +144,13 @@ function Play({ day, puzzle, streak, onBack, onSolved }: {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const share = async () => {
-    const text = `AnliQuiz · casse-tête du ${dayLabel(day)} · ${puzzle.label} : résolu en ${duration(result!.seconds)} 🧩`;
-    try {
-      if (navigator.share) await navigator.share({ text });
-      else {
-        await navigator.clipboard.writeText(text);
-        setMessage('Résultat copié : colle-le dans un message.');
-      }
-    } catch {
-      /* partage annulé */
-    }
-  };
-
   return (
     <div className="mt-2 flex flex-col items-center gap-4">
-      <div className="flex w-full items-center justify-between">
-        <button type="button" className="btn btn-paper min-h-0 px-3 py-1 text-sm" onClick={onBack}>← Les grilles</button>
-        <span className="font-display text-lg font-bold tabular-nums" aria-live="off">⏱️ {duration(result?.seconds ?? elapsed)}</span>
-      </div>
+      <PuzzleHeader elapsed={run.elapsed} onBack={onBack} />
       <p className="max-w-[40ch] text-center text-sm text-ink-soft">{puzzle.rules}</p>
       <Board puzzle={puzzle} grid={grid} selected={selected} onSelect={setSelected} bad={bad} />
       {result ? (
-        <div className="sheet flex w-full max-w-sm flex-col items-center gap-2 p-4 text-center" role="status">
-          <p className="font-display text-2xl font-extrabold">🎉 Grille résolue !</p>
-          <p>En {duration(result.seconds)}{result.checks ? `, avec ${result.checks} vérification${result.checks > 1 ? 's' : ''} ratée${result.checks > 1 ? 's' : ''}` : ', du premier coup'}.</p>
-          <button type="button" className="btn btn-primary" onClick={() => void share()}>Partager mon temps</button>
-        </div>
+        <PuzzleSolved result={result} title="Grille résolue !" onShare={() => void run.share()} />
       ) : (
         <>
           <div className="grid w-full max-w-sm gap-2" style={{ gridTemplateColumns: `repeat(${n + 1}, minmax(0, 1fr))` }}>
@@ -241,7 +169,7 @@ function Play({ day, puzzle, streak, onBack, onSolved }: {
   );
 }
 
-/** Le casse-tête du jour : trois grilles (facile, moyen, difficile), sans chrono imposé. */
+/** Le casse-tête du jour : trois casse-têtes (facile, moyen, difficile), sans chrono imposé. */
 export function PuzzleScreen() {
   const { profileId } = useApp();
   const [data, setData] = useState<PuzzleDay | null>(null);
@@ -254,30 +182,28 @@ export function PuzzleScreen() {
   }, [profileId]);
 
   const puzzle = data?.puzzles.find((p) => p.kind === open) ?? null;
+  const solved = (p: DailyPuzzle) => (done: PuzzleResult, streak: number | undefined) => setData((d) => d && ({
+    ...d, streak: streak ?? d.streak, puzzles: d.puzzles.map((x) => (x.kind === p.kind ? { ...x, done } : x)),
+  }));
   return (
     <Screen>
-      <TopBar title="Casse-tête du jour" back="/entrainement" />
+      <TopBar title="Casse-tête du jour" back={MATHS ? '/entrainement' : '/themes'} />
       {error && <p className="mt-4 font-bold text-redpen" role="alert">{error}</p>}
       {!data && !error && <p className="mt-6 text-ink-soft">Chargement…</p>}
-      {data && puzzle && (
-        <Play
-          key={puzzle.kind}
-          day={data.day}
-          puzzle={puzzle}
-          streak={data.streak}
-          onBack={() => setOpen(null)}
-          onSolved={(done, streak) => setData({ ...data, streak, puzzles: data.puzzles.map((p) => (p.kind === puzzle.kind ? { ...p, done } : p)) })}
-        />
-      )}
+      {data && puzzle && (puzzle.type === 'village' ? (
+        <VillagePlay key={puzzle.kind} day={data.day} puzzle={puzzle} onBack={() => setOpen(null)} onSolved={solved(puzzle)} />
+      ) : (
+        <GridPlay key={puzzle.kind} day={data.day} puzzle={puzzle} onBack={() => setOpen(null)} onSolved={solved(puzzle)} />
+      ))}
       {data && !puzzle && (
         <div className="mt-3 flex flex-col gap-3">
           <p className="text-ink-soft">
-            Trois grilles par jour, les mêmes pour tout le monde. Prends ton temps : il n’y a pas de chrono imposé.
+            Trois casse-têtes par jour, les mêmes pour tout le monde. Prends ton temps : il n’y a pas de chrono imposé.
             {data.streak > 0 && <> <strong className="text-ink">🔥 Série : {data.streak} jour{data.streak > 1 ? 's' : ''}</strong></>}
           </p>
           {data.puzzles.map((p) => (
             <button key={p.kind} type="button" className="sheet flex items-center gap-3 p-4 text-left transition-transform active:translate-y-1" onClick={() => setOpen(p.kind)}>
-              <span className="text-4xl" aria-hidden>{p.box ? '🔢' : '⚖️'}</span>
+              <span className="text-4xl" aria-hidden>{p.type === 'village' ? '🏘️' : p.box ? '🔢' : '⚖️'}</span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-display text-lg font-extrabold leading-tight">{p.label}</span>
                 <span className="text-sm text-ink-soft">{p.difficulty}{p.done ? ` · ✓ résolu en ${duration(p.done.seconds)}` : ''}</span>
