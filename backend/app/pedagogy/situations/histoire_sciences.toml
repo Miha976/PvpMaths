@@ -210,6 +210,7 @@ steps = ["1/{f} : la quantité a été divisée par 2 {txt}.", "{k} × 5 730 = {
 
 [[q]]
 id = "hs-boutre-mousson"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "tables"
 levels = [3, 4]
 vars = { v = [6, 7, 8, 9], h = [6, 7, 8, 9, 12] }
@@ -222,6 +223,7 @@ steps = ["{h} × {v} = {d} km."]
 
 [[q]]
 id = "hs-boutre-jours"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "proportion"
 levels = [5, 6]
 vars = { v = [8, 10, 12], j = "2..6" }
@@ -272,6 +274,7 @@ steps = ["1 500 × {t} = {m} m.", "{m} m = {km} km."]
 
 [[q]]
 id = "hs-ondes-p-s"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "sciences"
 levels = [8, 9]
 vars = { dt = [5, 6, 8, 10, 12, 15] }
@@ -296,6 +299,7 @@ steps = ["{a} − {b} = {n} : on multiplie par 10 {fois}.", "L'amplitude est {r}
 
 [[q]]
 id = "hs-onde-tour-monde"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "proportion"
 levels = [6, 7]
 vars = { d = [3500, 7000, 10500, 14000, 21000, 28000] }
@@ -308,6 +312,7 @@ steps = ["{d} ÷ 14 000 = {t} (en heures).", "{t} × 60 = {min} min."]
 
 [[q]]
 id = "hs-volcan-piscines"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "mult10"
 levels = [6, 7, 8]
 vars = { v = [1, 2, 3, 5] }
@@ -320,6 +325,7 @@ steps = ["{v} km³ = {m3} m³.", "{m3} ÷ 2 500 = {p} piscines."]
 
 [[q]]
 id = "hs-gps-enfoncement"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "mesures"
 levels = [4, 5]
 vars = { mm = [5, 8, 10, 12, 15], n = [4, 6, 10, 12] }
@@ -333,6 +339,7 @@ steps = ["{mm} × {n} = {tot} mm.", "{tot} mm = {cm} cm."]
 
 [[q]]
 id = "hs-ile-qui-s-enfonce"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "mult10"
 levels = [6, 7, 8]
 vars = { mm = [0.1, 0.2, 0.5], n = [2, 3, 5] }
@@ -359,6 +366,7 @@ steps = ["{mm} × {n} = {tot} mm.", "{tot} mm = {m} m."]
 
 [[q]]
 id = "hs-dziani-sel"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "decimaux"
 levels = [5, 6]
 vars = { l = [2, 3, 4, 6, 10] }
@@ -372,6 +380,7 @@ steps = ["52,5 × {l} = {g} g."]
 
 [[q]]
 id = "hs-baleine-voyage"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "proportion"
 levels = [6, 7]
 vars = { v = [4, 5, 6], j = "35..55 step 5" }
@@ -387,6 +396,7 @@ steps = ["En un jour : 24 × {v} = {parjour} km.", "{d} ÷ {parjour} = {j} jours
 
 [[q]]
 id = "hs-ylang-essence"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "proportion"
 levels = [4, 5]
 vars = { f = "100..900 step 50" }
@@ -401,6 +411,7 @@ erreurs = [{ valeur = "f * 2", texte = "Tu as multiplié par 2 : mais 2 kg, c'es
 
 [[q]]
 id = "hs-ylang-cueillette"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "problemes"
 levels = [5, 6]
 vars = { c = [20, 25, 40, 50], e = "2..8" }
@@ -414,6 +425,7 @@ steps = ["Fleurs : 50 × {e} = {fl} kg.", "{fl} ÷ {c} = {mat} matinées."]
 
 [[q]]
 id = "hs-chaudiere-bois"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "posees"
 levels = [3, 4]
 vars = { b = "120..480 step 15", h = [8, 10, 12] }
@@ -438,6 +450,7 @@ steps = ["{t} t = {tkg} kg.", "{tkg} × {p} ÷ 100 = {kg} kg de sucre."]
 
 [[q]]
 id = "hs-cheminee-ombre"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "proportion"
 levels = [5, 6]
 vars = { o = [0.5, 1.5, 2, 2.5, 3] }
@@ -453,6 +466,7 @@ steps = ["18 × {o} = {om} m."]
 
 [[q]]
 id = "hs-chikungunya-village"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "proportion"
 levels = [6, 7]
 vars = { n = "400..3000 step 100" }
@@ -465,6 +479,7 @@ steps = ["{n} × 37 ÷ 100 = {c} personnes."]
 
 [[q]]
 id = "hs-dessalement"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "proportion"
 levels = [5, 6, 7]
 vars = { q = [2000, 3000, 4000, 4700], l = [50, 100, 125, 200] }
@@ -478,6 +493,7 @@ steps = ["{q} m³ = {litres} L.", "{litres} ÷ {l} = {h} habitants."]
 
 [[q]]
 id = "hs-pluie-toit"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "mesures"
 levels = [4, 5]
 vars = { mm = [10, 15, 20, 25, 40], s = [12, 20, 25, 30, 40] }
@@ -490,6 +506,7 @@ steps = ["{mm} × {s} = {l} L."]
 
 [[q]]
 id = "hs-electricite-solaire"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "proportion"
 levels = [6, 7]
 vars = { e = "1000..9000 step 1000" }
@@ -503,6 +520,7 @@ steps = ["{e} × 5,3 ÷ 100 = {s} MWh."]
 
 [[q]]
 id = "hs-panneaux-kwh"
+mayotte = true  # posée aussi dans « Sciences et découvertes »
 skill = "sciences"
 levels = [6, 7]
 vars = { w = [250, 300, 400, 500], h = [4, 5], n = [6, 8, 10, 12] }

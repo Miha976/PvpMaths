@@ -22,6 +22,7 @@ from collections import deque
 
 from ..pedagogy.bank import THEMES
 from ..pedagogy.campaigns import METIERS
+from .. import features
 from ..pedagogy import culture
 from ..pedagogy.generators import (
     MAX_LEVEL, MENTAL_SKILLS, MIN_LEVEL, SKILLS, Question, check_answer, generate_classic, level_bounds, skills_at,
@@ -39,7 +40,7 @@ DEFAULT_TIME_S = 20  # parties créées avant le temps par question (défis en c
 BASE_POINTS = 100
 SPEED_BONUS = 100
 
-DEFAULT_SETTINGS = {"skill": "mental", "level": 2, "topic": None, "rounds": 10, "theme": None,
+DEFAULT_SETTINGS = {"skill": "mental" if features.MATHS else culture.MIXED, "level": 2, "topic": None, "rounds": 10, "theme": None,
                     "mode": "duel", "island": None}
 MODES = ("duel", "coop")
 CREW_MAX_GAP = 3

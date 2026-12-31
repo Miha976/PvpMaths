@@ -12,6 +12,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import features
 from .pedagogy import bank, campaigns
 from .pedagogy import placement
 from .pedagogy.adaptive import apply_answer, xp_for
@@ -38,6 +39,7 @@ MODES = ("training", "chrono", "review", "mission", "daily", "epave", "carnet", 
 # défi du jour : 5 questions variées, une fois par jour
 DAILY_LENGTH = 5
 DAILY_PLAN = ("mayotte", "mental", "mayotte", "fragile", "erreur")
+DAILY_PLAN_MAYOTTE = ("mayotte", "mayotte", "mayotte", "mayotte", "erreur")  # sans les maths (features.MATHS)
 
 
 def daily_bonus(streak: int) -> int:
@@ -281,17 +283,19 @@ class SessionService:
     def _daily_question(self, s: Session) -> Question:
         """Le défi du jour mélange : deux questions sur Mayotte, un calcul mental, une notion de maths fragile,
         et une erreur du cahier à corriger (sans erreur à revoir : une situation de la vie)."""
-        pid, kind = s.profile_id, DAILY_PLAN[s.answered % len(DAILY_PLAN)]
+        plan = DAILY_PLAN if features.MATHS else DAILY_PLAN_MAYOTTE
+        pid, kind = s.profile_id, plan[s.answered % len(plan)]
         recent = self.repo.recent_templates(pid)
         level = lambda k: self.repo.get_skill_state(pid, k).level  # noqa: E731
         s.mistake_id = None
         if kind == "erreur":
             # pas une question ratée il y a une minute, dans ce même défi
-            pending = [m for m in self.repo.open_mistakes(pid, 20) if m[0] in s.old_mistakes]
+            pending = [m for m in self.repo.open_mistakes(pid, 20) if m[0] in s.old_mistakes
+                       and (features.MATHS or culture.is_culture(m[1].skill))]
             if pending:
                 s.mistake_id, q = self.rng.choice(pending)
                 return twin(q, self.repo.mistake_box(s.mistake_id), self.rng)
-        if kind == "mayotte":
+        if kind == "mayotte" or not features.MATHS:
             return culture.pick(culture.MIXED, self.rng, recent, level)
         if kind == "mental":
             skill = self.rng.choice(MENTAL_SKILLS)

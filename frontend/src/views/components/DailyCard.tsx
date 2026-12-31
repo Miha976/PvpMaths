@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { AVENTURE } from '../../features';
+import { AVENTURE, MATHS } from '../../features';
 import type { DailyStatus } from '../../models/types';
 import { useDailyVM } from '../../viewmodels/useDailyVM';
 
@@ -45,7 +45,7 @@ export function DailyCard({ compact = false }: { compact?: boolean }) {
           <p className="text-sm leading-snug sm:text-base">
             {done
               ? `Relevé : ${status.score} / ${status.total}. Reviens demain pour la suite\u00a0!`
-              : `5 questions sur Mayotte et en maths.${AVENTURE ? ' Une bouteille à la mer t’attend\u00a0!' : ''}`}
+              : `5 questions sur Mayotte${MATHS ? ' et en maths' : ''}.${AVENTURE ? ' Une bouteille à la mer t’attend\u00a0!' : ''}`}
           </p>
         </div>
       </div>

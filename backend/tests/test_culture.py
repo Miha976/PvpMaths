@@ -37,7 +37,8 @@ def test_right_answer_is_not_always_in_the_same_place():
     assert {culture.to_question(culture.FACTS[0], 1, rng).answer for _ in range(60)} == {0, 1, 2, 3}
 
 
-def test_no_repeat_until_everything_was_seen():
+def test_no_repeat_until_everything_was_seen(monkeypatch):
+    monkeypatch.setattr(culture, "CALC_SHARE", 0)  # les calculs sur Mayotte sont testés à part
     rng, seen = random.Random(5), []
     active = [f for f in culture.FACTS if f.active(date.today())]
     for _ in active:
@@ -109,7 +110,8 @@ def test_training_session(app, client):
     assert [s["key"] for s in profile["mayotte"]] == list(culture.SUBJECTS)
 
 
-def test_daily_challenge_mixes_mayotte_and_maths(app, client):
+def test_daily_challenge_mixes_mayotte_and_maths(app, client, monkeypatch):
+    monkeypatch.setattr("app.features.MATHS", True)
     p = client.post("/api/profiles", json={"pseudo": "Anli", "avatar": "🦊"}).get_json()
     start = client.post("/api/sessions", json={"profileId": p["id"], "mode": "daily", "day": date.today().isoformat()},
                         headers=auth(p)).get_json()
@@ -125,7 +127,8 @@ def test_daily_challenge_mixes_mayotte_and_maths(app, client):
     assert [s in culture.SUBJECTS for s in asked] == [True, False, True, False, False]
 
 
-def test_daily_challenge_does_not_ask_again_what_was_just_missed(app, client):
+def test_daily_challenge_does_not_ask_again_what_was_just_missed(app, client, monkeypatch):
+    monkeypatch.setattr("app.features.MATHS", True)
     p = client.post("/api/profiles", json={"pseudo": "Anli", "avatar": "🦊"}).get_json()
     sid = client.post("/api/sessions", json={"profileId": p["id"], "mode": "daily", "day": date.today().isoformat()},
                       headers=auth(p)).get_json()["sessionId"]

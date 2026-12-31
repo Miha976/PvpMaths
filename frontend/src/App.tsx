@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
-import { AVENTURE, BATEAUX, MENUS } from './features';
+import { AVENTURE, BATEAUX, MENUS, MATHS, CASSE_TETES } from './features';
 import { isNative } from './services/serverConfig';
 import { AppProvider, useApp } from './viewmodels/AppViewModel';
 import { DuelScreen } from './views/screens/DuelScreen';
@@ -13,6 +13,7 @@ import { ShipyardScreen } from './views/screens/ShipyardScreen';
 import { ParentScreen } from './views/screens/ParentScreen';
 import { SettingsScreen } from './views/screens/SettingsScreen';
 import { JoinScreen } from './views/screens/JoinScreen';
+import { ThemesScreen } from './views/screens/ThemesScreen';
 import { TrainingScreen } from './views/screens/TrainingScreen';
 import { PuzzleScreen } from './views/screens/PuzzleScreen';
 import { MeScreen } from './views/screens/MeScreen';
@@ -96,8 +97,9 @@ function Router() {
             {AVENTURE && <Route path="/metiers" element={<MetiersScreen />} />}
             {BATEAUX && <Route path="/chantier" element={<ShipyardScreen />} />}
             {AVENTURE && <Route path="/equipage" element={<CrewScreen />} />}
-            <Route path="/entrainement" element={<TrainingScreen />} />
-            <Route path="/casse-tete" element={<PuzzleScreen />} />
+            <Route path="/entrainement" element={MATHS ? <TrainingScreen /> : <Navigate to="/themes" replace />} />
+            <Route path="/themes" element={<ThemesScreen />} />
+            {CASSE_TETES && <Route path="/casse-tete" element={<PuzzleScreen />} />}
             <Route path="/duel/:code?" element={<DuelScreen />} />
             <Route path="/moi" element={<MeScreen />} />
             {MENUS.progression && <Route path="/progress" element={<ProgressScreen />} />}

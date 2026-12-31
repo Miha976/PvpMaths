@@ -22,6 +22,8 @@ MIXED = "mayotte"          # pseudo-matière : toutes les matières mélangées
 PREFIX = "mayotte:"        # préfixe des identifiants, dans l'historique des questions vues
 LEVELS = {1: (1, 2), 2: (2, 3, 4), 3: (4, 5)}   # niveau de la question → niveaux du joueur
 CHOICES = 4
+CALC_SUBJECT = "decouvertes"   # le thème où sortent aussi les calculs sur Mayotte (banque, `mayotte = true`)
+CALC_SHARE = 0.25               # une question sur quatre dans ce thème, s'il reste des calculs jamais vus
 MAX_PROMPT, MAX_CHOICE = 140, 60                # pour tenir sur un téléphone et sur le grand écran
 
 
@@ -159,6 +161,10 @@ def pick(skill: str, rng: random.Random, recent: Iterable[str] = (), level_of: C
     left = [s for s in subjects if any(f.id not in seen for f in pools[s])]
     subject = rng.choice(left or subjects)
     pool, level = pools[subject], level_of(subject)
+    if subject == CALC_SUBJECT and rng.random() < CALC_SHARE:
+        calc = mayotte_calc(level, rng, seen)
+        if calc is not None:
+            return calc
     fresh = [f for f in pool if f.id not in seen]
     if fresh:
         gap = lambda f: min(abs(lv - level) for lv in LEVELS[f.level])  # noqa: E731
@@ -166,6 +172,22 @@ def pick(skill: str, rng: random.Random, recent: Iterable[str] = (), level_of: C
         return to_question(rng.choice([f for f in fresh if gap(f) == best]), level, rng)
     oldest = sorted(pool, key=lambda f: seen[f.id])[:max(1, len(pool) // 4)]
     return to_question(rng.choice(oldest), level, rng)
+
+
+def mayotte_calc(level: int, rng: random.Random, seen: Iterable[str] = ()) -> Question | None:
+    """Un calcul jamais vu sur Mayotte (le boutre, l'ylang-ylang, le volcan…), compté dans « Sciences et
+    découvertes ». Le niveau du joueur (1 à 5) choisit où le placer parmi les niveaux de maths de la situation."""
+    from . import bank, timing
+    seen = set(seen)
+    fresh = [s for s in bank.BANK if s.mayotte and s.id not in seen]
+    if not fresh:
+        return None
+    sit = rng.choice(fresh)
+    lo, hi = min(sit.levels), max(sit.levels)
+    q = bank.instantiate(sit, lo + int((min(max(level, 1), 5) - 1) * (hi - lo) / 4 + 0.5), rng)
+    q.time_s = q.time_s or timing.estimate(q)  # temps estimé en maths : un calcul prend plus qu'un QCM
+    q.skill, q.schema = CALC_SUBJECT, None
+    return q
 
 
 def refresh(q: Question, rng: random.Random) -> Question | None:

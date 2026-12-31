@@ -180,7 +180,8 @@ def test_world_state_follows_the_profile(client, make_profile, public):
     assert client.get(url, headers=h).status_code == 404
 
 
-def test_daily_challenge_once_a_day_with_streak(app, client, make_profile):
+def test_daily_challenge_once_a_day_with_streak(app, client, make_profile, monkeypatch):
+    monkeypatch.setattr("app.features.MATHS", True)  # le défi d'avant : Mayotte et maths
     from datetime import datetime, timedelta, timezone
     p = make_profile("Nour")
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")

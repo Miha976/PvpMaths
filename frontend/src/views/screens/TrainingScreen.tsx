@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { MENUS, PEDAGOGIE } from '../../features';
+import { MENUS, PEDAGOGIE, CASSE_TETES } from '../../features';
 import { MAYOTTE_LABEL, levelName, starsMax } from '../../models/catalog';
 import { useApp } from '../../viewmodels/AppViewModel';
 import type { SkillProgress } from '../../models/types';
@@ -50,9 +50,9 @@ export function TrainingScreen() {
   return (
     <Screen wide>
       <h1 className="pt-5 text-2xl sm:pt-6 sm:text-3xl">S’entraîner</h1>
-      <div className="mt-4">
+      {CASSE_TETES && <div className="mt-4">
         <ModeCard to="/casse-tete" icon="🧩" title="Casse-tête du jour" text="Mini-sudoku, futoshiki, sudoku 6 × 6 : trois grilles, sans chrono imposé." tone="bg-marker-soft" />
-      </div>
+      </div>}
       {profile.mayotte && (
         <section aria-labelledby="mayotte-title" className="mt-4">
           <h2 id="mayotte-title" className="mb-3 text-xl">{MAYOTTE_LABEL}</h2>

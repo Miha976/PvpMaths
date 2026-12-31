@@ -4,9 +4,10 @@ Application de quiz **tout public** : culture générale de Mayotte (géographie
 politique, sciences et découvertes) et maths, en autonomie ou en duel, en famille ou avec n'importe qui grâce à un code de partie.
 Les maths vont du CP au niveau expert (10 niveaux, test de placement) ; les questions sur Mayotte ont 3 niveaux.
 
-> **Direction actuelle : un jeu tout public.** L'aventure, les bateaux et l'outil pédagogique (test de placement,
-> indices, correction pas à pas, suivi par notion, espace parents) sont masqués par les interrupteurs de
-> `frontend/src/features.ts`, sans rien supprimer. Les raisons et le tri sont dans [`docs/conception.md`](docs/conception.md).
+> **Direction actuelle : un jeu de quiz sur Mayotte, tout public.** Les maths (sauf les calculs sur Mayotte, mêlés au
+> thème « Sciences et découvertes »), le casse-tête du jour, l'aventure, les bateaux et l'outil pédagogique (test de
+> placement, indices, correction pas à pas, suivi par notion, espace parents) sont masqués par les interrupteurs de
+> `frontend/src/features.ts` et `backend/app/features.py`, sans rien supprimer. Les raisons et le tri sont dans [`docs/conception.md`](docs/conception.md).
 
 Deux façons de l'utiliser :
 

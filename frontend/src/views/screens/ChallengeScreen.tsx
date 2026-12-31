@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { DUEL_SKILLS, clampLevel, levelName, levelOptions } from '../../models/catalog';
+import { DUEL_SKILLS, clampLevel, levelName, levelOptions, SKILL_FIELD } from '../../models/catalog';
 import { BATEAUX, MENUS } from '../../features';
 import type { Challenge, DuelSettings } from '../../models/types';
 import { profileService } from '../../services/profileService';
@@ -69,7 +69,7 @@ export function ChallengeNewScreen() {
           <strong> {BATEAUX ? 'ton bateau fantôme' : 'tes réponses'}</strong>.
         </p>
         <label className="flex flex-col gap-1">
-          <span className="font-bold">Notion</span>
+          <span className="font-bold">{SKILL_FIELD}</span>
           <select className="field" value={s.skill} onChange={(e) => setS({ ...s, skill: e.target.value as DuelSettings['skill'], topic: null })}>
             {DUEL_SKILLS.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
           </select>
