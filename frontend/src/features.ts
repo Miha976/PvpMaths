@@ -25,5 +25,13 @@ export const MENUS = {
   erreurs: false as boolean,
 };
 
+/**
+ * L'outil pédagogique, mis de côté tant que l'appli est un jeu tout public : test de placement, indices,
+ * correction pas à pas, schéma en barres, « On le fait ensemble ? », diagnostic de l'erreur, messages de niveau
+ * par notion. Le niveau adaptatif continue de régler la difficulté sans rien afficher, et le serveur enregistre
+ * toujours chaque réponse : repasser à `true` remet tout en place.
+ */
+export const PEDAGOGIE: boolean = false;
+
 /** Le nom du jeu à plusieurs (anciennement « Duel »), dans le menu et les consignes. */
 export const JEU_A_PLUSIEURS = 'À plusieurs';

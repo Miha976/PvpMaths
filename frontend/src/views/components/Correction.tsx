@@ -2,6 +2,10 @@ import { useCallback, useState } from 'react';
 import type { GuideStep, Schema } from '../../models/types';
 import { Guided } from './Guided';
 import { BarModel } from './BarModel';
+import { PEDAGOGIE } from '../../features';
+
+/** Hors mode pédagogique, l'explication tient en quelques lignes : les dernières, qui donnent le calcul ou le fait. */
+const GAME_LINES = 3;
 
 interface Props {
   correct: boolean;
@@ -20,7 +24,12 @@ interface Props {
 }
 
 /** Correction au stylo rouge (ou vert) : la bonne réponse et la méthode pas à pas. */
-export function Correction({ correct, expected, unit, explanation, title, showSteps = true, diagnostic, schema, schemaUnit, guide }: Props) {
+export function Correction({ correct, expected, unit, explanation: lines, title, showSteps = true, diagnostic: note, schema: bars, schemaUnit, guide: steps }: Props) {
+  const guide = PEDAGOGIE ? steps : null;
+  const schema = PEDAGOGIE ? bars : null;
+  // la remarque sur une réponse juste écrite autrement reste ; l'explication d'une erreur est pédagogique
+  const diagnostic = PEDAGOGIE || correct ? note : null;
+  const explanation = PEDAGOGIE ? lines : lines.slice(-GAME_LINES);
   // offer : on propose de le faire ensemble ; guiding : étape par étape ; done : correction complète
   const [mode, setMode] = useState<'offer' | 'guiding' | 'done'>(!correct && guide && showSteps ? 'offer' : 'done');
   const [guided, setGuided] = useState(false);

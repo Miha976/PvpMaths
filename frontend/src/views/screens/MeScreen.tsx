@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AVENTURE, BATEAUX, MENUS } from '../../features';
+import { AVENTURE, BATEAUX, MENUS, PEDAGOGIE } from '../../features';
 import type { ChallengeList, FriendsState } from '../../models/types';
 import { profileService } from '../../services/profileService';
 import { useApp } from '../../viewmodels/AppViewModel';
@@ -31,7 +31,7 @@ export function MeScreen() {
     ...(BATEAUX ? [{ to: '/chantier', icon: '⛵', title: 'Mon bateau', text: `${profile.gold} 🪙 pour le décorer${AVENTURE ? ' au chantier naval' : ''}` }] : []),
     ...(AVENTURE ? [{ to: '/equipage', icon: '🧑‍✈️', title: 'Mon équipage', text: crew ? `${profile.crew.map((c) => c.icone).join(' ')} ${crew} à bord` : 'Termine une île pour recruter ton premier matelot' }] : []),
     { to: '/amis', icon: '🤝', title: 'Mes amis', text: friendsText(friends, challenges) },
-    { to: '/practice/placement', icon: '🧭', title: profile.placed ? 'Refaire le test de niveau' : 'Trouver mon niveau en maths', text: '8 questions pour régler les maths à ton niveau' },
+    ...(PEDAGOGIE ? [{ to: '/practice/placement', icon: '🧭', title: profile.placed ? 'Refaire le test de niveau' : 'Trouver mon niveau en maths', text: '8 questions pour régler les maths à ton niveau' }] : []),
     ...(AVENTURE ? [{ to: '/journal', icon: '📖', title: 'Le journal d’Odile', text: 'Les pages trouvées dans les bouteilles à la mer' }] : []),
     ...(MENUS.voix ? [{ to: '/voix', icon: '🔈', title: 'Voix de lecture', text: 'Choisis la voix qui te lit les énoncés' }] : []),
   ];

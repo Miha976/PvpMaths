@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MAYOTTE, MAYOTTE_LABEL, REAL_LIFE, REAL_LIFE_LABEL, SKILL_LABELS, levelName } from '../../models/catalog';
-import { AVENTURE, BATEAUX } from '../../features';
+import { AVENTURE, BATEAUX, PEDAGOGIE } from '../../features';
 import type { PracticeMode, ReviewInfo, SessionSummary, SkillKey } from '../../models/types';
 import { WeekStrip } from '../components/DailyCard';
 import { sfx } from '../../services/sfx';
@@ -135,11 +135,11 @@ function boardParts(vm: PracticeVM, roomy: boolean): [ReactNode, ReactNode] {
           <NumberLine key={q.id} visual={q.visual} onSubmit={(v) => void vm.submit(v)} disabled={!answering} answer={r?.value} />
         ) : !q.choices && !q.order && <AnswerDisplay value={vm.input.value} unit={q.unit} state={state} />}
 
-        {answering && <Hints question={q} shown={vm.hintsShown} />}
+        {PEDAGOGIE && answering && <Hints question={q} shown={vm.hintsShown} />}
 
         {r && (
           <>
-            {(r.leveledUp || r.leveledDown || r.starGained) && (
+            {PEDAGOGIE && (r.leveledUp || r.leveledDown || r.starGained) && (
               <p className={`pop-in rounded-xl px-4 py-2 font-bold ${r.leveledDown ? 'bg-pen-light text-pen-dark' : 'bg-marker'}`}>
                 {r.starGained && '⭐ Nouvelle étoile ! '}
                 {r.leveledUp && 'Tu passes au niveau supérieur.'}
@@ -291,7 +291,7 @@ function Summary({ vm }: { vm: PracticeVM }) {
   const message =
     vm.mode === 'chrono'
       ? s.newRecord ? 'Nouveau record\u00a0!' : 'Temps écoulé\u00a0!'
-      : ratio >= 0.8 ? 'Excellent travail\u00a0!' : ratio >= 0.5 ? 'Bien joué, continue comme ça\u00a0!' : 'Chaque erreur t’aide à progresser.';
+      : ratio >= 0.8 ? 'Excellent travail\u00a0!' : ratio >= 0.5 ? 'Bien joué, continue comme ça\u00a0!' : PEDAGOGIE ? 'Chaque erreur t’aide à progresser.' : 'La prochaine sera la bonne\u00a0!';
   return (
     <section className="sheet pop-in mx-auto flex w-full max-w-xl flex-col items-center gap-5 p-8 text-center">
       <h2 className="text-3xl">{message}</h2>
@@ -309,7 +309,7 @@ function Summary({ vm }: { vm: PracticeVM }) {
         <div className="flex w-full flex-col gap-3">
           {AVENTURE
             ? <Link to="/monde" className="btn btn-primary flex-1">⛵ Prendre la mer</Link>
-            : <Link to="/entrainement" className="btn btn-primary flex-1">Continuer à m’entraîner</Link>}
+            : <Link to="/entrainement" className="btn btn-primary flex-1">{PEDAGOGIE ? 'Continuer à m’entraîner' : 'Jouer encore'}</Link>}
           <Link to="/" className="btn btn-paper flex-1">Accueil</Link>
         </div>
       ) : (

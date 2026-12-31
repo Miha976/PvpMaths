@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { MENUS } from '../../features';
+import { MENUS, PEDAGOGIE } from '../../features';
 import { MAYOTTE_LABEL, levelName, starsMax } from '../../models/catalog';
 import { useApp } from '../../viewmodels/AppViewModel';
 import type { SkillProgress } from '../../models/types';
@@ -65,7 +65,7 @@ export function TrainingScreen() {
 
       <h2 className="mt-7 text-xl">Maths</h2>
       <div className="mt-3 grid gap-3 md:grid-cols-2 md:gap-4">
-        <ModeCard to="/practice/training/auto" icon="🎯" title="Entraînement du jour" text="10 questions là où tu en as le plus besoin." tone="bg-pen text-white" />
+        <ModeCard to="/practice/training/auto" icon="🎯" title={PEDAGOGIE ? 'Entraînement du jour' : 'Maths du jour'} text={PEDAGOGIE ? '10 questions là où tu en as le plus besoin.' : '10 questions de maths variées, à ta mesure.'} tone="bg-pen text-white" />
         <ModeCard to="/practice/chrono" icon="⏱️" title="Défi chrono" text={`60 secondes pour calculer. Ton record : ${profile.chrono_best}`} tone="bg-marker" />
         {MENUS.erreurs && <ModeCard
           to={profile.open_mistakes ? '/practice/review' : '/progress'}
